@@ -1,0 +1,17 @@
+{
+  "name": "은하수 항해선 · Starlight Odyssey",
+  "short_name": "은하수 항해선",
+  "description": "지구에서 우주의 끝까지, 10,000레벨 우주 여행 퍼즐 게임",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#0A112A",
+  "theme_color": "#0E1838",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

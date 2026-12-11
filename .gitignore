@@ -1,0 +1,9 @@
+# 로컬 백업 파일은 올리지 않음
+index_이전버전.html
+*_이전버전.html
+*.bak
+
+# 운영체제 파일
+Thumbs.db
+desktop.ini
+.DS_Store
