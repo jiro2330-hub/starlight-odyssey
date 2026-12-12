@@ -1039,11 +1039,10 @@
     // =====================================================
     // 2. UNIVERSE (data/universe.js) + visual styles
     // =====================================================
-    const U = window.UNIVERSE || { zones: [], dests: [], cards: {}, starPos: {} };
+    const U = window.UNIVERSE || { zones: [], dests: [], starPos: {} };
     const STYLE_MAP = Object.fromEntries(STYLE_BODIES.map(b => [b.id, b]));
     const ZONES = U.zones;
     const ZONE_INDEX = Object.fromEntries(ZONES.map((z, i) => [z.id, i]));
-    const CARDS = U.cards;
     const CAT_STYLE = {
       planet: STYLE_MAP.mars, moon: STYLE_MAP.moon, small: STYLE_MAP.ceres, star: STYLE_MAP.sirius, deep: STYLE_MAP.orion
     };
@@ -1053,7 +1052,8 @@
       const base = st ? { p1: st.p1, p2: st.p2, p3: st.p3, ring: st.ring || null, a1: st.a1, a2: st.a2, ambient: st.ambient, render: st.render, fact: st.fact, more: st.more }
         : { p1: "#F2EAD6", p2: "#9FB8F0", p3: "#3A4FA8", ring: null, a1: "#9FB8F0", a2: "#5A60C8", ambient: "stars", render: "constellation",
             fact: `${d.name}(${d.en})는 국제천문연맹이 정한 88개 별자리 가운데 하나입니다. 이름 붙은 별을 모두 찾으면 별자리 선이 이어집니다.`, more: "" };
-      return { ...base, ...d, fact: d.fact || base.fact, more: d.more || base.more };
+      const own = st && (st.id === d.id);
+      return { ...base, ...d, fact: d.fact || (own || !st ? base.fact : `${d.name}(${d.en})은 ${d.parent}에 있는 ${d.catLabel}입니다.`), more: d.more != null ? d.more : (own ? base.more : "") };
     });
     const DEST_MAP = Object.fromEntries(DESTS.map(d => [d.id, d]));
     DESTS.forEach((d, i) => { d.order = i; d.zi = ZONE_INDEX[d.zone]; });
@@ -1079,7 +1079,7 @@
       ship: { engine: 0, tank: 1, scanner: 0, hull: 0, cargo: 0 },
       skin: "classic", skinsOwned: ["classic"],
       daily: { last: "", streak: 0 },
-      loc: "earth", visited: ["earth"], found: {}, completed: {},
+      loc: "earth", visited: ["earth"], foundN: {}, completed: {},
       tips: {}, sound: true, music: true, vibrate: true, speed: "cozy"
     };
     let save = JSON.parse(JSON.stringify(DEFAULT_SAVE));
@@ -1104,7 +1104,15 @@
       }
     } catch (_) {}
     save.level = Math.max(1, Number(save.level) || 1);
-    for (const k of ["stars", "best", "found", "completed", "tips"]) if (!save[k] || typeof save[k] !== "object") save[k] = {};
+    for (const k of ["stars", "best", "foundN", "completed", "tips"]) if (!save[k] || typeof save[k] !== "object") save[k] = {};
+    if (save.found && typeof save.found === "object") { // v5.0 id-based records -> per-destination counts
+      for (const id of Object.keys(save.found)) {
+        let dId = id.startsWith("con:") ? "con-" + id.slice(4) : id.split(":")[0];
+        if (id.startsWith("star:")) { const nm = id.slice(5); const hit = DESTS.find(d => d.cards.some(c => c[2] === "별" && c[1].split(" · ")[0] === nm)); dId = hit ? hit.id : ""; }
+        if (DEST_MAP[dId]) save.foundN[dId] = (save.foundN[dId] || 0) + 1;
+      }
+      delete save.found;
+    }
     if (!Array.isArray(save.visited) || !save.visited.length) save.visited = ["earth"];
     if (!DEST_MAP[save.loc]) save.loc = "earth";
     if (!Array.isArray(save.skinsOwned)) save.skinsOwned = ["classic"];
@@ -3016,7 +3024,7 @@
     // =====================================================
     const curDest = () => DEST_MAP[save.loc] || DEST_MAP.earth;
     const isVisited = (d) => save.visited.includes(d.id);
-    const foundCount = (d) => d.cards.reduce((n, id) => n + (save.found[id] ? 1 : 0), 0);
+    const foundCount = (d) => Math.min(d.cards.length, save.foundN[d.id] || 0);
     const canReach = (d) => d.zi <= save.ship.engine && d.range <= save.ship.tank;
     function isDetected(d) {
       if (isVisited(d) || canReach(d)) return true;
@@ -3033,16 +3041,34 @@
       if (d.range > save.ship.tank) return { dest: d, part: "tank", need: d.range };
       return null;
     }
-    let foundSeq = Object.values(save.found).reduce((m, v) => Math.max(m, Number(v) || 0), 0);
-    function discoverCards(d, n) {
-      const left = d.cards.filter(id => !save.found[id]);
-      for (let i = left.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [left[i], left[j]] = [left[j], left[i]]; }
-      const got = left.slice(0, n);
-      got.forEach(id => { save.found[id] = ++foundSeq; });
+    // cards are revealed in a fixed order (famous & Korean names first, then larger features first)
+    function perLevel(d) {
+      const L = d.cards.length;
+      const T = Math.max(5, Math.min(50, Math.round(5 + 3.2 * Math.log2(L + 1))));
+      return Math.max(1, Math.ceil(L / T));
+    }
+    let starSetCache = null;
+    function discoverCards(d, stars, scanChance) {
+      const base = perLevel(d);
+      let n = base + (stars === 3 ? Math.max(1, Math.round(base * 0.5)) : 0) + (Math.random() < scanChance ? Math.max(1, Math.round(base * 0.3)) : 0);
+      const f = foundCount(d);
+      const got = d.cards.slice(f, f + n);
+      save.foundN[d.id] = f + got.length;
+      starSetCache = null;
       let completedNow = false;
-      if (d.cards.length && !save.completed[d.id] && d.cards.every(id => save.found[id])) { save.completed[d.id] = 1; completedNow = true; }
+      if (d.cards.length && !save.completed[d.id] && save.foundN[d.id] >= d.cards.length) { save.completed[d.id] = 1; completedNow = true; }
       return { got, completedNow };
     }
+    function foundStarNames() {
+      if (starSetCache) return starSetCache;
+      const set = new Set();
+      for (const d of DESTS) {
+        const f = foundCount(d); if (!f) continue;
+        for (let i = 0; i < f; i++) { const c = d.cards[i]; if (c[2] === "별") set.add(c[1].split(" · ")[0]); }
+      }
+      return (starSetCache = set);
+    }
+    const cardSub = (c) => c[3] || (c[1] ? `소행성 번호 ${c[1]}` : "");
     function fmtKm(km) {
       if (km < 1e4) return `${Math.round(km).toLocaleString()} km`;
       if (km < 1e8) return `${Math.round(km / 1e4).toLocaleString()}만 km`;
@@ -3088,10 +3114,10 @@
       $("exp-zone").textContent = `${d.name} 탐사`;
       $("exp-found").textContent = f; $("exp-total").textContent = t;
       $("exp-fill").style.width = (t ? f / t * 100 : 100) + "%";
-      const recent = d.cards.filter(id => save.found[id]).sort((a, b) => save.found[b] - save.found[a]).slice(0, 3);
+      const recent = d.cards.slice(Math.max(0, f - 3), f).reverse();
       const rc = $("exp-recent"); rc.replaceChildren();
       if (!recent.length) { const e = document.createElement("span"); e.className = "empty"; e.textContent = t ? "레벨을 깨면 이곳의 이름 붙은 천체를 하나씩 발견해요." : "이곳에는 더 찾을 이름이 없어요."; rc.appendChild(e); }
-      else for (const id of recent) { const s = document.createElement("span"); s.textContent = CARDS[id][0]; rc.appendChild(s); }
+      else for (const c of recent) { const s = document.createElement("span"); s.textContent = c[0]; rc.appendChild(s); }
       if (f === t && t) { const s = document.createElement("span"); s.textContent = "탐사 완료"; s.style.color = "var(--teal)"; rc.prepend(s); }
 
       const nd = $("next-dest"); nd.replaceChildren();
@@ -3254,7 +3280,7 @@
         const eq = [toScr([-1.6, 0]), toScr([1.6, 0])]; ctx.strokeStyle = "rgba(217,178,106,0.25)"; ctx.beginPath(); ctx.moveTo(eq[0][0], eq[0][1]); ctx.lineTo(eq[1][0], eq[1][1]); ctx.stroke();
         // named stars already found
         for (const [name, pos] of Object.entries(U.starPos)) {
-          if (!save.found["star:" + name]) continue;
+          if (!foundStarNames().has(name)) continue;
           const p = toScr([-(((pos[0] + 180) % 360) - 180) / 180 * 1.6, -pos[1] / 90 * 0.8]);
           ctx.fillStyle = "rgba(255,248,230,0.95)"; ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(1.2, 3 - (pos[2] || 4) * 0.35), 0, TAU); ctx.fill();
         }
@@ -3492,7 +3518,7 @@
       $("arrival-name").textContent = body.name;
       $("arrival-en").textContent = `${body.en} · ${body.dist}`;
       $("arrival-fact").textContent = body.fact;
-      $("arrival-go").textContent = body.cards.length ? `탐사 시작 · 이름 ${body.cards.length}개` : "탐사 시작";
+      $("arrival-go").textContent = body.cards.length ? `탐사 시작 · 이름 ${body.cards.length.toLocaleString()}개` : "탐사 시작";
       el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
       arrival = { body, start: performance.now(), done };
       applySkyMood(body); music.setChapter(body.order); sfx.warp(); warpSpeed = 20;
@@ -3526,7 +3552,7 @@
       const pg = $("pre-goals"); pg.replaceChildren();
       c.goals.forEach(g => pg.appendChild(goalChip(g)));
       const mv = document.createElement("span"); mv.className = "goal-chip moves tnum"; mv.textContent = `이동 ${c.moves + save.ship.hull}회`; pg.appendChild(mv);
-      $("pre-best").textContent = c.intro ? MECH_TIPS[c.intro] : (foundCount(d) < d.cards.length ? `깨면 ${d.name}의 이름 붙은 천체를 발견해요.` : "이곳의 이름은 모두 찾았어요. 탐사 포인트를 모아 다음 목적지로 가 보세요.");
+      $("pre-best").textContent = c.intro ? MECH_TIPS[c.intro] : (foundCount(d) < d.cards.length ? `깨면 ${d.name}의 이름 붙은 천체를 ${perLevel(d) > 1 ? `약 ${perLevel(d).toLocaleString()}개` : "하나"} 발견해요.` : "이곳의 이름은 모두 찾았어요. 탐사 포인트를 모아 다음 목적지로 가 보세요.");
       const g = $("booster-grid"); g.replaceChildren();
       for (const [key, label, icon] of [["laser", "레이저 2개", "laser"], ["plusMoves", "이동 +3", "plus"], ["blackhole", "웜홀", "hole"]]) {
         const n = save.boosters[key] || 0;
@@ -3588,10 +3614,9 @@
       const tp = Math.round((10 + stars * 6 + (cfg.isBoss ? 12 : 0) + Math.floor(lv / 40)) * (1 + 0.2 * save.ship.cargo));
       const energy = 8 + stars * 4 + (cfg.isBoss ? 15 : 0);
       const scanChance = [0, 0.2, 0.35, 0.5][save.ship.scanner] || 0;
-      const nCards = 1 + (stars === 3 ? 1 : 0) + (Math.random() < scanChance ? 1 : 0);
-      const { got, completedNow } = discoverCards(d, nCards);
+      const { got, completedNow } = discoverCards(d, stars, scanChance);
       let bonus = 0;
-      if (completedNow) bonus = 20 + d.cards.length * 4;
+      if (completedNow) bonus = Math.round(20 + Math.min(400, Math.sqrt(d.cards.length) * 12));
       save.tp += tp + bonus; save.lifetimeTp += tp + bonus; save.wallet += energy;
       save.level = lv + 1;
       persistSave();
@@ -3603,8 +3628,9 @@
       $("result-reward").innerHTML = `<span class="reward-line" style="color:var(--teal);background:rgba(127,212,216,0.1);">${ICONS.compass}<span class="tnum">탐사 포인트 +${tp + bonus}</span></span> <span class="reward-line">${ICONS.energy}<span class="tnum">+${energy}</span></span>`;
       const rc = $("result-cards"); rc.replaceChildren();
       if (got.length) {
-        const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = `${d.name}에서 새로 발견`; rc.appendChild(tt);
-        for (const id of got) { const c = CARDS[id]; const el = document.createElement("div"); el.className = "rc"; el.innerHTML = "<b></b><small></small>"; el.querySelector("b").textContent = c[0]; el.querySelector("small").textContent = `${c[2]} · ${c[1]}`; rc.appendChild(el); }
+        const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = `${d.name}에서 새로 발견 ${got.length.toLocaleString()}개`; rc.appendChild(tt);
+        for (const c of got.slice(0, 4)) { const el = document.createElement("div"); el.className = "rc"; el.innerHTML = "<b></b><small></small>"; el.querySelector("b").textContent = c[0]; el.querySelector("small").textContent = [c[2], c[1]].filter(Boolean).join(" · "); rc.appendChild(el); }
+        if (got.length > 4) { const more = document.createElement("div"); more.className = "rc"; more.innerHTML = "<b></b><small>도감에서 모두 볼 수 있어요</small>"; more.querySelector("b").textContent = `외 ${(got.length - 4).toLocaleString()}개`; rc.appendChild(more); }
       }
       if (completedNow) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.style.color = "var(--brass-hi)"; tt.textContent = `${d.name} 탐사 완료 보너스 +${bonus}${d.render === "constellation" ? " · 별자리 선이 이어졌어요" : ""}`; rc.appendChild(tt); }
       const eng = save.ship.engine + 1;
@@ -3646,8 +3672,8 @@
     let atlasCat = "all";
     const ATLAS_GROUP = (d) => d.zi <= 6 ? "solar" : d.zi === 7 ? "stars" : d.zi <= 10 ? "con" : "deep";
     function renderAtlas() {
-      const totalCards = Object.keys(CARDS).length, found = Object.keys(save.found).length;
-      $("atlas-summary").textContent = `다녀온 곳 ${save.visited.length} / ${DESTS.length} · 발견한 이름 ${found} / ${totalCards}`;
+      const totalCards = DESTS.reduce((n, d) => n + d.cards.length, 0), found = DESTS.reduce((n, d) => n + foundCount(d), 0);
+      $("atlas-summary").textContent = `다녀온 곳 ${save.visited.length} / ${DESTS.length} · 발견한 이름 ${found.toLocaleString()} / ${totalCards.toLocaleString()}`;
       const list = $("atlas-list"); list.replaceChildren();
       for (const d of DESTS.filter(x => atlasCat === "all" || ATLAS_GROUP(x) === atlasCat)) {
         const v = isVisited(d), det = isDetected(d);
@@ -3656,7 +3682,7 @@
         card.className = "atlas-card" + (v ? "" : " locked") + (d.id === save.loc ? " current" : "");
         const cv = document.createElement("canvas"); card.appendChild(cv);
         const nm = document.createElement("b"); nm.textContent = v ? d.name : "미확인"; card.appendChild(nm);
-        const sm = document.createElement("small"); sm.className = "tnum"; sm.textContent = v ? `${foundCount(d)}/${d.cards.length}` : zoneOf(d).name; card.appendChild(sm);
+        const sm = document.createElement("small"); sm.className = "tnum"; sm.textContent = v ? `${foundCount(d).toLocaleString()}/${d.cards.length.toLocaleString()}` : zoneOf(d).name; card.appendChild(sm);
         card.addEventListener("click", () => { if (!v) { toast(det ? "가 보면 정체가 드러나요." : "아직 지도에 나타나지 않은 곳이에요."); return; } sfx.click(); openDetail(d); });
         list.appendChild(card);
         requestAnimationFrame(() => paintBodyThumb(cv, v ? d : null, d.render === "comet" ? 0.2 : 0.3, !v));
@@ -3677,13 +3703,23 @@
       for (const [k, v] of [["분류", d.catLabel], ["위치", d.parent], ["거리", d.dist]]) { const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); dd.textContent = v; dl.append(dt, dd); }
       $("detail-fact").textContent = d.fact;
       $("detail-more").textContent = d.more || ""; $("detail-more").hidden = !d.more;
-      $("detail-cards-label").textContent = `이름 붙은 천체 ${foundCount(d)} / ${d.cards.length}`;
+      const fc = foundCount(d);
+      $("detail-cards-label").textContent = `이름 붙은 천체 ${fc.toLocaleString()} / ${d.cards.length.toLocaleString()}`;
       const list = $("detail-cards"); list.replaceChildren();
-      for (const id of d.cards) {
-        const c = CARDS[id], f = !!save.found[id];
-        const it = document.createElement("div"); it.className = "card-item" + (f ? "" : " locked");
-        if (f) { it.innerHTML = "<b></b><span class='k'></span><span class='en'></span><p></p>"; it.querySelector("b").textContent = c[0]; it.querySelector(".k").textContent = c[2]; it.querySelector(".en").textContent = c[1]; it.querySelector("p").textContent = c[3]; }
-        else { it.innerHTML = "<b>???</b><span class='k'></span>"; it.querySelector(".k").textContent = c[2]; }
+      const SHOW = 300;
+      for (const c of d.cards.slice(0, Math.min(fc, SHOW))) {
+        const it = document.createElement("div"); it.className = "card-item";
+        it.innerHTML = "<b></b><span class='k'></span><span class='en'></span><p></p>";
+        it.querySelector("b").textContent = c[0]; it.querySelector(".k").textContent = c[2];
+        it.querySelector(".en").textContent = c[1] && c[1] !== c[0] ? c[1] : "";
+        const sub = cardSub(c); if (sub && c[3]) it.querySelector("p").textContent = sub; else it.querySelector("p").remove();
+        list.appendChild(it);
+      }
+      if (fc > SHOW) { const it = document.createElement("div"); it.className = "card-item"; it.textContent = `발견한 이름 ${(fc - SHOW).toLocaleString()}개 더 있음`; list.appendChild(it); }
+      if (fc < d.cards.length) {
+        const it = document.createElement("div"); it.className = "card-item locked";
+        it.innerHTML = "<b>???</b><span class='k'></span>";
+        it.querySelector(".k").textContent = `아직 찾지 못한 이름 ${(d.cards.length - fc).toLocaleString()}개 · 레벨마다 약 ${perLevel(d).toLocaleString()}개씩 발견`;
         list.appendChild(it);
       }
       const go = $("detail-go");
