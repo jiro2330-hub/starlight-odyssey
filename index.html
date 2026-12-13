@@ -291,6 +291,15 @@
     .tabs::-webkit-scrollbar { display: none; }
     .tab { flex: none; height: 32px; padding: 0 13px; border-radius: 99px; font-size: 0.8125rem; font-weight: 600; color: var(--mist); border: 1px solid var(--line-soft); }
     .tab.active { background: var(--ivory); color: var(--night); border-color: var(--ivory); }
+    .atlas-search { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; margin-bottom: 10px; border-radius: 12px; background: rgba(242, 234, 214, 0.06); border: 1px solid var(--line-soft); }
+    .atlas-search:focus-within { border-color: var(--brass); }
+    .atlas-search svg { width: 16px; height: 16px; color: var(--mist); flex: none; }
+    .atlas-search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--ivory); font: inherit; font-size: 1rem; }
+    .atlas-search input::placeholder { color: var(--mist-2); }
+    .atlas-list.rows { display: flex; flex-direction: column; gap: 6px; }
+    .hit { text-align: left; width: 100%; }
+    .hit .where { display: block; color: var(--teal); font-size: 0.6875rem; margin-top: 3px; }
+    .atlas-note { color: var(--mist); font-size: 0.8125rem; line-height: 1.6; padding: 6px 2px; }
     .atlas-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .atlas-card {
       border-radius: 14px; padding: 10px 6px 10px; text-align: center; background: rgba(242, 234, 214, 0.04); border: 1px solid var(--line-soft);
@@ -637,12 +646,14 @@
         </div>
         <button class="icon-btn" data-close="atlas-modal" type="button" aria-label="닫기" data-icon="close"></button>
       </div>
+      <label class="atlas-search"><span data-icon="scan"></span><input id="atlas-search" type="search" placeholder="발견한 이름 찾기 · 예: 세종, Tycho" autocomplete="off" enterkeyhint="search" aria-label="발견한 이름 찾기"></label>
       <div class="tabs" id="atlas-tabs">
         <button class="tab active" data-cat="all" type="button">전체</button>
         <button class="tab" data-cat="solar" type="button">태양계</button>
         <button class="tab" data-cat="stars" type="button">별과 외계 행성</button>
         <button class="tab" data-cat="con" type="button">별자리</button>
         <button class="tab" data-cat="deep" type="button">성운과 은하</button>
+        <button class="tab" data-cat="korea" type="button">한국 이름</button>
       </div>
       <div id="atlas-list" class="atlas-list"></div>
     </div>
@@ -3671,10 +3682,56 @@
     // =====================================================
     let atlasCat = "all";
     const ATLAS_GROUP = (d) => d.zi <= 6 ? "solar" : d.zi === 7 ? "stars" : d.zi <= 10 ? "con" : "deep";
+    const normQ = (s) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\s'’·.\-]/g, "");
+    let searchIndex = null;
+    function buildIndex() {
+      if (searchIndex) return searchIndex;
+      searchIndex = [];
+      for (const d of DESTS) d.cards.forEach((c, i) => searchIndex.push([normQ(c[0]) + "|" + normQ(c[1]), d, i]));
+      return searchIndex;
+    }
+    function hitRow(d, i, revealed) {
+      const c = d.cards[i];
+      const it = document.createElement("button"); it.type = "button"; it.className = "card-item hit" + (revealed ? "" : " locked");
+      it.innerHTML = "<b></b><span class='k'></span><span class='en'></span><p></p><span class='where'></span>";
+      it.querySelector("b").textContent = revealed ? c[0] : "???";
+      it.querySelector(".k").textContent = c[2];
+      const en = revealed && c[1] && c[1] !== c[0] ? c[1] : ""; if (en) it.querySelector(".en").textContent = en; else it.querySelector(".en").remove();
+      const sub = revealed ? cardSub(c) : ""; if (sub) it.querySelector("p").textContent = sub; else it.querySelector("p").remove();
+      it.querySelector(".where").textContent = isVisited(d) || isDetected(d) ? `${d.name} · ${zoneOf(d).name}` : zoneOf(d).name;
+      it.addEventListener("click", () => { if (!isVisited(d)) { toast("가 보면 발견할 수 있어요."); return; } sfx.click(); openDetail(d); });
+      return it;
+    }
+    function renderSearch(q) {
+      const list = $("atlas-list"); list.replaceChildren(); list.className = "atlas-list rows";
+      const nq = normQ(q); let shown = 0, hidden = 0, total = 0;
+      for (const [key, d, i] of buildIndex()) {
+        if (!key.includes(nq)) continue;
+        total++;
+        if (i >= foundCount(d)) { hidden++; continue; }
+        if (shown < 150) { list.appendChild(hitRow(d, i, true)); shown++; }
+      }
+      const note = document.createElement("div"); note.className = "atlas-note";
+      const found = total - hidden;
+      note.textContent = found ? `발견한 이름 ${found.toLocaleString()}개` + (found > shown ? `, 앞의 ${shown}개만 보여요` : "") + (hidden ? ` · 아직 못 찾은 이름 ${hidden.toLocaleString()}개도 일치해요` : "")
+        : hidden ? `아직 못 찾은 이름 ${hidden.toLocaleString()}개가 일치해요. 탐사를 계속하면 나타나요.` : "일치하는 이름이 없어요.";
+      list.prepend(note);
+    }
+    function renderKorea() {
+      const list = $("atlas-list"); list.replaceChildren(); list.className = "atlas-list rows";
+      let n = 0, f = 0;
+      for (const d of DESTS) d.cards.forEach((c, i) => { if (c[4] !== 1) return; n++; const r = i < foundCount(d); if (r) f++; list.appendChild(hitRow(d, i, r)); });
+      const note = document.createElement("div"); note.className = "atlas-note";
+      note.textContent = `우주에 붙은 한국 이름 ${n}개 가운데 ${f}개를 찾았어요. 못 찾은 이름은 어느 구간에 있는지 알려 줘요.`;
+      list.prepend(note);
+    }
     function renderAtlas() {
+      const q = $("atlas-search").value.trim();
       const totalCards = DESTS.reduce((n, d) => n + d.cards.length, 0), found = DESTS.reduce((n, d) => n + foundCount(d), 0);
       $("atlas-summary").textContent = `다녀온 곳 ${save.visited.length} / ${DESTS.length} · 발견한 이름 ${found.toLocaleString()} / ${totalCards.toLocaleString()}`;
-      const list = $("atlas-list"); list.replaceChildren();
+      if (q) { renderSearch(q); return; }
+      if (atlasCat === "korea") { renderKorea(); return; }
+      const list = $("atlas-list"); list.replaceChildren(); list.className = "atlas-list";
       for (const d of DESTS.filter(x => atlasCat === "all" || ATLAS_GROUP(x) === atlasCat)) {
         const v = isVisited(d), det = isDetected(d);
         if (!v && !det && atlasCat === "all") continue;
@@ -3689,6 +3746,8 @@
       }
     }
     $("open-atlas").addEventListener("click", () => { sfx.click(); openModal("atlas-modal"); renderAtlas(); });
+    let searchTimer = 0;
+    $("atlas-search").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderAtlas, 180); });
     document.querySelectorAll("#atlas-tabs .tab").forEach(t => t.addEventListener("click", () => {
       sfx.click(); atlasCat = t.dataset.cat;
       document.querySelectorAll("#atlas-tabs .tab").forEach(x => x.classList.toggle("active", x === t));
