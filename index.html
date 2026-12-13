@@ -787,6 +787,7 @@
   <script src="data/orbits.js"></script>
   <script src="data/craftpaths.js"></script>
   <script src="data/craftmodels.js"></script>
+  <script src="data/shapes.js"></script>
   <script>
   (() => {
     "use strict";
@@ -1257,11 +1258,28 @@
       };
       api.r3 = r3;
       api.R_KM = R_KM;
-      api.extent = (id) => { if (id.startsWith("craft:")) return 1.6; const ph = PHYS[id]; if (GROUPS[id]) return 5; if (!ph || !ph.ext) return 1.15; const e = ph.ext.slice().sort((p, q) => q - p); return 1.25 * e[0] / Math.cbrt(e[0] * e[1] * (e[2] || e[1])); };
+      // NASA 3D Resources shape models (real shapes with their surface photos)
+      const SHAPES = window.SHAPE_MODELS || {};
+      for (const k in SHAPES) texURL["shape:" + k] = SHAPES[k].tex;
+      const shapeGeoCache = {};
+      function nasaShape(id) {
+        if (shapeGeoCache[id]) return shapeGeoCache[id];
+        const sm = SHAPES[id];
+        const dec = (b64, Ctor) => { const bin = atob(b64), buf = new ArrayBuffer(bin.length), u = new Uint8Array(buf); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Ctor(buf); };
+        const q = dec(sm.v, Int16Array), pos = new Float32Array(q.length);
+        for (let i = 0; i < q.length; i++) pos[i] = q[i] / 32767 * sm.lim;
+        const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3));
+        if (sm.uv) { const uq = dec(sm.uv, Uint16Array), uv = new Float32Array(uq.length); for (let i = 0; i < uq.length; i++) uv[i] = uq[i] / 65535; g.setAttribute("uv", new T.BufferAttribute(uv, 2)); }
+        g.setIndex(new T.BufferAttribute(sm.w === 4 ? dec(sm.i, Uint32Array) : dec(sm.i, Uint16Array), 1));
+        g.computeVertexNormals();
+        return (shapeGeoCache[id] = g);
+      }
+      api.hasShape = (id) => !!SHAPES[id];
+      api.extent = (id) => { if (id.startsWith("craft:")) return 1.6; if (SHAPES[id]) return SHAPES[id].lim * 1.1; const ph = PHYS[id]; if (GROUPS[id]) return 5; if (!ph || !ph.ext) return 1.15; const e = ph.ext.slice().sort((p, q) => q - p); return 1.25 * e[0] / Math.cbrt(e[0] * e[1] * (e[2] || e[1])); };
       const SPHERE_RENDERS = { rocky: 1, moon: 1, crater: 1, europa: 1, enceladus: 1, io: 1, mimas: 1, titan: 1, pluto: 1, twotone: 1, venus: 1, mars: 1, earth: 1,
         jupiter: 1, saturn: 1, uranus: 1, neptune: 1, exoplanet: 1, egg: 1, duck: 1, cigar: 1, irregular: 1, comet: 1 };
       const GROUPS = { flyby: 7, trojans: 6 };
-      api.isSphere = (d) => d.id !== "belt" && (!!TEX_FILES[d.id] || !!GROUPS[d.id] || !!SPHERE_RENDERS[d.render]);
+      api.isSphere = (d) => d.id !== "belt" && (!!TEX_FILES[d.id] || !!(window.SHAPE_MODELS && window.SHAPE_MODELS[d.id]) || !!GROUPS[d.id] || !!SPHERE_RENDERS[d.render]);
 
       // ---------- materials ----------
       const geo = new T.SphereGeometry(1, 64, 32);
@@ -1397,6 +1415,9 @@
           const cl = new T.Mesh(geo, new T.MeshStandardMaterial({ color: 0xffffff, alphaMap: tex("earth_clouds"), transparent: true, depthWrite: false, roughness: 1, metalness: 0 }));
           cl.scale.setScalar(1.012); spin.add(cl); o.clouds = cl;
           grp.add(atmosphere(0x3F7FD0, 1.045, 3.2));
+        } else if (SHAPES[id]) {
+          spin.add(new T.Mesh(nasaShape(id), new T.MeshStandardMaterial({ map: tex("shape:" + id), roughness: 1, metalness: 0 })));
+          if (id === "didymos") { /* no NASA model; handled below */ }
         } else if (TEX_FILES[id]) {
           spin.add(new T.Mesh(geo, new T.MeshStandardMaterial({ map: tex(id), roughness: 1, metalness: 0 })));
           if (id === "venus") grp.add(atmosphere(0xF3D9A8, 1.05, 3.0));
@@ -1456,13 +1477,15 @@
         gScene.add(new T.AmbientLight(0xffffff, 0.12));
       }
       api.drawGlobe = (ctx, x, y, r, body, now) => {
-        if (!body || !TEX_FILES[body.id] || !has(body.id)) return false;
+        if (!body) return false;
+        const isShape = !!SHAPES[body.id];
+        if (isShape ? !tex("shape:" + body.id) : (!TEX_FILES[body.id] || !has(body.id))) return false;
         if (!gR) { try { globeInit(); } catch (_) { api.drawGlobe = () => false; return false; } }
         let o = gCache[body.id];
         if (!o) { o = gCache[body.id] = buildBody(body, "globe"); o.tilt.rotation.x = 0.32; gScene.add(o.grp); }
         for (const k in gCache) gCache[k].grp.visible = k === body.id;
         o.update(now / 1000, gLightDir);
-        const ext = body.id === "saturn" ? 2.4 : body.id === "sun" ? 2.3 : 1.12;
+        const ext = body.id === "saturn" ? 2.4 : body.id === "sun" ? 2.3 : isShape ? SHAPES[body.id].lim * 1.05 : 1.12;
         gCam.position.set(0, 0, ext / Math.tan(9 * Math.PI / 180)); gCam.lookAt(0, 0, 0);
         const dpr = Math.min(devicePixelRatio || 1, 2);
         const sz = Math.max(32, Math.min(GS, Math.ceil(2 * r * ext * dpr)));
@@ -1580,7 +1603,8 @@
         let o = M.bodies[d.id];
         if (!o) {
           if (!show) return null;
-          if (TEX_FILES[d.id] && !has(d.id)) return null; // wait for its real map
+          if (SHAPES[d.id]) { if (!tex("shape:" + d.id)) return null; }
+          else if (TEX_FILES[d.id] && !has(d.id)) return null; // wait for its real map
           o = M.bodies[d.id] = buildBody(d); M.scene.add(o.grp);
         }
         o.grp.visible = show;
@@ -1593,6 +1617,7 @@
         const cam = M.cam;
         if (M.w !== w || M.h !== h) { M.R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); M.w = w; M.h = h; }
         const dist = D0 / st.zoom, a = st.yaw, p = st.pitch;
+        if (cam.fov !== 42) { cam.fov = 42; cam.updateProjectionMatrix(); }
         const tx = st.target[0], tz = st.target[1], ty = st.targetH || 0;
         const H = new T.Vector3(Math.sin(a), 0, Math.cos(a));
         cam.position.set(tx + H.x * dist * Math.sin(p), ty + dist * Math.cos(p), tz + H.z * dist * Math.sin(p));
@@ -1684,6 +1709,75 @@
         L.visible = !!o.show; if (!o.show) return;
         const u = L.material.uniforms; u.uNow.value = o.now; u.uA.value += ((o.hi ? 0.85 : 0.32) - u.uA.value) * 0.2;
         u.uDash.value = 1 / Math.max(1e-9, (M.camDist || 1) * 0.025);
+      };
+      // ---------- the player's ship (3D, for the travel cinematic) ----------
+      let ship = null;
+      function buildShip() {
+        const g = new T.Group(), body = new T.Group(); g.add(body);
+        const hull = new T.MeshStandardMaterial({ color: 0xF2EAD6, metalness: 0.35, roughness: 0.4 });
+        const trim = new T.MeshStandardMaterial({ color: 0x7FD4D8, metalness: 0.5, roughness: 0.35 });
+        const dark = new T.MeshStandardMaterial({ color: 0x2a3348, metalness: 0.6, roughness: 0.5 });
+        // the ship points along +Z
+        const fus = new T.Mesh(new T.CylinderGeometry(0.16, 0.2, 1.1, 24), hull); fus.rotation.x = Math.PI / 2; body.add(fus);
+        const nose = new T.Mesh(new T.ConeGeometry(0.16, 0.55, 24), hull); nose.rotation.x = Math.PI / 2; nose.position.z = 0.82; body.add(nose);
+        const win = new T.Mesh(new T.SphereGeometry(0.09, 16, 12), new T.MeshStandardMaterial({ color: 0x9FD8FF, emissive: 0x2a6a90, metalness: 0.2, roughness: 0.1 }));
+        win.position.set(0, 0.11, 0.48); win.scale.set(1, 0.7, 1.6); body.add(win);
+        for (const sx of [-1, 1]) {
+          const wing = new T.Mesh(new T.BoxGeometry(0.62, 0.035, 0.42), trim); wing.position.set(sx * 0.42, -0.02, -0.25); wing.rotation.z = sx * -0.12; body.add(wing);
+          const pod = new T.Mesh(new T.CylinderGeometry(0.06, 0.07, 0.5, 14), dark); pod.rotation.x = Math.PI / 2; pod.position.set(sx * 0.72, -0.06, -0.3); body.add(pod);
+        }
+        const fin = new T.Mesh(new T.BoxGeometry(0.03, 0.32, 0.3), trim); fin.position.set(0, 0.2, -0.42); body.add(fin);
+        const noz = new T.Mesh(new T.CylinderGeometry(0.13, 0.17, 0.16, 20, 1, true), dark); noz.rotation.x = Math.PI / 2; noz.position.z = -0.6; body.add(noz);
+        const flameMat = new T.MeshBasicMaterial({ color: 0x7FD4D8, transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false });
+        const flame = new T.Mesh(new T.ConeGeometry(0.15, 1, 20, 1, true), flameMat); flame.rotation.x = -Math.PI / 2; flame.position.z = -1.1; body.add(flame);
+        const core = new T.Mesh(new T.ConeGeometry(0.07, 0.6, 16, 1, true), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false }));
+        core.rotation.x = -Math.PI / 2; core.position.z = -0.9; body.add(core);
+        const glow = new T.Sprite(new T.SpriteMaterial({ map: glowTexture(), color: 0x9FE8FF, blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
+        glow.position.z = -0.72; glow.scale.setScalar(0.55); body.add(glow);
+        g.visible = false; M.scene.add(g);
+        return { g, body, hull, trim, flame, flameMat, core, glow };
+      }
+      // pos/dir in map-world [x, y, h]; size = world length of the ship
+      api.mapShip = (st) => {
+        if (!M) return;
+        if (!st) { if (ship) ship.g.visible = false; return; }
+        if (!ship) ship = buildShip();
+        const s = ship; s.g.visible = true;
+        s.g.position.set(st.pos[0], st.pos[2] || 0, st.pos[1]);
+        const d = st.dir, tgt = new T.Vector3(st.pos[0] + d[0], (st.pos[2] || 0) + (d[2] || 0), st.pos[1] + d[1]);
+        s.g.lookAt(tgt);
+        s.body.rotation.z = st.roll || 0;
+        s.g.scale.setScalar(st.size);
+        s.hull.color.set(st.hull || 0xF2EAD6); s.trim.color.set(st.trim || 0x7FD4D8); s.flameMat.color.set(st.flame || 0x7FD4D8); s.glow.material.color.set(st.flame || 0x9FE8FF);
+        const th = st.thrust || 0, fl = 0.8 + Math.sin(performance.now() * 0.05) * 0.2;
+        s.flame.scale.set(1, 0.2 + th * 2.4 * fl, 1); s.flame.position.z = -0.6 - (0.1 + th * 1.2 * fl) * 0.5;
+        s.core.scale.set(1, 0.2 + th * 1.4 * fl, 1); s.core.position.z = -0.6 - (0.1 + th * 0.7 * fl) * 0.5;
+        s.flame.visible = s.core.visible = th > 0.02; s.glow.material.opacity = 0.15 + th * 0.35; s.flameMat.opacity = 0.55 + th * 0.3;
+      };
+      // free camera: position and look-at point in map-world coordinates
+      api.mapCameraLook = (pos, look, up, fov, w, h) => {
+        const cam = M.cam;
+        if (M.w !== w || M.h !== h) { M.R.setSize(w, h, false); cam.aspect = w / h; M.w = w; M.h = h; }
+        cam.aspect = w / h; cam.fov = fov;
+        if (cam.view && cam.view.enabled) cam.clearViewOffset();
+        cam.position.set(pos[0], pos[2] || 0, pos[1]);
+        cam.up.set(up[0], up[2] || 0, up[1]).normalize();
+        const dist = Math.hypot(look[0] - pos[0], look[1] - pos[1], (look[2] || 0) - (pos[2] || 0)) || 1e-6;
+        cam.near = Math.max(1e-7, dist * 0.004); cam.far = Math.min(4000, dist * 200000);
+        cam.updateProjectionMatrix();
+        cam.lookAt(look[0], look[2] || 0, look[1]); cam.updateMatrixWorld();
+        M.sky.position.copy(cam.position); M.sky.scale.setScalar(Math.min(1, cam.far * 0.45 / 1000)); M.camDist = dist;
+        cam.getWorldDirection(M.fwd);
+        const tanH = Math.tan(cam.fov * Math.PI / 360), v = M.tmp;
+        const proj = (q) => {
+          v.set(q[0], q[2] || 0, q[1]);
+          const along = (v.x - cam.position.x) * M.fwd.x + (v.y - cam.position.y) * M.fwd.y + (v.z - cam.position.z) * M.fwd.z;
+          if (along <= cam.near) return [0, 0, 0, 1e9];
+          v.project(cam);
+          return [(v.x + 1) / 2 * w, (1 - v.y) / 2 * h, dist / along, along - dist];
+        };
+        const pxR = (worldR, q) => { const along = dist / Math.max(1e-6, q[2]); return worldR / (along * tanH) * h / 2; };
+        return { proj, unproj: () => [0, 0], pxR, cx: w / 2, cy: h / 2, cp: 1, sp: 0, cyw: 1, syw: 0, k: h / 2 / (dist * tanH), dist };
       };
       api.mapRender = (now, simDays = 0) => {
         const t = now / 1000;
@@ -3774,10 +3868,10 @@
       voyager2: { name: "보이저 2호", en: "Voyager 2", model: "voyager", launch: [1977, 8, 20], color: 0x9FE8F0, desc: "목성·토성·천왕성·해왕성을 모두 가까이 지나간 유일한 탐사선입니다. 2018년 성간 공간에 들어섰습니다." },
       pioneer10: { name: "파이어니어 10호", en: "Pioneer 10", model: "pioneer", launch: [1972, 3, 3], color: 0xB8C4E0, desc: "처음으로 소행성대를 건너 목성을 가까이 지나갔습니다. 2003년 통신이 끊겨, 이후 위치는 계산으로 추정한 경로입니다." },
       pioneer11: { name: "파이어니어 11호", en: "Pioneer 11", model: "pioneer", launch: [1973, 4, 6], color: 0xC9B8E0, desc: "목성에 이어 처음으로 토성을 가까이 지나갔습니다. 1995년 통신이 끊겨, 이후 위치는 계산으로 추정한 경로입니다." },
-      newhorizons: { name: "뉴호라이즌스", en: "New Horizons", model: null, launch: [2006, 1, 19], color: 0xF0D394, desc: "2015년 명왕성, 2019년 카이퍼대 천체 아로코스를 지나간 탐사선입니다." },
+      newhorizons: { name: "뉴호라이즌스", en: "New Horizons", model: "newhorizons", launch: [2006, 1, 19], color: 0xF0D394, desc: "2015년 명왕성, 2019년 카이퍼대 천체 아로코스를 지나간 탐사선입니다." },
       parker: { name: "파커 태양 탐사선", en: "Parker Solar Probe", model: "parker", launch: [2018, 8, 12], color: 0xF6B53C, desc: "금성의 중력을 여러 번 빌려 태양에 점점 가까이 다가가는 탐사선입니다. 사람이 만든 물체 가운데 태양에 가장 가까이 갔습니다." },
       juno: { name: "주노", en: "Juno", model: "juno", launch: [2011, 8, 5], color: 0xE8B87A, desc: "2016년부터 목성의 극궤도를 돌며 목성의 속과 대기를 관측했습니다." },
-      clipper: { name: "유로파 클리퍼", en: "Europa Clipper", model: null, launch: [2024, 10, 14], color: 0xB8D8F0, desc: "얼음 위성 유로파의 바다를 조사하러 가는 탐사선입니다. 경로의 앞부분은 계획된 예측입니다." },
+      clipper: { name: "유로파 클리퍼", en: "Europa Clipper", model: "clipper", launch: [2024, 10, 14], color: 0xB8D8F0, desc: "얼음 위성 유로파의 바다를 조사하러 가는 탐사선입니다. 경로의 앞부분은 계획된 예측입니다." },
       juice: { name: "주스(JUICE)", en: "JUICE", model: null, launch: [2023, 4, 14], color: 0xA8C8F0, desc: "유럽우주국의 목성 얼음 위성 탐사선입니다. 가니메데 궤도에 들어갈 계획이며, 앞부분 경로는 예측입니다." },
       lucy: { name: "루시", en: "Lucy", model: null, launch: [2021, 10, 16], color: 0xE0C8F0, desc: "목성 트로이 소행성들을 처음으로 찾아가는 탐사선입니다. 가는 길에 딘키네시와 도널드조핸슨을 지나갔습니다." },
       psyche: { name: "프시케", en: "Psyche", model: null, launch: [2023, 10, 13], color: 0xC0C0D0, desc: "금속으로 이루어졌을 것으로 보이는 소행성 16 프시케로 가는 탐사선입니다. 앞부분 경로는 예측입니다." },
@@ -3786,7 +3880,7 @@
       cassini: { name: "카시니", en: "Cassini", model: "cassini", launch: [1997, 10, 15], color: 0xE8D8A0, desc: "2004년부터 13년 동안 토성을 돌며 고리와 위성을 관측했고, 2017년 9월 토성 대기로 뛰어들어 임무를 마쳤습니다." },
       rosetta: { name: "로제타", en: "Rosetta", model: "rosetta", launch: [2004, 3, 2], color: 0xA0B8E0, desc: "67P 혜성을 2년 동안 따라다니며 착륙선 필레를 내려보냈고, 2016년 혜성 표면에 내려앉으며 임무를 마쳤습니다." },
       dawn: { name: "던", en: "Dawn", model: "dawn", launch: [2007, 9, 27], color: 0x9FD0C0, desc: "소행성 베스타와 왜소행성 세레스를 차례로 돈 탐사선입니다. 2018년 연료가 다해 세레스 궤도에 남아 있습니다." },
-      osirisrex: { name: "오시리스-렉스", en: "OSIRIS-REx", model: null, launch: [2016, 9, 8], color: 0xC8A880, desc: "소행성 베누의 표본을 채취해 2023년 지구에 떨어뜨렸습니다. 이후 '오시리스-에이펙스'라는 이름으로 소행성 아포피스로 향합니다." },
+      osirisrex: { name: "오시리스-렉스", en: "OSIRIS-REx", model: "osirisrex", launch: [2016, 9, 8], color: 0xC8A880, desc: "소행성 베누의 표본을 채취해 2023년 지구에 떨어뜨렸습니다. 이후 '오시리스-에이펙스'라는 이름으로 소행성 아포피스로 향합니다." },
       jwst: { name: "제임스 웹 우주망원경", en: "James Webb Space Telescope", model: "jwst", launch: [2021, 12, 25], color: 0xF0D394, desc: "지구에서 약 150만 km 떨어진 라그랑주점(L2) 주위를 돌며 적외선으로 우주를 관측합니다. 지도에서는 지구와의 거리를 줄여서 보여 줍니다." },
       danuri: { name: "다누리", en: "Danuri (KPLO)", model: null, launch: [2022, 8, 5], color: 0xF0B0C8, desc: "한국 최초의 달 탐사선입니다. 2022년 12월 달 궤도에 들어가 달 표면을 관측하고 있습니다. 지도에서는 달과의 거리를 줄여서 보여 줍니다." }
     };
@@ -3888,18 +3982,19 @@
     }
     const ringPts = (n, f) => { const a = []; for (let k = 0; k < n; k++) a.push(f(k / n * Math.PI * 2)); return a; };
     // one 3D solar-system scene shared by the space map and the lobby close-up
-    function draw3DScene(now, hiD, camState, w, h) {
+    function draw3DScene(now, hiD, camState, w, h, forceShow) {
       Space3D.mapBuild({ belt: [auR(2.1), auR(3.3)], kuiper: [auR(30), auR(55)], beltB64: ORB && ORB.belt, beltN: ORB && ORB.beltN, logA: Math.log10(0.22), logB: Math.log10(130 / 0.22) });
       syncOrbits3D(hiD, camState);
       Space3D.mapSkyTexture();
       const meshed = new Set();
       for (const d of DESTS) {
         if (d.zi > 6) continue;
-        const o = Space3D.mapBody(d, worldPos(d), isVisited(d) && Space3D.isSphere(d));
+        const o = Space3D.mapBody(d, worldPos(d), (isVisited(d) || (forceShow && forceShow.has(d.id))) && Space3D.isSphere(d));
         if (o && o.grp.visible) meshed.add(d.id);
       }
       const crafts = CP ? syncCraft3D(hiD && hiD.craft, camState === mapState && D0 / camState.zoom > 0.12) : [];
-      const cam = Space3D.mapCamera(camState, w, h, D0);
+      const cam = camState.look ? Space3D.mapCameraLook(camState.pos, camState.look, camState.up, camState.fov || 42, w, h) : Space3D.mapCamera(camState, w, h, D0);
+      Space3D.mapShip(camState.ship || null);
       Space3D.mapRender(now, sim.days - JREF);
       return { cam, meshed, crafts };
     }
@@ -4172,14 +4267,6 @@
       if (is3) hole([w / 2, h / 2, 1], Math.min(w, h) * 0.2, 0.6);
       ctx.drawImage(fogCanvas, 0, 0, w, h);
 
-      // ---- trail of the most recent stops on this scale ----
-      ctx.strokeStyle = `rgba(217,178,106,${is3 ? Math.max(0, 0.35 - Math.max(0, Math.log10(mapState.zoom) - 0.3) * 0.5).toFixed(3) : 0.35})`; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
-      ctx.beginPath(); let first = true;
-      for (const id of save.visited.filter(id => DEST_MAP[id] && sc.zones.includes(DEST_MAP[id].zi)).slice(-12)) {
-        const p = proj(worldPos(DEST_MAP[id])); if (!p[2]) { first = true; continue; }
-        first ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]); first = false;
-      }
-      ctx.stroke(); ctx.setLineDash([]);
 
       // ---- nodes, far to near ----
       mapState.nodes = [];
@@ -4199,7 +4286,7 @@
         mapState.nodes.push({ d, x: p[0], y: p[1], r: Math.max(26, pr3 * 1.05) });
         const v = isVisited(d);
         // height stem down to the map plane
-        if (tilted && Math.abs(wp[2] || 0) > 0.004 && !MOON_OF[d.id]) {
+        if (tilted && Math.abs(wp[2] || 0) > 0.004 && !MOON_OF[d.id] && !(is3 && pr3 > 3)) {
           const b = proj([wp[0], wp[1], 0]);
           if (b[2]) {
             ctx.strokeStyle = (wp[2] > 0 ? "rgba(127,212,216," : "rgba(238,138,122,") + (v ? "0.45)" : "0.25)"); ctx.lineWidth = 1;
@@ -4519,7 +4606,9 @@
       const engineZone = ZONES[Math.min(save.ship.engine, ZONES.length - 1)];
       const style = engineZone.style;
       const span = travelSpan(from, dest);
-      travel = { from, to: dest, start: performance.now(), dur: 4300, style, span, done: false };
+      const in3 = Space3D.ok && !Space3D.mapFailed && from.zi <= 6 && dest.zi <= 6 && Space3D.mapReady(mapGL);
+      if (in3 && Space3D.real) setRealScale(false);
+      travel = { from, to: dest, start: performance.now(), dur: in3 ? 11000 : 4300, style, span, done: false, in3 };
       $("travel-engine").textContent = engineZone.engine;
       $("travel-to").textContent = `${from.name} → ${isVisited(dest) ? dest.name : "미확인 천체"}`;
       $("travel").classList.add("show");
@@ -4540,12 +4629,136 @@
     }
     $("travel-skip").addEventListener("click", () => { sfx.click(); finishTravel(); });
     $("travel").addEventListener("click", e => { if (e.target.id !== "travel-skip" && travel && performance.now() - travel.start > 900) finishTravel(); });
+    // ---- cinematic 3D flight: zoom in on the departure body, swing behind the ship, warp, arrive and enter orbit ----
+    const travelCam = { look: null, pos: null, up: null, fov: 42, ship: null, follow: null, zoom: 1 };
+    const smooth01 = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+    const V = { add: (a, b) => [a[0] + b[0], a[1] + b[1], (a[2] || 0) + (b[2] || 0)], sub: (a, b) => [a[0] - b[0], a[1] - b[1], (a[2] || 0) - (b[2] || 0)],
+      mul: (a, k) => [a[0] * k, a[1] * k, (a[2] || 0) * k], len: (a) => Math.hypot(a[0], a[1], a[2] || 0), lerp: (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, (a[2] || 0) + ((b[2] || 0) - (a[2] || 0)) * k] };
+    V.norm = (a) => { const l = V.len(a) || 1; return V.mul(a, 1 / l); };
+    // orbit-camera parameters -> position / look / up in map-world coordinates
+    function orbitView(st) {
+      const dist = D0 / st.zoom, a = st.yaw, p = st.pitch, T0 = [st.target[0], st.target[1], st.targetH || 0];
+      return { pos: [T0[0] + Math.sin(a) * dist * Math.sin(p), T0[1] + Math.cos(a) * dist * Math.sin(p), T0[2] + dist * Math.cos(p)], look: T0,
+        up: [-Math.sin(a) * Math.cos(p), -Math.cos(a) * Math.cos(p), Math.sin(p)] };
+    }
+    const blendView = (a, b, k) => ({ pos: V.lerp(a.pos, b.pos, k), look: V.lerp(a.look, b.look, k), up: V.norm(V.lerp(a.up, b.up, k)) });
+    function travelPhaseU(t) {
+      // fraction of the path covered
+      if (t < 0.27) return 0;
+      if (t < 0.36) return 0.015 * Math.pow((t - 0.27) / 0.09, 2);
+      if (t < 0.41) return 0.015 + 0.045 * Math.pow((t - 0.36) / 0.05, 2);
+      if (t < 0.72) return 0.06 + 0.88 * smooth01((t - 0.41) / 0.31);
+      if (t < 0.78) return 0.94 + 0.045 * smooth01((t - 0.72) / 0.06);
+      if (t < 0.9) return 0.985 + 0.015 * smooth01((t - 0.78) / 0.12);
+      return 1;
+    }
+    function renderTravel3D(ctx, w, h, now, T, t, col, speed) {
+      tickSim(now);
+      const A = worldPos(T.from), B = worldPos(T.to), rA = Space3D.r3(T.from.id), rB = Space3D.r3(T.to.id);
+      if (!T.init) {
+        const fromMap = $("map-screen").classList.contains("active");
+        T.startView = orbitView(fromMap && mapState.scale === "solar" ? mapState : lobbyCam);
+        const d0 = V.sub(B, A); T.yawC = Math.atan2(-d0[0], -d0[1]);
+        T.size = Math.max(0.0007, Math.min(0.006, rA * 0.3));
+        T.init = true;
+      }
+      const dAB = V.norm(V.sub(B, A)), L = V.len(V.sub(B, A)), S = T.size, UP = [0, 0, 1];
+      const P0 = V.add(V.add(A, V.mul(dAB, rA * 1.9)), [0, 0, rA * 0.35]);
+      const P1 = V.sub(B, V.mul(dAB, rB * 5 + S * 6));
+      const uP = travelPhaseU(t);
+      const path = (k) => V.add(V.lerp(P0, P1, k), [0, 0, Math.sin(Math.PI * k) * L * 0.035]);
+      let shipPos = path(uP);
+      const ahead = path(Math.min(1, uP + 0.004)), dirT = V.len(V.sub(ahead, shipPos)) > 1e-9 ? V.norm(V.sub(ahead, shipPos)) : dAB;
+      const dirS = V.norm(V.lerp(dirT, V.norm(V.sub(B, shipPos)), 0.65));   // nose kept on the destination
+      // camera
+      const closeView = orbitView({ target: [A[0], A[1]], targetH: A[2] || 0, zoom: D0 / (rA * 7.5), yaw: T.yawC + 1.0, pitch: 1.2 });
+      const chase = (p, d, back, high, fwd) => ({ pos: V.add(V.sub(p, V.mul(d, S * back)), V.mul(UP, S * high)), look: V.add(p, V.mul(d, S * fwd)), up: UP });
+      const arriveView = orbitView({ target: [B[0], B[1]], targetH: B[2] || 0, zoom: flyZoom(T.to) * 0.85, yaw: T.yawC + 0.8 + (t - 0.88) * 2.4, pitch: 1.12 });
+      let view, fov = 42, thrust = 0.05, shake = 0;
+      if (t < 0.13) view = blendView(T.startView, closeView, easeInOutQuad(t / 0.13));
+      else if (t < 0.27) view = blendView(closeView, chase(shipPos, dirS, 6, 1.8, 8), easeInOutQuad((t - 0.13) / 0.14));
+      else if (t < 0.88) {
+        const warpK = t < 0.36 ? 0 : t < 0.41 ? smooth01((t - 0.36) / 0.05) : t < 0.72 ? 1 : t < 0.78 ? 1 - smooth01((t - 0.72) / 0.06) : 0;
+        view = chase(shipPos, dirS, 6 + warpK * 3, 1.8 - warpK * 0.6, 8);
+        if (t > 0.7) view.look = V.lerp(view.look, B, smooth01((t - 0.7) / 0.18) * 0.85);   // look up at the destination as we drop out of warp
+        fov = 42 + 34 * warpK; thrust = t < 0.36 ? 0.3 + 0.7 * smooth01((t - 0.27) / 0.09) : t < 0.78 ? 1 : 0.35;
+        shake = (t < 0.41 && t > 0.3 ? 0.25 : 0) + warpK * 0.15;
+      } else {
+        const k = easeInOutQuad((t - 0.88) / 0.12);
+        view = blendView(chase(shipPos, dirS, 6, 1.8, 8), arriveView, k); thrust = 0.2 * (1 - k);
+      }
+      if (shake) { const j = S * shake; view.pos = V.add(view.pos, [(Math.random() - 0.5) * j, (Math.random() - 0.5) * j, (Math.random() - 0.5) * j]); }
+      const sk = getSkin();
+      Object.assign(travelCam, { pos: view.pos, look: view.look, up: view.up, fov,
+        ship: { pos: shipPos, dir: dirS, size: S, thrust, hull: sk.hull, trim: sk.trim, flame: col, roll: t > 0.27 && t < 0.88 ? Math.sin(now * 0.002) * 0.08 : 0 } });
+      const { cam } = draw3DScene(now, T.to, travelCam, w, h, new Set([T.to.id]));
+      ctx.drawImage(mapGL, 0, 0, w, h);
+      // ---- warp effects ----
+      const warp = t < 0.36 ? 0 : t < 0.41 ? smooth01((t - 0.36) / 0.05) : t < 0.72 ? 1 : t < 0.78 ? 1 - smooth01((t - 0.72) / 0.06) : 0;
+      const vp = cam.proj(V.add(shipPos, V.mul(dirS, S * 400)));
+      const cx = vp[2] ? vp[0] : w / 2, cy = vp[2] ? vp[1] : h / 2, R = Math.hypot(w, h) * 0.7;
+      const streak = Math.max(warp, t > 0.27 && t < 0.88 ? 0.18 : 0);
+      if (streak > 0.01) {
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        for (const st of travelStars) {
+          st.d += (0.004 + streak * 0.045) * st.s;
+          if (st.d > 1) { st.d = 0.03 + Math.random() * 0.1; st.a = Math.random() * TAU; }
+          const r1 = st.d * st.d * R, len = (12 + 160 * warp) * st.d * st.s + 1;
+          ctx.strokeStyle = st.s > 1.15 ? col : "#DCE6FF"; ctx.globalAlpha = Math.min(1, 0.25 + streak * 0.75) * Math.min(1, st.d * 3);
+          ctx.lineWidth = 0.6 + st.d * 1.6;
+          ctx.beginPath(); ctx.moveTo(cx + Math.cos(st.a) * r1, cy + Math.sin(st.a) * r1); ctx.lineTo(cx + Math.cos(st.a) * (r1 + len), cy + Math.sin(st.a) * (r1 + len)); ctx.stroke();
+        }
+        if (warp > 0.05) {
+          // tunnel rings rushing past
+          for (let i = 0; i < 8; i++) {
+            const k = ((now * 0.0016 + i / 8) % 1), rr = k * k * R;
+            ctx.globalAlpha = 0.28 * warp * (1 - k);
+            ctx.strokeStyle = T.style === "wormhole" ? (i % 2 ? "#C8A8FF" : "#7FD4D8") : col; ctx.lineWidth = 1 + 5 * k;
+            ctx.beginPath();
+            if (T.style === "wormhole") ctx.ellipse(cx, cy, rr, rr * 0.7, now * 0.002 + i, 0, TAU); else ctx.arc(cx, cy, rr, 0, TAU);
+            ctx.stroke();
+          }
+          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.35);
+          g.addColorStop(0, `rgba(230,240,255,${(0.35 * warp).toFixed(3)})`); g.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+          // vignette that pulls the eye to the centre
+          const vg = ctx.createRadialGradient(cx, cy, R * 0.25, cx, cy, R * 0.9);
+          vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, `rgba(8,20,48,${(0.55 * warp).toFixed(3)})`);
+          ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+        }
+        ctx.restore();
+      }
+      // entry / exit flashes
+      const flash = Math.max(0, 1 - Math.abs(t - 0.385) / 0.022) + Math.max(0, 1 - Math.abs(t - 0.745) / 0.02) * 0.8;
+      if (flash > 0) { ctx.fillStyle = `rgba(235,245,255,${Math.min(0.9, flash).toFixed(3)})`; ctx.fillRect(0, 0, w, h); }
+      if (!T.flashed1 && t > 0.37) { T.flashed1 = true; sfx.warp(); haptic(40); }
+      if (!T.flashed2 && t > 0.735) { T.flashed2 = true; haptic(30); }
+      // names of bodies outside warp
+      if (warp < 0.2) {
+        ctx.font = "600 11px Pretendard Variable, sans-serif"; ctx.textAlign = "center";
+        for (const d of [T.from, T.to]) {
+          const q = cam.proj(worldPos(d)); if (!q[2] || q[0] < 0 || q[0] > w || q[1] < 40 || q[1] > h - 40) continue;
+          const qr = cam.pxR(Space3D.r3(d.id), q);
+          ctx.fillStyle = d === T.to ? "#F0D394" : "rgba(242,234,214,0.8)";
+          ctx.fillText(d === T.to && !isVisited(d) ? "미확인 천체" : d.name, q[0], q[1] + Math.max(10, qr * 1.08) + 13);
+        }
+        ctx.textAlign = "start";
+      }
+      T.u = uP;
+    }
     function renderTravel(now) {
       const s = sizeCanvas($("travel-canvas")); if (!s) return;
       const { ctx, w, h } = s;
-      const T = travel, t = Math.min(1, (now - T.start) / T.dur);
+      const T = travel, t = T.frozen != null ? T.frozen : Math.min(1, (now - T.start) / T.dur);
       const col = TRAVEL_COL[T.style] || "#FFFFFF";
       const speed = t < 0.2 ? t / 0.2 : t > 0.78 ? Math.max(0, (1 - t) / 0.22) : 1;
+      if (T.in3) {
+        renderTravel3D(ctx, w, h, now, T, t, col, speed);
+        const shown3 = T.span.total * (T.u || 0);
+        $("travel-dist").textContent = T.span.fmt(shown3);
+        if (t >= 1) finishTravel();
+        return;
+      }
       ctx.fillStyle = "#03060F"; ctx.fillRect(0, 0, w, h);
       const cx = w / 2, cy = h * 0.42, R = Math.hypot(w, h) * 0.6;
       // streaking stars
@@ -5076,7 +5289,7 @@
     if (/[?&]debug/.test(location.search)) {
       window.__so = {
         get state() { return { busy, roundEnded, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
-        findPossibleMove, trySwap, tapSpecial, launchLevel, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo,
+        findPossibleMove, trySwap, tapSpecial, launchLevel, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
       };
     }
