@@ -584,10 +584,28 @@
     #map-canvas:active { cursor: grabbing; }
     .map-zoom #map-real.on { color: var(--teal); border-color: var(--teal); }
     .map-zoom #map-3d.on { color: var(--brass-hi); border-color: var(--brass); }
-    .map-time { position: absolute; left: 10px; top: 10px; display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px 0 10px; border-radius: 99px; background: rgba(14, 24, 56, 0.85); border: 1px solid var(--line-soft); color: var(--ivory); font: inherit; font-size: 0.75rem; font-variant-numeric: tabular-nums; cursor: pointer; }
+    /* time controls: bottom of the solar-system map */
+    .map-time { position: absolute; left: 10px; right: 10px; bottom: 10px; max-width: 380px; margin: 0 auto; padding: 8px 10px 9px; border-radius: 18px; background: rgba(14, 24, 56, 0.9); border: 1px solid var(--line-soft); color: var(--ivory); z-index: 3; }
     .map-time[hidden] { display: none; }
-    .map-time i { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px var(--teal); }
-    .map-time.paused i { background: var(--mist); box-shadow: none; }
+    .mt-row { display: flex; align-items: center; gap: 8px; }
+    .mt-date { flex: 1; font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--ivory); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mt-now { flex: none; height: 26px; padding: 0 11px; border-radius: 99px; border: 1px solid var(--line-soft); background: transparent; color: var(--teal); font: inherit; font-size: 0.75rem; cursor: pointer; }
+    .mt-ctl { margin-top: 7px; }
+    .mt-btn { flex: none; width: 40px; height: 36px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line-soft); background: rgba(255, 255, 255, 0.04); color: var(--ivory); cursor: pointer; padding: 0; }
+    .mt-btn svg { width: 18px; height: 18px; }
+    .mt-btn:active, .mt-now:active, .mt-speed:active { transform: scale(0.95); }
+    .mt-btn:disabled { opacity: 0.35; }
+    .mt-play { width: 46px; background: var(--brass); border-color: var(--brass); color: #1a1408; }
+    .map-time.paused .mt-play { background: var(--teal); border-color: var(--teal); }
+    .mt-speed { flex: 1; min-width: 0; height: 36px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line-soft); background: transparent; color: var(--brass-hi); font: inherit; font-size: 0.8125rem; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mt-speed::after { content: " ▾"; color: var(--mist); }
+    .map-time.paused .mt-speed { color: var(--mist); }
+    .mt-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
+    .mt-list[hidden] { display: none; }
+    .mt-list button { height: 30px; padding: 0 10px; border-radius: 99px; border: 1px solid var(--line-soft); background: transparent; color: var(--ivory); font: inherit; font-size: 0.75rem; cursor: pointer; }
+    .mt-list button.on { background: var(--brass); border-color: var(--brass); color: #1a1408; }
+    .mt-list button.back { color: var(--mist); }
+    .map-body.has-time .map-hint { bottom: 104px; }
     .map-hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 7px 12px; border-radius: 99px; background: rgba(14, 24, 56, 0.88); border: 1px solid var(--line-soft); color: var(--mist); font-size: 0.75rem; text-align: center; pointer-events: none; transition: opacity 0.6s; }
     .map-hint.gone { opacity: 0; }
     .map-zoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
@@ -790,7 +808,19 @@
       <div id="map-body" class="map-body">
         <canvas id="map-gl" hidden></canvas>
         <canvas id="map-canvas"></canvas>
-        <button id="map-time" class="map-time" type="button" hidden aria-label="공전 속도 바꾸기"><i></i><span></span></button>
+        <div id="map-time" class="map-time" hidden>
+          <div class="mt-row">
+            <span id="mt-date" class="mt-date tnum"></span>
+            <button id="mt-now" class="mt-now" type="button">오늘로</button>
+          </div>
+          <div class="mt-row mt-ctl">
+            <button id="mt-slow" class="mt-btn" type="button" data-icon="rew" aria-label="시간 느리게 · 되감기"></button>
+            <button id="mt-play" class="mt-btn mt-play" type="button" data-icon="pause" aria-label="멈추기"></button>
+            <button id="mt-fast" class="mt-btn" type="button" data-icon="ff" aria-label="시간 빠르게"></button>
+            <button id="mt-speed" class="mt-speed" type="button" aria-haspopup="true" aria-expanded="false"></button>
+          </div>
+          <div id="mt-list" class="mt-list" hidden></div>
+        </div>
         <div id="map-hint" class="map-hint gone">두 손가락으로 벌려 확대 · 돌려 회전 · 위아래로 밀어 기울이기</div>
         <div class="map-zoom">
           <button id="map-zoom-in" class="icon-btn" type="button" aria-label="확대" data-icon="zin"></button>
@@ -1091,6 +1121,10 @@
       lock: I(`<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>`),
       zin: I(`<path d="M12 5v14M5 12h14"/>`),
       zout: I(`<path d="M5 12h14"/>`),
+      play: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>`,
+      pause: `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5.5" width="4" height="13" rx="1"/><rect x="13.5" y="5.5" width="4" height="13" rx="1"/></svg>`,
+      rew: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.5 6.5v11L3.5 12zM20.5 6.5v11L12.5 12z"/></svg>`,
+      ff: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 6.5v11l8-5.5zM3.5 6.5v11l8-5.5z"/></svg>`,
       ruler: I(`<path d="M3.5 15.5l12-12 5 5-12 12z"/><path d="M7 12l2 2M9.5 9.5l1.5 1.5M12 7l2 2M14.5 4.5l1.5 1.5"/>`),
       cube: I(`<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>`),
       compass: I(`<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/>`),
@@ -2060,15 +2094,34 @@
           const bus = box(0.5, 0.4, 0.5, gold); g.add(bus);
           for (let i = 0; i < 4; i++) { const c = cyl(0.09, 0.11, 0.36, white); c.position.set(-0.15 + (i % 2) * 0.3, 0.38, -0.12 + (i >> 1) * 0.24); c.rotation.x = -0.25 + (i >> 1) * 0.5; g.add(c); }
           for (const sx of [-1, 1]) { const w = box(0.9, 0.02, 0.4, panel); w.position.set(sx * 0.72, -0.05, 0); g.add(w); }
-        } else if (key === "gaia") { // wide round sunshield skirt below a cylinder
-          const skirt = cyl(1.0, 1.0, 0.03, panel, 48); g.add(skirt);
-          const rim = new T.Mesh(new T.TorusGeometry(1.0, 0.02, 6, 48), silver); rim.rotation.x = Math.PI / 2; g.add(rim);
-          const body = cyl(0.42, 0.42, 0.6, M_(0x1a1d24, 0.4, 0.6)); body.position.y = 0.33; g.add(body);
-          const top = cyl(0.42, 0.42, 0.04, gold); top.position.y = 0.64; g.add(top);
-        } else if (key === "euclid") { // telescope under a tilted sunshield wall
-          const tube = cyl(0.32, 0.32, 1.0, white); tube.position.y = 0.2; g.add(tube);
-          const bus = box(0.75, 0.35, 0.75, gold); bus.position.y = -0.45; g.add(bus);
-          const shield = box(0.04, 1.4, 1.1, panel); shield.position.set(0.48, 0.1, 0); shield.rotation.z = -0.12; g.add(shield);
+        } else if (key === "gaia") {
+          // Gaia: a 10 m twelve-sided sunshield (white on the shaded side, solar cells on the sunlit side), the gold-wrapped
+          // service module on it and the dark thermal tent over the telescopes; the shield faces the Sun at 45 degrees
+          const r = new T.Group(); g.add(r);
+          const shTop = cyl(1.0, 1.0, 0.02, M_(0xdfe3ea, 0.3, 0.55), 12); shTop.position.y = 0.012; r.add(shTop);
+          const shBot = cyl(1.0, 1.0, 0.02, M_(0x2c3d78, 0.4, 0.35, { emissive: 0x0a1230, emissiveIntensity: 0.4 }), 12); shBot.position.y = -0.012; r.add(shBot);
+          for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2 + Math.PI / 12, rib = box(0.95, 0.03, 0.012, silver); rib.position.set(Math.cos(a) * 0.5, 0.02, Math.sin(a) * 0.5); rib.rotation.y = -a; r.add(rib); }
+          const sm = cyl(0.36, 0.38, 0.22, gold, 12); sm.position.y = 0.13; r.add(sm);
+          const tent = cyl(0.27, 0.35, 0.42, M_(0x30333b, 0.3, 0.7), 12); tent.position.y = 0.45; r.add(tent);
+          const cap = new T.Mesh(new T.SphereGeometry(0.27, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), M_(0x30333b, 0.3, 0.7)); cap.scale.y = 0.35; cap.position.y = 0.66; r.add(cap);
+          const ant = box(0.16, 0.05, 0.3, dark); ant.position.set(0, -0.05, 0.55); r.add(ant);
+          r.rotation.x = -Math.PI / 4;
+        } else if (key === "euclid") {
+          // Euclid: white telescope baffle standing on the silver payload baseplate, gold service module below, and the tall
+          // curved sunshield along one side, its sunlit face covered in solar cells
+          const r = new T.Group(); g.add(r);
+          const smod = cyl(0.42, 0.42, 0.36, gold, 6); smod.position.y = -0.66; r.add(smod);
+          const base = cyl(0.46, 0.46, 0.05, silver, 24); base.position.y = -0.46; r.add(base);
+          const baffle = cyl(0.27, 0.27, 1.0, white, 28); baffle.position.set(-0.08, 0.06, 0); r.add(baffle);
+          const mouth = cyl(0.24, 0.24, 0.01, M_(0x05070c, 0.1, 0.9), 28); mouth.position.set(-0.08, 0.565, 0); r.add(mouth);
+          const inst = box(0.36, 0.22, 0.3, white); inst.position.set(-0.12, -0.3, 0.2); r.add(inst);
+          const arc = 1.15, R = 1.2;
+          const shOut = new T.Mesh(new T.CylinderGeometry(R, R, 1.5, 24, 1, true, -arc / 2, arc), M_(0x2c3d78, 0.4, 0.35, { emissive: 0x0a1230, emissiveIntensity: 0.4 }));
+          shOut.rotation.y = Math.PI / 2; shOut.position.set(0.48 - R, 0.02, 0); r.add(shOut);
+          const shIn = new T.Mesh(new T.CylinderGeometry(R - 0.02, R - 0.02, 1.5, 24, 1, true, -arc / 2, arc), white);
+          shIn.rotation.y = Math.PI / 2; shIn.position.set(0.48 - R, 0.02, 0); r.add(shIn);
+          const ant = cyl(0.12, 0.02, 0.06, silver, 16); ant.position.set(-0.2, -0.88, -0.15); r.add(ant);
+          r.rotation.y = -Math.PI / 2;
         } else if (key === "iss") { // long truss, four pairs of big solar wings, white radiators, modules across the middle
           const truss = box(2.2, 0.08, 0.08, silver); g.add(truss);
           const wing = M_(0x3a3a20, 0.3, 0.5, { emissive: 0x1a1608, emissiveIntensity: 0.4 }), cell = M_(0xb88a3a, 0.6, 0.4);
@@ -2089,7 +2142,7 @@
         let o = craftObjs[id];
         if (!o) {
           if (!show) return null;
-          const grp = new T.Group(), inner = (modelKey === "iss" && scopeModel("iss")) || nasaModel(modelKey) || scopeModel(modelKey) || genericProbe(color);
+          const grp = new T.Group(), inner = nasaModel(modelKey) || scopeModel(modelKey) || genericProbe(color);
           // spacecraft are small and mostly metal: tone the metal down and give a faint glow so they read against black space
           inner.traverse(m => { const mm = m.material; if (!mm || !mm.isMeshStandardMaterial) return; mm.metalness = Math.min(mm.metalness, 0.35); if (mm.emissive && mm.emissive.getHex() === 0) { mm.emissive.copy(mm.color).multiplyScalar(0.12); } });
           grp.add(inner); o = craftObjs[id] = { grp, inner }; M.scene.add(grp);
@@ -2234,7 +2287,7 @@
         // belts circle the sun at Kepler rates for their middle distance (2.8 AU and 42 AU)
         if (M.belt && M.beltStatic) M.belt.rotation.y = 0.9856 * Math.pow(2.8, -1.5) * simDays * Math.PI / 180;
         else if (M.belt) { M.belt.material.uniforms.uDays.value = simDays; M.belt.material.uniforms.uReal.value = api.real ? 1 : 0; }
-        if (M.sun) M.sun.grp.scale.setScalar(r3("sun"));
+        if (M.sun) M.sun.grp.scale.setScalar(r3("sun") * (api.sunScale || 1));
         if (M.sun) M.sun.update(t);
         const sunPos = new T.Vector3(0, 0, 0), ld = new T.Vector3();
         for (const k in M.bodies) { const o = M.bodies[k]; if (!o.grp.visible) continue; ld.copy(sunPos).sub(o.grp.position).normalize(); o.update(t, ld); }
@@ -7461,8 +7514,10 @@ const ShipLab = (() => {
     const INCL = { pluto: 17.1, eris: 44, sedna: 11.9, makemake: 29, haumea: 28, quaoar: 8, halley: 162, oumuamua: 123, "67p": 7, eros: 10.8, vesta: 7.1, ceres: 10.6, didymos: 3.4, ryugu: 5.9, bennu: 6, itokawa: 1.6 };
     const daysJ2000 = (Date.now() - Date.UTC(2000, 0, 1, 12)) / 86400000;
     // simulated clock for orbits: starts at today's real positions, then runs faster
-    const SIM_SPEEDS = [[0, L("멈춤")], [1 / 1440, L("1초에 1분")], [1, L("1초에 하루")], [5, L("1초에 5일")], [30, L("1초에 한 달")], [365, L("1초에 1년")], [-365, L("1초에 1년 되감기")], [-30, L("1초에 한 달 되감기")]];
-    const sim = { idx: 3, days: daysJ2000, vis: 0, last: performance.now(), orb: {}, spin: 0, moonA: null, moonC: null };
+    // index 0 = stopped; 1.. = a ladder from fastest rewind to fastest forward (the ◀◀ / ▶▶ buttons step along it)
+    const SIM_SPEEDS = [[0, L("멈춤")], [-365, L("1초에 1년 되감기")], [-30, L("1초에 한 달 되감기")], [-1, L("1초에 하루 되감기")],
+      [1 / 86400, L("실제 시간")], [1 / 1440, L("1초에 1분")], [1 / 24, L("1초에 1시간")], [1, L("1초에 하루")], [5, L("1초에 5일")], [30, L("1초에 한 달")], [365, L("1초에 1년")]];
+    const sim = { idx: 8, resume: 8, days: daysJ2000, vis: 0, last: performance.now(), orb: {}, spin: 0, moonA: null, moonC: null };
     const simMs = () => Date.UTC(2000, 0, 1, 12) + sim.days * 86400000;
     // how fast something with period P (days) turns on screen: its true speed when that is watchable, otherwise slowed
     // (gently, so faster things still look faster); the cap is one turn in about 5 seconds
@@ -7766,19 +7821,19 @@ const ShipLab = (() => {
       return { cam, meshed, crafts };
     }
     function syncOrbits3D(hiD, camState) {
-      const fol = camState.follow || (camState === mapState ? null : hiD);
+      const fol = camState.follow || (camState === mapState ? null : hiD), trk = !!camState.trackMode;   // riding along in low orbit: no Sun-centred orbit lines across the sky
       for (const d of DESTS) {
         if (d.zi > 6) continue;
         const hi = hiD === d;
         const E0 = elemOf(d.id), mode = Space3D.real ? ":real" : "";
         if (E0) {
           const isPlanet = !!PLANET_EL[d.id], comet = d.render === "comet" || d.id === "halley" || d.id === "67p" || d.id === "oumuamua";
-          Space3D.mapOrbit(d.id + mode, () => orbitPoints(E0), { show: isPlanet || isDetected(d), hi, open: !!E0.hyp,
+          Space3D.mapOrbit(d.id + mode, () => orbitPoints(E0), { show: !trk && (isPlanet || isDetected(d)), hi, open: !!E0.hyp,
             color: isPlanet ? d.p1 : comet ? 0x7FD4D8 : 0xC8B8A0, base: isPlanet ? 0.34 : 0.24 });
           Space3D.mapOrbit(d.id + (mode ? "" : ":real"), () => [], { show: false });
         } else if (PLANET_EL[d.id]) {
           const r = auR(PLANET_EL[d.id][2]);
-          Space3D.mapOrbit(d.id, () => ringPts(192, a => [Math.cos(a) * r, Math.sin(a) * r, 0]), { show: true, hi, color: d.p1, base: 0.34 });
+          Space3D.mapOrbit(d.id, () => ringPts(192, a => [Math.cos(a) * r, Math.sin(a) * r, 0]), { show: !trk, hi, color: d.p1, base: 0.34 });
         } else if (MOON_OF[d.id]) {
           const par = DEST_MAP[MOON_OF[d.id]];
           const near = fol && (fol === par || MOON_OF[fol.id] === par.id);
@@ -7787,7 +7842,7 @@ const ShipLab = (() => {
         } else if (SMALL_AU[d.id] && d.id !== "belt" && d.id !== "flyby") {
           const a0 = SMALL_AU[d.id], r = auR(a0), inc = (INCL[d.id] || 0) * Math.PI / 180, node = (hashStr(d.id + "n") % 360) * Math.PI / 180;
           Space3D.mapOrbit(d.id, () => ringPts(160, a => [Math.cos(a) * r, -Math.sin(a) * r, Math.sin(inc) * Math.sin(a - node) * r * 0.8]),
-            { show: isDetected(d), hi, color: d.render === "comet" ? 0x7FD4D8 : 0xB6A898, base: 0.22 });
+            { show: !trk && isDetected(d), hi, color: d.render === "comet" ? 0x7FD4D8 : 0xB6A898, base: 0.22 });
         }
       }
     }
@@ -7849,7 +7904,7 @@ const ShipLab = (() => {
       if (close && ob && ob.kind === "leo" && !Space3D.real) {
         // low Earth orbit: ride along just behind the spacecraft with Earth's surface below, at the real pace (time slowed to 1 minute a second)
         Object.assign(mapState, { trkFrom: orbitView(mapState), trkT0: performance.now(), trkRel: null, trkDir: null, follow: d, trackOut: d, anim: null, zoom: flyZoom(d) / 2.2 });
-        if (Math.abs(SIM_SPEEDS[sim.idx][0]) > 1 / 1440) { sim.idx = SIM_SPEEDS.findIndex(s => s[0] === 1 / 1440); toast(L("실제 속도를 볼 수 있게 시간을 1초에 1분으로 바꿨어요")); }
+        if (Math.abs(SIM_SPEEDS[sim.idx][0]) > 1 / 1440) { setSpeed(SIM_SPEEDS.findIndex(s => s[0] === 1 / 1440)); toast(L("실제 속도를 볼 수 있게 시간을 1초에 1분으로 바꿨어요")); }
         return;
       }
       mapState.follow = d;
@@ -7870,7 +7925,7 @@ const ShipLab = (() => {
       const k = smooth01((now - (mapState.trkT0 || 0)) / 1500), fr = mapState.trkFrom;
       if (k < 1 && fr) pose = { pos: V.lerp(fr.pos, pose.pos, k), look: V.lerp(fr.look, pose.look, k), up: V.norm(V.lerp(fr.up, pose.up, k)) };
       mapState.trkPose = pose;
-      return Object.assign({ fov: 42, follow: f, ship: mapState.ship, zoom: mapState.zoom }, pose);
+      return Object.assign({ fov: 42, follow: f, ship: mapState.ship, zoom: mapState.zoom, trackMode: true }, pose);
     }
     function stopTrack() {
       const pz = mapState.trkPose; mapState.trackOut = null; if (!pz) return;
@@ -8000,6 +8055,8 @@ const ShipLab = (() => {
       if (is3) { const cd = curDest(); mapState.ship = cd && cd.zi <= 6 && !Space3D.real ? orbitShip3D(cd, now, 1.4, 0.6) : null;
         if (mapState.trackOut && mapState.trackOut !== mapState.follow) mapState.trackOut = null;
         const camSt = mapState.trackOut ? trackPose(now) : mapState;
+        // seen from low orbit the Sun should look about as small as it really does (here 2 degrees across, real 0.5), not map-sized
+        Space3D.sunScale = mapState.trackOut && !Space3D.real ? 0.0175 * V.len(worldPos(DEST_MAP.earth)) / Space3D.r3("sun") : 1;
         const r3d = draw3DScene(now, mapState.sel || mapState.follow, camSt, w, h); cam = r3d.cam; meshed = r3d.meshed; crafts = r3d.crafts || []; }
       else if (isD) cam = Space3D.deepRender(mapState.scale, mapState, w, h, D0, { items: deepItems(), cmb: mapState.scale === "deep" && isDetected(DEST_MAP.cmb) });
       else cam = camera(w, h);
@@ -8181,10 +8238,16 @@ const ShipLab = (() => {
       const nb = $("map-3d"); if (nb) nb.style.setProperty("--yaw", `${-mapState.yaw}rad`);
       const tb = $("map-time");
       if (sc.key === "solar") {
-        if (tb.hidden) tb.hidden = false;
-        const txt = `${simDate()} · ${SIM_SPEEDS[sim.idx][1]}`;
-        if (tb.dataset.t !== txt) { tb.dataset.t = txt; tb.querySelector("span").textContent = txt; tb.classList.toggle("paused", sim.idx === 0); }
-      } else if (!tb.hidden) tb.hidden = true;
+        if (tb.hidden) { tb.hidden = false; $("map-body").classList.add("has-time"); }
+        const d = simDate(), txt = `${d}|${sim.idx}`;
+        if (tb.dataset.t !== txt) {
+          tb.dataset.t = txt; $("mt-date").textContent = d; tb.classList.toggle("paused", sim.idx === 0);
+          $("mt-speed").textContent = sim.idx === 0 ? L`멈춤 (${SIM_SPEEDS[sim.resume || 8][1]})` : SIM_SPEEDS[sim.idx][1];
+          const pb = $("mt-play"), ic = sim.idx === 0 ? "play" : "pause";
+          if (pb.dataset.icon !== ic) { pb.dataset.icon = ic; pb.innerHTML = ICONS[ic]; pb.setAttribute("aria-label", sim.idx === 0 ? L("다시 흐르게") : L("멈추기")); }
+          $("mt-slow").disabled = (sim.idx || sim.resume) <= 1; $("mt-fast").disabled = (sim.idx || sim.resume) >= SIM_SPEEDS.length - 1;
+        }
+      } else if (!tb.hidden) { tb.hidden = true; $("map-body").classList.remove("has-time"); }
     }
     // ---- lobby: close-up of the current body inside the same 3D space ----
     const lobbyCam = { zoom: 1, target: [0, 0], targetH: 0, yaw: 0.5, pitch: 1.2, offY: 0, follow: null };
@@ -8249,7 +8312,7 @@ const ShipLab = (() => {
       const row = document.createElement("div"); row.className = "btn-row";
       const b1 = document.createElement("button"); b1.type = "button"; b1.className = "btn"; b1.textContent = L("발사부터 다시 보기");
       b1.addEventListener("click", () => {
-        sfx.click(); sim.days = c.t0 + JREF + 2; sim.idx = SIM_SPEEDS.findIndex(s => s[0] === 30);
+        sfx.click(); sim.days = c.t0 + JREF + 2; setSpeed(SIM_SPEEDS.findIndex(s => s[0] === 30));
         const p = worldPos(c.dest); mapState.follow = c.dest; mapState.sel = c.dest; mapState.target = [p[0], p[1]]; mapState.targetH = p[2] || 0;
         mapState.zoom = D0 / 0.35; mapState.anim = null;
         toast(L`${inf.name}의 여정을 ${lau[0]}년부터 다시 봐요 (1초에 한 달)`);
@@ -8404,8 +8467,27 @@ const ShipLab = (() => {
       sfx.click(); setRealScale(!Space3D.real);
       toast(Space3D.real ? L("실제 크기와 거리 비율이에요. 행성도 점보다 작아요 — 천체를 눌러 가까이 가 보세요.") : L("보기 쉬운 비율로 돌아왔어요"));
     });
-    $("map-time").addEventListener("click", () => { sfx.click(); sim.idx = (sim.idx + 1) % SIM_SPEEDS.length; toast(sim.idx === 0 ? L("공전을 멈췄어요") : L`시간 흐름: ${SIM_SPEEDS[sim.idx][1]}`); });
-    $("map-time").addEventListener("dblclick", e => { e.preventDefault(); sim.days = daysJ2000; toast(L("오늘 날짜로 돌아왔어요")); });
+    // ---- time controls (solar-system map) ----
+    function setSpeed(i) {
+      sim.idx = i; if (i > 0) sim.resume = i;
+      $("mt-list").hidden = true; $("mt-speed").setAttribute("aria-expanded", "false");
+      $("map-time").dataset.t = "";
+    }
+    $("mt-play").addEventListener("click", () => { sfx.click(); setSpeed(sim.idx === 0 ? (sim.resume || 8) : 0); });
+    $("mt-slow").addEventListener("click", () => { sfx.click(); const from = sim.idx || sim.resume || 8; setSpeed(Math.max(1, from - 1)); });
+    $("mt-fast").addEventListener("click", () => { sfx.click(); const from = sim.idx || sim.resume || 8; setSpeed(Math.min(SIM_SPEEDS.length - 1, from + 1)); });
+    $("mt-now").addEventListener("click", () => { sfx.click(); sim.days = (Date.now() - Date.UTC(2000, 0, 1, 12)) / 86400000; sim.moonA = null; if (SIM_SPEEDS[sim.idx][0] < 0) setSpeed(8); toast(L("오늘 날짜로 돌아왔어요")); $("map-time").dataset.t = ""; });
+    $("mt-speed").addEventListener("click", () => {
+      sfx.click(); const ls = $("mt-list"), open = ls.hidden;
+      if (open) {
+        // forward speeds first, then rewinds
+        const order = [4, 5, 6, 7, 8, 9, 10, 3, 2, 1];
+        ls.innerHTML = order.map(i => `<button type="button" data-i="${i}" class="${i === sim.idx ? "on" : ""}${SIM_SPEEDS[i][0] < 0 ? " back" : ""}">${SIM_SPEEDS[i][1]}</button>`).join("");
+      }
+      ls.hidden = !open; $("mt-speed").setAttribute("aria-expanded", String(open));
+    });
+    $("mt-list").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (!b) return; sfx.click(); setSpeed(+b.dataset.i); });
+    $("mt-slow").setAttribute("aria-label", L("시간 느리게 · 되감기")); $("mt-fast").setAttribute("aria-label", L("시간 빠르게"));
     $("map-zoom-in").addEventListener("click", () => { sfx.click(); zoomMap(1.5); });
     $("map-zoom-out").addEventListener("click", () => { sfx.click(); zoomMap(1 / 1.5); });
     $("map-here").addEventListener("click", () => {
