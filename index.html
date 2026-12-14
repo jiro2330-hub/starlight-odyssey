@@ -1365,7 +1365,7 @@
       loc: "earth", visited: ["earth"], foundN: {}, completed: {},
       tips: {}, sound: true, music: true, vibrate: true, speed: "cozy",
       fleet: { tier: 1, owned: [1], mods: { 1: [], 2: [], 3: [], 4: [], 5: [] } },
-      swaps: {}, luckMiss: {}, newCards: {}, sets: {}, title: "", perks: {}, missions: null, badges: {}, observed: "", stats: {}
+      swaps: {}, luckMiss: {}, newCards: {}, sets: {}, title: "", perks: {}, missions: null, badges: {}, observed: "", stats: {}, seenWorld: {}
     };
     let save = JSON.parse(JSON.stringify(DEFAULT_SAVE));
     let migratedFromOld = false;
@@ -1404,6 +1404,7 @@
     for (const k of ["swaps", "luckMiss", "newCards", "sets", "perks", "badges", "stats"]) if (!save[k] || typeof save[k] !== "object") save[k] = {};
     if (typeof save.title !== "string") save.title = "";
     if (typeof save.observed !== "string") save.observed = "";
+    if (!save.seenWorld || typeof save.seenWorld !== "object") save.seenWorld = {};
     if (!save.fleet || typeof save.fleet !== "object") save.fleet = JSON.parse(JSON.stringify(DEFAULT_SAVE.fleet));
     if (!Array.isArray(save.fleet.owned) || !save.fleet.owned.length) save.fleet.owned = [1];
     if (!save.fleet.mods || typeof save.fleet.mods !== "object") save.fleet.mods = {};
@@ -1484,7 +1485,7 @@
       let ok = false;
       try { if (T) { const c = document.createElement("canvas"); ok = !!(c.getContext("webgl2") || c.getContext("webgl")); } } catch (_) { ok = false; }
       const api = { ok };
-      if (!ok) { api.drawGlobe = () => false; api.drawProc = () => false; api.procKind = () => null; api.has = () => false; return api; }
+      if (!ok) { api.drawGlobe = () => false; api.drawProc = () => false; api.drawFleet = () => false; api.procKind = () => null; api.has = () => false; return api; }
 
       // ---------- texture loading (data URIs wrapped in small scripts so file:// works too) ----------
       const TEX_FILES = { sun: ["sun"], mercury: ["mercury"], venus: ["venus"], earth: ["earth", "earth_night", "earth_clouds"], moon: ["moon"],
@@ -1768,6 +1769,8 @@
         let o = gCache[body.id];
         if (!o) { o = gCache[body.id] = buildBody(body, "globe"); o.tilt.rotation.x = 0.32; gScene.add(o.grp); }
         for (const k in gCache) gCache[k].grp.visible = k === body.id;
+        for (const k in pCache) pCache[k].grp.visible = false;
+        if (fl2) fl2.g.visible = false;
         o.update(now / 1000, gLightDir);
         const ext = body.id === "saturn" ? 2.4 : body.id === "sun" ? 2.3 : isShape ? SHAPES[body.id].lim * 1.05 : 1.12;
         gCam.position.set(0, 0, ext / Math.tan(9 * Math.PI / 180)); gCam.lookAt(0, 0, 0);
@@ -2256,6 +2259,42 @@
         gR.clear(); gR.render(gScene, gCam);
         for (const kk in pCache) pCache[kk].grp.visible = false;
         const half = r * o.ext;
+        ctx.drawImage(gR.domElement, 0, GS - sz, sz, sz, x - half, y - half, half * 2, half * 2);
+        return true;
+      };
+
+      // the player's fleet ship painted into a 2D canvas (lobby fallback, arrival, travel, map)
+      let fl2 = null, fl2Key = "";
+      api.drawFleet = (ctx, x, y, ang, lenPx, tier, mods, flame, now, thrust = 0.35) => {
+        if (typeof ShipLab === "undefined" || !ShipLab || !tier) return false;
+        if (!gR) { try { globeInit(); } catch (_) { api.drawFleet = () => false; return false; } }
+        const key = tier + ":" + (mods || []).join(",");
+        if (!fl2 || fl2Key !== key) {
+          if (fl2) { gScene.remove(fl2.g); fl2.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+          let model; try { model = ShipLab.build(tier, mods || [], gR, { envI: 1.1 }); } catch (_) { api.drawFleet = () => false; return false; }
+          const g = new T.Group(), body = new T.Group(); g.add(body); body.add(model);
+          const c = model.userData.center; model.position.set(-c.x, -c.y, -c.z);
+          const glow = new T.Sprite(new T.SpriteMaterial({ map: glowTexture(), color: 0x9FE8FF, blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
+          glow.position.z = -model.userData.len * 0.55; glow.scale.setScalar(model.userData.len * 0.35); body.add(glow);
+          g.scale.setScalar(1 / model.userData.len); g.up.set(0, 0, 1);
+          gScene.add(g); fl2 = { g, body, model, glow }; fl2Key = key;
+        }
+        for (const k in gCache) gCache[k].grp.visible = false;
+        for (const k in pCache) pCache[k].grp.visible = false;
+        const s = fl2; s.g.visible = true;
+        // nose along the screen direction, top facing the viewer, slightly banked
+        s.g.lookAt(Math.cos(ang), -Math.sin(ang), -0.3);
+        s.body.rotation.z = 0.35;
+        ShipLab.animate(s.model, now / 1000, false, thrust);
+        s.glow.material.color.set(flame || 0x9FE8FF); s.glow.material.opacity = 0.1 + thrust * 0.4;
+        const ext = 0.62;
+        gCam.position.set(0, 0, ext / Math.tan(9 * Math.PI / 180)); gCam.lookAt(0, 0, 0);
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        const sz = Math.max(32, Math.min(GS, Math.ceil(2 * lenPx * ext * dpr)));
+        gR.setScissorTest(true); gR.setViewport(0, 0, sz, sz); gR.setScissor(0, 0, sz, sz);
+        gR.clear(); gR.render(gScene, gCam);
+        s.g.visible = false;
+        const half = lenPx * ext;
         ctx.drawImage(gR.domElement, 0, GS - sz, sz, sz, x - half, y - half, half * 2, half * 2);
         return true;
       };
@@ -3627,6 +3666,48 @@ const ShipLab = (() => {
       arch: ["########", "########", "########", "########", "########", "###..###", "##....##", "##....##"],
       diamond: ["...##...", "..####..", ".######.", "########", "########", ".######.", "..####..", "...##..."]
     };
+    // boards drawn for particular places (picked often there, never elsewhere)
+    const WORLD_SHAPES = {
+      crater: ["..####..", ".######.", "########", "########", "########", "########", ".######.", "..####.."],
+      belt: ["##.#####", "########", "#####.##", "########", "########", ".#######", "########", "####.###"],
+      band: ["########", "########", "########", ".######.", ".######.", "########", "########", "########"],
+      ring: ["..####..", ".######.", "########", "###..###", "###..###", "########", ".######.", "..####.."],
+      tilt: ["######..", "#######.", "########", "########", "########", "########", ".#######", "..######"],
+      binary: ["###..###", "########", "########", "########", "########", "########", "########", "###..###"],
+      nebula: ["..##.##.", ".#######", "########", "#######.", ".#######", "########", ".######.", "..##.##."],
+      lens: ["..####..", ".######.", "########", "########", "########", "########", ".######.", "..####.."]
+    };
+    // the puzzle rule each place adds (from level 4 on)
+    const WORLD_OF = {
+      moon: "lowgrav", venus: "cloud", titan: "cloud",
+      uranus: "gravR", miranda: "gravR", ariel: "gravR", umbriel: "gravR", titania: "gravR", oberon: "gravR",
+      neptune: "gravL", triton: "gravL",
+      cygx1: "blackhole", sgrA: "blackhole", m87: "blackhole"
+    };
+    const WORLD_SHAPE_OF = { lowgrav: ["crater"], drift: ["belt"], vortex: ["band", "full"], conveyor: ["ring"], gravR: ["tilt"], gravL: ["tilt"], binary: ["binary"], fog: ["nebula", "lens"], blackhole: ["lens", "full"], cloud: ["full", "corners"] };
+    function worldOf(d) {
+      if (!d) return null;
+      if (WORLD_OF[d.id]) return WORLD_OF[d.id];
+      if (d.zi === 2) return "drift";
+      if (d.zi === 3) return "vortex";
+      if (d.zi === 4) return "conveyor";
+      if (d.zi === 7) return "binary";
+      if (d.zi >= 11 && !["pleiades", "omegacen", "cmb"].includes(d.id)) return "fog";
+      return null;
+    }
+    const WORLD_TIPS = {
+      lowgrav: L("달의 약한 중력: 보석이 천천히 떠내려옵니다. 군데군데 운석 구덩이가 파여 있어요."),
+      cloud: L("산성 구름: 옆에서 매치하면 걷힙니다. 한 수 동안 하나도 못 걷으면 옆 보석으로 번져요."),
+      drift: L("떠도는 소행성: 운석이 한 수마다 옆 칸으로 한 칸씩 움직입니다."),
+      vortex: L("폭풍 소용돌이: 한 수마다 소용돌이 안의 바깥 8칸이 시계 방향으로 한 칸씩 돕니다."),
+      conveyor: L("고리 흐름: 화살표 줄은 한 수마다 오른쪽으로 한 칸씩 흘러갑니다."),
+      gravR: L("기울어진 행성: 중력이 오른쪽을 향합니다. 보석이 왼쪽에서 들어와 오른쪽으로 쌓여요."),
+      gravL: L("옆으로 당기는 중력: 보석이 오른쪽에서 들어와 왼쪽으로 쌓입니다."),
+      binary: L("쌍성: 한 수마다 빛을 받는 쪽이 바뀝니다. 밝은 쪽 절반에서만 보석을 옮길 수 있어요."),
+      fog: L("성운 안개: 안개 속 보석은 보이지 않아요. 안개 칸이나 바로 옆에서 매치하면 걷힙니다."),
+      blackhole: L("블랙홀: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 주변 보석을 삼키고 회복합니다."),
+      comet: L("보스 혜성: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 꼬리로 보석을 얼립니다.")
+    };
     const SHAPE_KEYS = Object.keys(SHAPES);
     const MECH_INTRO = { 3: "ice", 9: "rock", 14: "probe", 19: "lock" };
     const MECH_TIPS = {
@@ -3637,6 +3718,8 @@ const ShipLab = (() => {
       shape: L("보드 모양이 바뀌었어요. 빈 칸 너머로도 블록이 떨어집니다.")
     };
 
+    const boss0 = (b) => b ? 6 : 0;
+    const cfgBoss = (goals) => goals.some(g => g.type === "boss");
     function getLevelConfig(level, dest = null) {
       const bias = mechBias(dest);
       const rng = mulberry32(level * 2654435761 + 97 + (dest ? hashStr(dest.id) % 9973 : 0));
@@ -3644,16 +3727,50 @@ const ShipLab = (() => {
       const isBoss = level % 10 === 0;
       const boss = isBoss ? 1 : 0;
 
+      let world = level >= 4 ? worldOf(dest) : null;
       let shapeKey = "full";
       if (level === 6) shapeKey = "corners";
+      else if (world && WORLD_SHAPE_OF[world] && rng() < 0.65) { const ks = WORLD_SHAPE_OF[world]; shapeKey = ks[Math.floor(rng() * ks.length)]; }
       else if (level > 6 && (isBoss || rng() < 0.55)) shapeKey = SHAPE_KEYS[1 + Math.floor(rng() * (SHAPE_KEYS.length - 1))];
-      const mask = SHAPES[shapeKey].map(row => [...row].map(ch => ch === "#"));
+      const mask = (SHAPES[shapeKey] || WORLD_SHAPES[shapeKey]).map(row => [...row].map(ch => ch === "#"));
+      const full = (r, c) => r >= 0 && r < GRID && c >= 0 && c < GRID && mask[r][c];
+      // moon: a few craters punched into the board
+      if (world === "lowgrav") {
+        let n = 2 + Math.floor(rng() * 2);
+        for (let k = 0; k < 40 && n; k++) {
+          const r = 1 + Math.floor(rng() * (GRID - 2)), c = 1 + Math.floor(rng() * (GRID - 2));
+          if (full(r, c) && full(r - 1, c) && full(r + 1, c) && full(r, c - 1) && full(r, c + 1)) { mask[r][c] = false; n--; }
+        }
+      }
+      // a boss (comet, or a black hole far from home) takes a 2x2 hole in the middle of the board
+      let bossCfg = null;
+      if (world === "blackhole" || (isBoss && level >= 10)) {
+        const kind = world === "blackhole" || (dest && dest.zi >= 11) ? "blackhole" : "comet";
+        const spots = [];
+        for (let r = 1; r <= 5; r++) for (let c = 1; c <= 5; c++) if (Math.abs(r - 3) + Math.abs(c - 3) <= 3 && full(r, c) && full(r + 1, c) && full(r, c + 1) && full(r + 1, c + 1)) spots.push([r, c]);
+        if (spots.length) {
+          const [r, c] = spots[Math.floor(rng() * spots.length)];
+          mask[r][c] = mask[r + 1][c] = mask[r][c + 1] = mask[r + 1][c + 1] = false;
+          bossCfg = { kind, r, c, hp: Math.round(12 + tier * 28 + boss0(isBoss) + rng() * 4) };
+        }
+      }
+      let vortex = null, conveyor = null;
+      if (world === "vortex") {
+        const spots = [];
+        for (let r = 1; r < GRID - 1; r++) for (let c = 1; c < GRID - 1; c++) { let ok = true; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (!full(r + dr, c + dc)) ok = false; if (ok) spots.push([r, c]); }
+        if (spots.length) { const [r, c] = spots[Math.floor(rng() * spots.length)]; vortex = { r, c }; } else world = null;
+      }
+      if (world === "conveyor") {
+        const rows = []; for (let r = 0; r < GRID; r++) if (mask[r].every(Boolean)) rows.push(r);
+        if (rows.length) { conveyor = [rows[Math.floor(rng() * rows.length)]]; if (tier > 0.3 && rows.length > 1) { const o = rows.filter(x => x !== conveyor[0]); conveyor.push(o[Math.floor(rng() * o.length)]); } } else world = null;
+      }
       const playable = [];
       for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (mask[r][c]) playable.push([r, c]);
 
       const colors = (level >= 61 && rng() < 0.1 + tier * 0.75) ? 6 : 5;
 
       const avail = [];
+      if (world === "drift") avail.length = 0;
       if (level >= 3) avail.push("ice");
       if (level >= 9) avail.push("rock");
       if (level >= 14) avail.push("probe");
@@ -3661,6 +3778,7 @@ const ShipLab = (() => {
       const intro = MECH_INTRO[level] || null;
       let mechanics = [];
       if (intro) mechanics = [intro];
+      else if (world === "drift" || world === "cloud" || world === "fog" || bossCfg) mechanics = world === "drift" ? ["rock"] : [];
       else if (avail.length && level > 2) {
         const pickFrom = [...avail];
         if (bias && pickFrom.includes(bias) && rng() < 0.6) mechanics.push(pickFrom.splice(pickFrom.indexOf(bias), 1)[0]);
@@ -3689,8 +3807,19 @@ const ShipLab = (() => {
       };
 
       const goals = [];
-      const ice = [], rocks = [], locks = [];
+      const ice = [], rocks = [], locks = [], clouds = [], fog = [];
       let probes = 0;
+      if (bossCfg) goals.push({ type: "boss", target: bossCfg.hp });
+      if (world === "cloud") {
+        const n = Math.round(3 + tier * 6 + rng() * 2);
+        for (const [r, c] of take(n, ([r]) => r >= 2)) clouds.push([r, c]);
+        goals.push({ type: "cloud", target: clouds.length });
+      }
+      if (world === "fog") {
+        const n = Math.round(7 + tier * 12 + rng() * 3);
+        for (const [r, c] of take(n, ([r]) => r >= 1)) fog.push([r, c]);
+        goals.push({ type: "fog", target: fog.length });
+      }
 
       if (level === 1) {
         goals.push({ type: "energy", target: 24 });
@@ -3721,7 +3850,7 @@ const ShipLab = (() => {
             goals.push({ type: "probe", target: probes });
           }
         }
-        if (goals.length < 2) {
+        if (goals.length < 2 && !bossCfg) {
           const g1 = Math.floor(rng() * colors);
           goals.push({ type: "gem", gemId: g1, target: Math.round(10 + tier * 28 + boss * 4 + rng() * 5) });
           if (!mechanics.length && rng() < 0.5) {
@@ -3732,9 +3861,10 @@ const ShipLab = (() => {
       }
 
       const moves = Math.max(11, Math.min(28, Math.round(
-        20 + boss * 3 + rng() * 4 - tier * 9 + (probes ? 2 : 0) + (colors === 6 ? 1 : 0) + (mechanics.length - 1) * 2 + (level < 30 ? 2 : 0) + (level < 300 ? 2 : level < 2000 ? 1 : 0)
+        20 + boss * 3 + (cfgBoss(goals) ? 3 : 0) + (clouds.length ? 1 : 0) + rng() * 4 - tier * 9 + (probes ? 2 : 0) + (colors === 6 ? 1 : 0) + (mechanics.length - 1) * 2 + (level < 30 ? 2 : 0) + (level < 300 ? 2 : level < 2000 ? 1 : 0)
       )));
-      return { level, isBoss, moves, goals, mask, shapeKey, colors, ice, rocks, locks, probes, intro, mechanics };
+      const gravity = world === "gravR" ? "right" : world === "gravL" ? "left" : "down";
+      return { level, isBoss, moves, goals, mask, shapeKey, colors, ice, rocks, locks, probes, intro, mechanics, world, boss: bossCfg, clouds, fog, vortex, conveyor, gravity, lowgrav: world === "lowgrav", binary: world === "binary" };
     }
 
     const GOAL_LABEL = {
@@ -3743,7 +3873,10 @@ const ShipLab = (() => {
       ice: () => L("성간 얼음"),
       rock: () => L("운석"),
       lock: () => L("중력 사슬"),
-      probe: () => L("탐사선 귀환")
+      probe: () => L("탐사선 귀환"),
+      cloud: () => L("산성 구름"),
+      fog: () => L("성운 안개"),
+      boss: () => cfg && cfg.boss && cfg.boss.kind === "blackhole" ? L("블랙홀 체력") : L("혜성 체력")
     };
 
     function starsFor(movesLeft, totalMoves) {
@@ -4318,6 +4451,11 @@ const ShipLab = (() => {
 
     // ---------- Ship ----------
     function getSkin() { return SKINS.find(s => s.key === save.skin) || SKINS[0]; }
+    // the player's ship: the 3D fleet ship when WebGL is available, otherwise the simple 2D icon
+    function drawPlayerShip(ctx, x, y, ang, scale, skin, now, thrust) {
+      if (Space3D.drawFleet(ctx, x, y, ang, 40 * scale, save.fleet.tier, save.fleet.mods[save.fleet.tier], skin.flame, now, thrust)) return;
+      drawShip(ctx, x, y, ang, scale, skin, now);
+    }
     function drawShip(ctx, x, y, ang, scale, skin, now) {
       ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(scale, scale);
       const fl = 0.75 + Math.sin(now * 0.03) * 0.25;
@@ -4395,9 +4533,9 @@ const ShipLab = (() => {
       ctx.setLineDash([2, 5]); ctx.strokeStyle = "rgba(242,234,214,0.22)"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.ellipse(0, 0, orbA, orbB, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
       ctx.restore();
-      if (behind) drawShip(ctx, sx, sy, ang, 0.75, skin, now);
+      if (behind) drawPlayerShip(ctx, sx, sy, ang, 0.75, skin, now);
       drawCelestial(ctx, cx, cy, pr, lobbyBody, now);
-      if (!behind) drawShip(ctx, sx, sy, ang, 1.05, skin, now);
+      if (!behind) drawPlayerShip(ctx, sx, sy, ang, 1.05, skin, now);
     }
 
     // static snapshot of a body into a small canvas
@@ -4590,6 +4728,72 @@ const ShipLab = (() => {
     }
 
     // goal icon painted into a tiny canvas
+    // acid cloud (Venus, Titan): a sulphur-yellow puff that cannot be moved
+    function drawAcidCloud(ctx, rad, now, seed) {
+      const t = now * 0.0015 + (seed % 100);
+      const g = ctx.createRadialGradient(-rad * 0.2, -rad * 0.25, rad * 0.1, 0, 0, rad * 1.1);
+      g.addColorStop(0, "#F4F2B8"); g.addColorStop(0.55, "#C9C45A"); g.addColorStop(1, "#7E7A2C");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, rr = rad * (0.62 + 0.12 * Math.sin(t + i * 1.7)); ctx.moveTo(Math.cos(a) * rad * 0.42 + rr, Math.sin(a) * rad * 0.42); ctx.arc(Math.cos(a) * rad * 0.42, Math.sin(a) * rad * 0.42, rr, 0, TAU); }
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,230,0.55)";
+      for (let i = 0; i < 3; i++) { const a = t * 0.7 + i * 2.1; ctx.beginPath(); ctx.arc(Math.cos(a) * rad * 0.38, Math.sin(a) * rad * 0.3, rad * 0.1, 0, TAU); ctx.fill(); }
+    }
+    // nebula fog: hides what lies beneath
+    function drawNebulaFog(ctx, cell, now, seed) {
+      const t = now * 0.0009 + seed;
+      ctx.save();
+      for (let i = 0; i < 4; i++) {
+        const a = t * (i % 2 ? 0.6 : -0.5) + i * 1.6, x = Math.cos(a) * cell * 0.14, y = Math.sin(a * 1.3) * cell * 0.12;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, cell * 0.62);
+        g.addColorStop(0, i % 2 ? "rgba(150,110,220,0.85)" : "rgba(220,120,170,0.7)"); g.addColorStop(1, "rgba(60,40,110,0)");
+        ctx.fillStyle = g; ctx.fillRect(-cell * 0.62, -cell * 0.62, cell * 1.24, cell * 1.24);
+      }
+      ctx.fillStyle = "rgba(38,26,74,0.55)"; ctx.beginPath(); ctx.roundRect(-cell / 2 + 2, -cell / 2 + 2, cell - 4, cell - 4, 8); ctx.fill();
+      ctx.fillStyle = "rgba(255,240,255,0.75)";
+      for (let i = 0; i < 3; i++) { const a = seed * 2.3 + i * 2.1; ctx.beginPath(); ctx.arc(Math.cos(a) * cell * 0.26, Math.sin(a) * cell * 0.22, 1 + (i === 0 ? 0.8 : 0), 0, TAU); ctx.fill(); }
+      ctx.restore();
+    }
+    // bosses: a comet (icy nucleus, glowing coma, swept tail) or a black hole (shadow, photon ring, accretion disc)
+    function drawBoss(ctx, x, y, cell, b, now) {
+      ctx.save(); ctx.translate(x, y); ctx.globalAlpha = b.alive;
+      const R = cell * 0.95, hit = b.flash;
+      if (hit > 0) ctx.translate((Math.random() - 0.5) * hit * 5, (Math.random() - 0.5) * hit * 5);
+      if (b.kind === "comet") {
+        const ta = now * 0.0006;
+        for (let i = 0; i < 3; i++) {
+          ctx.save(); ctx.rotate(-0.6 + Math.sin(ta + i) * 0.05 + i * 0.12);
+          const g = ctx.createLinearGradient(0, 0, R * 2.4, 0);
+          g.addColorStop(0, i === 1 ? "rgba(140,210,255,0.4)" : "rgba(220,240,255,0.26)"); g.addColorStop(1, "rgba(140,210,255,0)");
+          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -R * 0.3); ctx.quadraticCurveTo(R * 0.9, -R * 0.4, R * 1.6, -R * 0.1 * (i + 1)); ctx.lineTo(R * 1.6, R * 0.14 * (i + 1)); ctx.quadraticCurveTo(R * 0.9, R * 0.38, 0, R * 0.3); ctx.fill(); ctx.restore();
+        }
+        const co = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+        co.addColorStop(0, "rgba(240,250,255,0.95)"); co.addColorStop(0.35, "rgba(150,215,255,0.5)"); co.addColorStop(1, "rgba(80,150,255,0)");
+        ctx.fillStyle = co; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+        ctx.fillStyle = hit > 0 ? "#FFFFFF" : "#5D6678"; ctx.beginPath();
+        for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, rr = R * 0.36 * (0.85 + 0.15 * Math.sin(i * 2.7)); i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+        ctx.closePath(); ctx.fill(); ctx.strokeStyle = "rgba(230,245,255,0.7)"; ctx.lineWidth = 1.5; ctx.stroke();
+      } else {
+        ctx.save(); ctx.scale(1, 0.42); ctx.rotate(now * 0.0012);
+        const d = ctx.createRadialGradient(0, 0, R * 0.4, 0, 0, R * 1.15);
+        d.addColorStop(0, "rgba(255,220,150,0)"); d.addColorStop(0.35, "rgba(255,190,100,0.9)"); d.addColorStop(0.7, "rgba(230,110,50,0.55)"); d.addColorStop(1, "rgba(160,60,30,0)");
+        ctx.fillStyle = d; ctx.beginPath(); ctx.arc(0, 0, R * 1.15, 0, TAU); ctx.fill();
+        ctx.strokeStyle = "rgba(255,240,200,0.5)"; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(0, 0, R * (0.65 + i * 0.14), i, i + 2.2); ctx.stroke(); }
+        ctx.restore();
+        ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(0, 0, R * 0.42, 0, TAU); ctx.fill();
+        ctx.strokeStyle = hit > 0 ? "#FFFFFF" : "rgba(255,225,170,0.9)"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0, 0, R * 0.45, 0, TAU); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      // health bar
+      if (b.hp > 0) {
+        const w = cell * 1.7, h = 6, y0 = R * 1.02, f = b.hp / b.max;
+        ctx.fillStyle = "rgba(5,9,24,0.85)"; ctx.beginPath(); ctx.roundRect(-w / 2 - 2, y0 - 2, w + 4, h + 4, 5); ctx.fill();
+        ctx.fillStyle = b.kind === "comet" ? "#8FD4FF" : "#F0A040"; ctx.beginPath(); ctx.roundRect(-w / 2, y0, w * f, h, 3); ctx.fill();
+        ctx.font = "800 10px 'Pretendard Variable', sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#F2EAD6"; ctx.fillText(String(b.hp), 0, y0 - 4);
+      }
+      ctx.restore();
+    }
     function goalIcon(g) {
       const cv = document.createElement("canvas");
       cv.width = 40; cv.height = 40;
@@ -4599,6 +4803,9 @@ const ShipLab = (() => {
       else if (g.type === "rock") drawRock(ctx, 15, 1, 11);
       else if (g.type === "lock") { drawGem(ctx, 3, 11); drawLock(ctx, 12, 0); }
       else if (g.type === "probe") drawProbe(ctx, 17, 0);
+      else if (g.type === "cloud") drawAcidCloud(ctx, 14, 0, 3);
+      else if (g.type === "fog") drawNebulaFog(ctx, 34, 0, 4);
+      else if (g.type === "boss") drawBoss(ctx, 0, 0, 16, { kind: cfg && cfg.boss ? cfg.boss.kind : "comet", hp: 0, max: 1, alive: 1, flash: 0 }, 0);
       else { ctx.fillStyle = "#F0D394"; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? 6 : 17; i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); }
       return cv;
     }
@@ -4615,8 +4822,9 @@ const ShipLab = (() => {
     let progress = null, spawnedProbes = 0;
     let selected = null, drag = null, busy = false, roundEnded = false;
     let hintPair = [], hintTimer = null, armedTool = null;
-    let shakeT = 0;
+    let shakeT = 0, flashT = 0;
     let absorbFx = [];
+    let fog = [], boss = null, bossBonus = 0, binaryActive = 0, banners = [];
     function diamondKeys(r0, c0, rad) {
       const out = [];
       for (let r = r0 - rad; r <= r0 + rad; r++) for (let c = c0 - rad; c <= c0 + rad; c++) {
@@ -4628,6 +4836,23 @@ const ShipLab = (() => {
     const wait = (ms) => new Promise(r => setTimeout(r, ms));
     const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
     const easeInOutQuad = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const easeOutBack = (t, s = 1.4) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
+    // gravity: direction tiles settle toward, as [dr, dc]
+    const gdir = () => cfg && cfg.gravity === "left" ? [0, -1] : cfg && cfg.gravity === "right" ? [0, 1] : [1, 0];
+    // each line runs from the cell where tiles settle back toward the side new tiles come from
+    function gravLines() {
+      const g = (cfg && cfg.gravity) || "down", out = [];
+      if (g === "down") for (let c = 0; c < GRID; c++) { const a = []; for (let r = GRID - 1; r >= 0; r--) if (mask[r][c]) a.push([r, c]); out.push(a); }
+      else if (g === "right") for (let r = 0; r < GRID; r++) { const a = []; for (let c = GRID - 1; c >= 0; c--) if (mask[r][c]) a.push([r, c]); out.push(a); }
+      else for (let r = 0; r < GRID; r++) { const a = []; for (let c = 0; c < GRID; c++) if (mask[r][c]) a.push([r, c]); out.push(a); }
+      return out;
+    }
+    const anyFalling = () => { for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (grid[r][c] && grid[r][c].falling) return true; return false; };
+    // binary stars: only the lit half of the board can be played
+    const litCell = (r, c) => !cfg || !cfg.binary || ((c < GRID / 2) === (binaryActive === 0));
+    const bossCell = (r, c) => boss && r >= boss.r && r <= boss.r + 1 && c >= boss.c && c <= boss.c + 1;
+    const nearBoss = (r, c) => boss && boss.hp > 0 && r >= boss.r - 1 && r <= boss.r + 2 && c >= boss.c - 1 && c <= boss.c + 2;
     function tween(ms, step) {
       return new Promise(res => {
         const s = performance.now();
@@ -4639,7 +4864,8 @@ const ShipLab = (() => {
     const parseK = (k) => k.split(",").map(Number);
     const inBoard = (r, c) => r >= 0 && r < GRID && c >= 0 && c < GRID && mask[r][c];
     const isMatchable = (t) => t && t.kind === "gem" && !t.special;
-    const isMovable = (t) => t && t.kind !== "rock" && !t.locked;
+    const isMovable = (t) => t && t.kind !== "rock" && t.kind !== "cloud" && !t.locked;
+    const settled = (t) => t && !t.falling;
 
     function resizeBoard() {
       const stage = boardCanvas.parentElement.getBoundingClientRect();
@@ -4654,7 +4880,7 @@ const ShipLab = (() => {
     }
 
     function newTile(kind, gemId, r, c) {
-      return { kind, gemId, special: null, hp: 1, locked: false, seed: (Math.random() * 1e9) | 0, x: c, y: r, vy: 0, scaleX: 1, scaleY: 1, alpha: 1, highlight: 0, falling: false };
+      return { kind, gemId, special: null, hp: 1, locked: false, seed: (Math.random() * 1e9) | 0, x: c, y: r, vy: 0, scaleX: 1, scaleY: 1, alpha: 1, highlight: 0, falling: false, delay: 0, hopT: 0, hop: 0 };
     }
     const randGem = () => Math.floor(Math.random() * (cfg ? cfg.colors : 5));
     function countProbesOnBoard() {
@@ -4674,9 +4900,14 @@ const ShipLab = (() => {
       mask = cfg.mask.map(row => [...row]);
       grid = Array.from({ length: GRID }, () => Array(GRID).fill(null));
       ice = Array.from({ length: GRID }, () => Array(GRID).fill(0));
-      particles = []; beams = []; rings = []; planes = []; floatTexts = [];
-      spawnedProbes = 0;
+      fog = Array.from({ length: GRID }, () => Array(GRID).fill(0));
+      particles = []; beams = []; rings = []; planes = []; floatTexts = []; banners = [];
+      spawnedProbes = 0; binaryActive = 0; bossBonus = 0; flashT = 0;
+      boss = cfg.boss ? { ...cfg.boss, max: cfg.boss.hp, turn: 0, flash: 0, alive: 1 } : null;
+      cfg._turnMark = movesLeft; cfg._cloudHit = 0;
       for (const [r, c, l] of cfg.ice) ice[r][c] = l;
+      for (const [r, c] of (cfg.fog || [])) fog[r][c] = 1;
+      const cloudSet = new Set((cfg.clouds || []).map(([r, c]) => K(r, c)));
       const rockSet = new Map(cfg.rocks.map(([r, c, hp]) => [K(r, c), hp]));
       const lockSet = new Set(cfg.locks.map(([r, c]) => K(r, c)));
       for (let r = 0; r < GRID; r++) {
@@ -4684,6 +4915,7 @@ const ShipLab = (() => {
           if (!mask[r][c]) continue;
           let t;
           if (rockSet.has(K(r, c))) { t = newTile("rock", -1, r, c); t.hp = rockSet.get(K(r, c)); }
+          else if (cloudSet.has(K(r, c))) t = newTile("cloud", -1, r, c);
           else {
             let g, tries = 0;
             const same = (rr, cc) => inBoard(rr, cc) && grid[rr][cc] && grid[rr][cc].kind === "gem" && grid[rr][cc].gemId;
@@ -4694,16 +4926,20 @@ const ShipLab = (() => {
             t = newTile("gem", g, r, c);
             if (lockSet.has(K(r, c))) t.locked = true;
           }
-          t.y = r - (GRID + 0.6) - c * 0.15; t.falling = true;
+          const g = cfg.gravity || "down";
+          if (g === "down") t.y = r - (GRID + 0.6) - c * 0.15;
+          else if (g === "right") t.x = c - (GRID + 0.6) - r * 0.15;
+          else t.x = c + (GRID + 0.6) + r * 0.15;
+          t.falling = true; t.delay = (GRID - 1 - (g === "down" ? r : g === "right" ? c : GRID - 1 - c)) * 0.012;
           grid[r][c] = t;
         }
       }
       if (cfg.probes) {
         const tops = [];
-        for (let c = 1; c < GRID - 1; c++) { for (let r = 0; r < GRID; r++) if (mask[r][c]) { if (grid[r][c] && grid[r][c].kind === "gem" && !grid[r][c].locked) tops.push([r, c]); break; } }
+        for (const line of gravLines().slice(1, -1)) { const cell = line[line.length - 1]; if (cell) { const [r, c] = cell; if (grid[r][c] && grid[r][c].kind === "gem" && !grid[r][c].locked) tops.push([r, c]); } }
         if (tops.length) {
           const [r, c] = tops[Math.floor(Math.random() * tops.length)];
-          const p = newTile("probe", -1, r, c); p.y = grid[r][c].y; p.falling = true; grid[r][c] = p; spawnedProbes = 1;
+          const p = newTile("probe", -1, r, c); p.x = grid[r][c].x; p.y = grid[r][c].y; p.delay = grid[r][c].delay; p.falling = true; grid[r][c] = p; spawnedProbes = 1;
         }
       }
       ensurePlayable(true);
@@ -4722,13 +4958,27 @@ const ShipLab = (() => {
 
     function updatePhysics(dt) {
       if (!grid.length) return;
-      const gAcc = 46 / Math.max(0.55, speedScale);
+      const sp = Math.max(0.55, speedScale), low = cfg && cfg.lowgrav;
+      const gAcc = (low ? 15 : 44) / sp, vMax = (low ? 7.5 : 21) / sp;
+      const vert = !cfg || !cfg.gravity || cfg.gravity === "down";
       for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
         const t = grid[r][c]; if (!t) continue;
         if (t.falling) {
-          t.vy += gAcc * dt; t.y += t.vy * dt;
-          if (t.y >= r) { t.y = r; t.vy = 0; t.falling = false; t.scaleX = 1.14; t.scaleY = 0.86; }
+          if (t.delay > 0) t.delay -= dt;
+          else {
+            const dx = c - t.x, dy = r - t.y, d = Math.hypot(dx, dy);
+            t.vy = Math.min(vMax, t.vy + gAcc * dt);
+            const step = t.vy * dt;
+            if (d <= step || d < 1e-4) {
+              // landing: a squash along the fall and a small hop back
+              const imp = t.vy; t.x = c; t.y = r; t.vy = 0; t.falling = false;
+              const k = Math.min(0.17, 0.04 + imp * 0.007);
+              if (vert) { t.scaleX = 1 + k; t.scaleY = 1 - k; } else { t.scaleX = 1 - k; t.scaleY = 1 + k; }
+              t.hop = Math.min(0.13, imp * 0.0065); t.hopT = 1;
+            } else { t.x += dx / d * step; t.y += dy / d * step; }
+          }
         }
+        if (t.hopT > 0) t.hopT = Math.max(0, t.hopT - dt * 6);
         t.scaleX += (1 - t.scaleX) * Math.min(1, dt * 15);
         t.scaleY += (1 - t.scaleY) * Math.min(1, dt * 15);
         if (t.highlight > 0 && !busy) t.highlight = Math.max(0, t.highlight - dt * 4);
@@ -4738,6 +4988,9 @@ const ShipLab = (() => {
       for (let i = beams.length - 1; i >= 0; i--) { beams[i].life -= dt * 2.8; if (beams[i].life <= 0) beams.splice(i, 1); }
       for (let i = floatTexts.length - 1; i >= 0; i--) { const f = floatTexts[i]; f.y -= dt * 1.1; f.life -= dt * 1.1; if (f.life <= 0) floatTexts.splice(i, 1); }
       shakeT = Math.max(0, shakeT - dt);
+      flashT = Math.max(0, flashT - dt * 2.2);
+      for (let i = banners.length - 1; i >= 0; i--) { banners[i].life -= dt * 0.75; if (banners[i].life <= 0) banners.splice(i, 1); }
+      if (boss) { boss.flash = Math.max(0, boss.flash - dt * 3); if (boss.hp <= 0) boss.alive = Math.max(0, boss.alive - dt * 1.2); }
     }
 
     function renderBoard(now) {
@@ -4765,26 +5018,51 @@ const ShipLab = (() => {
         else if (isHint) { bCtx.strokeStyle = `rgba(240,211,148,${(0.35 + 0.5 * (0.5 + 0.5 * Math.sin(now * 0.009))).toFixed(2)})`; bCtx.lineWidth = 2; bCtx.stroke(); }
         else if (armedTool === "hammer") { bCtx.strokeStyle = "rgba(240,211,148,0.18)"; bCtx.lineWidth = 1; bCtx.stroke(); }
       }
-      // bottom exit markers for probes
-      if (cfg && cfg.probes) {
-        for (let c = 0; c < GRID; c++) {
-          let br = -1; for (let r = GRID - 1; r >= 0; r--) if (mask[r][c]) { br = r; break; }
-          if (br < 0) continue;
-          const x = pad + (c + 0.5) * cell, y = pad + (br + 1) * cell + 1;
+      // place rules drawn under the tiles: storm vortex, ring conveyors
+      if (cfg && cfg.vortex) {
+        const vx = pad + (cfg.vortex.c + 0.5) * cell, vy = pad + (cfg.vortex.r + 0.5) * cell;
+        bCtx.save(); bCtx.translate(vx, vy);
+        const vg = bCtx.createRadialGradient(0, 0, cell * 0.2, 0, 0, cell * 1.6);
+        vg.addColorStop(0, "rgba(214,120,70,0.28)"); vg.addColorStop(1, "rgba(214,120,70,0)");
+        bCtx.fillStyle = vg; bCtx.fillRect(-cell * 1.6, -cell * 1.6, cell * 3.2, cell * 3.2);
+        bCtx.rotate(now * 0.0012); bCtx.strokeStyle = "rgba(240,170,110,0.5)"; bCtx.lineWidth = 2;
+        for (let i = 0; i < 3; i++) { bCtx.rotate(TAU / 3); bCtx.beginPath(); bCtx.arc(0, 0, cell * 1.38, 0, 1.1); bCtx.stroke();
+          bCtx.beginPath(); bCtx.moveTo(cell * 1.38 * Math.cos(1.1), cell * 1.38 * Math.sin(1.1)); bCtx.lineTo(cell * 1.24 * Math.cos(0.95), cell * 1.24 * Math.sin(0.95)); bCtx.lineTo(cell * 1.5 * Math.cos(0.95), cell * 1.5 * Math.sin(0.95)); bCtx.closePath(); bCtx.fillStyle = "rgba(240,170,110,0.6)"; bCtx.fill(); }
+        bCtx.restore();
+      }
+      if (cfg && cfg.conveyor) for (const rr of cfg.conveyor) {
+        const y = pad + (rr + 0.5) * cell, off = (now * 0.0006 % 1) * cell;
+        bCtx.save(); bCtx.beginPath(); bCtx.rect(pad, y - cell / 2, cell * GRID, cell); bCtx.clip();
+        bCtx.fillStyle = "rgba(226,200,150,0.08)"; bCtx.fillRect(pad, y - cell / 2, cell * GRID, cell);
+        bCtx.strokeStyle = "rgba(226,200,150,0.35)"; bCtx.lineWidth = 2;
+        for (let x = pad - cell + off; x < pad + cell * GRID; x += cell) { bCtx.beginPath(); bCtx.moveTo(x + cell * 0.42, y - cell * 0.42); bCtx.lineTo(x + cell * 0.58, y - cell * 0.3); bCtx.lineTo(x + cell * 0.42, y - cell * 0.18); bCtx.stroke(); }
+        bCtx.restore();
+      }
+      // exit markers for probes, and for sideways gravity, at the end tiles settle toward
+      if (cfg && (cfg.probes || (cfg.gravity && cfg.gravity !== "down"))) {
+        const [gr, gc] = gdir();
+        for (const line of gravLines()) {
+          if (!line.length) continue;
+          const [er, ec] = line[0];
+          const x = pad + (ec + 0.5 + gc * 0.5) * cell + gc, y = pad + (er + 0.5 + gr * 0.5) * cell + gr;
+          bCtx.save(); bCtx.translate(x, y); bCtx.rotate(Math.atan2(gr, gc) - Math.PI / 2);
           bCtx.fillStyle = "rgba(240,211,148,0.6)";
-          bCtx.beginPath(); bCtx.moveTo(x - 5, y); bCtx.lineTo(x + 5, y); bCtx.lineTo(x, y + 4); bCtx.closePath(); bCtx.fill();
+          bCtx.beginPath(); bCtx.moveTo(-5, 0); bCtx.lineTo(5, 0); bCtx.lineTo(0, 4); bCtx.closePath(); bCtx.fill(); bCtx.restore();
         }
       }
 
-      const rad = cell * 0.36;
+      const rad = cell * 0.36, [hgr, hgc] = gdir();
+      bCtx.save(); bCtx.beginPath(); bCtx.rect(pad - 4, pad - 4, cell * GRID + 8, cell * GRID + 8); bCtx.clip();
       for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
         const t = grid[r][c]; if (!t || t.alpha <= 0.02) continue;
-        const px = pad + (t.x + 0.5) * cell, py = pad + (t.y + 0.5) * cell;
-        if (py < pad - cell * 0.6) continue;
+        const hp = t.hopT > 0 ? t.hop * Math.sin(Math.PI * (1 - t.hopT)) : 0;
+        const px = pad + (t.x + 0.5 - hgc * hp) * cell, py = pad + (t.y + 0.5 - hgr * hp) * cell;
+        if (py < pad - cell * 0.6 || px < pad - cell * 0.6 || px > pad + cell * (GRID + 0.6)) continue;
         bCtx.save(); bCtx.globalAlpha = t.alpha; bCtx.translate(px, py);
         const hl = 1 + t.highlight * 0.14; bCtx.scale(t.scaleX * hl, t.scaleY * hl);
         if (t.highlight > 0) { bCtx.shadowColor = "#FFFFFF"; bCtx.shadowBlur = 14 * t.highlight; }
         if (t.kind === "rock") drawRock(bCtx, rad * 1.1, t.hp, t.seed);
+        else if (t.kind === "cloud") drawAcidCloud(bCtx, rad * 1.15, now, t.seed);
         else if (t.kind === "probe") drawProbe(bCtx, rad * 1.05, now);
         else if (t.special) drawSpecial(bCtx, t.special, t.gemId, rad, now);
         else drawGem(bCtx, t.gemId, rad);
@@ -4792,11 +5070,37 @@ const ShipLab = (() => {
         if (t.locked) drawLock(bCtx, rad, now);
         bCtx.restore();
       }
+      bCtx.restore();
       for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
         if (!ice[r][c]) continue;
         bCtx.save(); bCtx.translate(pad + (c + 0.5) * cell, pad + (r + 0.5) * cell);
         drawIce(bCtx, cell, ice[r][c], r * 31 + c); bCtx.restore();
       }
+      for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
+        if (!fog[r] || !fog[r][c]) continue;
+        bCtx.save(); bCtx.translate(pad + (c + 0.5) * cell, pad + (r + 0.5) * cell);
+        drawNebulaFog(bCtx, cell, now, r * 17 + c * 5); bCtx.restore();
+      }
+      // binary stars: the unlit half is in shadow
+      if (cfg && cfg.binary) {
+        const half = GRID / 2, x0 = binaryActive === 0 ? pad + half * cell : pad;
+        bCtx.fillStyle = "rgba(4,7,20,0.55)";
+        for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (mask[r][c] && !litCell(r, c)) { bCtx.beginPath(); bCtx.roundRect(pad + c * cell - 1, pad + r * cell - 1, cell + 2, cell + 2, 6); bCtx.fill(); }
+        const lx = binaryActive === 0 ? pad + half * cell * 0.5 : pad + half * cell * 1.5;
+        bCtx.save(); bCtx.globalAlpha = 0.55 + 0.25 * Math.sin(now * 0.004);
+        const sg = bCtx.createRadialGradient(lx, pad, 0, lx, pad, cell * 3.2); sg.addColorStop(0, binaryActive === 0 ? "rgba(255,236,190,0.35)" : "rgba(190,215,255,0.35)"); sg.addColorStop(1, "rgba(0,0,0,0)");
+        bCtx.fillStyle = sg; bCtx.fillRect(lx - cell * 3.2, pad - cell * 0.5, cell * 6.4, cell * 3.6); bCtx.restore();
+        bCtx.strokeStyle = "rgba(242,234,214,0.25)"; bCtx.setLineDash([3, 4]); bCtx.beginPath(); bCtx.moveTo(pad + half * cell, pad); bCtx.lineTo(pad + half * cell, pad + GRID * cell); bCtx.stroke(); bCtx.setLineDash([]);
+        void x0;
+      }
+      // ring conveyors: chevrons between the tiles of the flowing rows
+      if (cfg && cfg.conveyor) for (const rr of cfg.conveyor) {
+        const y = pad + (rr + 0.5) * cell, ph = (now * 0.002) % 1;
+        bCtx.save(); bCtx.strokeStyle = `rgba(240,211,148,${(0.55 + 0.35 * Math.sin(now * 0.006)).toFixed(2)})`; bCtx.lineWidth = 2.2; bCtx.lineCap = "round";
+        for (let c = 0; c < GRID; c++) { const x = pad + (c + 1) * cell - 1 + ph * 3 - 1.5; bCtx.beginPath(); bCtx.moveTo(x - 3, y - 5); bCtx.lineTo(x + 1, y); bCtx.lineTo(x - 3, y + 5); bCtx.stroke(); }
+        bCtx.restore();
+      }
+      if (boss && boss.alive > 0) drawBoss(bCtx, pad + (boss.c + 1) * cell, pad + (boss.r + 1) * cell, cell, boss, now);
       for (const bm of beams) {
         bCtx.save(); bCtx.globalAlpha = Math.max(0, bm.life);
         bCtx.strokeStyle = bm.color; bCtx.shadowColor = bm.color; bCtx.shadowBlur = 14; bCtx.lineCap = "round";
@@ -4819,6 +5123,15 @@ const ShipLab = (() => {
         bCtx.beginPath(); bCtx.arc(pad + p.x * cell, pad + p.y * cell, p.size * p.life, 0, TAU); bCtx.fill();
       }
       bCtx.globalAlpha = 1;
+      if (flashT > 0) { bCtx.fillStyle = `rgba(255,248,230,${(flashT * 0.45).toFixed(3)})`; bCtx.fillRect(0, 0, size, size); }
+      for (const bn of banners) {
+        const k = 1 - bn.life, pop = k < 0.15 ? easeOutBack(k / 0.15, 2) : 1;
+        bCtx.save(); bCtx.globalAlpha = Math.min(1, bn.life * 3); bCtx.translate(size / 2, size * 0.42); bCtx.scale(pop, pop);
+        bCtx.font = "900 26px 'Pretendard Variable', sans-serif"; bCtx.textAlign = "center"; bCtx.lineJoin = "round";
+        bCtx.lineWidth = 6; bCtx.strokeStyle = "rgba(5,9,24,0.85)"; bCtx.strokeText(bn.text, 0, 0);
+        bCtx.shadowColor = bn.color; bCtx.shadowBlur = 18; bCtx.fillStyle = bn.color; bCtx.fillText(bn.text, 0, 0);
+        bCtx.restore();
+      }
       for (const f of floatTexts) {
         bCtx.save(); bCtx.globalAlpha = Math.max(0, f.life);
         bCtx.font = "800 15px 'Pretendard Variable', sans-serif"; bCtx.textAlign = "center";
@@ -4832,7 +5145,7 @@ const ShipLab = (() => {
     // ---------- Match rules ----------
     function findMatches() {
       const m = new Set();
-      const same = (a, b) => isMatchable(a) && isMatchable(b) && a.gemId === b.gemId;
+      const same = (a, b) => isMatchable(a) && isMatchable(b) && a.gemId === b.gemId && !a.falling && !b.falling;
       for (let r = 0; r < GRID; r++) {
         let run = 1;
         for (let c = 1; c <= GRID; c++) {
@@ -4906,11 +5219,14 @@ const ShipLab = (() => {
       return cfg.goals.filter(g => g.type === type).reduce((s, g) => s + Math.max(0, g.target - goalCurrent(g)), 0);
     }
     function pickPlaneTarget(reserved) {
-      const lists = { ice: [], rock: [], lock: [], gem: [], other: [] };
+      const lists = { ice: [], rock: [], lock: [], gem: [], other: [], cloud: [], fog: [], boss: [] };
       const needGems = new Set(cfg.goals.filter(g => g.type === "gem" && goalCurrent(g) < g.target).map(g => g.gemId));
       for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
         if (!inBoard(r, c) || reserved.has(K(r, c))) continue;
         const t = grid[r][c];
+        if (fog[r][c]) lists.fog.push({ r, c });
+        if (t && t.kind === "cloud") lists.cloud.push({ r, c });
+        else if (nearBoss(r, c) && t && t.kind === "gem") lists.boss.push({ r, c });
         if (ice[r][c]) lists.ice.push({ r, c });
         else if (t && t.kind === "rock") lists.rock.push({ r, c });
         else if (t && t.locked) lists.lock.push({ r, c });
@@ -4918,6 +5234,9 @@ const ShipLab = (() => {
         else if (t && t.kind !== "probe") lists.other.push({ r, c });
       }
       const order = [];
+      if (goalRemaining("boss")) order.push(lists.boss);
+      if (goalRemaining("cloud")) order.push(lists.cloud);
+      if (goalRemaining("fog")) order.push(lists.fog);
       if (goalRemaining("ice")) order.push(lists.ice);
       if (goalRemaining("rock")) order.push(lists.rock);
       if (goalRemaining("lock")) order.push(lists.lock);
@@ -4956,6 +5275,25 @@ const ShipLab = (() => {
       return impacted;
     }
 
+    function clearFog(r, c) {
+      fog[r][c] = 0; progress.fog = (progress.fog || 0) + 1; score += 30;
+      for (let i = 0; i < 6; i++) particles.push({ x: c + 0.5, y: r + 0.5, vx: (Math.random() - 0.5) * 0.12, vy: (Math.random() - 0.5) * 0.12, size: 4 + Math.random() * 4, color: "#B49AE8", life: 0.9 });
+    }
+    function breakCloud(r, c) {
+      grid[r][c] = null; progress.cloud = (progress.cloud || 0) + 1; cfg._cloudHit = 1; score += 50;
+      sfx.crack(); spawnParticles(c, r, "#D8E070", 10); spawnFloat(c, r, "+50", "#E6EC9A");
+    }
+    function hurtBoss(n) {
+      boss.hp = Math.max(0, boss.hp - n); progress.boss = (progress.boss || 0) + n; boss.flash = 1; score += n * 25;
+      const bx = boss.c + 0.5, by = boss.r + 0.5;
+      spawnFloat(bx + 0.5, by, `-${n}`, "#FF9F8A"); sfx.rock(); haptic(20);
+      spawnParticles(bx + 0.5, by + 0.5, boss.kind === "blackhole" ? "#F0A040" : "#BFE8FF", 6 + n);
+      if (boss.hp <= 0) {
+        sfx.win(); shakeT = 0.35; flashT = 1; spawnRing(bx + 0.5, by + 0.5, "#FFFFFF", 4);
+        banner(boss.kind === "blackhole" ? L("블랙홀 봉인!") : L("혜성 격파!"), "#F0D394");
+      }
+    }
+    const banner = (text, color = "#F0D394") => banners.push({ text, color, life: 1 });
     function damageRock(r, c) {
       const t = grid[r][c];
       t.hp--; t.scaleX = 1.2; t.scaleY = 0.85;
@@ -4978,8 +5316,10 @@ const ShipLab = (() => {
           spawnParticles(c, r, "#E3F5FF", 9);
           if (!twoStep) { cleared++; continue; }
         }
+        if (fog[r][c]) clearFog(r, c);
         if (!t) continue;
         if (t.kind === "rock") { if (!rockHit.has(key)) { rockHit.add(key); damageRock(r, c); } continue; }
+        if (t.kind === "cloud") { breakCloud(r, c); cleared++; continue; }
         if (t.kind === "probe") continue;
         if (t.locked) {
           t.locked = false; progress.lock++; score += 40; sfx.unlock();
@@ -4996,9 +5336,18 @@ const ShipLab = (() => {
           if (!splashFrom.has(key)) continue;
           for (const [dr, dc] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
             const nr = r + dr, nc = c + dc, nk = K(nr, nc);
-            if (inBoard(nr, nc) && grid[nr][nc] && grid[nr][nc].kind === "rock" && !rockHit.has(nk)) { rockHit.add(nk); damageRock(nr, nc); }
+            if (!inBoard(nr, nc)) continue;
+            if (fog[nr][nc]) clearFog(nr, nc);
+            if (grid[nr][nc] && grid[nr][nc].kind === "rock" && !rockHit.has(nk)) { rockHit.add(nk); damageRock(nr, nc); }
+            else if (grid[nr][nc] && grid[nr][nc].kind === "cloud" && !rockHit.has(nk)) { rockHit.add(nk); breakCloud(nr, nc); cleared++; }
           }
         }
+      }
+      // the boss takes a hit for every tile cleared right beside it (and from beams through it)
+      if (boss && boss.hp > 0) {
+        let hit = bossBonus; bossBonus = 0;
+        for (const [r, c] of clearedCells) if (nearBoss(r, c)) hit++;
+        if (hit) hurtBoss(Math.min(hit, 10));
       }
       return cleared;
     }
@@ -5022,8 +5371,8 @@ const ShipLab = (() => {
         const add = (rr, cc) => { if (inBoard(rr, cc)) { const nk = K(rr, cc); if (!expanded.has(nk)) { expanded.add(nk); q.push(nk); } } };
         const sp = t.special;
         track(sp === "row" || sp === "column" ? "laser" : sp === "blackhole" || sp === "nuke" ? "hole" : sp);
-        if (sp === "row") { sfx.laser(); spawnBeam(r, c, "row"); for (let cc = 0; cc < GRID; cc++) add(r, cc); }
-        else if (sp === "column") { sfx.laser(); spawnBeam(r, c, "column"); for (let rr = 0; rr < GRID; rr++) add(rr, c); }
+        if (sp === "row") { sfx.laser(); spawnBeam(r, c, "row"); for (let cc = 0; cc < GRID; cc++) add(r, cc); if (boss && boss.hp > 0 && (r === boss.r || r === boss.r + 1)) bossBonus += 3; }
+        else if (sp === "column") { sfx.laser(); spawnBeam(r, c, "column"); for (let rr = 0; rr < GRID; rr++) add(rr, c); if (boss && boss.hp > 0 && (c === boss.c || c === boss.c + 1)) bossBonus += 3; }
         else if (sp === "bomb") { sfx.boom(); haptic(45, 2); shakeT = 0.2; spawnRing(c, r, "#F0D394", 2); for (let rr = r - 1; rr <= r + 1; rr++) for (let cc = c - 1; cc <= c + 1; cc++) add(rr, cc); }
         else if (sp === "plane") {
           sfx.boom(); spawnRing(c, r, "#4FCB9C", 1.4);
@@ -5043,11 +5392,11 @@ const ShipLab = (() => {
       return { expanded, planeLaunches };
     }
 
-    function bottomRow(c) { for (let r = GRID - 1; r >= 0; r--) if (mask[r][c]) return r; return -1; }
     function collectProbes() {
       let n = 0;
-      for (let c = 0; c < GRID; c++) {
-        const r = bottomRow(c); if (r < 0) continue;
+      for (const line of gravLines()) {
+        if (!line.length) continue;
+        const [r, c] = line[0];
         const t = grid[r][c];
         if (t && t.kind === "probe" && !t.falling) {
           grid[r][c] = null; progress.probe++; n++; score += 150;
@@ -5057,34 +5406,43 @@ const ShipLab = (() => {
       return n;
     }
 
+    // settle every line toward gravity; tiles already in flight keep their speed
+    function collapseLines() {
+      const g = (cfg && cfg.gravity) || "down";
+      for (const line of gravLines()) {
+        const tiles = line.map(([r, c]) => grid[r][c]).filter(Boolean);
+        line.forEach(([r, c]) => { grid[r][c] = null; });
+        let spawn = 1;
+        line.forEach(([r, c], i) => {
+          if (i < tiles.length) {
+            const t = tiles[i]; grid[r][c] = t;
+            if ((Math.abs(t.x - c) > 0.01 || Math.abs(t.y - r) > 0.01) && !t.falling) { t.falling = true; t.vy = 0; t.delay = Math.min(0.1, i * 0.014); }
+          } else {
+            const t = spawnTile(r, c);
+            if (g === "down") t.y = -spawn - c * 0.05; else if (g === "right") t.x = -spawn - r * 0.05; else t.x = GRID - 1 + spawn + r * 0.05;
+            t.falling = true; t.delay = 0; grid[r][c] = t; spawn++;
+          }
+        });
+      }
+    }
+    // wait for tiles to land; with early=true stop as soon as settled tiles already make a match
+    async function settle(early) {
+      const t0 = performance.now(), until = t0 + (cfg && cfg.lowgrav ? 3600 : 2000);
+      while (performance.now() < until) {
+        if (!anyFalling()) return true;
+        if (early && performance.now() - t0 > 70 && findMatches().size) return false;
+        await wait(16);
+      }
+      return true;
+    }
     async function collapseAndRefill() {
       for (let guard = 0; guard < 6; guard++) {
-        for (let c = 0; c < GRID; c++) {
-          const rows = []; for (let r = GRID - 1; r >= 0; r--) if (mask[r][c]) rows.push(r);
-          const tiles = rows.map(r => grid[r][c]).filter(Boolean);
-          rows.forEach(r => { grid[r][c] = null; });
-          let spawnOffset = 1;
-          rows.forEach((r, i) => {
-            if (i < tiles.length) {
-              const t = tiles[i]; grid[r][c] = t;
-              if (t.y < r - 0.01) t.falling = true;
-            } else {
-              const t = spawnTile(r, c);
-              t.y = -spawnOffset - c * 0.06; t.falling = true; grid[r][c] = t; spawnOffset++;
-            }
-          });
-        }
-        const until = performance.now() + dur(1100);
-        while (performance.now() < until) {
-          let any = false;
-          for (let r = 0; r < GRID && !any; r++) for (let c = 0; c < GRID; c++) if (grid[r][c] && grid[r][c].falling) { any = true; break; }
-          if (!any) break;
-          await wait(20);
-        }
-        await wait(dur(90));
+        collapseLines();
+        if (!(await settle(true))) return;
+        await wait(dur(40));
         if (!collectProbes()) break;
         updateHUD();
-        await wait(dur(260));
+        await wait(dur(220));
       }
     }
 
@@ -5101,13 +5459,18 @@ const ShipLab = (() => {
       await wait(dur(320));
     }
 
-    async function resolveCascade(initialKeys = null, pref = [], initialPlanes = [], twoStep = false) {
-      let combo = 0, active = initialKeys, pending = initialPlanes, first = true;
+    async function resolveCascade(initialKeys = null, pref = [], initialPlanes = [], twoStep = false, noWorld = false) {
+      let combo = 0, active = initialKeys, pending = initialPlanes, first = true, idle = 0;
       const feverMul = fleetBonus().warpMul;
-      while (combo < 20) {
+      while (combo < 30 && idle < 40) {
         const natural = !(first && active);
         const matches = natural ? findMatches() : active;
-        if (!matches.size && !pending.length) break;
+        if (!matches.size && !pending.length) {
+          // nothing to clear among settled tiles: let the rest land, bring probes home, then look again
+          if (anyFalling()) { idle++; await settle(true); continue; }
+          if (collectProbes()) { idle++; updateHUD(); await wait(dur(200)); await collapseAndRefill(); continue; }
+          break;
+        }
         combo++;
         const protectedKeys = new Set();
         const created = natural ? detectSpecials(matches, first ? pref : []) : [];
@@ -5116,7 +5479,9 @@ const ShipLab = (() => {
           for (const key of matches) { const [r, c] = parseK(key); if (inBoard(r, c) && grid[r][c]) grid[r][c].highlight = 1; }
           if (combo >= 2) { const [fr, fc] = parseK([...matches][0]); spawnFloat(fc, fr, L`${combo}연쇄`, combo >= 5 ? "#F0D394" : "#7FD4D8"); }
           if (combo === 5) track("chain5");
-          await wait(dur(170));
+          if (combo === 4) banner(L("멋진 연쇄!"), "#7FD4D8");
+          else if (combo === 6) banner(L("초신성 연쇄!"), "#F0D394");
+          await wait(dur(110));
         }
         for (const ns of created) {
           const t = grid[ns.anchor.r][ns.anchor.c];
@@ -5126,19 +5491,36 @@ const ShipLab = (() => {
         const { expanded, planeLaunches } = expandWave(matches, protectedKeys);
         const allPlanes = [...pending, ...planeLaunches]; pending = [];
         const fxNow = absorbFx.splice(0);
-        await tween(dur(fxNow.length ? 420 : 150), k => {
-          for (const key of expanded) {
-            if (protectedKeys.has(key)) continue;
-            const [r, c] = parseK(key); if (!inBoard(r, c)) continue;
-            const t = grid[r][c];
-            if (!t || ice[r][c] || t.kind !== "gem" || t.locked) continue;
-            const fx = fxNow.find(f => f.keys.has(key));
-            if (fx) {
-              const e = k * k, dx = c - fx.c, dy = r - fx.r, ang = e * 2.2;
-              t.x = fx.c + (dx * Math.cos(ang) - dy * Math.sin(ang)) * (1 - e);
-              t.y = fx.r + (dx * Math.sin(ang) + dy * Math.cos(ang)) * (1 - e);
+        // clear outward from where the match was made: a quick swell, then a pop
+        let ox = 0, oy = 0, on = 0;
+        for (const key of (matches.size ? matches : expanded)) { const [r, c] = parseK(key); ox += c; oy += r; on++; }
+        if (on) { ox /= on; oy /= on; }
+        if (pref[0] && first) { ox = pref[0].c; oy = pref[0].r; }
+        const pops = [];
+        let maxD = 0;
+        for (const key of expanded) {
+          if (protectedKeys.has(key)) continue;
+          const [r, c] = parseK(key); if (!inBoard(r, c)) continue;
+          const t = grid[r][c];
+          if (!t || ice[r][c] || t.kind !== "gem" || t.locked) continue;
+          const d = Math.hypot(c - ox, r - oy); maxD = Math.max(maxD, d);
+          pops.push({ t, r, c, d, fx: fxNow.find(f => f.keys.has(key)) });
+        }
+        const span = Math.min(0.55, maxD * 0.07);
+        await tween(dur(fxNow.length ? 420 : 160 + Math.min(200, maxD * 26)), k => {
+          for (const p of pops) {
+            const t = p.t;
+            if (p.fx) {
+              const e = k * k, dx = p.c - p.fx.c, dy = p.r - p.fx.r, ang = e * 2.2;
+              t.x = p.fx.c + (dx * Math.cos(ang) - dy * Math.sin(ang)) * (1 - e);
+              t.y = p.fx.r + (dx * Math.sin(ang) + dy * Math.cos(ang)) * (1 - e);
               t.scaleX = t.scaleY = 1 - e * 0.9; t.alpha = 1 - e * 0.95;
-            } else { t.scaleX = t.scaleY = 1 - k * 0.8; t.alpha = 1 - k; }
+            } else {
+              const s0 = maxD ? (p.d / maxD) * span : 0, lk = Math.max(0, Math.min(1, (k - s0) / Math.max(0.01, 1 - span)));
+              const sc = lk < 0.35 ? 1 + (lk / 0.35) * 0.2 : 1.2 * (1 - (lk - 0.35) / 0.65);
+              t.scaleX = t.scaleY = Math.max(0.05, sc); t.alpha = lk < 0.35 ? 1 : 1 - (lk - 0.35) / 0.65;
+              if (lk > 0.35 && !p.burst) { p.burst = 1; t.highlight = 0; }
+            }
           }
         });
         let cleared = applyDamage(expanded, protectedKeys, first && twoStep, natural ? matches : null);
@@ -5167,19 +5549,113 @@ const ShipLab = (() => {
       }
       if (fever >= 100 && !allGoalsDone()) await warpNukeDrop();
       if (allGoalsDone()) { await onLevelClear(); return; }
+      // after each move the place itself takes a turn (clouds spread, asteroids drift, storms turn...)
+      if (!noWorld && cfg._turnMark !== movesLeft) {
+        cfg._turnMark = movesLeft;
+        const moved = await worldTurn();
+        if (moved) { await collapseAndRefill(); await resolveCascade(null, [], [], false, true); return; }
+      }
       if (movesLeft <= 0) { onLevelFail(); return; }
       ensurePlayable();
       busy = false;
       resetHintTimer();
     }
 
-    async function animateSwap(a, b) {
+    // ---------- the place takes its turn ----------
+    async function animateMoves(list, ms = 260) {
+      if (!list.length) return;
+      await tween(dur(ms), k => { const e = easeInOutCubic(k); for (const m of list) { m.t.x = m.fx + (m.tx - m.fx) * e; m.t.y = m.fy + (m.ty - m.fy) * e; if (m.fade) m.t.alpha = Math.min(1, 0.2 + k * 1.2); } });
+      for (const m of list) { m.t.x = m.tx; m.t.y = m.ty; m.t.alpha = 1; }
+    }
+    const shuffled = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    async function worldTurn() {
+      if (!cfg || roundEnded) return false;
+      let moved = false;
+      const notes = [];
+      // acid clouds spread when none was cleared during the move
+      const cg = cfg.goals.find(g => g.type === "cloud");
+      if (cg) {
+        const clouds = []; for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (grid[r][c] && grid[r][c].kind === "cloud") clouds.push([r, c]);
+        // spreading is capped so a bad streak can't bury the board
+        if (!cfg._cloudHit && clouds.length < (cfg.clouds || []).length + 4) {
+          outer: for (const [r, c] of shuffled(clouds)) for (const [dr, dc] of shuffled([[0, 1], [0, -1], [1, 0], [-1, 0]])) {
+            const nr = r + dr, nc = c + dc, t = inBoard(nr, nc) ? grid[nr][nc] : null;
+            if (isMatchable(t) && !t.locked && !ice[nr][nc] && !t.falling) {
+              t.kind = "cloud"; t.gemId = -1; t.scaleX = t.scaleY = 1.3; cg.target++;
+              sfx.crack(); spawnParticles(nc, nr, "#D8E070", 8); notes.push(L("산성 구름이 옆으로 번졌어요.")); break outer;
+            }
+          }
+        }
+        cfg._cloudHit = 0;
+      }
+      // drifting asteroids: up to three rocks slide one cell sideways
+      if (cfg.world === "drift") {
+        const rocks = []; for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (grid[r][c] && grid[r][c].kind === "rock") rocks.push([r, c]);
+        const list = [], used = new Set();
+        for (const [r, c] of shuffled(rocks).slice(0, 3)) {
+          for (const dc of shuffled([-1, 1])) {
+            const nc = c + dc, o = inBoard(r, nc) ? grid[r][nc] : null;
+            if (!o || o.kind === "rock" || o.kind === "cloud" || o.locked || used.has(K(r, nc)) || used.has(K(r, c))) continue;
+            const rk = grid[r][c]; grid[r][c] = o; grid[r][nc] = rk; used.add(K(r, nc)); used.add(K(r, c));
+            list.push({ t: rk, fx: c, fy: r, tx: nc, ty: r }, { t: o, fx: nc, fy: r, tx: c, ty: r }); break;
+          }
+        }
+        if (list.length) { sfx.rock(); await animateMoves(list, 280); moved = true; }
+      }
+      // storm vortex: the eight cells around its eye turn one step clockwise
+      if (cfg.vortex) {
+        const { r, c } = cfg.vortex, ring = [[-1, -1], [-1, 0], [-1, 1], [0, 1], [1, 1], [1, 0], [1, -1], [0, -1]].map(([dr, dc]) => [r + dr, c + dc]);
+        if (ring.every(([rr, cc]) => inBoard(rr, cc) && grid[rr][cc])) {
+          const tiles = ring.map(([rr, cc]) => grid[rr][cc]), list = [];
+          ring.forEach(([rr, cc], i) => { const [nr, nc] = ring[(i + 1) % 8]; grid[nr][nc] = tiles[i]; list.push({ t: tiles[i], fx: cc, fy: rr, tx: nc, ty: nr }); });
+          sfx.swap(); await animateMoves(list, 320); moved = true;
+        }
+      }
+      // ring conveyors: the marked rows flow one cell to the right
+      if (cfg.conveyor) {
+        const list = [];
+        for (const rr of cfg.conveyor) {
+          if (!mask[rr].every(Boolean) || !grid[rr].every(Boolean)) continue;
+          const row = [...grid[rr]];
+          for (let c = 0; c < GRID; c++) { const nc = (c + 1) % GRID; grid[rr][nc] = row[c]; list.push(nc === 0 ? { t: row[c], fx: -1, fy: rr, tx: 0, ty: rr, fade: 1 } : { t: row[c], fx: c, fy: rr, tx: nc, ty: rr }); }
+        }
+        if (list.length) { sfx.swap(); await animateMoves(list, 280); moved = true; }
+      }
+      // the boss strikes every third move
+      if (boss && boss.hp > 0) {
+        boss.turn++;
+        if (boss.turn % 3 === 0) {
+          const cands = []; for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) { const t = inBoard(r, c) ? grid[r][c] : null; if (isMatchable(t) && !t.locked && !ice[r][c] && !t.falling) cands.push({ r, c, d: Math.hypot(r - boss.r - 0.5, c - boss.c - 0.5) }); }
+          if (boss.kind === "comet") {
+            for (const p of shuffled(cands).slice(0, 3)) { ice[p.r][p.c] = 1; spawnBeam(boss.r + 0.5, boss.c + 0.5, "ray", p.r, p.c, "#BFE8FF"); spawnParticles(p.c, p.r, "#E3F5FF", 8); }
+            sfx.crack(); boss.flash = 0.6; notes.push(L("혜성 꼬리가 보석 3개를 얼렸어요."));
+          } else {
+            const pick = cands.sort((a, b) => a.d - b.d).slice(0, 3);
+            const cx = boss.c + 0.5, cy = boss.r + 0.5, tiles = pick.map(p => grid[p.r][p.c]);
+            sfx.nuke(); shakeT = 0.25;
+            await tween(dur(420), k => { const e = k * k; tiles.forEach((t, i) => { const p = pick[i]; t.x = p.c + (cx - p.c) * e; t.y = p.r + (cy - p.r) * e; t.scaleX = t.scaleY = 1 - e * 0.85; t.alpha = 1 - e; }); });
+            for (const p of pick) grid[p.r][p.c] = null;
+            const heal = Math.min(2, boss.max - boss.hp); boss.hp += heal; progress.boss = Math.max(0, (progress.boss || 0) - heal);
+            if (heal) spawnFloat(cx + 0.5, cy, `+${heal}`, "#9FE8A8");
+            notes.push(L("블랙홀이 보석을 삼키고 회복했어요.")); if (pick.length) moved = true;
+          }
+        } else if (boss.turn % 3 === 2) notes.push(boss.kind === "comet" ? L("혜성이 꼬리를 휘두르려 해요. 다음 수에 얼음이 날아옵니다.") : L("블랙홀이 꿈틀거려요. 다음 수에 주변 보석을 삼킵니다."));
+      }
+      // binary stars: the light swaps sides
+      if (cfg.binary) { binaryActive ^= 1; selected = null; notes.push(binaryActive === 0 ? L("왼쪽 별이 빛나요. 왼쪽 절반에서 옮기세요.") : L("오른쪽 별이 빛나요. 오른쪽 절반에서 옮기세요.")); }
+      if (notes.length) setStatus(notes[notes.length - 1]);
+      updateHUD();
+      return moved;
+    }
+
+    async function animateSwap(a, b, back = false) {
       const ta = grid[a.r][a.c], tb = grid[b.r][b.c];
-      sfx.swap();
-      await tween(dur(200), raw => {
-        const t = easeOutCubic(raw);
-        if (ta) { ta.x = a.c + (b.c - a.c) * t; ta.y = a.r + (b.r - a.r) * t; const s = 1 + Math.sin(raw * Math.PI) * 0.12; ta.scaleX = ta.scaleY = s; }
-        if (tb) { tb.x = b.c + (a.c - b.c) * t; tb.y = b.r + (a.r - b.r) * t; const s = 1 - Math.sin(raw * Math.PI) * 0.08; tb.scaleX = tb.scaleY = s; }
+      if (!back) sfx.swap();
+      const ax = ta ? ta.x : a.c, ay = ta ? ta.y : a.r, bx = tb ? tb.x : b.c, by = tb ? tb.y : b.r;
+      await tween(dur(back ? 230 : 170), raw => {
+        const t = back ? easeOutBack(raw, 1.6) : easeInOutCubic(raw), lift = Math.sin(raw * Math.PI);
+        if (ta) { ta.x = ax + (b.c - ax) * t; ta.y = ay + (b.r - ay) * t; ta.scaleX = ta.scaleY = 1 + lift * 0.12; }
+        if (tb) { tb.x = bx + (a.c - bx) * t; tb.y = by + (a.r - by) * t; tb.scaleX = tb.scaleY = 1 - lift * 0.08; }
       });
       grid[a.r][a.c] = tb; grid[b.r][b.c] = ta;
       if (tb) { tb.x = a.c; tb.y = a.r; tb.scaleX = tb.scaleY = 1; }
@@ -5200,6 +5676,7 @@ const ShipLab = (() => {
         if (osp === "rainbow" || osp === "blackhole" || osp === "nuke") {
           grid[other.r][other.c] = null; sfx.nuke(); haptic(90, 3); shakeT = 0.5; spawnRing(bh.c, bh.r, "#A88BE8", 7);
           setStatus(osp === "rainbow" ? L("웜홀 두 개가 이어져 보드 전체를 두 번 휩쓸어요.") : L("웜홀이 블랙홀을 삼켜 보드 전체를 휩쓸어요."));
+          banner(L("우주 대청소!"), "#C9B6FF"); flashT = 1;
           await resolveCascade(allCellsSet(), [], [], osp === "rainbow"); return;
         }
         if (osp) {
@@ -5207,6 +5684,7 @@ const ShipLab = (() => {
           for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (inBoard(r, c) && isMatchable(grid[r][c]) && grid[r][c].gemId === col) targets.push({ r, c });
           grid[other.r][other.c] = null;
           setStatus(L`웜홀 공명: ${GEMS[col].name} ${targets.length}개가 모두 특수 블록으로 바뀝니다.`);
+          banner(L("웜홀 공명!"), "#C9B6FF"); flashT = 0.6;
           const trig = new Set();
           for (let i = 0; i < targets.length; i++) {
             const tg = targets[i]; sfx.laser(); spawnBeam(bh.r, bh.c, "ray", tg.r, tg.c, GEMS[col].color);
@@ -5235,6 +5713,7 @@ const ShipLab = (() => {
         const keys = diamondKeys(posA.r, posA.c, dbl ? 4 : 3);
         absorbFx.push({ r: posA.r, c: posA.c, keys: new Set(keys) });
         setStatus(dbl ? L("블랙홀 두 개가 합쳐져 거대한 중력으로 두 번 빨아들입니다.") : L("특수 블록이 블랙홀에 휘말려 더 넓게 빨아들입니다."));
+        banner(dbl ? L("블랙홀 합체!") : L("중력 붕괴!"), "#F0A040"); flashT = 0.8;
         await resolveCascade(new Set(keys), [], [], dbl); return;
       }
       if (sa === "plane" || sb === "plane") {
@@ -5242,10 +5721,10 @@ const ShipLab = (() => {
         if (osp) {
           grid[posA.r][posA.c] = null; grid[posB.r][posB.c] = null;
           if (osp === "plane") {
-            setStatus(L("유도 비행선 편대 세 대가 출격합니다."));
+            setStatus(L("유도 비행선 편대 세 대가 출격합니다.")); banner(L("비행선 편대!"), "#4FCB9C");
             await resolveCascade(new Set(), [], [{ fromR: posA.r, fromC: posA.c, payload: null }, { fromR: posB.r, fromC: posB.c, payload: null }, { fromR: posA.r, fromC: posA.c, payload: null }], false); return;
           }
-          setStatus(osp === "bomb" ? L("비행선이 중력 폭탄을 싣고 출격합니다.") : L("비행선이 레이저를 싣고 출격합니다."));
+          setStatus(osp === "bomb" ? L("비행선이 중력 폭탄을 싣고 출격합니다.") : L("비행선이 레이저를 싣고 출격합니다.")); banner(L("특수 화물 투하!"), "#4FCB9C");
           await resolveCascade(new Set(), [], [{ fromR: posA.r, fromC: posA.c, payload: osp }], false); return;
         }
       }
@@ -5255,7 +5734,7 @@ const ShipLab = (() => {
         grid[posA.r][posA.c] = null; grid[posB.r][posB.c] = null; sfx.laser();
         spawnBeam(posA.r, posA.c, "row"); spawnBeam(posA.r, posA.c, "column");
         for (let i = 0; i < GRID; i++) { hits.add(K(posA.r, i)); hits.add(K(i, posA.c)); }
-        setStatus(L("십자 레이저 발사."));
+        setStatus(L("십자 레이저 발사.")); banner(L("십자 레이저!"), "#7FD4D8"); flashT = 0.5; shakeT = 0.2;
         await resolveCascade(hits, [], [], false); return;
       }
       if ((lA && sb === "bomb") || (lB && sa === "bomb")) {
@@ -5265,14 +5744,14 @@ const ShipLab = (() => {
           if (rr >= 0 && rr < GRID) { spawnBeam(rr, posA.c, "row"); for (let i = 0; i < GRID; i++) hits.add(K(rr, i)); }
           if (cc >= 0 && cc < GRID) { spawnBeam(posA.r, cc, "column"); for (let i = 0; i < GRID; i++) hits.add(K(i, cc)); }
         }
-        setStatus(L("세 줄 십자 레이저 폭발."));
+        setStatus(L("세 줄 십자 레이저 폭발.")); banner(L("삼중 레이저!"), "#7FD4D8"); flashT = 0.7;
         await resolveCascade(hits, [], [], false); return;
       }
       if (sa === "bomb" && sb === "bomb") {
         grid[posA.r][posA.c] = null; grid[posB.r][posB.c] = null; sfx.boom(); shakeT = 0.4;
         spawnRing(posA.c, posA.r, "#F0D394", 3.3);
         for (let r = posA.r - 2; r <= posA.r + 2; r++) for (let c = posA.c - 2; c <= posA.c + 2; c++) if (r >= 0 && r < GRID && c >= 0 && c < GRID) hits.add(K(r, c));
-        setStatus(L("5×5 중력 대폭발."));
+        setStatus(L("5×5 중력 대폭발.")); banner(L("대폭발!"), "#F0D394"); flashT = 0.8;
         await resolveCascade(hits, [], [], false); return;
       }
       const trig = new Set();
@@ -5285,6 +5764,7 @@ const ShipLab = (() => {
     async function tapSpecial(r, c) {
       const t = grid[r][c];
       if (!t || !t.special || t.special === "rainbow") return;
+      if (!litCell(r, c)) { sfx.invalid(); setStatus(L("지금은 빛을 받는 쪽 절반에서만 옮길 수 있어요.")); return; }
       busy = true; selected = null; clearHint();
       movesLeft--; updateHUD();
       setStatus(SPECIAL_NAMES[t.special] || "");
@@ -5295,11 +5775,13 @@ const ShipLab = (() => {
       if (busy || roundEnded) return;
       if (Math.abs(a.r - b.r) + Math.abs(a.c - b.c) !== 1 || !inBoard(a.r, a.c) || !inBoard(b.r, b.c)) return;
       const ta = grid[a.r][a.c], tb = grid[b.r][b.c];
-      if (!ta || !tb) return;
+      if (!ta || !tb) { restTile(a.r, a.c); restTile(b.r, b.c); return; }
+      const home = () => { for (const [p, t] of [[a, ta], [b, tb]]) if (t) { const fx = t.x, fy = t.y; tween(dur(160), k => { const e = easeOutBack(k, 1.8); t.x = fx + (p.c - fx) * e; t.y = fy + (p.r - fy) * e; }); } };
+      if (!litCell(a.r, a.c) || !litCell(b.r, b.c)) { sfx.invalid(); home(); setStatus(L("지금은 빛을 받는 쪽 절반에서만 옮길 수 있어요.")); return; }
       if (!isMovable(ta) || !isMovable(tb)) {
-        sfx.invalid();
+        sfx.invalid(); home();
         const blocker = !isMovable(ta) ? ta : tb;
-        setStatus(blocker.kind === "rock" ? L("운석은 움직일 수 없어요. 바로 옆에서 매치해 부숴 보세요.") : L("사슬에 묶인 보석은 옮길 수 없어요. 그 보석으로 매치하면 풀립니다."));
+        setStatus(blocker.kind === "cloud" ? L("산성 구름은 옮길 수 없어요. 바로 옆에서 매치해 걷어 내세요.") : blocker.kind === "rock" ? L("운석은 움직일 수 없어요. 바로 옆에서 매치해 부숴 보세요.") : L("사슬에 묶인 보석은 옮길 수 없어요. 그 보석으로 매치하면 풀립니다."));
         const t = blocker; t.scaleX = 1.12; t.scaleY = 0.9;
         return;
       }
@@ -5307,9 +5789,9 @@ const ShipLab = (() => {
       if (ta.special || tb.special) { await handleSpecialSwap(a, b); return; }
       await animateSwap(a, b);
       if (!findMatches().size) {
-        sfx.invalid();
+        sfx.invalid(); haptic(12);
         setStatus(L("같은 보석 3개를 한 줄로, 또는 2×2로 모아 보세요."));
-        await wait(dur(100)); await animateSwap(a, b);
+        await wait(dur(60)); await animateSwap(a, b, true);
         busy = false; resetHintTimer(); return;
       }
       movesLeft--; updateHUD();
@@ -5318,20 +5800,20 @@ const ShipLab = (() => {
 
     function findPossibleMove() {
       for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
-        const t = inBoard(r, c) ? grid[r][c] : null;
+        const t = inBoard(r, c) && litCell(r, c) ? grid[r][c] : null;
         if (t && t.special && isMovable(t)) {
           if (t.special !== "rainbow") return [{ r, c }];
           for (const [dr, dc] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
             const nr = r + dr, nc = c + dc;
-            if (inBoard(nr, nc) && isMovable(grid[nr][nc])) return [{ r, c }, { r: nr, c: nc }];
+            if (inBoard(nr, nc) && litCell(nr, nc) && isMovable(grid[nr][nc])) return [{ r, c }, { r: nr, c: nc }];
           }
         }
       }
       for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
-        if (!inBoard(r, c) || !isMovable(grid[r][c])) continue;
+        if (!inBoard(r, c) || !litCell(r, c) || !isMovable(grid[r][c])) continue;
         for (const [dr, dc] of [[0, 1], [1, 0]]) {
           const nr = r + dr, nc = c + dc;
-          if (!inBoard(nr, nc) || !isMovable(grid[nr][nc])) continue;
+          if (!inBoard(nr, nc) || !litCell(nr, nc) || !isMovable(grid[nr][nc])) continue;
           const tmp = grid[r][c]; grid[r][c] = grid[nr][nc]; grid[nr][nc] = tmp;
           const ok = findMatches().size > 0;
           grid[nr][nc] = grid[r][c]; grid[r][c] = tmp;
@@ -5356,7 +5838,7 @@ const ShipLab = (() => {
         // last resort: drop a laser onto a free gem
         for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
           const t = inBoard(r, c) ? grid[r][c] : null;
-          if (isMatchable(t) && !t.locked) { t.special = "row"; r = GRID; break; }
+          if (isMatchable(t) && !t.locked && litCell(r, c)) { t.special = "row"; r = GRID; break; }
         }
       }
       if (!silent) setStatus(L("더 이상 맞출 수 있는 곳이 없어 보석을 다시 섞었어요."));
@@ -5403,32 +5885,42 @@ const ShipLab = (() => {
       if (busy || roundEnded) return;
       const cell = pointerCell(e.clientX, e.clientY); if (!cell) return;
       if (armedTool === "hammer") { useHammer(cell.r, cell.c); return; }
+      if (!litCell(cell.r, cell.c)) { sfx.invalid(); setStatus(L("지금은 빛을 받는 쪽 절반에서만 옮길 수 있어요.")); return; }
       boardCanvas.setPointerCapture(e.pointerId);
       drag = { r: cell.r, c: cell.c, sx: e.clientX, sy: e.clientY, swapped: false };
     });
+    // dragging pulls the gem and pushes its neighbour the other way, so the swap starts under the finger
+    const restTile = (r, c) => { const t = inBoard(r, c) ? grid[r][c] : null; if (t && !t.falling) { t.x = c; t.y = r; } };
     boardCanvas.addEventListener("pointermove", e => {
       if (!drag || drag.swapped || busy || roundEnded) return;
       const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
       const t = grid[drag.r][drag.c]; if (!t) return;
-      const movable = isMovable(t);
-      const pull = 0.3;
-      if (movable) {
-        if (Math.abs(dx) >= Math.abs(dy)) { t.x = drag.c + Math.max(-pull, Math.min(pull, dx / metrics.cell)); t.y = drag.r; }
-        else { t.x = drag.c; t.y = drag.r + Math.max(-pull, Math.min(pull, dy / metrics.cell)); }
-      }
-      if (Math.hypot(dx, dy) >= Math.max(14, metrics.cell * 0.34)) {
+      const horiz = Math.abs(dx) >= Math.abs(dy), dist = horiz ? Math.abs(dx) : Math.abs(dy), sgn = Math.sign(horiz ? dx : dy) || 1;
+      const nb = horiz ? { r: drag.r, c: drag.c + sgn } : { r: drag.r + sgn, c: drag.c };
+      if (drag.nb && (drag.nb.r !== nb.r || drag.nb.c !== nb.c)) restTile(drag.nb.r, drag.nb.c);
+      drag.nb = nb;
+      const o = inBoard(nb.r, nb.c) ? grid[nb.r][nb.c] : null;
+      const canMove = isMovable(t) && litCell(drag.r, drag.c), canO = o && isMovable(o) && litCell(nb.r, nb.c) && !o.falling;
+      const m = Math.min(canMove && canO ? 0.5 : 0.18, dist / metrics.cell);
+      if (canMove) { t.x = drag.c + (horiz ? sgn * m : 0); t.y = drag.r + (horiz ? 0 : sgn * m); }
+      if (canO) { const mo = m * 0.85; o.x = nb.c - (horiz ? sgn * mo : 0); o.y = nb.r - (horiz ? 0 : sgn * mo); }
+      if (dist >= Math.max(14, metrics.cell * 0.36)) {
         drag.swapped = true;
-        const target = Math.abs(dx) >= Math.abs(dy) ? { r: drag.r, c: drag.c + Math.sign(dx) } : { r: drag.r + Math.sign(dy), c: drag.c };
-        t.x = drag.c; t.y = drag.r;
         const from = { r: drag.r, c: drag.c }; drag = null;
-        trySwap(from, target);
+        if (!inBoard(nb.r, nb.c)) { restTile(from.r, from.c); return; }
+        trySwap(from, nb);
       }
     });
+    function springHome(r, c) {
+      const t = inBoard(r, c) ? grid[r][c] : null; if (!t || t.falling) return;
+      const fx = t.x, fy = t.y; if (Math.abs(fx - c) < 0.01 && Math.abs(fy - r) < 0.01) return;
+      tween(dur(150), k => { if (t.falling) return; const e = easeOutBack(k, 2); t.x = fx + (c - fx) * e; t.y = fy + (r - fy) * e; });
+    }
     function finishPointer() {
       if (!drag) return;
-      const { r, c, swapped } = drag; drag = null;
+      const { r, c, swapped, nb } = drag; drag = null;
       const t = grid[r] && grid[r][c];
-      if (t) { t.x = c; t.y = r; }
+      springHome(r, c); if (nb) springHome(nb.r, nb.c);
       if (swapped || busy || roundEnded) return;
       if (selected) {
         if (selected.r === r && selected.c === c) { selected = null; return; }
@@ -5440,7 +5932,7 @@ const ShipLab = (() => {
       if (t && t.special === "rainbow") setStatus(L("웜홀은 옆 칸과 바꿔야 발동해요. 바꾼 보석과 같은 색을 모두 지웁니다."));
     }
     boardCanvas.addEventListener("pointerup", finishPointer);
-    boardCanvas.addEventListener("pointercancel", () => { if (drag && grid[drag.r][drag.c]) { grid[drag.r][drag.c].x = drag.c; grid[drag.r][drag.c].y = drag.r; } drag = null; });
+    boardCanvas.addEventListener("pointercancel", () => { if (drag) { restTile(drag.r, drag.c); if (drag.nb) restTile(drag.nb.r, drag.nb.c); } drag = null; });
 
     // =====================================================
     // META: rarity & lucky finds, collection sets & titles, missions, sky events, tonight's sky, next goal
@@ -6582,9 +7074,9 @@ const ShipLab = (() => {
         if (d === rec) { ctx.strokeStyle = `rgba(240,211,148,${(0.45 + 0.4 * Math.sin(now * 0.005)).toFixed(2)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p[0], p[1], ringR, 0, TAU); ctx.stroke(); }
         if (mapState.sel === d) { ctx.strokeStyle = "#F0D394"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], ringR + 4, 0, TAU); ctx.stroke(); }
         if (v) labels.push({ d, x: p[0], y: p[1] + Math.max(14 + 7 * sz, pr3 * (d.id === "saturn" ? 1.3 : 1.05) + 13), pri: d === cur || d === mapState.sel ? 3 : PLANET_EL[d.id] ? 2 : 1 });
-        if (d === cur && !(is3 && pr3 > 45 && !Space3D.real)) {
+        if (d === cur && !(is3 && mapState.ship) && !(is3 && pr3 > 45 && !Space3D.real)) {
           const a = now * 0.002, orb = Math.max(16 * sz, pr3 * (d.id === "saturn" ? 2.5 : 1.35) + 10);
-          drawShip(ctx, p[0] + Math.cos(a) * orb, p[1] + Math.sin(a) * orb * (tilted ? Math.max(0.45, cam.cp) : 1), a + Math.PI / 2, pr3 > 60 ? 0.8 : 0.5, getSkin(), now);
+          drawPlayerShip(ctx, p[0] + Math.cos(a) * orb, p[1] + Math.sin(a) * orb * (tilted ? Math.max(0.45, cam.cp) : 1), a + Math.PI / 2, pr3 > 60 ? 0.8 : 0.5, getSkin(), now);
         }
       }
       // spacecraft markers (diamond) and labels
@@ -7059,7 +7551,7 @@ const ShipLab = (() => {
       }
       // ship with engine-coloured exhaust
       const shipY = h * 0.66 + Math.sin(now * 0.004) * 4;
-      drawShip(ctx, cx, shipY, -Math.PI / 2, 2.1, { ...getSkin(), flame: col }, now);
+      drawPlayerShip(ctx, cx, shipY, -Math.PI / 2, 2.1, { ...getSkin(), flame: col }, now, 1);
       if (T.style === "ion" || T.style === "nuclear" || T.style === "fusion") {
         const g = ctx.createLinearGradient(cx, shipY + 20, cx, h);
         g.addColorStop(0, col + "aa"); g.addColorStop(1, col + "00");
@@ -7099,7 +7591,7 @@ const ShipLab = (() => {
       ctx.globalAlpha = 1;
       const a = now * 0.0006;
       const ox = Math.cos(a) * pr * 1.7, oy = Math.sin(a) * pr * 0.45;
-      if (t > 0.6) drawShip(ctx, w / 2 + ox, h * 0.36 + oy, a + Math.PI / 2 + 0.3, 1.3, getSkin(), now);
+      if (t > 0.6) drawPlayerShip(ctx, w / 2 + ox, h * 0.36 + oy, a + Math.PI / 2 + 0.3, 1.3, getSkin(), now);
     }
 
     // =====================================================
@@ -7149,7 +7641,7 @@ const ShipLab = (() => {
       showScreen("game-screen");
       const fb = fleetBonus();
       movesTotal = cfg.moves + save.ship.hull + fb.moves + (boosters.plusMoves ? 3 : 0); movesLeft = movesTotal;
-      progress = { energy: 0, gems: {}, ice: 0, rock: 0, lock: 0, probe: 0 };
+      progress = { energy: 0, gems: {}, ice: 0, rock: 0, lock: 0, probe: 0, cloud: 0, fog: 0, boss: 0 };
       fever = 0; score = 0; selected = null; drag = null; busy = false; roundEnded = false; hintPair = []; armedTool = null;
       resizeBoard(); buildBoard();
       const free = [];
@@ -7167,6 +7659,11 @@ const ShipLab = (() => {
       else if (cfg.intro) tip = MECH_TIPS[cfg.intro];
       else if (cfg.level === 6) tip = MECH_TIPS.shape;
       else if (cfg.isBoss) tip = L("보스 레벨이에요. 특수 블록을 서로 바꾸면 훨씬 강해집니다.");
+      const wk = cfg.boss ? (cfg.world === "blackhole" ? "blackhole" : cfg.boss.kind) : cfg.world;
+      if (wk && WORLD_TIPS[wk] && !cfg.intro) {
+        tip = WORLD_TIPS[wk];
+        if (!save.seenWorld[wk]) { save.seenWorld[wk] = 1; persistSave(); setTimeout(() => toast(tip), 900); }
+      }
       setStatus(tip); resetHintTimer();
       playWarp(L`${d.name} · 레벨 ${cfg.level.toLocaleString()}`);
     }
@@ -7727,7 +8224,7 @@ const ShipLab = (() => {
     if (/[?&]debug/.test(location.search)) {
       window.__so = {
         get state() { return { busy, roundEnded, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
-        findPossibleMove, trySwap, tapSpecial, launchLevel, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
+        findPossibleMove, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
       };
     }
