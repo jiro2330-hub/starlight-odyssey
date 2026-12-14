@@ -1610,10 +1610,12 @@
       };
       // real mode: true sizes with linear distances (1 AU = 1/32 world unit); normal mode: compressed sizes so everything can be seen
       api.real = false;
+      api.craftScale = {};   // per-spacecraft model size (world units); low-orbit ones are kept small enough to fly just above the globe
+      api.spinSet = {};      // spin angle set from outside (Earth: its true rotation for the map date)
       api.LIN = 1 / 32;
       const AU_KM = 149597870.7;
       const r3 = (id) => {
-        if (id.startsWith("craft:")) return api.real ? 0.006 / AU_KM * api.LIN : 0.0011;
+        if (id.startsWith("craft:")) return api.real ? 0.006 / AU_KM * api.LIN : (api.craftScale[id.slice(6)] || 0.0011);
         const R = R_KM[id] || 50;
         if (api.real) return R / AU_KM * api.LIN;
         return id === "sun" ? 0.032 : 0.0276 * Math.pow(R / 69911, 0.42);
@@ -1751,7 +1753,8 @@
         const id = d.id, grp = new T.Group(), tilt = new T.Group(), spin = new T.Group();
         grp.add(tilt); tilt.add(spin);
         const tiltDeg = TILT[id] || 0;
-        tilt.rotation.z = -tiltDeg * Math.PI / 180;
+        // Earth's pole leans the way it really does (away from the Sun in December), so seasons and day/night match the date
+        if (id === "earth") tilt.rotation.x = -tiltDeg * Math.PI / 180; else tilt.rotation.z = -tiltDeg * Math.PI / 180;
         const o = { grp, tilt, spin, id, lightUniform: null, clouds: null, sunGlow: null };
         if (id === "sun") {
           // granulated surface, warm tint and limb darkening (the edge of the disk is darker and redder)
@@ -1816,7 +1819,7 @@
         }
         o.update = (t, lightDirWorld) => {
           const rot = PHYS[id] && PHYS[id].rot;
-          spin.rotation.y = (SPIN[id] != null ? SPIN[id] : rot ? Math.max(0.01, Math.min(0.7, 0.12 * Math.sqrt(24 / rot))) : 0.05) * t;
+          spin.rotation.y = api.spinSet[id] != null ? api.spinSet[id] : (SPIN[id] != null ? SPIN[id] : rot ? Math.max(0.01, Math.min(0.7, 0.12 * Math.sqrt(24 / rot))) : 0.05) * t;
           if (o.moonlet) { const a = t * 0.35; o.moonlet.position.set(Math.cos(a) * 3, 0, Math.sin(a) * 3); }
           if (o.clouds) o.clouds.rotation.y = 0.012 * t;
           if (o.lightUniform && lightDirWorld) o.lightUniform.value.copy(lightDirWorld);
@@ -2081,17 +2084,25 @@
         g.scale.setScalar(0.85);
         return g;
       }
-      api.mapCraft = (id, modelKey, pos, show, color) => {
+      const _ax = new T.Vector3(), _ay = new T.Vector3(), _az = new T.Vector3(), _mx = new T.Matrix4();
+      api.mapCraft = (id, modelKey, pos, show, color, orient) => {
         let o = craftObjs[id];
         if (!o) {
           if (!show) return null;
           const grp = new T.Group(), inner = (modelKey === "iss" && scopeModel("iss")) || nasaModel(modelKey) || scopeModel(modelKey) || genericProbe(color);
+          // spacecraft are small and mostly metal: tone the metal down and give a faint glow so they read against black space
+          inner.traverse(m => { const mm = m.material; if (!mm || !mm.isMeshStandardMaterial) return; mm.metalness = Math.min(mm.metalness, 0.35); if (mm.emissive && mm.emissive.getHex() === 0) { mm.emissive.copy(mm.color).multiplyScalar(0.12); } });
           grp.add(inner); o = craftObjs[id] = { grp, inner }; M.scene.add(grp);
         }
         o.grp.visible = show; if (!show) return o;
         o.grp.position.set(pos[0], pos[2] || 0, pos[1]);
-        o.grp.scale.setScalar(r3("craft:x"));
-        o.grp.lookAt(0, 0, 0);
+        o.grp.scale.setScalar(r3("craft:" + id));
+        if (orient) {
+          // flying attitude: model y = away from Earth, z = along the path, x = across it (the station's truss)
+          _ay.set(orient.up[0], orient.up[2] || 0, orient.up[1]).normalize(); _az.set(orient.fwd[0], orient.fwd[2] || 0, orient.fwd[1]);
+          _az.addScaledVector(_ay, -_az.dot(_ay)).normalize(); _ax.crossVectors(_ay, _az);
+          _mx.makeBasis(_ax, _ay, _az); o.grp.quaternion.setFromRotationMatrix(_mx);
+        } else o.grp.lookAt(0, 0, 0);
         return o;
       };
       const trailVS = `attribute float aT; attribute float aD; varying float vT; varying float vD; void main(){ vT = aT; vD = aD; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
@@ -6517,6 +6528,16 @@ const ShipLab = (() => {
       const yq = ye * cosd(ecl) - ze * sind(ecl), zq = ye * sind(ecl) + ze * cosd(ecl);
       return [rev(Math.atan2(yq, xe) / RAD), Math.atan2(zq, Math.hypot(xe, yq)) / RAD];
     }
+    // geocentric ecliptic longitude/latitude (deg, of date) and distance (Earth radii) of the Moon
+    function moonGeo(d) {
+      const S = ELEM.sun(d), Mo = ELEM.moon(d), mp = orbitXYZ(Mo);
+      let lon = Math.atan2(mp.y, mp.x) / RAD, lat = Math.atan2(mp.z, Math.hypot(mp.x, mp.y)) / RAD;
+      const Msun = rev(S.M), Mm = rev(Mo.M), Ls = rev(S.M + S.w), Lm = rev(Mo.M + Mo.w + Mo.N), D = Lm - Ls, F = Lm - Mo.N;
+      lon += -1.274 * sind(Mm - 2 * D) + 0.658 * sind(2 * D) - 0.186 * sind(Msun) - 0.059 * sind(2 * Mm - 2 * D) - 0.057 * sind(Mm - 2 * D + Msun) + 0.053 * sind(Mm + 2 * D) + 0.046 * sind(2 * D - Msun) + 0.041 * sind(Mm - Msun) - 0.035 * sind(D) - 0.031 * sind(Mm + Msun) - 0.015 * sind(2 * F - 2 * D) + 0.011 * sind(Mm - 4 * D);
+      lat += -0.173 * sind(F - 2 * D) - 0.055 * sind(Mm - F - 2 * D) - 0.046 * sind(Mm + F - 2 * D) + 0.033 * sind(F + 2 * D) + 0.017 * sind(2 * Mm + F);
+      return { lon, lat, r: mp.r - 0.58 * cosd(Mm - 2 * D) - 0.46 * cosd(2 * D) };
+    }
+    const moonGeoMs = (ms) => moonGeo(dayNum(ms));
     function skyBodies(ms) {
       const d = dayNum(ms);
       const S = ELEM.sun(d), sp = orbitXYZ(S);   // the Sun as seen from Earth
@@ -6533,12 +6554,7 @@ const ShipLab = (() => {
         out[k] = { eq: eclToEq(gx, gy, gz, d), r: Math.hypot(gx, gy, gz), rs: h.r };
       }
       // the Moon, with its largest perturbations
-      const Mo = ELEM.moon(d), mp = orbitXYZ(Mo);
-      let lon = Math.atan2(mp.y, mp.x) / RAD, lat = Math.atan2(mp.z, Math.hypot(mp.x, mp.y)) / RAD;
-      const Msun = rev(S.M), Mm = rev(Mo.M), Ls = rev(S.M + S.w), Lm = rev(Mo.M + Mo.w + Mo.N), D = Lm - Ls, F = Lm - Mo.N;
-      lon += -1.274 * sind(Mm - 2 * D) + 0.658 * sind(2 * D) - 0.186 * sind(Msun) - 0.059 * sind(2 * Mm - 2 * D) - 0.057 * sind(Mm - 2 * D + Msun) + 0.053 * sind(Mm + 2 * D) + 0.046 * sind(2 * D - Msun) + 0.041 * sind(Mm - Msun) - 0.035 * sind(D) - 0.031 * sind(Mm + Msun) - 0.015 * sind(2 * F - 2 * D) + 0.011 * sind(Mm - 4 * D);
-      lat += -0.173 * sind(F - 2 * D) - 0.055 * sind(Mm - F - 2 * D) - 0.046 * sind(Mm + F - 2 * D) + 0.033 * sind(F + 2 * D) + 0.017 * sind(2 * Mm + F);
-      const mr = mp.r - 0.58 * cosd(Mm - 2 * D) - 0.46 * cosd(2 * D);
+      const mg = moonGeo(d), lon = mg.lon, lat = mg.lat, mr = mg.r;
       out.moon = { eq: eclToEq(cosd(lon) * cosd(lat), sind(lon) * cosd(lat), sind(lat), d), r: mr };
       // illuminated fraction from the Sun-Moon elongation
       const sl = Math.atan2(sp.y, sp.x) / RAD, el = Math.acos(cosd(lon - sl) * cosd(lat));
@@ -7445,16 +7461,36 @@ const ShipLab = (() => {
     const INCL = { pluto: 17.1, eris: 44, sedna: 11.9, makemake: 29, haumea: 28, quaoar: 8, halley: 162, oumuamua: 123, "67p": 7, eros: 10.8, vesta: 7.1, ceres: 10.6, didymos: 3.4, ryugu: 5.9, bennu: 6, itokawa: 1.6 };
     const daysJ2000 = (Date.now() - Date.UTC(2000, 0, 1, 12)) / 86400000;
     // simulated clock for orbits: starts at today's real positions, then runs faster
-    const SIM_SPEEDS = [[0, L("멈춤")], [1, L("1초에 하루")], [5, L("1초에 5일")], [30, L("1초에 한 달")], [365, L("1초에 1년")], [-365, L("1초에 1년 되감기")], [-30, L("1초에 한 달 되감기")]];
-    const sim = { idx: 2, days: daysJ2000, vis: 0, last: performance.now() };
+    const SIM_SPEEDS = [[0, L("멈춤")], [1 / 1440, L("1초에 1분")], [1, L("1초에 하루")], [5, L("1초에 5일")], [30, L("1초에 한 달")], [365, L("1초에 1년")], [-365, L("1초에 1년 되감기")], [-30, L("1초에 한 달 되감기")]];
+    const sim = { idx: 3, days: daysJ2000, vis: 0, last: performance.now(), orb: {}, spin: 0, moonA: null, moonC: null };
+    const simMs = () => Date.UTC(2000, 0, 1, 12) + sim.days * 86400000;
+    // how fast something with period P (days) turns on screen: its true speed when that is watchable, otherwise slowed
+    // (gently, so faster things still look faster); the cap is one turn in about 5 seconds
+    const ORB_CAP = TAU / 5;
+    const orbRate = (P, sp) => { const w = TAU * Math.abs(sp) / P; return Math.sign(sp) * (w <= ORB_CAP ? w : ORB_CAP * (1 + 0.25 * Math.log(w / ORB_CAP))); };
+    // the Moon's true direction from Earth for the map date (cached per date)
+    function moonDir() {
+      if (!sim.moonC || sim.moonC.days !== sim.days) { const g = moonGeoMs(simMs()); sim.moonC = { days: sim.days, lon: g.lon * Math.PI / 180, lat: g.lat * Math.PI / 180 }; }
+      return { lon: sim.moonA != null ? sim.moonA : sim.moonC.lon, lat: sim.moonC.lat };
+    }
     function tickSim(now) {
       const dt = Math.min(0.1, Math.max(0, (now - sim.last) / 1000)); sim.last = now;
       const sp = SIM_SPEEDS[sim.idx][0];
       sim.days += dt * sp;
       if (sp !== 0) sim.vis += Math.sign(sp) * dt * (0.5 + Math.log10(1 + Math.abs(sp)) * 0.35);
+      // Earth satellites: each turns at its own (true, or gently slowed) rate
+      for (const id in craft) { const o = craft[id].info.orbit; if (o && o.P) sim.orb[id] = (sim.orb[id] || 0) + dt * orbRate(o.P, sp); }
+      // the Moon follows its real position while that is watchable; when time runs fast it keeps turning from there at a slowed rate
+      if (TAU * Math.abs(sp) / 27.32 <= ORB_CAP) sim.moonA = null;
+      else { if (sim.moonA == null) sim.moonA = moonDir().lon; sim.moonA += dt * orbRate(27.32, sp); }
+      // Earth's spin: its true angle (sidereal time) when slow enough to follow, otherwise a calm visual turn
+      if (TAU * Math.abs(sp) / 0.99727 <= ORB_CAP) sim.spin = lstOf(simMs(), 0) * Math.PI / 180;
+      else sim.spin += Math.sign(sp) * dt * 0.12;
+      if (Space3D.ok) Space3D.spinSet.earth = sim.spin;
       sim.days = Math.max(jdToDays(1957, 10, 4), Math.min(jdToDays(2100, 1, 1), sim.days));
     }
-    const simDate = () => { const t = new Date(Date.UTC(2000, 0, 1, 12) + sim.days * 86400000); return L`${t.getFullYear()}년 ${t.getMonth() + 1}월 ${t.getDate()}일`; };
+    const simDate = () => { const t = new Date(Date.UTC(2000, 0, 1, 12) + sim.days * 86400000), d = L`${t.getFullYear()}년 ${t.getMonth() + 1}월 ${t.getDate()}일`;
+      return Math.abs(SIM_SPEEDS[sim.idx][0]) < 1 ? `${d} ${t.getHours()}:${String(t.getMinutes()).padStart(2, "0")}` : d; };
     const auR = (a) => Math.max(0.04, Math.log10(a / 0.22) / Math.log10(130 / 0.22));
     const mapPosCache = {};
     // ---- real orbits: JPL Horizons elements for the planets, MPC elements for minor bodies (epoch 2026-12-13) ----
@@ -7513,15 +7549,15 @@ const ShipLab = (() => {
       rosetta: { name: L("로제타"), en: "Rosetta", model: "rosetta", launch: [2004, 3, 2], color: 0xA0B8E0, desc: L("67P 혜성을 2년 동안 따라다니며 착륙선 필레를 내려보냈고, 2016년 혜성 표면에 내려앉으며 임무를 마쳤습니다.") },
       dawn: { name: L("던"), en: "Dawn", model: "dawn", launch: [2007, 9, 27], color: 0x9FD0C0, desc: L("소행성 베스타와 왜소행성 세레스를 차례로 돈 탐사선입니다. 2018년 연료가 다해 세레스 궤도에 남아 있습니다.") },
       osirisrex: { name: L("오시리스-렉스"), en: "OSIRIS-REx", model: "osirisrex", launch: [2016, 9, 8], color: 0xC8A880, desc: L("소행성 베누의 표본을 채취해 2023년 지구에 떨어뜨렸습니다. 이후 '오시리스-에이펙스'라는 이름으로 소행성 아포피스로 향합니다.") },
-      jwst: { name: L("제임스 웹 우주망원경"), en: "James Webb Space Telescope", model: "jwst", launch: [2021, 12, 25], color: 0xF0D394, scope: 1, desc: L("지구에서 약 150만 km 떨어진 라그랑주점(L2) 주위를 돌며 적외선으로 우주를 관측합니다. 지도에서는 지구와의 거리를 줄여서 보여 줍니다.") },
-      hubble: { name: L("허블 우주망원경"), en: "Hubble Space Telescope", model: "hubble", launch: [1990, 4, 24], color: 0xD8E4F0, scope: 1, orbit: { kind: "leo", km: 540, inc: 28.5, k: 4.1, ph: 1 }, orbitTxt: L(" · 지구 위 약 540 km · 약 95분에 한 바퀴"), desc: L("1990년 4월 24일 우주왕복선 디스커버리호에 실려 지구 위 약 540 km 궤도에 올라간 우주망원경입니다. 주거울에 결함이 발견되어 1993년 첫 수리 임무에서 보정 장치를 달았고, 2009년까지 우주비행사들이 다섯 번 찾아와 고치고 새 장비를 달았습니다. 약 95분마다 지구를 한 바퀴 돕니다.") },
-      iss: { name: L("국제우주정거장"), en: "International Space Station", model: "iss", launch: [1998, 11, 20], color: 0xE8E0C8, scope: 1, orbit: { kind: "leo", km: 420, inc: 51.6, k: 4.4, ph: 3.2 }, orbitTxt: L(" · 지구 위 약 420 km · 약 92분에 한 바퀴"), desc: L("1998년 첫 모듈을 시작으로 미국·러시아·유럽·일본·캐나다가 함께 지은 우주정거장입니다. 지구 위 약 400 km를 약 92분마다 돌고, 2000년 11월부터 사람이 쉬지 않고 머물고 있습니다.") },
-      chandra: { name: L("찬드라 X선 망원경"), en: "Chandra X-ray Observatory", model: "chandra", launch: [1999, 7, 23], color: 0xE8C070, scope: 1, orbit: { kind: "ellipse", peri: 16000, apo: 133000, inc: 28.5, w: 0.8, k: 0.9 }, orbitTxt: L(" · 지구에서 1만 6천~13만 km를 오가는 타원 궤도 · 약 64시간에 한 바퀴"), desc: L("1999년 7월 우주왕복선 컬럼비아호가 올린 X선 우주망원경입니다. 지구 대기는 X선을 막기 때문에 우주에서만 볼 수 있는 블랙홀 주변, 초신성 잔해, 은하단의 수백만 도 가스를 관측합니다.") },
+      jwst: { name: L("제임스 웹 우주망원경"), en: "James Webb Space Telescope", model: "jwst", launch: [2021, 12, 25], color: 0xF0D394, scope: 1, orbit: { kind: "l2", ph: 4.2, P: 180, xfer: 30, amp: 0.45 }, desc: L("지구에서 약 150만 km 떨어진 라그랑주점(L2) 주위를 돌며 적외선으로 우주를 관측합니다. 지도에서는 지구와의 거리를 줄여서 보여 줍니다.") },
+      hubble: { name: L("허블 우주망원경"), en: "Hubble Space Telescope", model: "hubble", launch: [1990, 4, 24], color: 0xD8E4F0, scope: 1, orbit: { kind: "leo", km: 540, inc: 28.5, node: 1.2, ph: 1, P: 0.06625 }, orbitTxt: L(" · 지구 위 약 540 km · 약 95분에 한 바퀴"), desc: L("1990년 4월 24일 우주왕복선 디스커버리호에 실려 지구 위 약 540 km 궤도에 올라간 우주망원경입니다. 주거울에 결함이 발견되어 1993년 첫 수리 임무에서 보정 장치를 달았고, 2009년까지 우주비행사들이 다섯 번 찾아와 고치고 새 장비를 달았습니다. 약 95분마다 지구를 한 바퀴 돕니다.") },
+      iss: { name: L("국제우주정거장"), en: "International Space Station", model: "iss", launch: [1998, 11, 20], color: 0xE8E0C8, scope: 1, orbit: { kind: "leo", km: 420, inc: 51.6, node: 3.9, ph: 3.2, P: 0.06437 }, orbitTxt: L(" · 지구 위 약 420 km · 약 92분에 한 바퀴"), desc: L("1998년 첫 모듈을 시작으로 미국·러시아·유럽·일본·캐나다가 함께 지은 우주정거장입니다. 지구 위 약 400 km를 약 92분마다 돌고, 2000년 11월부터 사람이 쉬지 않고 머물고 있습니다.") },
+      chandra: { name: L("찬드라 X선 망원경"), en: "Chandra X-ray Observatory", model: "chandra", launch: [1999, 7, 23], color: 0xE8C070, scope: 1, orbit: { kind: "ellipse", peri: 16000, apo: 133000, inc: 28.5, w: 0.8, node: 0.4, P: 2.675 }, orbitTxt: L(" · 지구에서 1만 6천~13만 km를 오가는 타원 궤도 · 약 64시간에 한 바퀴"), desc: L("1999년 7월 우주왕복선 컬럼비아호가 올린 X선 우주망원경입니다. 지구 대기는 X선을 막기 때문에 우주에서만 볼 수 있는 블랙홀 주변, 초신성 잔해, 은하단의 수백만 도 가스를 관측합니다.") },
       spitzer: { name: L("스피처 우주망원경"), en: "Spitzer Space Telescope", model: "spitzer", launch: [2003, 8, 25], end: [2020, 1, 30], color: 0xE09870, scope: 1, orbit: { kind: "trail", deg: 116, yrs: 16.4 }, orbitTxt: L(" · 지구를 뒤따라 태양을 도는 궤도"), desc: L("2003년 발사된 적외선 우주망원경입니다. 지구를 뒤따라 태양을 도는 궤도에서 16년 넘게 먼지 속에 숨은 아기별, 행성이 생기는 원반, 외계 행성을 관측했고 2020년 1월 임무를 마쳤습니다.") },
       kepler: { name: L("케플러 우주망원경"), en: "Kepler Space Telescope", model: "kepler", launch: [2009, 3, 7], end: [2018, 10, 30], color: 0xB0C8E8, scope: 1, orbit: { kind: "trail", deg: 61, yrs: 9.6 }, orbitTxt: L(" · 지구를 뒤따라 태양을 도는 궤도"), desc: L("2009년 발사되어 별빛이 행성에 가려 아주 살짝 어두워지는 순간을 찾는 방법으로 외계 행성 2,600여 개를 확인했습니다. 연료가 떨어진 2018년 10월 임무를 마쳤습니다.") },
-      tess: { name: L("테스(TESS)"), en: "TESS", model: "tess", launch: [2018, 4, 18], color: 0x98D8C8, scope: 1, orbit: { kind: "ellipse", peri: 108000, apo: 375000, inc: 37, w: 2.4, k: 0.35 }, orbitTxt: L(" · 달과 맞물린 13.7일 주기의 길쭉한 궤도"), desc: L("2018년 발사된 외계 행성 탐색 위성입니다. 달과 2:1로 맞물려 13.7일마다 도는 길쭉한 궤도에서 하늘을 구역별로 훑으며, 가까운 밝은 별 둘레의 행성을 찾습니다.") },
-      gaia: { name: L("가이아"), en: "Gaia", model: "gaia", launch: [2013, 12, 19], end: [2025, 3, 27], color: 0xC8B8F0, scope: 1, orbit: { kind: "l2", r: 0.0025, k: 0.25, ph: 0 }, orbitTxt: L(" · L2 지점(지구에서 약 150만 km)"), desc: L("유럽우주국이 2013년 L2 지점으로 보낸 별 측량 위성입니다. 별 약 18억 개의 위치·거리·움직임을 재어 우리은하의 가장 정밀한 3D 지도를 만들었고, 2025년 관측을 마쳤습니다.") },
-      euclid: { name: L("유클리드"), en: "Euclid", model: "euclid", launch: [2023, 7, 1], color: 0xF0C8D8, scope: 1, orbit: { kind: "l2", r: 0.003, k: 0.3, ph: 2.1 }, orbitTxt: L(" · L2 지점(지구에서 약 150만 km)"), desc: L("유럽우주국이 2023년 7월 L2 지점으로 보낸 우주망원경입니다. 하늘의 3분의 1에 있는 은하 수십억 개를 찍어, 암흑물질과 암흑에너지가 우주의 모습을 어떻게 빚었는지 지도로 그립니다.") },
+      tess: { name: L("테스(TESS)"), en: "TESS", model: "tess", launch: [2018, 4, 18], color: 0x98D8C8, scope: 1, orbit: { kind: "ellipse", peri: 108000, apo: 375000, inc: 37, w: 2.4, node: 5.1, P: 13.7 }, orbitTxt: L(" · 달과 맞물린 13.7일 주기의 길쭉한 궤도"), desc: L("2018년 발사된 외계 행성 탐색 위성입니다. 달과 2:1로 맞물려 13.7일마다 도는 길쭉한 궤도에서 하늘을 구역별로 훑으며, 가까운 밝은 별 둘레의 행성을 찾습니다.") },
+      gaia: { name: L("가이아"), en: "Gaia", model: "gaia", launch: [2013, 12, 19], end: [2025, 3, 27], color: 0xC8B8F0, scope: 1, orbit: { kind: "l2", ph: 0, P: 180, xfer: 20 }, orbitTxt: L(" · L2 지점(지구에서 약 150만 km)"), desc: L("유럽우주국이 2013년 L2 지점으로 보낸 별 측량 위성입니다. 별 약 18억 개의 위치·거리·움직임을 재어 우리은하의 가장 정밀한 3D 지도를 만들었고, 2025년 관측을 마쳤습니다.") },
+      euclid: { name: L("유클리드"), en: "Euclid", model: "euclid", launch: [2023, 7, 1], color: 0xF0C8D8, scope: 1, orbit: { kind: "l2", ph: 1.0, P: 180, xfer: 27, amp: 0.28 }, orbitTxt: L(" · L2 지점(지구에서 약 150만 km)"), desc: L("유럽우주국이 2023년 7월 L2 지점으로 보낸 우주망원경입니다. 하늘의 3분의 1에 있는 은하 수십억 개를 찍어, 암흑물질과 암흑에너지가 우주의 모습을 어떻게 빚었는지 지도로 그립니다.") },
       danuri: { name: L("다누리"), en: "Danuri (KPLO)", model: null, launch: [2022, 8, 5], color: 0xF0B0C8, desc: L("한국 최초의 달 탐사선입니다. 2022년 12월 달 궤도에 들어가 달 표면을 관측하고 있습니다. 지도에서는 달과의 거리를 줄여서 보여 줍니다.") }
     };
     const craft = {};
@@ -7537,6 +7573,7 @@ const ShipLab = (() => {
         if (inf.orbit) { c.tIns = c.t0 + 1; c.tEnd = 1e9; c.tOff = inf.end ? jdToDays(...inf.end) - JREF : 1e9; }
       }
     }
+    if (Space3D.ok) Object.assign(Space3D.craftScale, { iss: 0.00037, hubble: 0.00036 });
     const craftBodyId = (b) => CP.bodies[b];
     const localMap = (bodyId, rel, real) => {
       // near a body: keep direction, compress distance in units of the body's radius so the path stays outside the drawn globe
@@ -7588,6 +7625,20 @@ const ShipLab = (() => {
       const a = craftSampleEcl(c, lo), b = craftSampleEcl(c, hi);
       return { P: [0, 1, 2].map(j => a[j] + (b[j] - a[j]) * f), hint: null };
     }
+    // distance from Earth's centre on the map (km -> world units): the true ratio up to 1.5 Earth radii, so low orbits skim the surface
+    // as they really do; beyond that squeezed (logarithmically) so the Moon lands exactly on its drawn orbit (2.5 radii)
+    const EARTH_KM = 6371, EARTH_LOGK = (2.5 - 1.5) / Math.log(60.27 / 1.5);
+    const earthRad = (km) => { const R = Space3D.r3("earth"), x = km / EARTH_KM; return R * (Space3D.real || x <= 1.5 ? x : 1.5 + EARTH_LOGK * Math.log(x / 1.5)); };
+    // Earth-equator direction -> map world (equator tilted 23.44 deg to the ecliptic; the map flips the ecliptic y)
+    const OBL = 23.44 * Math.PI / 180;
+    const eqToWorld = (q) => [q[0], -(q[1] * Math.cos(OBL) + q[2] * Math.sin(OBL)), -q[1] * Math.sin(OBL) + q[2] * Math.cos(OBL)];
+    // the station's attitude in low orbit: up = away from Earth, forward = along its path
+    function craftAttitude(id) {
+      const o = craft[id].info.orbit, inc = o.inc * Math.PI / 180, N = o.node || 0, u = (sim.orb[id] || 0) + (o.ph || 0);
+      const q = [Math.cos(u) * Math.cos(N) - Math.sin(u) * Math.cos(inc) * Math.sin(N), Math.cos(u) * Math.sin(N) + Math.sin(u) * Math.cos(inc) * Math.cos(N), Math.sin(u) * Math.sin(inc)];
+      const dq = [-Math.sin(u) * Math.cos(N) - Math.cos(u) * Math.cos(inc) * Math.sin(N), -Math.sin(u) * Math.sin(N) + Math.cos(u) * Math.cos(inc) * Math.cos(N), Math.cos(u) * Math.sin(inc)];
+      return { up: eqToWorld(q), fwd: eqToWorld(dq) };
+    }
     function craftWorld(id, t) {
       const c = craft[id]; if (!c) return null;
       if (c.info.orbit) {
@@ -7601,25 +7652,27 @@ const ShipLab = (() => {
         }
         if (o.kind === "l2") {
           if (t > c.tOff) return null;
-          // the Sun-Earth L2 point, 0.01 AU straight out from Earth, with a slow halo loop around it
-          const E = eclPos(elemOf("earth"), t), d = Math.hypot(E[0], E[1], E[2]), a = sim.vis * o.k + o.ph;
-          const u = [E[0] / d, E[1] / d, E[2] / d], side = [-u[1], u[0], 0];
-          const P = [0, 1, 2].map(j => E[j] + u[j] * 0.01 + side[j] * Math.cos(a) * o.r) ; P[2] += Math.sin(a) * o.r * 0.6;
-          return craftMapEcl(P, t, true, "earth");
+          // the Sun-Earth L2 point straight out from Earth (about 1.5 million km), with a slow halo loop around it;
+          // in the first weeks after launch the telescope climbs out to it
+          const e = worldPos(DEST_MAP.earth), n = V.norm(e), R = Space3D.r3("earth");
+          const f = o.xfer && t < c.t0 + o.xfer ? Math.sqrt(Math.max(0, (t - c.t0) / o.xfer)) : 1;
+          const r = earthRad((1.2 + 234.3 * f) * EARTH_KM), a = (sim.orb[id] || 0) + o.ph;
+          const side = V.norm([-n[1], n[0], 0]), hk = R * f * (Space3D.real ? 120 : 1);
+          const amp = o.amp || 0.35;
+          return V.add(V.add(e, V.mul(n, r)), V.add(V.mul(side, Math.cos(a) * amp * hk), [0, 0, Math.sin(a) * amp * 0.6 * hk]));
         }
-        // around Earth: low circular orbits and long ellipses, on the map's compressed scale near Earth
-        const e = worldPos(DEST_MAP.earth), R = Space3D.r3("earth"), REk = 6371;
-        const rad = (km) => R * (Space3D.real ? km / REk : 1.15 + 2.2 * Math.log10(Math.max(1, km / REk)));
-        const inc = (o.inc || 0) * Math.PI / 180;
-        let ang, rr;
-        if (o.kind === "leo") { ang = sim.vis * o.k + (o.ph || 0); rr = rad(REk + o.km); }
+        // around Earth: low circular orbits and long ellipses, tilted to Earth's equator; true distances close in, squeezed beyond
+        const e = worldPos(DEST_MAP.earth), inc = (o.inc || 0) * Math.PI / 180, N = o.node || 0, ph = (sim.orb[id] || 0) + (o.ph || 0);
+        let u, km;
+        if (o.kind === "leo") { u = ph; km = EARTH_KM + o.km; }
         else {
-          const ra = REk + o.apo, rp = REk + o.peri, a0 = (ra + rp) / 2, ec = (ra - rp) / (ra + rp), M = sim.vis * o.k;
-          let E2 = M; for (let k = 0; k < 6; k++) E2 = E2 - (E2 - ec * Math.sin(E2) - M) / (1 - ec * Math.cos(E2));
+          const ra = EARTH_KM + o.apo, rp = EARTH_KM + o.peri, a0 = (ra + rp) / 2, ec = (ra - rp) / (ra + rp);
+          let E2 = ph; for (let k = 0; k < 8; k++) E2 = E2 - (E2 - ec * Math.sin(E2) - ph) / (1 - ec * Math.cos(E2));
           const x = a0 * (Math.cos(E2) - ec), y = a0 * Math.sqrt(1 - ec * ec) * Math.sin(E2);
-          ang = Math.atan2(y, x) + (o.w || 0); rr = rad(Math.hypot(x, y));
+          u = Math.atan2(y, x) + (o.w || 0); km = Math.hypot(x, y);
         }
-        return [e[0] + Math.cos(ang) * rr, e[1] + Math.sin(ang) * Math.cos(inc) * rr, (e[2] || 0) + Math.sin(ang) * Math.sin(inc) * rr];
+        const q = [Math.cos(u) * Math.cos(N) - Math.sin(u) * Math.cos(inc) * Math.sin(N), Math.cos(u) * Math.sin(N) + Math.sin(u) * Math.cos(inc) * Math.cos(N), Math.sin(u) * Math.sin(inc)];
+        return V.add(e, V.mul(eqToWorld(q), earthRad(km)));
       }
       if (id === "danuri") {
         if (t < c.tIns) return null;
@@ -7655,8 +7708,8 @@ const ShipLab = (() => {
       const t = sim.days - JREF, out = [];
       for (const id in craft) {
         const c = craft[id], pos = craftWorld(id, t), show = !!pos;
-        Space3D.mapCraft(id, c.info.model, pos || [0, 0, 0], show, c.info.color);
-        if (c.d) {
+        Space3D.mapCraft(id, c.info.model, pos || [0, 0, 0], show, c.info.color, pos && id === "iss" ? craftAttitude(id) : null);
+        if (c.d && !c.info.orbit) {
           const launched = t >= c.t0, ended = t > c.tEnd, hi = hiId === id;
           Space3D.mapTrail(id + (Space3D.real ? ":real" : ""), () => craftTrail(c), { show: hi || (allTrails && launched && !ended), hi, now: t, color: c.info.color });
           Space3D.mapTrail(id + (Space3D.real ? "" : ":real"), () => ({ pts: [], ts: [] }), { show: false });
@@ -7751,6 +7804,10 @@ const ShipLab = (() => {
         if (PLANET_EL[d.id]) {
           const [L, n, a] = PLANET_EL[d.id]; const ang = (L + n * sim.days) * Math.PI / 180;
           p = [Math.cos(ang) * auR(a), -Math.sin(ang) * auR(a), 0];
+        } else if (d.id === "moon" && Space3D.ok) {
+          // our Moon sits where it really is in the sky for the map date (direction true, distance on the drawn orbit)
+          const par = worldPos(DEST_MAP.earth), rr = moonOrbit(d).rr, m = moonDir();
+          return [par[0] + Math.cos(m.lat) * Math.cos(m.lon) * rr, par[1] - Math.cos(m.lat) * Math.sin(m.lon) * rr, (par[2] || 0) + Math.sin(m.lat) * rr];
         } else if (MOON_OF[d.id]) {
           const pid = MOON_OF[d.id], par = worldPos(DEST_MAP[pid]);
           const { i, n: nSib, rr } = moonOrbit(d);
@@ -7787,9 +7844,39 @@ const ShipLab = (() => {
     const zMax = () => use3D() ? D0 / (mapState.follow ? Space3D.r3(mapState.follow.id) * 2.1 : 0.006) : 14;
     const flyZoom = (d) => D0 / (Space3D.r3(d.id) * (d.craft ? 3.2 : d.id === "saturn" ? 9 : 6.5 * Math.max(1, Space3D.extent ? Space3D.extent(d.id) : 1)));
     function flyTo(d, close = true) {
-      const p = worldPos(d);
+      const p = worldPos(d), ob = d.craft && craft[d.craft] && craft[d.craft].info.orbit;
+      mapState.trackOut = null;
+      if (close && ob && ob.kind === "leo" && !Space3D.real) {
+        // low Earth orbit: ride along just behind the spacecraft with Earth's surface below, at the real pace (time slowed to 1 minute a second)
+        Object.assign(mapState, { trkFrom: orbitView(mapState), trkT0: performance.now(), trkRel: null, trkDir: null, follow: d, trackOut: d, anim: null, zoom: flyZoom(d) / 2.2 });
+        if (Math.abs(SIM_SPEEDS[sim.idx][0]) > 1 / 1440) { sim.idx = SIM_SPEEDS.findIndex(s => s[0] === 1 / 1440); toast(L("실제 속도를 볼 수 있게 시간을 1초에 1분으로 바꿨어요")); }
+        return;
+      }
       mapState.follow = d;
       animMap({ target: [p[0], p[1]], targetH: p[2] || 0, zoom: close ? flyZoom(d) : Math.min(mapState.zoom, D0 / (Space3D.r3(d.id) * 40)), pitch: Math.max(0.9, Math.min(1.25, mapState.pitch)) }, 1500);
+    }
+    // camera riding along with a low-orbit spacecraft: a little behind and above it, looking along its path, Earth's horizon across the view
+    function trackPose(now) {
+      const f = mapState.follow, cp = worldPos(f), e = worldPos(DEST_MAP.earth), rel = V.sub(cp, e), u = V.norm(rel);
+      if (mapState.trkRel) {
+        const dv = V.sub(rel, mapState.trkRel);
+        if (V.len(dv) > 1e-10) { const tt = V.norm(V.sub(dv, V.mul(u, dv[0] * u[0] + dv[1] * u[1] + dv[2] * u[2]))); mapState.trkDir = mapState.trkDir ? V.norm(V.lerp(mapState.trkDir, tt, 0.25)) : tt; }
+      }
+      mapState.trkRel = rel;
+      let tg = mapState.trkDir || V.norm([-u[1], u[0], 0]);
+      tg = V.norm(V.sub(tg, V.mul(u, tg[0] * u[0] + tg[1] * u[1] + tg[2] * u[2])));
+      const dist = D0 / mapState.zoom;
+      let pose = { pos: V.add(cp, V.add(V.mul(tg, -0.79 * dist), V.mul(u, 0.62 * dist))), look: V.add(cp, V.mul(tg, 0.1 * dist)), up: u };
+      const k = smooth01((now - (mapState.trkT0 || 0)) / 1500), fr = mapState.trkFrom;
+      if (k < 1 && fr) pose = { pos: V.lerp(fr.pos, pose.pos, k), look: V.lerp(fr.look, pose.look, k), up: V.norm(V.lerp(fr.up, pose.up, k)) };
+      mapState.trkPose = pose;
+      return Object.assign({ fov: 42, follow: f, ship: mapState.ship, zoom: mapState.zoom }, pose);
+    }
+    function stopTrack() {
+      const pz = mapState.trkPose; mapState.trackOut = null; if (!pz) return;
+      const off = V.norm(V.sub(pz.pos, pz.look));
+      mapState.pitch = Math.max(0, Math.min(1.5, Math.acos(Math.max(-1, Math.min(1, off[2])))));
+      mapState.yaw = Math.atan2(off[0], off[1]);
     }
     const isFlat = () => mapState.scale === "sky";
     // beyond the solar system the map is a WebGL scene too (stars, the Milky Way, deep space); the night sky stays a flat chart
@@ -7911,7 +7998,9 @@ const ShipLab = (() => {
       let cam, meshed = new Set();
       let crafts = [];
       if (is3) { const cd = curDest(); mapState.ship = cd && cd.zi <= 6 && !Space3D.real ? orbitShip3D(cd, now, 1.4, 0.6) : null;
-        const r3d = draw3DScene(now, mapState.sel || mapState.follow, mapState, w, h); cam = r3d.cam; meshed = r3d.meshed; crafts = r3d.crafts || []; }
+        if (mapState.trackOut && mapState.trackOut !== mapState.follow) mapState.trackOut = null;
+        const camSt = mapState.trackOut ? trackPose(now) : mapState;
+        const r3d = draw3DScene(now, mapState.sel || mapState.follow, camSt, w, h); cam = r3d.cam; meshed = r3d.meshed; crafts = r3d.crafts || []; }
       else if (isD) cam = Space3D.deepRender(mapState.scale, mapState, w, h, D0, { items: deepItems(), cmb: mapState.scale === "deep" && isDetected(DEST_MAP.cmb) });
       else cam = camera(w, h);
       const proj = cam.proj, z = Math.min(14, mapState.zoom);
@@ -7996,6 +8085,15 @@ const ShipLab = (() => {
 
       // ---- nodes, far to near ----
       mapState.nodes = [];
+      // close-up of one body: only things in its neighbourhood are named (around Earth: the Moon, the space telescopes and the station),
+      // and nothing hidden behind the globe is marked
+      const fol = is3 ? mapState.follow : null, fpos = fol ? worldPos(fol) : null;
+      const closeUp = !!fol && D0 / mapState.zoom < Space3D.r3(fol.id) * (fol.craft ? 400 : 60);
+      const nearR = !closeUp ? 0 : fol.craft ? Space3D.r3("earth") * (Space3D.real ? 300 : 4) : Space3D.r3(fol.id) * (Space3D.real ? 300 : fol.id === "earth" ? 3.6 : 9);
+      const isNear = (wp) => !closeUp || Math.hypot(wp[0] - fpos[0], wp[1] - fpos[1], (wp[2] || 0) - (fpos[2] || 0)) <= nearR;
+      const occ = closeUp ? (fol.craft ? (Math.hypot(...V.sub(fpos, worldPos(DEST_MAP.earth))) < Space3D.r3("earth") * 4 ? DEST_MAP.earth : null) : fol) : null;
+      const occP = occ ? proj(worldPos(occ)) : null, occR = occ && occP[2] ? cam.pxR(Space3D.r3(occ.id), occP) : 0;
+      const behind = (p) => occR > 0 && Math.hypot(p[0] - occP[0], p[1] - occP[1]) < occR * 0.98 && p[3] > occP[3];
       const labels = [];
       const cur = curDest(), rec = recommendDest();
       const items = [];
@@ -8040,7 +8138,7 @@ const ShipLab = (() => {
         const ringR = Math.max(15 * sz, pr3 * (d.id === "saturn" ? 2.4 : 1.15) + 6);
         if (d === rec) { ctx.strokeStyle = `rgba(240,211,148,${(0.45 + 0.4 * Math.sin(now * 0.005)).toFixed(2)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p[0], p[1], ringR, 0, TAU); ctx.stroke(); }
         if (mapState.sel === d) { ctx.strokeStyle = "#F0D394"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], ringR + 4, 0, TAU); ctx.stroke(); }
-        if (v) labels.push({ d, x: p[0], y: p[1] + Math.max(14 + 7 * sz, pr3 * (d.id === "saturn" ? 1.3 : 1.05) + 13), pri: d === cur || d === mapState.sel ? 3 : PLANET_EL[d.id] ? 2 : 1 });
+        if (v && (d === fol || (isNear(wp) && !behind(p)))) labels.push({ d, x: p[0], y: p[1] + Math.max(14 + 7 * sz, pr3 * (d.id === "saturn" ? 1.3 : 1.05) + 13), pri: d === cur || d === mapState.sel ? 3 : PLANET_EL[d.id] ? 2 : 1 });
         if (d === cur && !(is3 && mapState.ship) && !(is3 && pr3 > 45 && !Space3D.real)) {
           const a = now * 0.002, orb = Math.max(16 * sz, pr3 * (d.id === "saturn" ? 2.5 : 1.35) + 10);
           drawPlayerShip(ctx, p[0] + Math.cos(a) * orb, p[1] + Math.sin(a) * orb * (tilted ? Math.max(0.45, cam.cp) : 1), a + Math.PI / 2, pr3 > 60 ? 0.8 : 0.5, getSkin(), now);
@@ -8050,15 +8148,21 @@ const ShipLab = (() => {
       for (const { c, pos } of crafts) {
         const p = proj(pos); if (!p[2] || p[0] < -30 || p[0] > w + 30 || p[1] < -30 || p[1] > h + 30) continue;
         c.dest.lastPos = pos;
+        if (fol !== c.dest && (!isNear(pos) || behind(p))) continue;
+        // around Earth the squeezed map can put a passing probe close by; name it only when it really is within about 2.5 million km
+        if (closeUp && fol === DEST_MAP.earth && c.d && !c.info.orbit) { const ce = craftEcl(c, sim.days - JREF), ee = eclPos(elemOf("earth"), sim.days - JREF); if (!ce || Math.hypot(ce[0] - ee[0], ce[1] - ee[1], ce[2] - ee[2]) * 149597870.7 > 2.5e6) continue; }
         const prc = cam.pxR(Space3D.r3("craft:" + c.id), p), col = c.dest.p1, sel = mapState.sel === c.dest || mapState.follow === c.dest;
-        if (prc < 6) {
+        if (prc >= 2.2 && prc < 14 && !sel) {
+          // the model is visible but small: a thin ring helps find it without covering it
+          ctx.strokeStyle = col; ctx.globalAlpha = 0.6; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p[0], p[1], prc * 1.5 + 5, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+        } else if (prc < 2.2) {
           ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.PI / 4);
           ctx.fillStyle = col; ctx.globalAlpha = 0.95; ctx.fillRect(-2.6, -2.6, 5.2, 5.2); ctx.globalAlpha = 1;
           if (sel) { ctx.strokeStyle = "#F0D394"; ctx.lineWidth = 1.5; ctx.strokeRect(-6, -6, 12, 12); }
           ctx.restore();
-        } else if (sel) { ctx.strokeStyle = "#F0D394"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p[0], p[1], prc * 1.4 + 6, 0, TAU); ctx.stroke(); }
+        } else if (sel && prc < 30) { ctx.strokeStyle = "#F0D394"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p[0], p[1], prc * 1.4 + 6, 0, TAU); ctx.stroke(); }
         mapState.nodes.push({ d: c.dest, x: p[0], y: p[1], r: Math.max(22, prc) });
-        labels.push({ d: c.dest, x: p[0], y: p[1] + Math.max(14, prc * 1.2 + 12), pri: sel ? 3 : 0.5, color: col });
+        labels.push({ d: c.dest, x: p[0], y: p[1] + Math.max(14, prc * 1.5 + 17), pri: sel ? 3 : closeUp ? 0.9 : 0.5, color: col });
       }
       // labels without overlap (current & planets first)
       labels.sort((a, b) => b.pri - a.pri);
@@ -8203,7 +8307,7 @@ const ShipLab = (() => {
       const r = mapRect(), c = camera(r.width, r.height), a = c.unproj(c.cx, c.cy), b = c.unproj(c.cx + dx, c.cy + dy);
       mapState.target = [mapState.target[0] - (b[0] - a[0]), mapState.target[1] - (b[1] - a[1])];
     }
-    const setPitch = (p) => { mapState.pitch = isFlat() ? 0 : Math.max(0, Math.min(use3Dcam() ? 1.5 : PITCH_MAX, p)); sync3dButton(); };
+    const setPitch = (p) => { if (mapState.trackOut) { stopTrack(); return; } mapState.pitch = isFlat() ? 0 : Math.max(0, Math.min(use3Dcam() ? 1.5 : PITCH_MAX, p)); sync3dButton(); };
     const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; };
     const localXY = (e) => { const r = mapRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     function twoInfo() {
@@ -9215,6 +9319,7 @@ const ShipLab = (() => {
       window.__so = {
         get state() { return { busy, roundEnded, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
+        craftWorld, worldPos, DEST_MAP, get Space3D() { return Space3D; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
       };
     }
