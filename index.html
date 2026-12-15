@@ -67,8 +67,9 @@
     }
 
     .app {
-      position: relative; z-index: 1;
-      width: 100%; max-width: 480px; height: 100%;
+      /* fixed to the real screen edges: in an iPhone home-screen app, height:100% stops one status-bar height short of the bottom */
+      position: fixed; z-index: 1; top: 0; bottom: 0; left: 0; right: 0;
+      width: 100%; max-width: 480px;
       margin: 0 auto;
     }
     .screen {
@@ -155,18 +156,33 @@
     .sub-entry small { display: block; color: var(--mist); font-size: 0.75rem; }
     .sub-entry b { display: block; font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sub-entry .se-chips { color: var(--teal); font-weight: 700; font-size: 0.8125rem; }
-    .sub-path { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin: 6px 0 10px; }
-    .sp-node { aspect-ratio: 1; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(242,234,214,0.05); border: 1px solid var(--line-soft); }
-    .sp-node b { font-size: 0.9375rem; color: #E8DFC6; }
-    .sp-node small { font-size: 0.6875rem; color: var(--teal); }
-    .sp-node.big { border-color: rgba(217,178,106,0.45); }
-    .sp-node.done { background: rgba(127,212,216,0.14); }
-    .sp-node.done small { color: var(--teal); }
-    .sp-node.cur { background: rgba(217,178,106,0.22); border-color: var(--brass-hi); box-shadow: 0 0 0 2px rgba(240,211,148,0.25); }
-    .sub-next { color: #E8DFC6; font-size: 0.875rem; text-align: center; margin: 4px 0 0; }
-    .sub-game { position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column; background: radial-gradient(circle at 50% 30%, #16245a, #050a1c); padding: 14px; }
+    /* sub-puzzle stages: a swipeable row of cards, the chosen one centred with half of each neighbour showing */
+    .sub-path { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 14px var(--sp-pad, 25%) 18px; margin: 4px -18px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+    .sub-path::-webkit-scrollbar { display: none; }
+    .sc-card { flex: 0 0 var(--sp-cw, 50%); scroll-snap-align: center; position: relative; aspect-ratio: 4 / 5; border-radius: 24px; padding: 14px 12px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: #fff;
+      background: linear-gradient(165deg, #2A3770 0%, #161E46 55%, #0E1434 100%); border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 14px 30px -12px rgba(0,0,0,0.7); transition: transform .18s ease, box-shadow .2s ease; transform-origin: 50% 60%; }
+    .sc-card.sel { box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 0 0 2px rgba(240,211,148,0.85), 0 18px 40px -10px rgba(240,190,100,0.45); }
+    .sc-card.done { background: linear-gradient(165deg, #1F5A66 0%, #143046 55%, #0D1A34 100%); }
+    .sc-card.cur { background: linear-gradient(165deg, #6B4E1E 0%, #3A2C1A 50%, #16142E 100%); }
+    .sc-card.big::after { content: ""; position: absolute; inset: 5px; border-radius: 19px; border: 1px dashed rgba(240,211,148,0.55); pointer-events: none; }
+    .sc-tag { align-self: flex-start; font-size: 0.6875rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.14); color: #fff; }
+    .sc-card.cur .sc-tag { background: #F2CC7A; color: #2A1D06; }
+    .sc-card.done .sc-tag { background: rgba(127,227,214,0.25); color: #DFFFFA; }
+    .sc-card.shut .sc-tag::before { content: "🔒 "; }
+    .sc-ic { width: 64%; aspect-ratio: 1; flex: none; margin-top: 2px; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45)); }
+    .sc-n { font-family: var(--serif); font-size: 1.375rem; font-weight: 700; line-height: 1.1; color: #fff; }
+    .sc-stars { display: flex; gap: 3px; font-size: 1rem; line-height: 1; }
+    .sc-stars i { font-style: normal; color: rgba(255,255,255,0.28); }
+    .sc-stars i.on { color: #FFD66E; text-shadow: 0 0 8px rgba(255,200,90,0.6); }
+    .sc-gift { margin-top: auto; font-size: 0.6875rem; font-weight: 600; line-height: 1.35; color: #F3EBD6; }
+    .sub-next { color: #F3EBD6; font-size: 0.8125rem; text-align: center; margin: 0 0 2px; }
+    .sub-game { position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column; background: radial-gradient(circle at 50% 30%, #16245a, #050a1c); padding: max(14px, calc(env(safe-area-inset-top) + 6px)) 14px max(14px, env(safe-area-inset-bottom)); }
     .sub-game.show { display: flex; }
-    .sub-game .sg-head { display: flex; align-items: center; gap: 12px; }
+    .sub-game .sg-head { display: flex; align-items: center; gap: 12px; position: relative; z-index: 3; }
+    .sg-back { flex: none; display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 14px 0 8px; border-radius: 999px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22); color: #fff; font-size: 0.8125rem; font-weight: 700; }
+    .sg-back svg { width: 18px; height: 18px; }
+    .sg-back:active { background: rgba(255,255,255,0.2); }
     .sub-game .sg-head b { display: block; font-family: var(--serif); font-size: 1.25rem; color: #FFF1CC; }
     .sub-game .sg-head small { color: var(--brass-hi); font-size: 0.8125rem; }
     .sub-game .sg-goal { color: #E8DFC6; font-size: 0.875rem; margin: 10px 0 4px; }
@@ -402,12 +418,12 @@
       background: linear-gradient(100deg, rgba(240, 211, 148, 0.18), rgba(127, 212, 216, 0.08)); border: 1px solid rgba(240, 211, 148, 0.45); color: var(--ivory); }
     .event-banner .ev-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--brass-hi); box-shadow: 0 0 10px var(--brass-hi); flex: none; animation: evPulse 1.6s ease-in-out infinite; }
     .event-banner b { display: block; font-size: 0.8125rem; }
-    .event-banner small { display: block; color: var(--mist); font-size: 0.6875rem; margin-top: 1px; }
+    .event-banner small { display: block; color: #E6DFCB; font-size: 0.6875rem; margin-top: 1px; }
     @keyframes evPulse { 50% { opacity: 0.35; } }
     .sky-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .sky-label { font-size: 0.6875rem; color: var(--mist); margin-right: 2px; }
+    .sky-label { font-size: 0.6875rem; color: #E6DFCB; margin-right: 2px; }
     .sky-chip { height: 28px; padding: 0 11px; border-radius: 14px; font-size: 0.75rem; font-weight: 600; color: var(--ivory); background: rgba(127, 212, 216, 0.1); border: 1px solid rgba(127, 212, 216, 0.35); }
-    .sky-chip.done { opacity: 0.45; }
+    .sky-chip.done { color: #FFE9B0; border-color: rgba(240,211,148,0.55); background: rgba(240,211,148,0.12); }
     .next-dest .nd-icon { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; background: rgba(217, 178, 106, 0.12); color: var(--brass-hi); }
     .next-dest .nd-icon svg { width: 19px; height: 19px; }
     .obs-caption { text-shadow: 0 1px 10px rgba(5, 9, 24, 0.95), 0 0 2px rgba(5, 9, 24, 0.9); }
@@ -679,7 +695,11 @@
     .scale-tabs button { flex: none; height: 32px; padding: 0 12px; border-radius: 99px; font-size: 0.8125rem; font-weight: 600; color: var(--mist); border: 1px solid var(--line-soft); }
     .scale-tabs button.active { background: var(--ivory); color: var(--night); border-color: var(--ivory); }
     .scale-tabs button:disabled { opacity: 0.35; }
-    .map-body { position: relative; flex: 1; min-height: 0; margin-top: 8px; border-radius: var(--r-lg); overflow: hidden; background: rgba(5, 9, 24, 0.4); border: 1px solid var(--line-soft); touch-action: none; }
+    .map-body { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #050918; touch-action: none; }
+    /* the map fills the whole screen; the header, tabs and info card float over it where they were */
+    #map-screen > .topbar, #map-screen > .scale-tabs, #map-screen > .map-info { position: relative; z-index: 4; }
+    #map-screen > .map-info { margin-top: auto; }
+    .map-body::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--map-top, 110px) + 30px); background: linear-gradient(180deg, rgba(5,9,24,0.82), rgba(5,9,24,0.45) 60%, rgba(5,9,24,0)); pointer-events: none; z-index: 2; }
     #map-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     #map-gl[hidden] { display: none; }
     #map-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
@@ -687,7 +707,7 @@
     .map-zoom #map-real.on { color: var(--teal); border-color: var(--teal); }
     .map-zoom #map-3d.on { color: var(--brass-hi); border-color: var(--brass); }
     /* time controls: bottom of the solar-system map */
-    .map-time { position: absolute; left: 10px; right: 10px; bottom: 10px; max-width: 380px; margin: 0 auto; padding: 8px 10px 9px; border-radius: 18px; background: rgba(14, 24, 56, 0.9); border: 1px solid var(--line-soft); color: var(--ivory); z-index: 3; }
+    .map-time { position: absolute; left: 10px; right: 10px; bottom: calc(var(--map-bot, 12px) + 10px); max-width: 380px; margin: 0 auto; padding: 8px 10px 9px; border-radius: 18px; background: rgba(14, 24, 56, 0.9); border: 1px solid var(--line-soft); color: var(--ivory); z-index: 3; }
     .map-time[hidden] { display: none; }
     .mt-row { display: flex; align-items: center; gap: 8px; }
     .mt-date { flex: 1; font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--ivory); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -707,10 +727,10 @@
     .mt-list button { height: 30px; padding: 0 10px; border-radius: 99px; border: 1px solid var(--line-soft); background: transparent; color: var(--ivory); font: inherit; font-size: 0.75rem; cursor: pointer; }
     .mt-list button.on { background: var(--brass); border-color: var(--brass); color: #1a1408; }
     .mt-list button.back { color: var(--mist); }
-    .map-body.has-time .map-hint { bottom: 104px; }
-    .map-hint { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 7px 12px; border-radius: 99px; background: rgba(14, 24, 56, 0.88); border: 1px solid var(--line-soft); color: var(--mist); font-size: 0.75rem; text-align: center; pointer-events: none; transition: opacity 0.6s; }
+    .map-body.has-time .map-hint { bottom: calc(var(--map-bot, 12px) + 104px); }
+    .map-hint { position: absolute; left: 50%; bottom: calc(var(--map-bot, 12px) + 12px); transform: translateX(-50%); max-width: calc(100% - 24px); padding: 7px 12px; border-radius: 99px; background: rgba(14, 24, 56, 0.88); border: 1px solid var(--line-soft); color: var(--mist); font-size: 0.75rem; text-align: center; pointer-events: none; transition: opacity 0.6s; }
     .map-hint.gone { opacity: 0; }
-    .map-zoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .map-zoom { position: absolute; right: 8px; top: calc(var(--map-top, 110px) + 8px); z-index: 3; display: flex; flex-direction: column; gap: 6px; }
     .map-zoom .icon-btn { background: rgba(14, 24, 56, 0.85); font-size: 1.125rem; font-weight: 700; color: var(--ivory); }
     .map-info { margin-top: 8px; padding: 12px 14px; border-radius: var(--r-lg); background: rgba(26, 41, 90, 0.95); border: 1px solid var(--line); display: grid; grid-template-columns: 56px 1fr; gap: 4px 12px; align-items: center; }
     .map-info[hidden], .map-zoom [hidden] { display: none; }
@@ -865,21 +885,25 @@
     .lobby-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .lobby-bg::after { content: ""; position: absolute; inset: 0; pointer-events: none;
       background: linear-gradient(180deg, rgba(5,9,24,0.78) 0%, rgba(5,9,24,0.25) 16%, rgba(5,9,24,0) 30%, rgba(5,9,24,0) 62%, rgba(5,9,24,0.55) 76%, rgba(5,9,24,0.92) 90%); }
-    .lobby6 > .lb-top { gap: 8px; z-index: 6; }
+    .lobby6 > .lb-top { z-index: 6; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; min-height: 40px; }
+    /* iPhone (WebKit) painted the background's dark vignette over plain text layers: give the floating UI its own layers */
+    .lobby6 > .lb-top, .lobby6 > .sky-strip, .lobby6 > .lb-bottom, .lobby6 > .dock5 { transform: translateZ(0); }
+    .lb-top .pf-btn { justify-self: start; } .lb-top #hearts-top { justify-self: center; } .lb-top #wallet-top { justify-self: end; }
+    .lb-top .lb-res { display: contents; }
     #settings-btn svg { width: 18px; height: 18px; vertical-align: -3px; }
     #settings-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .pf-btn { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 3px 10px 3px 3px; border-radius: 999px; background: rgba(10,16,34,0.55); border: 1px solid rgba(217,178,106,0.35); color: var(--ivory); text-align: left; }
-    .pf-btn canvas { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #26346a, #0b1230); flex: none; box-shadow: 0 0 0 2px rgba(240,211,148,0.6); }
+    .pf-btn { display: flex; align-items: center; gap: 7px; min-width: 0; height: 38px; padding: 0 12px 0 4px; border-radius: 999px; background: rgba(10,16,34,0.72); border: 1px solid rgba(242,234,214,0.2); color: var(--ivory); text-align: left; }
+    .pf-btn canvas { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #26346a, #0b1230); flex: none; box-shadow: 0 0 0 1.5px rgba(240,211,148,0.7); }
     .pf-tx { min-width: 0; }
-    .pf-tx b { display: block; font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+    .pf-tx b { display: block; font-size: 0.8125rem; font-weight: 700; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
     .pf-tx small { display: block; font-size: 0.6875rem; color: var(--brass-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
     .lb-res { display: flex; gap: 6px; align-items: center; }
-    .res-pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px 0 8px; border-radius: 999px; background: rgba(10,16,34,0.62); border: 1px solid var(--line-soft); color: var(--ivory); font-size: 0.8125rem; font-weight: 700; }
+    .res-pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 12px; border-radius: 999px; background: rgba(10,16,34,0.72); border: 1px solid rgba(242,234,214,0.2); color: #FFFFFF; font-size: 0.8125rem; font-weight: 700; }
     .res-pill svg { width: 16px; height: 16px; }
     .res-pill.hearts svg { color: #EE8A7A; }
     .res-pill.hearts.inf { border-color: rgba(238,138,122,0.6); }
     .res-pill .am-ic { color: #C8B8FF; } .res-pill .en-ic { color: var(--brass-hi); margin-left: 4px; }
-    .lobby6 .hearts-pill, #hearts-pill { position: static; display: inline; padding: 0; background: none; border: 0; box-shadow: none; font-size: 0.8125rem; color: var(--ivory); }
+    .lobby6 .hearts-pill, #hearts-pill { position: static; display: inline; padding: 0; background: none; border: 0; box-shadow: none; font-size: 0.8125rem; font-weight: 700; color: #FFFFFF; }
     #hearts-pill svg { display: none; }
     .wallet-pop { position: absolute; right: 0; top: 46px; z-index: 5; width: min(300px, 86vw); padding: 8px; border-radius: 14px; background: rgba(12,20,46,0.96); border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,0.5); display: grid; gap: 4px; }
     .wallet-pop[hidden] { display: none; }
@@ -1356,7 +1380,7 @@
   </div>
 
   <div id="sub-game" class="sub-game">
-    <div class="sg-head"><button id="sg-close" class="icon-btn" type="button" aria-label="닫기" data-icon="close"></button><div><b id="sg-title"></b><small id="sg-stage"></small></div></div>
+    <div class="sg-head"><button id="sg-close" class="sg-back" type="button" aria-label="그만하고 나가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>나가기</span></button><div><b id="sg-title"></b><small id="sg-stage"></small></div></div>
     <p id="sg-goal" class="sg-goal"></p>
     <div class="sg-bar"><span id="sg-hud" class="tnum"></span><button id="sg-act" class="btn ghost sg-act" type="button" hidden></button></div>
     <canvas id="sg-canvas"></canvas>
@@ -5930,13 +5954,14 @@ const ShipLab = (() => {
       const ang = Math.atan2(dx * Math.sin(orbRot) + dy * Math.cos(orbRot), dx * Math.cos(orbRot) - dy * Math.sin(orbRot));
       const behind = Math.sin(t) < 0;
       const skin = getSkin();
-      ctx.save(); ctx.translate(cx, cy); ctx.rotate(orbRot);
+      const ours = save.voy && save.voy.act >= 3;   // no ship of our own before act 3
+      if (ours) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(orbRot);
       ctx.setLineDash([2, 5]); ctx.strokeStyle = "rgba(242,234,214,0.22)"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.ellipse(0, 0, orbA, orbB, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
-      ctx.restore();
-      if (behind) drawPlayerShip(ctx, sx, sy, ang, 0.75, skin, now);
+      ctx.restore(); }
+      if (behind && ours) drawPlayerShip(ctx, sx, sy, ang, 0.75, skin, now);
       drawCelestial(ctx, cx, cy, pr, lobbyBody, now);
-      if (!behind) drawPlayerShip(ctx, sx, sy, ang, 1.05, skin, now);
+      if (!behind && ours) drawPlayerShip(ctx, sx, sy, ang, 1.05, skin, now);
     }
 
 
@@ -6489,7 +6514,11 @@ const ShipLab = (() => {
           const p = newTile("probe", -1, r, c); p.x = grid[r][c].x; p.y = grid[r][c].y; p.delay = grid[r][c].delay; p.falling = true; grid[r][c] = p; spawnedProbes = 1;
         }
       }
+      // the new tiles are still dropping in: check playability as if they had landed (match checks skip falling tiles,
+      // which used to make every fresh board look stuck and drop a laser on it)
+      const drop = []; for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) { const t = grid[r][c]; if (t && t.falling) { drop.push(t); t.falling = false; } }
       ensurePlayable(true);
+      for (const t of drop) t.falling = true;
     }
 
     // ---------- VFX ----------
@@ -9843,33 +9872,62 @@ const ShipLab = (() => {
       const def = SUB_DEFS[subTab], done = st.done[subTab] || 0, next = done + 1, stars = st.stars[subTab] || {};
       const starSum = Object.values(stars).reduce((a, b) => a + b, 0);
       $("sub-desc").textContent = def.desc + " " + L`이번 주 ${done}/${SUB_STAGES}단계 · 별 ${starSum}/${SUB_STAGES * 3}`;
+      // stages as a row of cards: the one to play sits in the middle, its neighbours peek in by half
       const path = $("sub-path"); path.replaceChildren();
+      const cards = [];
       for (let n = 1; n <= SUB_STAGES; n++) {
-        const open = TEST_BUILD || n <= next;
+        const open = TEST_BUILD || n <= next, sN = stars[n] || 0;
         const el = document.createElement("button"); el.type = "button";
-        el.className = "sp-node" + (n <= done ? " done" : n === next ? " cur" : "") + (n % 5 === 0 ? " big" : "") + (open ? "" : " shut");
-        el.innerHTML = `<b class="tnum"></b><small class="tnum"></small>`;
-        el.querySelector("b").textContent = n;
-        el.querySelector("small").textContent = n <= done ? "★".repeat(stars[n] || 1) + "☆".repeat(3 - (stars[n] || 1)) : TEST_BUILD ? L("시험") : `${subCost(n)}`;
-        el.title = subReward(n).txt;
-        el.addEventListener("click", () => {
-          if (TEST_BUILD) { sfx.click(); closeModal("sub-modal"); startSubGame(subTab, n, { test: 1 }); return; }
-          if (n <= done) { sfx.click(); closeModal("sub-modal"); startSubGame(subTab, n, { replay: 1 }); return; }
-          if (n === next) { $("sub-go").click(); return; }
-          toast(L("앞 단계를 먼저 깨면 열려요."));
-        });
-        path.appendChild(el);
+        el.className = "sc-card" + (n <= done ? " done" : n === next ? " cur" : "") + (n % 5 === 0 ? " big" : "") + (open ? "" : " shut");
+        el.innerHTML = `<span class="sc-tag"></span><canvas class="sc-ic" aria-hidden="true"></canvas><b class="sc-n tnum"></b><span class="sc-stars"></span><small class="sc-gift"></small>`;
+        el.querySelector(".sc-tag").textContent = n <= done ? L("완료") : n === next ? L("이번 단계") : open ? L("열림") : L("잠김");
+        el.querySelector(".sc-n").textContent = L`${n}단계`;
+        el.querySelector(".sc-stars").innerHTML = [0, 1, 2].map(i => `<i class="${i < sN ? "on" : ""}">★</i>`).join("");
+        el.querySelector(".sc-gift").textContent = n % 5 === 0 ? L`큰 선물 · ${subReward(n).txt}` : L`선물 · ${subReward(n).txt}`;
+        el.addEventListener("click", () => { const i = n - 1; if (i !== sel) { sfx.click(); go2(i, true); } else $("sub-go").click(); });
+        path.appendChild(el); cards.push(el);
       }
+      cards.forEach(c => paintSubIcon(c.querySelector("canvas"), subTab));
       const info = $("sub-next"), go = $("sub-go");
-      if (done >= SUB_STAGES && !TEST_BUILD) { info.textContent = L("이번 주 30단계를 모두 마쳤어요! 깬 단계를 다시 해서 별을 채울 수 있어요."); go.disabled = true; go.textContent = L("완주"); return; }
-      const nn = Math.min(next, SUB_STAGES), paid = st.paid[subTab] === nn, cost = subCost(nn);
-      info.textContent = TEST_BUILD ? L("테스트용: 아무 단계나 눌러 바로 해 볼 수 있어요 (칩 안 씀).") : L`${nn}단계 · 선물: ${subReward(nn).txt} · 깬 단계는 눌러서 다시 하기`;
-      go.disabled = !TEST_BUILD && !paid && save.chips < cost;
-      go.textContent = TEST_BUILD ? L`${nn}단계 시작` : paid ? L`${nn}단계 이어서 하기` : save.chips < cost ? L`항법 칩 ${cost - save.chips}개 더 필요 · 메인 퍼즐을 깨면 모여요` : L`${nn}단계 시작 · 항법 칩 ${cost}`;
-      go.onclick = () => {
-        if (!TEST_BUILD && !paid) { if (save.chips < cost) return; save.chips -= cost; st.paid[subTab] = nn; persistSave(); }
-        sfx.click(); closeModal("sub-modal"); startSubGame(subTab, nn, TEST_BUILD ? { test: 1 } : {});
+      let sel = Math.min(next, SUB_STAGES) - 1;
+      const center = (i) => cards[i].offsetLeft - (path.clientWidth - cards[i].offsetWidth) / 2;
+      const go2 = (i, smooth) => { sel = i; path.scrollTo({ left: center(i), behavior: smooth ? "smooth" : "auto" }); paintSel(); };
+      const scaleCards = () => {
+        const mid = path.scrollLeft + path.clientWidth / 2;
+        let best = 0, bd = 1e9;
+        cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid), k = Math.min(1, d / (c.offsetWidth + 12)); c.style.transform = `scale(${(1 - 0.1 * k).toFixed(3)})`; if (d < bd) { bd = d; best = i; } });
+        if (best !== sel) { sel = best; paintSel(); }
       };
+      path.onscroll = () => { if (!path._raf) path._raf = requestAnimationFrame(() => { path._raf = 0; scaleCards(); }); };
+      function paintSel() {
+        const m = sel + 1, paid = st.paid[subTab] === m, cost = subCost(m);
+        cards.forEach((c, i) => c.classList.toggle("sel", i === sel));
+        go.onclick = null; go.disabled = false;
+        if (TEST_BUILD) {
+          info.textContent = L("테스트용: 아무 단계나 골라 바로 해 볼 수 있어요 (칩 안 씀).");
+          go.textContent = L`${m}단계 시작`;
+          go.onclick = () => { sfx.click(); closeModal("sub-modal"); startSubGame(subTab, m, { test: 1 }); };
+        } else if (m <= done) {
+          info.textContent = L`깬 단계예요 · 다시 해서 별을 채울 수 있어요 (칩 안 씀)`;
+          go.textContent = L`${m}단계 다시 하기`;
+          go.onclick = () => { sfx.click(); closeModal("sub-modal"); startSubGame(subTab, m, { replay: 1 }); };
+        } else if (m === next) {
+          info.textContent = L`깨면 선물: ${subReward(m).txt}`;
+          go.disabled = !paid && save.chips < cost;
+          go.textContent = paid ? L`${m}단계 이어서 하기` : save.chips < cost ? L`항법 칩 ${cost - save.chips}개 더 필요 · 메인 퍼즐을 깨면 모여요` : L`${m}단계 시작 · 항법 칩 ${cost}`;
+          go.onclick = () => {
+            if (!paid) { if (save.chips < cost) return; save.chips -= cost; st.paid[subTab] = m; persistSave(); }
+            sfx.click(); closeModal("sub-modal"); startSubGame(subTab, m, {});
+          };
+        } else {
+          info.textContent = L("앞 단계를 먼저 깨면 열려요.");
+          go.disabled = true; go.textContent = L`${next}단계부터 깨요`;
+        }
+      }
+      paintSel();
+      const fit = () => { const W = path.clientWidth; path.style.setProperty("--sp-cw", Math.round(W * 0.5) + "px"); path.style.setProperty("--sp-pad", Math.round(W * 0.25) + "px"); };
+      fit(); cards.forEach(c => paintSubIcon(c.querySelector("canvas"), subTab));
+      requestAnimationFrame(() => { fit(); path.scrollLeft = center(sel); scaleCards(); });
     }
     // a stage won with s stars: first clear pays the stage gift; new stars pay a little antimatter
     function subWon(id, n, s) {
@@ -10118,8 +10176,8 @@ const ShipLab = (() => {
     // 2) ANTIMATTER CAPTURE — rotate magnetic conduits until each source reaches its trap
     // =====================================================
     function captureGame(n) {
-      const N = Math.min(8, 4 + Math.floor((n - 1) / 6)), rot = (m) => ((m << 1) | (m >> 3)) & 15;   // bits: 1 N, 2 E, 4 S, 8 W
-      const pairs = n >= 18 && N >= 6 ? 2 : 1;
+      const N = Math.min(9, 5 + Math.floor((n - 1) / 5)), rot = (m) => ((m << 1) | (m >> 3)) & 15;   // bits: 1 N, 2 E, 4 S, 8 W
+      const pairs = n >= 12 && N >= 7 ? 2 : 1;
       const used = new Set();
       const mkPath = (sr, tr, minLen) => {
         for (let tries = 0; tries < 160; tries++) {
@@ -10144,7 +10202,7 @@ const ShipLab = (() => {
         for (let k = 0; k < pairs; k++) {
           const sr = pairs === 2 ? (k ? rows.find(r => r >= N / 2) : rows.find(r => r < N / 2)) : rows[0], tr = Math.floor(Math.random() * N);
           const tr2 = pairs === 2 ? (k ? N - 1 - Math.floor(Math.random() * Math.floor(N / 2)) : Math.floor(Math.random() * Math.floor(N / 2))) : tr;
-          const p = mkPath(sr, tr2, N + Math.min(N * 2, Math.floor(n / 3)) - (pairs === 2 ? N : 0));
+          const p = mkPath(sr, tr2, N + Math.min(N * 2, 3 + Math.floor(n / 2)) - (pairs === 2 ? Math.floor(N / 2) : 0));
           if (!p) { routes = []; break; }
           p.forEach(([r, c]) => used.add(r + "," + c)); routes.push({ sr, tr: tr2, path: p });
         }
@@ -10156,16 +10214,19 @@ const ShipLab = (() => {
         const prev = i ? rt.path[i - 1] : [cell[0], cell[1] - 1], next = i < rt.path.length - 1 ? rt.path[i + 1] : [cell[0], cell[1] + 1];
         T[cell[0]][cell[1]] = want[cell[0]][cell[1]] = dirBit(cell, prev) | dirBit(cell, next);
       });
-      const filler = [5, 10, 3, 6, 12, 9, 7, 11, 13, 14];
+      const filler = n >= 8 ? [3, 6, 12, 9, 7, 11, 13, 14, 5, 10] : [5, 10, 3, 6, 12, 9, 7, 11, 13, 14];
       for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!T[r][c]) T[r][c] = filler[Math.floor(Math.random() * filler.length)];
       // from stage 10 a few conduits on the route are bolted in the right direction
-      if (n >= 10) { const cand = shuffle(routes.flatMap(rt => rt.path.slice(1, -1))); cand.slice(0, Math.min(4, 1 + Math.floor((n - 10) / 5))).forEach(([r, c]) => lock[r][c] = true); }
+      if (n >= 6) { const cand = shuffle(routes.flatMap(rt => rt.path.slice(1, -1))); cand.slice(0, Math.min(5, 1 + Math.floor((n - 6) / 5))).forEach(([r, c]) => lock[r][c] = true); }
+      // from stage 6, some conduits off the route are bolted too: they block the easy shortcuts
+      const onRoute = new Set(routes.flatMap(rt => rt.path.map(([r, c]) => r + "," + c)));
+      if (n >= 6) { const off = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!onRoute.has(r + "," + c)) off.push([r, c]); shuffle(off).slice(0, Math.min(8, 2 + Math.floor((n - 6) / 3))).forEach(([r, c]) => lock[r][c] = true); }
       const spin = Array.from({ length: N }, () => Array(N).fill(0));
       for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { if (lock[r][c]) continue; const k = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < k; i++) T[r][c] = rot(T[r][c]); }
       // fewest taps needed on the routes (straight pieces repeat every half turn)
       const need = (r, c) => { let m = T[r][c]; for (let k = 0; k < 4; k++) { if (m === want[r][c]) return k; m = rot(m); } return 0; };
       let par = 0; for (const rt of routes) for (const [r, c] of rt.path) par += need(r, c);
-      let lit = new Map(), done = 0, taps = 0, winT = 0;
+      let lit = new Map(), done = 0, taps = 0, winT = 0, limit = 0;
       const flow = () => {
         lit = new Map(); let ok = 0;
         for (const rt of routes) {
@@ -10186,14 +10247,17 @@ const ShipLab = (() => {
       };
       for (let k = 0; k < 4 && flow() === routes.length; k++) { const [r, c] = routes[0].path[0]; T[r][c] = rot(T[r][c]); par++; }
       done = flow();
+      // a tap budget: generous at first, tight later (only rotations count)
+      limit = par + Math.max(3, 14 - Math.floor(n / 2.5));
       let geo = null;
       const g = {
         dbg: { par: () => par, moves: () => { const out = []; for (const rt of routes) for (const [r, c] of rt.path) { if (lock[r][c]) continue; for (let k = need(r, c); k > 0; k--) out.push([geo.x0 + c * geo.cs + geo.cs / 2, geo.y0 + r * geo.cs + geo.cs / 2]); } return out; } },
         goal: routes.length > 1 ? L("목표: 두 반물질을 각자 오른쪽 덫까지 이어요") : L("목표: 왼쪽의 반물질을 오른쪽 자기장 덫까지 이어요"),
-        hud: () => L`돌린 횟수 ${taps} · 최소 ${par}번` + (routes.length > 1 ? " · " + L`연결 ${done}/${routes.length}` : ""),
+        hud: () => L`남은 회전 ${Math.max(0, limit - taps)}번 · 최소 ${par}번` + (routes.length > 1 ? " · " + L`연결 ${done}/${routes.length}` : ""),
         hint: (w, h) => { if (!geo) return null; const rt = routes[0], cell = rt.path.find(([r, c]) => !lock[r][c] && need(r, c) > 0) || rt.path[0]; const x = geo.x0 + cell[1] * geo.cs + geo.cs / 2, y = geo.y0 + cell[0] * geo.cs + geo.cs / 2; return { x0: x, y0: y + 40, x1: x, y1: y, text: L("관을 눌러 돌려요") }; },
-        stars: () => taps <= par + 2 ? 3 : taps <= Math.ceil(par * 1.5) + 4 ? 2 : 1,
-        starTip: L`별 3개: 최소 횟수(${par}번)에 가깝게 돌려서 이어요.`,
+        stars: () => taps <= par + 1 ? 3 : taps <= par + Math.ceil((limit - par) / 2) ? 2 : 1,
+        failMsg: L("회전 횟수를 다 썼어요."),
+        starTip: L`정해진 횟수 안에 이어야 해요. 별 3개: 최소 횟수(${par}번)에 가깝게.`,
         tap(x, y) {
           if (g.over || !geo || winT) return;
           const c = Math.floor((x - geo.x0) / geo.cs), r = Math.floor((y - geo.y0) / geo.cs);
@@ -10204,6 +10268,7 @@ const ShipLab = (() => {
           const was = done; done = flow(); syncSubHud();
           if (done > was) { sfx.coin(); }
           if (done === routes.length) { winT = performance.now(); setTimeout(() => subFinish(true), 1100); }
+          else if (taps >= limit) { setTimeout(() => subFinish(false), 300); }
         },
         draw(ctx, w, h, now) {
           const S = Math.min(w - 84, h - 40), cs = S / N, x0 = (w - S) / 2, y0 = (h - S) / 2; geo = { x0, y0, cs };
@@ -11896,7 +11961,7 @@ const ShipLab = (() => {
         if (d === rec) { ctx.strokeStyle = `rgba(240,211,148,${(0.45 + 0.4 * Math.sin(now * 0.005)).toFixed(2)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p[0], p[1], ringR, 0, TAU); ctx.stroke(); }
         if (mapState.sel === d) { ctx.strokeStyle = "#F0D394"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], ringR + 4, 0, TAU); ctx.stroke(); }
         if (v && (d === fol || (isNear(wp) && !behind(p)))) labels.push({ d, x: p[0], y: p[1] + Math.max(14 + 7 * sz, pr3 * (d.id === "saturn" ? 1.3 : 1.05) + 13), pri: d === cur || d === mapState.sel ? 3 : PLANET_EL[d.id] ? 2 : 1 });
-        if (d === cur && !(is3 && mapState.ship) && !(is3 && pr3 > 45 && !Space3D.real)) {
+        if (d === cur && save.voy.act >= 3 && !(is3 && mapState.ship) && !(is3 && pr3 > 45 && !Space3D.real)) {
           const a = now * 0.002, orb = Math.max(16 * sz, pr3 * (d.id === "saturn" ? 2.5 : 1.35) + 10);
           drawPlayerShip(ctx, p[0] + Math.cos(a) * orb, p[1] + Math.sin(a) * orb * (tilted ? Math.max(0.45, cam.cp) : 1), a + Math.PI / 2, pr3 > 60 ? 0.8 : 0.5, getSkin(), now);
         }
@@ -11972,6 +12037,17 @@ const ShipLab = (() => {
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); ctx.restore();
     };
     let lobbyGL = false;
+    // full-screen map: keep the in-map controls where they sat before (below the tabs, above the info card)
+    function syncMapInsets() {
+      const scr = $("map-screen"), body = $("map-body"), info = $("map-info");
+      if (!scr.classList.contains("active")) return;
+      const top0 = scr.getBoundingClientRect().top, top = $("scale-tabs").getBoundingClientRect().bottom - top0 + 8;
+      const pb = parseFloat(getComputedStyle(scr).paddingBottom) || 12, bot = pb + (info.hidden ? 0 : info.offsetHeight + 8);
+      body.style.setProperty("--map-top", Math.round(top) + "px"); body.style.setProperty("--map-bot", Math.round(bot) + "px");
+    }
+    if (window.ResizeObserver) { const ro = new ResizeObserver(syncMapInsets); ["map-screen", "scale-tabs", "map-info"].forEach(id => ro.observe($(id))); }
+    new MutationObserver(syncMapInsets).observe($("map-screen"), { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(syncMapInsets).observe($("map-info"), { attributes: true, attributeFilter: ["hidden"] });
     function glHome(where) {
       const host = where === "lobby" ? $("observatory") : $("map-body");
       if (mapGL.parentNode !== host) host.insertBefore(mapGL, host.firstChild);
@@ -11987,8 +12063,8 @@ const ShipLab = (() => {
         const ox = Math.cos(t) * ra, oy = Math.sin(t) * rb, back = Math.sin(t) < 0;
         const sx = cx + ox * Math.cos(rot) - oy * Math.sin(rot), sy = cy + ox * Math.sin(rot) + oy * Math.cos(rot);
         const dx = -Math.sin(t) * ra, dy = Math.cos(t) * rb, ang = Math.atan2(dx * Math.sin(rot) + dy * Math.cos(rot), dx * Math.cos(rot) - dy * Math.sin(rot));
-        ctx.save(); if (back) ctx.globalAlpha = 0.55;
-        drawPlayerShip(ctx, sx, sy, ang, back ? 0.6 : 0.95, getSkin(), now); ctx.restore();
+        if (save.voy.act >= 3) { ctx.save(); if (back) ctx.globalAlpha = 0.55;
+        drawPlayerShip(ctx, sx, sy, ang, back ? 0.6 : 0.95, getSkin(), now); ctx.restore(); }
         const cr = d.id === "cmb" ? L("우주 배경 복사: 실제 측정과 같은 통계로 만든 지도") : d.id === "cygx1" ? L("그림: 실제 사진이 아닌 상상도") : PHOTO_CREDIT[d.id];
         if (cr) { ctx.font = "500 9.5px Pretendard Variable, sans-serif"; ctx.textAlign = "right"; ctx.fillStyle = "rgba(242,234,214,0.5)"; ctx.fillText((d.id === "cmb" || d.id === "cygx1" ? "" : L("사진: ")) + cr, w - 10, Math.min(h - 6, avail - 4)); ctx.textAlign = "start"; }
         return true;
@@ -12554,7 +12630,10 @@ const ShipLab = (() => {
       lobbyBody = d; applySkyMood(d);
       showScreen("game-screen");
       const fb = fleetBonus();
-      movesTotal = cfg.moves + save.ship.hull + fb.moves + (boosters.plusMoves ? 3 : 0); movesLeft = movesTotal;
+      // win streak: a few extra moves (the board itself always starts without special blocks)
+      if (save.lastRes === "fail") save.streak = 0;
+      const sk = save.streak || 0, skMoves = Math.min(3, Math.floor(sk / 2));
+      movesTotal = cfg.moves + save.ship.hull + fb.moves + (boosters.plusMoves ? 3 : 0) + skMoves; movesLeft = movesTotal;
       progress = { energy: 0, gems: {}, ice: 0, rock: 0, lock: 0, probe: 0, cloud: 0, fog: 0, boss: 0, mission: 0 };
       fever = 0; score = 0; selected = null; drag = null; busy = false; roundEnded = false; hintPair = []; armedTool = null; contCount = 0;
       resizeBoard(); buildBoard();
@@ -12564,13 +12643,6 @@ const ShipLab = (() => {
       if (boosters.laser) for (let i = 0; i < 2 && free.length; i++) pickFree().special = i ? "column" : "row";
       if (boosters.blackhole && free.length) pickFree().special = "rainbow";
       if (fb.laserP > 0 && free.length && Math.random() < fb.laserP) pickFree().special = Math.random() < 0.5 ? "row" : "column";
-      // win streak: start with specials already on the board
-      if (save.lastRes === "fail") save.streak = 0;
-      const sk = save.streak || 0;
-      if (sk >= 2 && free.length) pickFree().special = Math.random() < 0.5 ? "row" : "column";
-      if (sk >= 4 && free.length) pickFree().special = "plane";
-      if (sk >= 6 && free.length) pickFree().special = "blackhole";
-      if (cfg.shower) for (let i = 0; i < 5 && free.length; i++) pickFree().special = ["row", "column", "plane", "bomb", "row"][i];
       const ev = eventFor(d);
       if (ev && ev.kind === "meteor") for (let i = 0; i < 4 && free.length; i++) { const t = pickFree(); t.kind = "rock"; t.hp = 1; t.special = null; }
       drawGameSky(d, ev);
@@ -12586,9 +12658,9 @@ const ShipLab = (() => {
         if (!save.seenWorld[wk]) { save.seenWorld[wk] = 1; persistSave(); setTimeout(() => toast(tip), 900); }
       }
       if (cfg.mission) { tip = MISSION_TIP[cfg.mission.kind]; if (!save.seenWorld["m_" + cfg.mission.kind]) { save.seenWorld["m_" + cfg.mission.kind] = 1; persistSave(); setTimeout(() => toast(tip), 1000); } }
-      if (cfg.shower) tip = L("유성우 보너스 판이에요. 특수 블록이 쏟아져요!");
+      if (cfg.shower) tip = L("유성우 보너스 판이에요. 판을 하는 동안 특수 블록이 쏟아져요!");
       else if (cfg.hard && !cfg.isBoss) tip = L("어려운 판이에요. 깨면 반물질 100개와 항법 칩을 더 받아요.");
-      if (sk >= 2) setTimeout(() => toast(L`${sk}연승 · 특수 블록을 놓고 시작해요`), 700);
+      if (sk >= 2) setTimeout(() => toast(L`${sk}연승 · 이동 +${skMoves}`), 700);
       setStatus(tip); resetHintTimer();
       playWarp(L`${d.name} · 레벨 ${cfg.level.toLocaleString()}`);
       if (cfg.shower) setTimeout(() => banner(L("유성우 보너스!"), "#F0D394"), 900);
@@ -12655,7 +12727,7 @@ const ShipLab = (() => {
       const starBox = $("result-stars"); starBox.innerHTML = "";
       for (let i = 0; i < 3; i++) starBox.insertAdjacentHTML("beforeend", STAR_SVG(false));
       $("result-title").textContent = L`레벨 ${lv.toLocaleString()} 클리어`;
-      $("result-copy").textContent = L`남은 이동 ${bonusMoves}회가 불꽃놀이로 바뀌었어요. 총 ${score.toLocaleString()}점.` + (save.streak >= 2 ? L` · ${save.streak}연승! 다음 판은 특수 블록을 놓고 시작해요` : "");
+      $("result-copy").textContent = L`남은 이동 ${bonusMoves}회가 불꽃놀이로 바뀌었어요. 총 ${score.toLocaleString()}점.` + (save.streak >= 2 ? L` · ${save.streak}연승! 다음 판은 이동 +${Math.min(3, Math.floor(save.streak / 2))}` : "");
       $("result-reward").innerHTML = L`<span class="reward-line" style="color:var(--teal);background:rgba(127,212,216,0.1);">${ICONS.compass}<span class="tnum">탐사 포인트 +${tp + bonus}</span></span> <span class="reward-line">${ICONS.energy}<span class="tnum">+${energy}</span></span> <span class="reward-line" style="color:#C8B8FF;background:rgba(168,139,232,0.12);">${ICONS.anti}<span class="tnum">반물질 +${rw.am}</span></span> <span class="reward-line">${ICONS.chip}<span class="tnum">항법 칩 +${rw.chips}</span></span>` + ` <span class="reward-line" style="color:#D8C8FF;background:rgba(168,139,232,0.12);">${ICONS.ticket}<span class="tnum">${pa.after > pa.before ? L`패스 ${pa.after}단계 열림!` : L`패스 +${pa.pts}점`}</span></span>`;
       const rc = $("result-cards"); rc.replaceChildren();
       if (got.length) {
@@ -13101,9 +13173,12 @@ const ShipLab = (() => {
       const b = document.createElement("button"); b.type = "button"; b.className = "buy tnum";
       b.innerHTML = `${ICONS[icon]}${cost.toLocaleString()}`; b.disabled = disabled; return b;
     }
+    // our own ship (hangar and paint) is locked and hidden until every Earth launch is done and the ship is built (act 3)
+    const shipUnlocked = () => save.voy.act >= 3;
     function openShop(tab = "upgrade") {
+      if (!shipUnlocked() && (tab === "hangar" || tab === "skin")) tab = "upgrade";
       shopTab = tab;
-      document.querySelectorAll("#shop-tabs button").forEach(x => x.classList.toggle("active", x.dataset.shop === tab));
+      document.querySelectorAll("#shop-tabs button").forEach(x => { x.classList.toggle("active", x.dataset.shop === tab); if (x.dataset.shop === "hangar" || x.dataset.shop === "skin") x.hidden = !shipUnlocked(); });
       openModal("shop-modal"); renderShop();
     }
     function renderShop() {
@@ -13386,7 +13461,7 @@ const ShipLab = (() => {
 
     if (/[?&]debug/.test(location.search)) {
       window.__so = {
-        get state() { return { busy, roundEnded, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
+        subState,         get state() { return { busy, roundEnded, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
         craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, voyClock, spineOK, showStory, voyStoryFor, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
