@@ -15,8 +15,8 @@
   <title>은하수 항해선 · Starlight Odyssey</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'" />
   <style>
     :root {
       color-scheme: dark;
@@ -481,7 +481,7 @@
     #game-screen > *:not(.game-sky) { position: relative; z-index: 1; }
     .game-sky { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
     .board-stage::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(100%, var(--board-w, 100%)); aspect-ratio: 1; transform: translate(-50%, -50%);
-      border-radius: 18px; background: rgba(8, 14, 36, 0.55); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); backdrop-filter: blur(2px); }
+      border-radius: 18px; background: rgba(8, 14, 36, 0.62); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); }
     #game-screen.meteors::after { content: ""; position: absolute; z-index: 0; top: -20%; left: 10%; width: 2px; height: 120px; pointer-events: none;
       background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,244,214,0.9)); transform: rotate(32deg); animation: meteorFall 3.2s linear infinite; }
     @keyframes meteorFall { 0% { transform: translate(0, 0) rotate(32deg); opacity: 0; } 8% { opacity: 1; } 40% { transform: translate(-60vw, 90vh) rotate(32deg); opacity: 0; } 100% { opacity: 0; transform: translate(-60vw, 90vh) rotate(32deg); } }
@@ -2196,6 +2196,7 @@
         return o;
       };
       // camera from the map state; returns projection helpers for the 2D overlay
+      api.mapScale = (k) => { if (!M) return; M.R.setPixelRatio(Math.max(0.75, Math.min(devicePixelRatio || 1, 2) * k)); M.w = 0; };
       api.mapCamera = (st, w, h, D0) => {
         const cam = M.cam;
         if (M.w !== w || M.h !== h) { M.R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); M.w = w; M.h = h; }
@@ -11753,14 +11754,32 @@ const ShipLab = (() => {
     // =====================================================
     // 20. MAIN LOOP
     // =====================================================
-    let last = performance.now();
+    let last = performance.now(), lastObs = 0;
+    // frame-rate watch for the 3D scene: if frames stay slow, render the 3D canvas at fewer pixels (session only)
+    const perf3D = { q: 1, ema: 16.7, n: 0 };
+    function watch3D(ms) {
+      if (ms > 100) return;
+      perf3D.ema += (ms - perf3D.ema) * 0.05;
+      if (++perf3D.n < 120) return;
+      perf3D.n = 0;
+      if (perf3D.ema > 24 && perf3D.q > 0.55 && Space3D.mapScale) { perf3D.q *= 0.8; Space3D.mapScale(perf3D.q); perf3D.ema = 16.7; }
+    }
+    // a full-screen layer or a dialog covers the screens below: nothing underneath needs drawing
+    const covered = () => SV.open || $("sub-game").classList.contains("show") || $("story-overlay").classList.contains("show") || $("launch-ov").classList.contains("show") || !!document.querySelector(".modal.show");
     function loop(now) {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const ms = now - last, dt = Math.min(0.05, ms / 1000); last = now;
+      if (!travel && covered()) {
+        if ($("detail-modal").classList.contains("show") && detailBody) {
+          const s = sizeCanvas($("detail-canvas"));
+          if (s) { s.ctx.clearRect(0, 0, s.w, s.h); drawCelestial(s.ctx, s.w / 2, s.h / 2, Math.min(s.w, s.h) * 0.3, detailBody, now); }
+        }
+        requestAnimationFrame(loop); return;
+      }
       renderSpaceBg(now);
       if (travel) renderTravel(now);
       else if ($("arrival").classList.contains("show") && arrival) renderArrival(now);
-      else if ($("lobby-screen").classList.contains("active")) renderObservatory(now);
-      else if ($("map-screen").classList.contains("active")) renderMap(now);
+      else if ($("lobby-screen").classList.contains("active")) { if (now - lastObs > 30) { lastObs = now; renderObservatory(now); watch3D(ms); } }
+      else if ($("map-screen").classList.contains("active")) { renderMap(now); watch3D(ms); }
       else if ($("game-screen").classList.contains("active")) { updatePhysics(dt); renderBoard(now); }
       if ($("detail-modal").classList.contains("show") && detailBody) {
         const s = sizeCanvas($("detail-canvas"));
