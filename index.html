@@ -641,6 +641,23 @@
     .card-item .en { display: block; color: var(--mist-2); font-size: 0.6875rem; margin-top: 1px; }
     .card-item p { margin: 4px 0 0; color: #C9CEE0; font-size: 0.75rem; line-height: 1.5; }
     .card-item.locked { opacity: 0.5; }
+    .card-item.tap { cursor: pointer; }
+    .card-item.tap:active { transform: scale(0.98); }
+    /* one card, in detail */
+    .card-sheet h3 { margin: 4px 0 2px; font-size: 1.5rem; line-height: 1.25; }
+    .cm-tags { display: flex; gap: 6px; margin-top: 12px; }
+    .cm-rarity, .cm-kind { padding: 3px 9px; border-radius: 99px; font-size: 0.6875rem; border: 1px solid var(--line-soft); color: var(--mist); }
+    .cm-rarity.r1 { color: #7FD4D8; border-color: rgba(127, 212, 216, 0.5); }
+    .cm-rarity.r2 { color: var(--brass-hi); border-color: rgba(240, 211, 148, 0.7); background: rgba(240, 211, 148, 0.08); }
+    .cm-rarity:empty { display: none; }
+    .cm-kind { color: var(--brass); }
+    .cm-text { margin: 4px 0 0; color: #DCE0EC; font-size: 0.875rem; line-height: 1.65; }
+    .cm-pic { margin-top: 10px; border-radius: 14px; overflow: hidden; background: #05070f; position: relative; cursor: zoom-in; }
+    .cm-pic img { display: block; width: 100%; max-height: 240px; object-fit: cover; }
+    .cm-pic canvas { display: block; width: 100%; aspect-ratio: 16 / 9; }
+    .cm-pic:empty { aspect-ratio: 16 / 9; }
+    .cm-pic small { position: absolute; left: 8px; bottom: 6px; padding: 2px 8px; border-radius: 99px; background: rgba(5, 7, 15, 0.7); color: var(--mist); font-size: 0.625rem; }
+    .cm-nav .btn { flex: 1; }
     .shop-wallets { display: flex; gap: 6px; margin-bottom: 12px; }
     .shop-zone { color: var(--mist); font-size: 0.75rem; margin: 4px 0 0; }
 
@@ -707,6 +724,17 @@
     .hg-top small { font-size: 0.75rem; color: var(--mist); }
     .hg-stage { position: relative; min-height: 0; display: flex; align-items: center; justify-content: center; touch-action: pan-y; }
     .hg-stage img { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+    .hg-stage img:not(.locked) { cursor: zoom-in; }
+    /* full-screen photo viewer */
+    .pv { position: fixed; inset: 0; z-index: 95; background: #000; touch-action: none; overflow: hidden; user-select: none; -webkit-user-select: none; }
+    .pv[hidden] { display: none; }
+    .pv-img { position: absolute; left: 50%; top: 50%; transform-origin: center; max-width: none; -webkit-user-drag: none; cursor: zoom-in; }
+    .pv.zoomed .pv-img { cursor: grab; }
+    .pv-bar { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px 16px; background: linear-gradient(rgba(0,0,0,0.72), rgba(0,0,0,0)); color: var(--ivory); }
+    .pv-cap { flex: 1; min-width: 0; font-size: 0.8125rem; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pv-btn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); background: rgba(10,14,30,0.6); color: var(--ivory); font: inherit; font-size: 1.125rem; cursor: pointer; }
+    .pv-hint { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 7px 14px; border-radius: 99px; background: rgba(10,14,30,0.7); color: var(--mist); font-size: 0.75rem; white-space: nowrap; pointer-events: none; transition: opacity 0.4s; }
+    .pv.zoomed .pv-hint { opacity: 0; }
     .hg-nav { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 56px; border-radius: 12px; font-size: 1.75rem; color: var(--ivory); background: rgba(5,9,24,0.45); }
     .hg-nav.right { left: auto; right: 6px; }
     .hg-text { padding: 12px 16px 6px; display: grid; gap: 6px; }
@@ -950,6 +978,26 @@
     </div>
   </div>
 
+  <div id="card-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="cm-name">
+    <div class="sheet card-sheet">
+      <div class="sheet-head" style="margin-bottom:0;">
+        <span id="cm-where" class="pre-sector"></span>
+        <button class="icon-btn" data-close="card-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div id="cm-pic" class="cm-pic" hidden></div>
+      <div class="cm-tags"><span id="cm-rarity" class="cm-rarity"></span><span id="cm-kind" class="cm-kind"></span></div>
+      <h3 id="cm-name"></h3>
+      <div id="cm-alt" class="en"></div>
+      <dl id="cm-facts" class="facts"></dl>
+      <div class="section-label" id="cm-origin-label">이름의 유래</div>
+      <p id="cm-origin" class="cm-text"></p>
+      <div class="section-label" id="cm-kind-label"></div>
+      <p id="cm-kindtext" class="cm-text"></p>
+      <p id="cm-term" class="note"></p>
+      <div class="btn-row cm-nav"><button id="cm-prev" class="btn ghost" type="button">‹ 이전 카드</button><button id="cm-next" class="btn ghost" type="button">다음 카드 ›</button></div>
+    </div>
+  </div>
+
   <div id="shop-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="shop-title">
     <div class="sheet">
       <div class="sheet-head">
@@ -1056,6 +1104,7 @@
   <script src="data/destinfo.js"></script>
   <script src="data/i18n_en.js"></script>
   <script src="data/carddesc_ko.js"></script>
+  <script src="data/kindinfo.js"></script>
   <script src="data/sky_stars.js"></script>
   <script src="data/craftpaths.js"></script>
   <script src="data/craftmodels.js"></script>
@@ -4708,6 +4757,7 @@ const ShipLab = (() => {
       const cx = w * 0.5, cy = avail * 0.5;
       const pr = Math.min(w * 0.27, (avail / 2 - 4) / 1.95);
       const R1 = pr * 1.62, R2 = pr * 1.86;
+      if (lobbyBody && lobbyBody.id === "belt") { drawBeltLobby(ctx, w, h, now, cx, cy, avail); return; }
       if (lobbyHook && lobbyHook(ctx, w, h, now, cx, cy, pr, avail)) return;
 
       // astrolabe rings
@@ -4747,6 +4797,104 @@ const ShipLab = (() => {
       if (behind) drawPlayerShip(ctx, sx, sy, ang, 0.75, skin, now);
       drawCelestial(ctx, cx, cy, pr, lobbyBody, now);
       if (!behind) drawPlayerShip(ctx, sx, sy, ang, 1.05, skin, now);
+    }
+
+
+    // ---------- Lobby: the main asteroid belt on its own, turning, with the ship riding along ----------
+    // seen from north of the ecliptic, so everything turns counterclockwise; rocks orbit at Kepler rates (inner edge faster), Kirkwood gaps at 2.50 / 2.82 / 2.95 AU,
+    // lit from the sun in the middle; the ship keeps pace with the belt at 2.7 AU
+    let BELT = null;
+    function beltInit() {
+      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      // a few irregular rock sprites, lit from +x (the side that will face the sun)
+      const sprites = [];
+      const tints = [[150, 140, 128], [168, 142, 116], [120, 116, 112], [182, 166, 140]];
+      for (let k = 0; k < 8; k++) {
+        const S = 40, cv = document.createElement("canvas"); cv.width = cv.height = S;
+        const c = cv.getContext("2d"), n = 9 + (k % 4), pts = [];
+        for (let i = 0; i < n; i++) { const a = i * TAU / n + (rnd() - 0.5) * 0.4, r = S * (0.3 + rnd() * 0.14) * (i % 2 ? 1 : 0.9); pts.push([S / 2 + Math.cos(a) * r * 1.15, S / 2 + Math.sin(a) * r * 0.85]); }
+        c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath();
+        const [r0, g0, b0] = tints[k % tints.length];
+        const g = c.createLinearGradient(S * 0.85, S * 0.4, S * 0.15, S * 0.6);
+        g.addColorStop(0, `rgb(${r0 + 60},${g0 + 55},${b0 + 45})`); g.addColorStop(0.45, `rgb(${r0},${g0},${b0})`); g.addColorStop(1, `rgb(${r0 * 0.18 | 0},${g0 * 0.18 | 0},${b0 * 0.2 | 0})`);
+        c.fillStyle = g; c.fill();
+        c.save(); c.clip();
+        for (let j = 0; j < 4; j++) { c.fillStyle = "rgba(0,0,0,0.22)"; c.beginPath(); c.arc(S * (0.3 + rnd() * 0.4), S * (0.3 + rnd() * 0.4), S * (0.04 + rnd() * 0.06), 0, TAU); c.fill(); }
+        c.restore();
+        sprites.push(cv);
+      }
+      const gaps = [[2.50, 0.035], [2.82, 0.025], [2.955, 0.025]];
+      const rocks = [];
+      while (rocks.length < 1300) {
+        const a = 2.1 + rnd() * 1.2;
+        if (gaps.some(([g, wdt]) => Math.abs(a - g) < wdt)) continue;
+        if (rnd() > 0.35 + 0.65 * Math.exp(-((a - 2.7) ** 2) / 0.18)) continue; // denser in the middle
+        const big = rnd() < 0.03;
+        rocks.push({ a, th: rnd() * TAU, inc: (rnd() - 0.5) * 0.16, node: rnd() * TAU, sz: big ? 2.2 + rnd() * 1.2 : 0.5 + rnd() * rnd() * 1.8, sp: (rnd() * 8) | 0, spin: (rnd() - 0.5) * 0.002, rot: rnd() * TAU });
+      }
+      // the four largest, a little bigger: Ceres, Vesta, Pallas, Hygiea
+      [[2.77, 6.2, 1, "#B8B2AA"], [2.36, 4.6, 3, null], [2.77, 4.2, 2, null], [3.14, 3.9, 0, null]].forEach(([a, sz, sp, tint], i) => rocks.push({ a, th: i * 1.7 + 0.6, inc: (i - 1.5) * 0.03, node: i, sz, sp, spin: 0.0004, rot: i }));
+      const stars = [];
+      for (let i = 0; i < 260; i++) stars.push([rnd(), rnd(), rnd() * rnd() * 1.3 + 0.3, 0.25 + rnd() * 0.6]);
+      BELT = { sprites, rocks, stars };
+    }
+    function drawBeltLobby(ctx, w, h, now, cx, cy, avail) {
+      if (!BELT) beltInit();
+      const tilt = 0.36;
+      const Ro = Math.min(w * 0.47, (avail * 0.5 - 6) / tilt, 260), unit = Ro / 3.3;
+      const sec = now / 1000, w27 = TAU / 46; // one lap at 2.7 AU every 46 s
+      const items = [];
+      // deep-space backdrop like the other close-up scenes
+      ctx.fillStyle = "#03050C"; ctx.fillRect(0, 0, w, h);
+      for (const [sx, sy, sr, sa] of BELT.stars) { ctx.fillStyle = `rgba(235,238,255,${sa})`; ctx.fillRect(sx * w, sy * h, sr, sr); }
+      // faint dust band
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(1, tilt);
+      const dg = ctx.createRadialGradient(0, 0, 2.05 * unit, 0, 0, 3.35 * unit);
+      dg.addColorStop(0, "rgba(200,180,150,0)"); dg.addColorStop(0.45, "rgba(200,180,150,0.07)"); dg.addColorStop(1, "rgba(200,180,150,0)");
+      ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(0, 0, 3.35 * unit, 0, TAU); ctx.fill();
+      ctx.restore();
+      const proj = (a, th, y) => { const x = Math.cos(th) * a, z = Math.sin(th) * a; const k = 1 + z / 3.3 * 0.12; return [cx + x * unit * k, cy + (z * tilt - y) * unit * k, z, k]; };
+      for (const r of BELT.rocks) {
+        const th = r.th - w27 * Math.pow(2.7 / r.a, 1.5) * sec;
+        const y = r.inc * r.a * Math.sin(th - r.node);
+        const [x, yy, z, k] = proj(r.a, th, y);
+        items.push([z, 0, r, x, yy, k]);
+      }
+      items.push([0, 1]); // the sun
+      const sa = 2.7, sth = Math.PI * 0.38 - w27 * sec; // ship rides with the belt
+      const [shx, shy, shz, shk] = proj(sa, sth, 0.12);
+      items.push([shz, 2, null, shx, shy, shk, sth]);
+      items.sort((p, q) => p[0] - q[0]);
+      for (const it of items) {
+        if (it[1] === 1) {
+          const sr = Math.max(4, unit * 0.14);
+          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, sr * 6);
+          g.addColorStop(0, "rgba(255,244,214,0.95)"); g.addColorStop(0.16, "rgba(255,214,140,0.55)"); g.addColorStop(0.45, "rgba(255,190,110,0.12)"); g.addColorStop(1, "rgba(255,190,110,0)");
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, sr * 6, 0, TAU); ctx.fill();
+          ctx.fillStyle = "#FFF6DE"; ctx.beginPath(); ctx.arc(cx, cy, sr, 0, TAU); ctx.fill();
+        } else if (it[1] === 0) {
+          const [z, , r, x, y, k] = it;
+          const s = r.sz * k * (unit / 60) * 1.7;
+          if (s < 1.1) { ctx.fillStyle = z < 0 ? "rgba(170,158,140,0.55)" : "rgba(196,182,160,0.8)"; ctx.fillRect(x - s / 2, y - s / 2, s, s); continue; }
+          ctx.save(); ctx.translate(x, y);
+          ctx.rotate(Math.atan2(cy - y, cx - x)); // lit side towards the sun
+          ctx.globalAlpha = z < 0 ? 0.75 : 1;
+          ctx.drawImage(BELT.sprites[r.sp], -s, -s, s * 2, s * 2);
+          ctx.restore();
+        } else {
+          const [, , , x, y, k, th] = it;
+          // heading along the orbit, projected onto the screen
+          const [x2, y2] = proj(sa, th - 0.05, 0.12);
+          drawPlayerShip(ctx, x, y, Math.atan2(y2 - y, x2 - x), 1.05 * k, getSkin(), now, 0.5);
+        }
+      }
+      ctx.globalAlpha = 1;
+      // soften the edges into the lobby background
+      ctx.save(); ctx.globalCompositeOperation = "destination-in";
+      const eg = ctx.createLinearGradient(0, 0, 0, h);
+      eg.addColorStop(0, "rgba(0,0,0,0)"); eg.addColorStop(0.07, "rgba(0,0,0,1)");
+      eg.addColorStop(Math.min(0.9, avail / h), "rgba(0,0,0,1)"); eg.addColorStop(1, "rgba(0,0,0,0.15)");
+      ctx.fillStyle = eg; ctx.fillRect(0, 0, w, h); ctx.restore();
     }
 
     // static snapshot of a body into a small canvas
@@ -7223,6 +7371,76 @@ const ShipLab = (() => {
       if (ALBUM.every(albumOpen) && !save.albumDone) { save.albumDone = 1; save.tp += 500; setTimeout(() => toast(L("관측 앨범 완성! 탐사 포인트 +500")), 1800); }
       persistSave();
     }
+    // ---- full-screen photo viewer: pinch or wheel to zoom, drag to move, double-tap to zoom in/out ----
+    let PV = null;
+    function photoViewer(src, caption) {
+      if (!PV) {
+        const el = document.createElement("div"); el.className = "pv"; el.hidden = true;
+        el.innerHTML = `<img class="pv-img" alt="" draggable="false"><div class="pv-bar"><span class="pv-cap"></span><button type="button" class="pv-btn" data-z="-1" aria-label="${L("축소")}">−</button><button type="button" class="pv-btn" data-z="1" aria-label="${L("확대")}">+</button><button type="button" class="pv-btn pv-close" aria-label="${L("닫기")}">✕</button></div><div class="pv-hint">${L("두 손가락으로 확대 · 끌어서 이동 · 두 번 눌러 확대")}</div>`;
+        document.body.appendChild(el);
+        const img = el.querySelector(".pv-img"), st = { s: 1, x: 0, y: 0 }, pts = new Map();
+        let pinch = null, drag = null, lastTap = 0;
+        const W = () => el.clientWidth, H = () => el.clientHeight;
+        // the photo's on-screen size at zoom 1 (fitted inside the screen)
+        let media = img;   // the shown element: the <img>, or a canvas drawn by the caller
+        const fit = () => { const iw = media.naturalWidth || media.width || 1, ih = media.naturalHeight || media.height || 1, k = Math.min(W() / iw, H() / ih); return [iw * k, ih * k]; };
+        const clamp = () => {
+          st.s = Math.max(1, Math.min(8, st.s)); const [fw, fh] = fit();
+          const mx = Math.max(0, (fw * st.s - W()) / 2), my = Math.max(0, (fh * st.s - H()) / 2);
+          st.x = Math.max(-mx, Math.min(mx, st.x)); st.y = Math.max(-my, Math.min(my, st.y));
+        };
+        const apply = () => { clamp(); const [fw, fh] = fit(); media.style.width = fw + "px"; media.style.height = fh + "px"; media.style.transform = `translate(-50%,-50%) translate(${st.x}px,${st.y}px) scale(${st.s})`; el.classList.toggle("zoomed", st.s > 1.01); };
+        // zoom by k keeping the screen point (cx, cy) still
+        const zoomAt = (k, cx, cy) => { const ns = Math.max(1, Math.min(8, st.s * k)), r = ns / st.s, ox = cx - W() / 2, oy = cy - H() / 2; st.x = ox - (ox - st.x) * r; st.y = oy - (oy - st.y) * r; st.s = ns; apply(); };
+        el.addEventListener("pointerdown", e => {
+          if (e.target.closest(".pv-bar")) return;
+          el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+          if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: st.s, cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2, x: st.x, y: st.y }; drag = null; }
+          else if (pts.size === 1) drag = { x: e.clientX, y: e.clientY, sx: st.x, sy: st.y, moved: false };
+        });
+        el.addEventListener("pointermove", e => {
+          if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+          if (pinch && pts.size >= 2) {
+            const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
+            const ns = Math.max(1, Math.min(8, pinch.s * d / Math.max(1, pinch.d))), r = ns / pinch.s, ox = pinch.cx - W() / 2, oy = pinch.cy - H() / 2;
+            st.s = ns; st.x = ox - (ox - pinch.x) * r + (cx - pinch.cx); st.y = oy - (oy - pinch.y) * r + (cy - pinch.cy); apply();
+          } else if (drag) {
+            const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 6) drag.moved = true;
+            st.x = drag.sx + dx; st.y = drag.sy + dy; apply();
+          }
+        });
+        const up = e => {
+          if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+          if (pts.size < 2) pinch = null;
+          if (pts.size === 1) { const [p] = [...pts.values()]; drag = { x: p[0], y: p[1], sx: st.x, sy: st.y, moved: true }; return; }
+          if (pts.size === 0 && drag) {
+            if (!drag.moved) {
+              const now = performance.now();
+              if (now - lastTap < 320) { if (st.s > 1.01) { st.s = 1; st.x = st.y = 0; apply(); } else zoomAt(2.5, e.clientX, e.clientY); lastTap = 0; }
+              else lastTap = now;
+            }
+            drag = null;
+          }
+        };
+        el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+        el.addEventListener("wheel", e => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); }, { passive: false });
+        el.querySelectorAll(".pv-btn[data-z]").forEach(b => b.addEventListener("click", () => { sfx.click(); zoomAt(b.dataset.z > 0 ? 1.6 : 1 / 1.6, W() / 2, H() / 2); }));
+        const close = () => { sfx.click(); el.hidden = true; };
+        el.querySelector(".pv-close").addEventListener("click", close);
+        document.addEventListener("keydown", e => { if (!el.hidden && e.key === "Escape") close(); });
+        img.addEventListener("load", () => { st.s = 1; st.x = st.y = 0; apply(); });
+        window.addEventListener("resize", () => { if (!el.hidden) apply(); });
+        PV = { el, img, st, apply, setMedia: (m) => { if (media !== img && media !== m) media.remove(); media = m; } };
+      }
+      PV.el.querySelector(".pv-cap").textContent = caption || "";
+      PV.st.s = 1; PV.st.x = PV.st.y = 0;
+      PV.el.hidden = false;
+      if (typeof src !== "string") {   // a canvas
+        src.classList.add("pv-img"); PV.img.hidden = true; PV.setMedia(src); PV.el.insertBefore(src, PV.img); PV.apply(); return;
+      }
+      PV.setMedia(PV.img); PV.img.hidden = false;
+      if (PV.img.getAttribute("src") !== src) PV.img.src = src; else PV.apply();
+    }
     let alScope = "hubble", alIdx = 0;
     const alList = () => ALBUM.filter(p => p.scope === alScope);
     function albumRoot() {
@@ -7242,7 +7460,11 @@ const ShipLab = (() => {
       el.querySelector("#hg-next").addEventListener("click", () => { sfx.click(); showAlbum(alIdx + 1); });
       let sx = null; const st = el.querySelector(".hg-stage");
       st.addEventListener("pointerdown", e => { sx = e.clientX; });
-      st.addEventListener("pointerup", e => { if (sx == null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40) showAlbum(alIdx + (dx < 0 ? 1 : -1)); });
+      st.addEventListener("pointerup", e => {
+        if (sx == null) return; const dx = e.clientX - sx; sx = null;
+        if (Math.abs(dx) > 40) showAlbum(alIdx + (dx < 0 ? 1 : -1));
+        else if (Math.abs(dx) < 8 && e.target.id === "hg-img") { const p = alList()[alIdx]; if (albumOpen(p)) { sfx.click(); photoViewer(`data/tex/hubble/${p.id}.jpg`, `${p.title} · ${scopeName(p.scope)} · ${LANG === "en" ? p.year : p.year + "년"}`); } }
+      });
       return el;
     }
     function albumScopes() {
@@ -9023,6 +9245,8 @@ const ShipLab = (() => {
         it.querySelector("b").textContent = cardName(c); it.querySelector(".k").textContent = kindL(c[2]);
         it.querySelector(".en").textContent = cardAlt(c);
         const sub = cardSub(c); if (sub && c[3]) it.querySelector("p").textContent = sub; else it.querySelector("p").remove();
+        it.classList.add("tap"); it.setAttribute("role", "button"); it.tabIndex = 0;
+        it.addEventListener("click", () => { sfx.click(); openCard(d, idx, shown); });
         list.appendChild(it);
       }
       if (save.newCards[d.id]) { delete save.newCards[d.id]; persistSave(); }
@@ -9039,6 +9263,112 @@ const ShipLab = (() => {
       else { go.textContent = L("엔진이 부족해요"); go.disabled = true; }
       openModal("detail-modal");
     }
+    // ---- one name card in detail ----
+    let CM = null;
+    // what a kind of feature is: "루테티아의 크레이터" uses the entry for 크레이터
+    function kindInfo(k) {
+      const KI = window.KIND_INFO || {};
+      if (KI[k]) return { base: k, on: "", e: KI[k] };
+      const m = /^(.+)의 (.+)$/.exec(k || "");
+      if (m && KI[m[2]]) return { base: m[2], on: m[1], e: KI[m[2]] };
+      return null;
+    }
+    // sizes, places and dates of named features (USGS planetary gazetteer) — loaded the first time a card is opened
+    let cardInfoState = 0;
+    function needCardInfo() {
+      if (window.CARD_INFO || cardInfoState) return;
+      cardInfoState = 1; const sc = document.createElement("script"); sc.src = "data/cardinfo.js";
+      sc.onload = () => { cardInfoState = 2; if (CM && $("card-modal").classList.contains("show")) openCard(CM.d, CM.idx, CM.order); };
+      sc.onerror = () => { cardInfoState = 0; };
+      document.head.appendChild(sc);
+    }
+    // a piece of a spacecraft's global map around a named feature (tiles in data/maps/<body>/x_y.jpg, 512 px)
+    const tileCache = new Map();
+    const tileImg = (url) => { if (!tileCache.has(url)) tileCache.set(url, new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url; })); return tileCache.get(url); };
+    function mapCrop(mid, lat, lon, dia, cw, ch, zoom = 1) {
+      const M = window.CARD_MAPS[mid], W = M.w, H = W / 2, T = 512, kmDeg = M.r * Math.PI / 180;
+      const x0 = M.c === "c180" ? (((lon % 360) + 360) % 360) / 360 * W : (lon + 180) / 360 * W, y0 = (90 - lat) / 180 * H;
+      const kmPx = 2 * Math.PI * M.r / W;
+      let spanKm = Math.max((dia || 0) * 3, kmPx * 110, 30) * zoom;
+      const spanDeg = Math.min(spanKm / kmDeg, 150); spanKm = spanDeg * kmDeg;
+      const hpx = spanDeg / 180 * H, wpx = hpx * cw / ch / Math.max(0.2, Math.cos(lat * Math.PI / 180));
+      const left = x0 - wpx / 2, top = y0 - hpx / 2, sx = cw / wpx, sy = ch / hpx;
+      const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+      const g = cv.getContext("2d"); g.fillStyle = "#05070f"; g.fillRect(0, 0, cw, ch); g.imageSmoothingQuality = "high";
+      const jobs = [], nx = W / T, ny = H / T;
+      for (let ty = Math.max(0, Math.floor(top / T)); ty <= Math.min(ny - 1, Math.floor((top + hpx) / T)); ty++)
+        for (let tx = Math.floor(left / T); tx <= Math.floor((left + wpx) / T); tx++) {
+          const wx = ((tx % nx) + nx) % nx;
+          jobs.push(tileImg(`data/maps/${mid}/${wx}_${ty}.jpg`).then(im => { if (im) g.drawImage(im, (tx * T - left) * sx, (ty * T - top) * sy, T * sx + 0.6, T * sy + 0.6); }));
+        }
+      return Promise.all(jobs).then(() => {
+        // a thin dashed circle the size of the feature
+        const ry = dia ? dia / 2 / spanKm * ch : 0;
+        if (ry > 5 && ry < ch * 0.47) { g.strokeStyle = "rgba(240, 211, 148, 0.85)"; g.lineWidth = Math.max(1.5, ch / 260); g.setLineDash([ch / 40, ch / 60]); g.beginPath(); g.arc(cw / 2, ch / 2, ry, 0, Math.PI * 2); g.stroke(); }
+        else if (!ry || ry <= 5) { g.strokeStyle = "rgba(240, 211, 148, 0.9)"; g.lineWidth = Math.max(1.5, ch / 260); const a = ch / 26, b = ch / 70; g.beginPath(); for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(cw / 2 + ux * b, ch / 2 + uy * b); g.lineTo(cw / 2 + ux * a, ch / 2 + uy * a); } g.stroke(); }
+        return cv;
+      });
+    }
+    const BODY_KO = { Pluto: "명왕성", Charon: "카론", Nix: "닉스", Didymos: "디디모스", Dimorphos: "디모르포스", Gaspra: "가스프라", Ida: "이다", Dactyl: "닥틸", Mathilde: "마틸드", Lutetia: "루테티아", Steins: "슈테인스", Dinkinesh: "딘키네시", Selam: "셀람", Donaldjohanson: "도널드조핸슨", Amalthea: "아말테아", Thebe: "테베", Phoebe: "포이베", Janus: "야누스", Hyperion: "히페리온", Epimetheus: "에피메테우스", Puck: "퍽" };
+    const cardMapId = (d, CI) => { const id = ((CI && CI.t) || d.id).toLowerCase(); return window.CARD_MAPS && window.CARD_MAPS[id] ? id : null; };
+    function openCard(d, idx, order) {
+      needCardInfo();
+      CM = { d, idx, order: order || [idx] };
+      const c = d.cards[idx], en = LANG === "en";
+      $("cm-where").textContent = L`${d.name}에서 찾은 이름`;
+      const rr = $("cm-rarity"); rr.className = `cm-rarity r${c.r || 0}`; rr.textContent = c.r ? RARITY_NAME[c.r] : "";
+      $("cm-kind").textContent = kindL(c[2]);
+      $("cm-name").textContent = cardName(c);
+      const alt = cardAlt(c); $("cm-alt").textContent = alt; $("cm-alt").hidden = !alt;
+      // name origin: the description if there is one, otherwise what the name itself tells
+      const CI = window.CARD_INFO && window.CARD_INFO[d.id] && window.CARD_INFO[d.id][c[1] || c[0]];
+      let origin = c[3] || "";
+      // the game's copy of a long origin was cut short: use the full text (translated when there is a Korean version)
+      if (CI && CI.o) { const ko = LANG === "ko" && window.CARD_DESC_KO && window.CARD_DESC_KO[CI.o]; if (LANG === "en" || ko) origin = ko || CI.o; }
+      if (!origin) {
+        if (c[2] === "소행성") origin = c[1] ? L`소행성 번호 ${c[1]}. 발견자가 제안해 국제천문연맹이 승인한 이름입니다. 이름에 얽힌 사연은 아직 게임에 들어 있지 않아요.` : L("발견자가 제안해 국제천문연맹이 승인한 이름입니다.");
+        else origin = L("이 이름의 유래는 아직 게임에 들어 있지 않아요.");
+      }
+      $("cm-origin").textContent = origin;
+      const ki = kindInfo(c[2]);
+      const kb = ki ? kindL(ki.base) : "", ch = kb.charCodeAt(kb.length - 1), batchim = ch >= 0xAC00 && ch <= 0xD7A3 && (ch - 0xAC00) % 28 > 0;
+      $("cm-kind-label").textContent = !ki ? "" : LANG === "en" ? L`${kb}이란?` : `${kb}${batchim || !/[가-힣]$/.test(kb) ? "이란" : "란"}?`;
+      $("cm-kind-label").hidden = $("cm-kindtext").hidden = !ki;
+      if (ki) $("cm-kindtext").textContent = (ki.on ? (en ? `On ${KIND_EN[c[2]] ? KIND_EN[c[2]].replace(/^.* on /, "") : ki.on}. ` : `${ki.on} 위에 있는 지형입니다. `) : "") + (en ? ki.e[2] : ki.e[1]);
+      const term = ki && ki.e[0];
+      $("cm-term").textContent = term ? L`국제천문연맹 지명 용어: ${term}` : ""; $("cm-term").hidden = !term;
+      // facts and picture come from data/cardinfo.js when it has this card
+      const facts = $("cm-facts"); facts.replaceChildren();
+      const fact = (k, v) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; facts.append(dt, dd); };
+      if (CI) {
+        if (CI.dia) fact(L("크기"), L`지름 약 ${CI.dia < 10 ? CI.dia.toFixed(1) : Math.round(CI.dia).toLocaleString()} km`);
+        if (CI.t) fact(L("천체"), LANG === "en" ? CI.t : (BODY_KO[CI.t] || CI.t));
+        if (CI.lat != null) fact(L("위치"), `${Math.abs(CI.lat).toFixed(1)}°${CI.lat >= 0 ? L("북") : L("남")} · ${Math.abs(CI.lon).toFixed(1)}°${CI.lon >= 0 ? L("동") : L("서")}`);
+        if (CI.yr) fact(L("이름 승인"), en ? String(CI.yr) : `${CI.yr}년`);
+        if (CI.disc) fact(L("발견"), CI.disc);
+      }
+      facts.hidden = !facts.children.length;
+      const pic = $("cm-pic"); pic.replaceChildren(); pic.hidden = true; pic.onclick = null;
+      const mid = CI && CI.lat != null && cardMapId(d, CI);
+      if (mid && !(CI && CI.img)) {
+        const M = window.CARD_MAPS[mid], token = {}; pic.dataset.tok = ""; CM.tok = token;
+        const cap = document.createElement("small"); cap.textContent = L`${M.cr} 지도에서 · 점선 원 = 지형 크기`;
+        pic.hidden = false;
+        mapCrop(mid, CI.lat, CI.lon, CI.dia, 640, 360).then(cv => { if (CM.tok !== token) return; pic.replaceChildren(cv, cap); });
+        pic.onclick = () => { sfx.click(); mapCrop(mid, CI.lat, CI.lon, CI.dia, 1600, 1000, 1.8).then(cv => photoViewer(cv, L`${cardName(c)} · ${M.cr} 지도`)); };
+      } else if (CI && CI.img) {
+        const im = document.createElement("img"); im.alt = cardName(c); im.src = CI.img; im.loading = "lazy";
+        const cap = document.createElement("small"); cap.textContent = CI.cap || "";
+        pic.append(im); if (CI.cap) pic.append(cap); pic.hidden = false;
+        pic.onclick = () => { sfx.click(); photoViewer(CI.full || CI.img, `${cardName(c)} · ${CI.cap || ""}`); };
+      }
+      const k = CM.order.indexOf(idx);
+      $("cm-prev").disabled = k <= 0; $("cm-next").disabled = k < 0 || k >= CM.order.length - 1;
+      openModal("card-modal");
+      $("card-modal").querySelector(".sheet").scrollTop = 0;
+    }
+    $("cm-prev").addEventListener("click", () => { if (!CM) return; const k = CM.order.indexOf(CM.idx); if (k > 0) { sfx.click(); openCard(CM.d, CM.order[k - 1], CM.order); } });
+    $("cm-next").addEventListener("click", () => { if (!CM) return; const k = CM.order.indexOf(CM.idx); if (k >= 0 && k < CM.order.length - 1) { sfx.click(); openCard(CM.d, CM.order[k + 1], CM.order); } });
     $("detail-go").addEventListener("click", () => { if (detailBody) { sfx.click(); startTravel(detailBody); } });
 
     // =====================================================
@@ -9401,7 +9731,7 @@ const ShipLab = (() => {
       window.__so = {
         get state() { return { busy, roundEnded, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
-        craftWorld, worldPos, DEST_MAP, get Space3D() { return Space3D; },
+        craftWorld, worldPos, DEST_MAP, openCard, get Space3D() { return Space3D; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
       };
     }
