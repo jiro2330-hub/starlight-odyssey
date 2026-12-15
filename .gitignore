@@ -3,6 +3,9 @@ index_이전버전.html
 *_이전버전.html
 *.bak
 
+# 테스트 전용 버전(어디든 이동 가능)은 올리지 않음
+*_테스트용.html
+
 # 운영체제 파일
 Thumbs.db
 desktop.ini

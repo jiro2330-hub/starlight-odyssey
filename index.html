@@ -359,6 +359,23 @@
     @keyframes fcFlip { from { transform: rotateY(180deg); } to { transform: rotateY(0deg); } }
     .result-cards .rc-title.set { color: var(--brass-hi); }
     .rc-more { width: 100%; font-size: 0.6875rem; color: var(--mist); text-align: center; }
+    .story-ov { position: fixed; inset: 0; z-index: 92; display: none; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(circle at 50% 35%, rgba(19,34,74,0.985), rgba(3,6,15,0.995)); }
+    .story-ov.show { display: flex; }
+    .story-ov .st-card { width: min(88vw, 360px); max-height: 92vh; overflow: auto; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+    .story-ov.go .st-card { animation: stIn 0.9s cubic-bezier(.15,.9,.25,1) both; }
+    @keyframes stIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+    .story-ov .st-art { width: 100%; aspect-ratio: 16 / 10; border-radius: 14px; border: 1px solid rgba(217,178,106,0.35); background: #050A1C; }
+    .story-ov .st-year { color: var(--brass-hi); font-size: 0.8125rem; font-weight: 700; margin-top: 6px; }
+    .story-ov .st-title { font-family: var(--serif); font-size: 1.5rem; line-height: 1.3; color: #FFF1CC; }
+    .story-ov .st-text { margin: 2px 0 0; color: #E8DFC6; font-size: 0.9375rem; line-height: 1.65; }
+    .story-ov .st-extra { margin: 0; color: var(--teal); font-size: 0.8125rem; line-height: 1.55; }
+    .story-ov .st-list { list-style: none; margin: 4px 0; padding: 0 0 0 14px; border-left: 1px solid rgba(217,178,106,0.45); display: flex; flex-direction: column; gap: 7px; }
+    .story-ov .st-list li { display: flex; gap: 10px; font-size: 0.875rem; color: #E8DFC6; opacity: 0; animation: stIn 0.6s ease both; }
+    .story-ov .st-list li b { color: var(--brass-hi); min-width: 3em; font-variant-numeric: tabular-nums; }
+    .story-ov .st-btn { margin-top: 10px; width: 100%; }
+    @media (prefers-reduced-motion: reduce) { .story-ov.go .st-card, .story-ov .st-list li { animation: none; opacity: 1; } }
+    .rc-title.voy { color: var(--brass-hi); }
     .legend-overlay { position: fixed; inset: 0; z-index: 90; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
       background: radial-gradient(circle at 50% 45%, rgba(60, 44, 12, 0.85), rgba(3, 5, 14, 0.96) 70%); }
     .legend-overlay.show { display: flex; }
@@ -1039,6 +1056,18 @@
   <div id="legend-overlay" class="legend-overlay" aria-live="polite">
     <div class="lg-card"><i class="lg-tag">전설 카드</i><b class="lg-name"></b><small class="lg-kind"></small><p class="lg-desc"></p></div>
     <small class="lg-hint">눌러서 계속</small>
+  </div>
+
+  <div id="story-overlay" class="story-ov" role="dialog" aria-modal="true" aria-live="polite">
+    <div class="st-card">
+      <canvas class="st-art" aria-hidden="true"></canvas>
+      <small class="st-year"></small>
+      <b class="st-title"></b>
+      <ol class="st-list" hidden></ol>
+      <p class="st-text"></p>
+      <p class="st-extra" hidden></p>
+      <button type="button" class="btn st-btn"></button>
+    </div>
   </div>
 
   <div id="settings-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
@@ -2550,6 +2579,140 @@
       }
       // world map coordinates [x, y, h] -> three.js (x, h, y), as in mapCamera
       const W3 = (p) => new T.Vector3(p[0], p[2] || 0, p[1]);
+      // unit direction of a sky position, in the map's three.js frame (as worldPos' sky3)
+      const eqDir = (ra, dec) => { const a = ra * Math.PI / 180, b = dec * Math.PI / 180; return new T.Vector3(Math.cos(a) * Math.cos(b), Math.sin(b), -Math.sin(a) * Math.cos(b)); };
+      const deepR = (ly) => Math.min(1, Math.max(0, Math.log10(Math.max(1, ly / 5e4)) / Math.log10(5e10 / 5e4)));
+      const MW_SIZE = 2.771; // the picture's width in map units (Sun-centre distance 0.53 = 26,000 ly)
+      // the Milky Way disc: the picture, faded when seen edge-on, plus stars drawn from it, a glowing bulge/bar and a dust lane
+      function mwDisc(s0) {
+        const grp = new T.Group(); grp.scale.setScalar(s0);
+        const up = new T.Vector3(0, 1, 0);
+        const discMat = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { map: { value: null }, uOp: { value: 1 } },
+          vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+          fragmentShader: `uniform sampler2D map; uniform float uOp; varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vec3 c = texture2D(map, vUv).rgb; float f = abs(dot(normalize(vN), normalize(vV)));
+            gl_FragColor = vec4(c * mix(0.1, 1.0, smoothstep(0.06, 0.5, f)) * uOp, 1.0); }` });
+        const plane = new T.Mesh(new T.PlaneGeometry(MW_SIZE, MW_SIZE), discMat); plane.rotation.x = -Math.PI / 2; plane.visible = false; plane.renderOrder = 1; grp.add(plane);
+        // soft volumes: a lens-shaped glow for the stellar disc and the peanut bulge / bar, strongest edge-on
+        const volMat = (color, k, edgeOnly) => new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uEdge: { value: 0 }, uC: { value: col(color) }, uK: { value: k } },
+          vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+          fragmentShader: `uniform float uEdge; uniform vec3 uC; uniform float uK; varying vec3 vN; varying vec3 vV; void main(){ float f = max(0.0, dot(normalize(vN), normalize(vV)));
+            gl_FragColor = vec4(uC * pow(f, 2.2) * uK * ${edgeOnly ? "uEdge" : "mix(0.35, 1.0, uEdge)"}, 1.0); }` });
+        const lens = new T.Mesh(new T.SphereGeometry(1, 48, 24), volMat("#C8D2F0", 0.32, true)); lens.scale.set(1.05, 0.035, 1.05); lens.renderOrder = 2; grp.add(lens);
+        const bulge = new T.Mesh(new T.SphereGeometry(1, 48, 24), volMat("#FFE0A8", 0.5, false)); bulge.scale.set(0.16, 0.085, 0.1); bulge.rotation.y = Math.PI / 4; bulge.renderOrder = 3; grp.add(bulge);
+        // the dust lane that cuts an edge-on galaxy in two
+        const dust = new T.Mesh(new T.SphereGeometry(1, 48, 24), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uEdge: { value: 0 } },
+          vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+          fragmentShader: `uniform float uEdge; varying vec3 vN; varying vec3 vV; void main(){ float f = max(0.0, dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(0.05, 0.03, 0.02, 0.75 * pow(uEdge, 2.0) * pow(f, 0.6)); }` }));
+        dust.scale.set(0.95, 0.007, 0.95); dust.renderOrder = 5; grp.add(dust);
+        const D = { grp, plane, lens, bulge, dust, stars: null };
+        D.update = (cam) => {
+          const t = tex("mw_disc");
+          if (t && !plane.visible) { discMat.uniforms.map.value = t; plane.visible = true; }
+          if (t && !D.stars && s0 > 0.5 && t.image && t.image.width) { D.stars = discStars(t.image); D.stars.renderOrder = 4; grp.add(D.stars); }
+          // how edge-on the disc is seen from the camera
+          const n = up.clone().applyQuaternion(grp.getWorldQuaternion(new T.Quaternion()));
+          const v = cam.position.clone().sub(grp.getWorldPosition(new T.Vector3())).normalize();
+          const e = 1 - Math.min(1, Math.abs(n.dot(v)) / 0.55);
+          lens.material.uniforms.uEdge.value = e; bulge.material.uniforms.uEdge.value = e; dust.material.uniforms.uEdge.value = e;
+        };
+        return D;
+      }
+      // 45,000 stars placed where the picture is bright, in a thin disc (about 1,000 ly) and a thicker bulge
+      function discStars(img) {
+        const N = 256, cv = document.createElement("canvas"); cv.width = cv.height = N;
+        const g = cv.getContext("2d"); g.drawImage(img, 0, 0, N, N);
+        let px; try { px = g.getImageData(0, 0, N, N).data; } catch (_) { return new T.Group(); }
+        const rnd = rngOf(seedOf("mwstars")), gs = gaussOf(rnd), pos = [], cols = [];
+        let tries = 0;
+        while (pos.length < 45000 * 3 && tries++ < 2e6) {
+          const i = Math.floor(rnd() * N), j = Math.floor(rnd() * N), o = (j * N + i) * 4;
+          const r0 = px[o] / 255, g0 = px[o + 1] / 255, b0 = px[o + 2] / 255, L = 0.3 * r0 + 0.55 * g0 + 0.15 * b0;
+          if (rnd() > Math.pow(L, 1.6) * 1.4) continue;
+          const x = ((i + rnd()) / N - 0.5) * MW_SIZE, z = ((j + rnd()) / N - 0.5) * MW_SIZE, R = Math.hypot(x, z);
+          const hgt = R < 0.2 ? 0.012 + 0.05 * (1 - R / 0.2) : 0.012;
+          pos.push(x, gs() * hgt, z);
+          const br = 0.55 + rnd() * 0.6, m = Math.max(r0, g0, b0, 0.2);
+          cols.push(r0 / m * br, g0 / m * br, b0 / m * br);
+        }
+        return pointsOf(pos, cols, 0.007, true, 0.9);
+      }
+      // galaxies as tiny ellipses (spirals and ellipticals at random angles)
+      function galaxyPoints(pos, cols, sizes, shapes) {
+        const g = new T.BufferGeometry();
+        g.setAttribute("position", new T.BufferAttribute(new Float32Array(pos), 3));
+        g.setAttribute("color", new T.BufferAttribute(new Float32Array(cols), 3));
+        g.setAttribute("aSize", new T.BufferAttribute(new Float32Array(sizes), 1));
+        g.setAttribute("aShape", new T.BufferAttribute(new Float32Array(shapes), 2));
+        const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexColors: true, uniforms: { uScale: { value: 400 } },
+          vertexShader: `attribute float aSize; attribute vec2 aShape; uniform float uScale; varying vec3 vC; varying vec2 vS; varying float vPx;
+            void main(){ vC = color; vS = aShape; vec4 mv = modelViewMatrix * vec4(position,1.0); float px = aSize * uScale / -mv.z; vPx = px; gl_PointSize = clamp(px, 1.6, 64.0); if (px < 1.6) vC *= max(0.4, px / 1.6); gl_Position = projectionMatrix * mv; }`,
+          fragmentShader: `varying vec3 vC; varying vec2 vS; varying float vPx; void main(){ vec2 p = gl_PointCoord * 2.0 - 1.0; float c = cos(vS.x), s = sin(vS.x);
+            p = vec2(c * p.x - s * p.y, s * p.x + c * p.y); p.y /= max(0.18, vS.y); float d = dot(p, p); if (d > 1.0) discard;
+            float a = vPx < 3.0 ? exp(-d * 2.0) : exp(-d * 4.0) + 0.7 * exp(-d * 30.0); gl_FragColor = vec4(vC * a, 1.0); }` });
+        const pts = new T.Points(g, m); pts.renderOrder = 2; pts.frustumCulled = false; return pts;
+      }
+      // the large-scale universe: real clusters and superclusters at their true directions and distances, joined by filaments,
+      // a void where Bootes' void is, and the field of ever more distant (redder) galaxies out to about 13 billion years ago
+      const STRUCT = [ // name, en, RA, Dec, distance (ly), galaxies
+        ["처녀자리 은하단", "Virgo Cluster", 187.7, 12.3, 54e6, 380], ["화로자리 은하단", "Fornax Cluster", 54.6, -35.5, 62e6, 160],
+        ["바다뱀자리 은하단", "Hydra Cluster", 159.2, -27.5, 160e6, 380], ["센타우루스 은하단", "Centaurus Cluster", 192.2, -41.3, 170e6, 420],
+        ["직각자자리 은하단 (거대 끌개)", "Norma Cluster (Great Attractor)", 243.6, -60.9, 220e6, 520], ["페르세우스 은하단", "Perseus Cluster", 49.9, 41.5, 240e6, 520],
+        ["머리털자리 은하단", "Coma Cluster", 194.9, 28.0, 321e6, 420], ["헤르쿨레스 은하단", "Hercules Cluster", 241.3, 17.7, 500e6, 380],
+        ["섀플리 초은하단", "Shapley Supercluster", 202.0, -31.5, 650e6, 650], ["슬론 장성", "Sloan Great Wall", 195.0, 2.0, 1.0e9, 600],
+        ["총알 은하단", "Bullet Cluster", 104.6, -55.9, 3.9e9, 260]];
+      const DEEP_LABELS = [];
+      function buildCosmicWeb(S, scene) {
+        const rnd = rngOf(seedOf("cosmos")), gs = gaussOf(rnd), pos = [], cols = [], sizes = [], shapes = [];
+        const real = (ra, dec, ly) => eqDir(ra, dec).multiplyScalar(ly);
+        const VOID_C = real(218, 46, 700e6), VOID_R = 165e6;
+        const put = (v, kind) => { // v: real position in ly
+          const D = v.length(); if (D < 3e6) return;
+          if (v.distanceTo(VOID_C) < VOID_R) return;
+          const r = deepR(D); if (r > 0.9) return;
+          const d = v.clone().normalize().multiplyScalar(r);
+          pos.push(d.x, d.y, d.z);
+          // nearer galaxies white-blue, the far ones reddened by the expansion and fainter
+          const far = Math.min(1, Math.max(0, (r - 0.55) / 0.35)), ell = kind === 1 ? rnd() < 0.6 : rnd() < 0.25;
+          const c = ell ? [1.0, 0.86, 0.66] : [0.82, 0.88, 1.0];
+          const br = (0.5 + rnd() * 0.6) * (1 - far * 0.5) * (kind === 1 ? 0.75 : 1);
+          cols.push(c[0] * br * (1 + far * 0.25), c[1] * br * (1 - far * 0.35), c[2] * br * (1 - far * 0.6));
+          sizes.push((0.0025 + rnd() * rnd() * 0.006) * (1 - far * 0.5));
+          shapes.push(rnd() * Math.PI, ell ? 0.6 + rnd() * 0.4 : 0.2 + rnd() * 0.8);
+        };
+        const C = STRUCT.map(([ko, en, ra, dec, ly, n]) => ({ ko, en, v: real(ra, dec, ly), n, sig: Math.max(4e6, ly * 0.025) }));
+        C.push({ v: new T.Vector3(0, 0, 0), n: 0, sig: 2e6 }); // the Local Group, joined to Virgo by the Local Sheet
+        for (const c of C) for (let i = 0; i < c.n; i++) put(c.v.clone().add(new T.Vector3(gs(), gs(), gs()).multiplyScalar(c.sig * (rnd() < 0.7 ? 0.6 : 1.8))), 1);
+        // filaments: each cluster to its two nearest neighbours
+        for (const a of C) {
+          const near = C.filter(b => b !== a).sort((p, q) => p.v.distanceTo(a.v) - q.v.distanceTo(a.v)).slice(0, 2);
+          for (const b of near) {
+            const L = a.v.distanceTo(b.v), m = Math.round(Math.min(380, 80 + L / 3e6));
+            const bend = new T.Vector3(gs(), gs(), gs()).multiplyScalar(L * 0.12);
+            for (let i = 0; i < m; i++) { const t = rnd(), q = a.v.clone().lerp(b.v, t).add(bend.clone().multiplyScalar(Math.sin(t * Math.PI))); put(q.add(new T.Vector3(gs(), gs(), gs()).multiplyScalar(Math.max(2.5e6, L * 0.025))), 0); }
+          }
+        }
+        // the wider web: random nodes joined by filaments, filling distances out to about 30 billion ly (comoving)
+        const nodes = [];
+        for (let i = 0; i < 160; i++) { const D = Math.pow(10, 8.3 + rnd() * 2.2); nodes.push({ v: new T.Vector3(gs(), gs(), gs()).normalize().multiplyScalar(D) }); }
+        for (let i = 0; i < 16000; i++) {
+          const A = nodes[Math.floor(rnd() * nodes.length)];
+          if (rnd() < 0.35) { put(A.v.clone().add(new T.Vector3(gs(), gs(), gs()).multiplyScalar(A.v.length() * 0.03)), 1); continue; }
+          let B = null, best = 1e30; for (let k = 0; k < 6; k++) { const c = nodes[Math.floor(rnd() * nodes.length)]; const dd = c.v.distanceTo(A.v); if (c !== A && dd < best) { best = dd; B = c; } }
+          const t = rnd(); put(A.v.clone().lerp(B.v, t).add(new T.Vector3(gs(), gs(), gs()).multiplyScalar(best * 0.03)), 0);
+        }
+        // an even sprinkling of the most distant galaxies (we see them as they were up to ~13 billion years ago)
+        for (let i = 0; i < 6000; i++) put(new T.Vector3(gs(), gs(), gs()).normalize().multiplyScalar(Math.pow(10, 9.6 + Math.sqrt(rnd()) * 0.92)), rnd() < 0.5 ? 1 : 0);
+        scene.add(galaxyPoints(pos, cols, sizes, shapes));
+        S.web = scene.children[scene.children.length - 1];
+        // quasar 3C 273, the first quasar found (2.4 billion ly)
+        const q = glowSprite("#CFE0FF", 0.03, 0.95); q.position.copy(eqDir(187.28, 2.05).multiplyScalar(deepR(2.4e9))); scene.add(q);
+        DEEP_LABELS.length = 0;
+        const MAJOR = ["Virgo Cluster", "Coma Cluster", "Shapley Supercluster", "Sloan Great Wall", "Norma Cluster (Great Attractor)", "Bullet Cluster"];
+        for (const c of C) if (c.ko) { const d = c.v.clone().normalize().multiplyScalar(deepR(c.v.length())); DEEP_LABELS.push({ ko: c.ko, en: c.en, pos: [d.x, d.z, d.y], minor: !MAJOR.includes(c.en) }); }
+        const vd = VOID_C.clone().normalize().multiplyScalar(deepR(VOID_C.length())); DEEP_LABELS.push({ ko: "목동자리 거대 공동", en: "Boötes Void", pos: [vd.x, vd.z, vd.y], faint: 1 });
+        const qd = q.position; DEEP_LABELS.push({ ko: "퀘이사 3C 273", en: "Quasar 3C 273", pos: [qd.x, qd.z, qd.y] });
+      }
+      api.deepLabels = () => DEEP_LABELS;
       function deepScene(key) {
         if (DEEP[key]) return DEEP[key];
         const scene = new T.Scene(), S = { scene, bg: bgStars(key === "deep" ? 1800 : 3200, key), marks: new T.Group(), sig: "" };
@@ -2567,51 +2730,214 @@
           scene.add(pointsOf(pos, cols, 0.022, true, 1));
           const sun = new T.Group(); sun.add(glowSprite("#FFF2C0", 0.09, 1)); sun.add(glowSprite("#F6B53C", 0.22, 0.45)); scene.add(sun);
         } else if (key === "galaxy") {
-          const mw = galaxyCloud({ seed: "milkyway", n: 70000, arms: 4, twist: 2.4, bar: 0.22, bulge: 0.18, bulgeFrac: 0.16, core: "#FFE2A8", arm: "#B0C6FF", hii: "#FF8EB4", dust: true, size: 0.011, bright: 0.42, thick: 0.018 });
-          mw.rotation.y = 0.5; scene.add(mw);
+          // the Milky Way as mapped from Spitzer/WISE (NASA/JPL-Caltech/R. Hurt): bar, two major arms, Orion spur;
+          // the picture lies in the galactic plane with the centre at the origin and the Sun 26,000 ly towards +z
+          S.disc = mwDisc(1); scene.add(S.disc.grp);
           const halo = clusterCloud({ seed: "halo", n: 160, r: 0.75, conc: 1.1, color: "#FFE4B0", size: 0.035, bright: 0.5 }); scene.add(halo);
-          scene.add(glowSprite("#FFE2A8", 0.38, 0.55));
+          scene.add(glowSprite("#FFE2A8", 0.2, 0.3));
           const sun = new T.Group(); sun.position.set(0, 0, 0.53); sun.add(glowSprite("#FFF2C0", 0.05, 1)); scene.add(sun);
         } else if (key === "deep") {
-          const mw = galaxyCloud({ seed: "mwsmall", n: 5000, arms: 4, twist: 2.4, bar: 0.22, core: "#FFE2A8", arm: "#B0C6FF", size: 0.0025, bright: 0.7 });
-          mw.scale.setScalar(0.035); scene.add(mw); scene.add(glowSprite("#E8E0FF", 0.05, 0.5));
-          // the cosmic web: galaxies gather into clusters strung along filaments
-          const rnd = rngOf(seedOf("web")), gs = gaussOf(rnd), pos = [], cols = [], c = new T.Color();
-          const nodes = []; for (let i = 0; i < 90; i++) { const r = 0.12 + rnd() * 0.86, a = rnd() * TAU, b = Math.asin(rnd() * 2 - 1); nodes.push([Math.cos(a) * Math.cos(b) * r, Math.sin(b) * r, -Math.sin(a) * Math.cos(b) * r]); }
-          for (let i = 0; i < 9000; i++) {
-            const A = nodes[Math.floor(rnd() * nodes.length)], B = nodes[Math.floor(rnd() * nodes.length)];
-            const onNode = rnd() < 0.45, t = onNode ? 0 : rnd(), sp = onNode ? 0.025 : 0.012;
-            const x = A[0] + (B[0] - A[0]) * t + gs() * sp, y = A[1] + (B[1] - A[1]) * t + gs() * sp, z = A[2] + (B[2] - A[2]) * t + gs() * sp;
-            if (Math.hypot(x, y, z) > 0.99 || (!onNode && Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]) > 0.45)) continue;
-            c.set(rnd() < 0.5 ? "#FFE6C8" : "#C8D6FF"); const br = 0.35 + rnd() * 0.5;
-            pos.push(x, y, z); cols.push(c.r * br, c.g * br, c.b * br);
-          }
-          scene.add(pointsOf(pos, cols, 0.014, true, 1));
-          // the cosmic microwave background, as a faint shell at the edge of the observable universe
-          const shell = new T.Mesh(new T.SphereGeometry(1, 64, 32), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
-            vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vP = position; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
-            fragmentShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV)));
-              float n = sin(vP.x * 23.0 + sin(vP.y * 17.0)) * sin(vP.y * 19.0 + sin(vP.z * 29.0)) * sin(vP.z * 21.0 + vP.x * 7.0);
-              gl_FragColor = vec4(vec3(1.0, 0.55, 0.32) * (0.015 + 0.13 * pow(f, 4.0)) * (0.8 + 0.4 * n), 1.0); }` }));
+          // our galaxy, tilted as it really sits in the sky (galactic north pole RA 192.86°, Dec +27.13°; centre towards RA 266.4°, Dec -28.94°)
+          const s0 = 0.03; S.disc = mwDisc(s0);
+          const n = eqDir(192.86, 27.13), gc = eqDir(266.40, -28.94), back = gc.clone().negate(), X = new T.Vector3().crossVectors(n, back).normalize();
+          const B = new T.Matrix4().makeBasis(X, n, back);
+          S.disc.grp.quaternion.setFromRotationMatrix(B);
+          S.disc.grp.position.copy(new T.Vector3(0, 0, 0.53 * s0).applyMatrix4(B).negate()); // the Sun, not the galactic centre, sits at the origin
+          scene.add(S.disc.grp);
+          buildCosmicWeb(S, scene);
+          // the cosmic microwave background as the edge of the observable universe (statistically real sky, see cmb_map)
+          const shell = new T.Mesh(new T.SphereGeometry(1, 96, 48), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.BackSide,
+            uniforms: { map: { value: null }, uHas: { value: 0 } },
+            vertexShader: `varying vec3 vN; varying vec3 vV; varying vec2 vUv; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+            fragmentShader: `uniform sampler2D map; uniform float uHas; varying vec3 vN; varying vec3 vV; varying vec2 vUv; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV)));
+              vec3 m = uHas > 0.5 ? texture2D(map, vUv).rgb : vec3(1.0, 0.55, 0.32);
+              gl_FragColor = vec4(m * (0.035 + 0.3 * pow(f, 4.0)), 1.0); }` }));
           shell.visible = false; scene.add(shell); S.cmb = shell;
         }
         return (DEEP[key] = S);
       }
       // marks: a soft glow under every destination already reached or detected in this view
+      // real photographs (NASA) of the galaxies on the map; M87 is drawn from its light profile
+      const GAL_PHOTO = { lmc: 0.075, andromeda: 0.13, m33: 0.075, whirlpool: 0.085, sombrero: 0.08, antennae: 0.085, m87: 0.1 };
+      const photoReady = (id) => GAL_PHOTO[id] && tex("gal_" + id);
+      api.deepPhotoR = (id) => (photoReady(id) && DEEP.deep && DEEP.deep.photos && DEEP.deep.photos[id]) ? GAL_PHOTO[id] * 0.32 : 0;
+      // marks: a soft glow under every destination already reached or detected in this view, or its photograph
       function deepMarks(S, items) {
-        const sig = items.map(i => i.id).join(",");
+        const sig = items.map(i => i.id + (photoReady(i.id.replace("+", "")) ? "p" : "")).join(",");
         if (sig === S.sig) return; S.sig = sig;
         while (S.marks.children.length) { const m = S.marks.children.pop(); m.material.dispose(); }
-        for (const it of items) { const s = glowSprite(it.color, it.size, it.visited ? 0.7 : 0.3); s.position.copy(W3(it.pos)); S.marks.add(s); }
+        S.photos = {};
+        for (const it of items) {
+          const id = it.id.replace("+", ""), t = photoReady(id);
+          if (t) {
+            const sp = new T.Sprite(new T.SpriteMaterial({ map: t, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: it.visited ? 1 : 0.45 }));
+            sp.scale.setScalar(GAL_PHOTO[id]); sp.position.copy(W3(it.pos)); sp.renderOrder = 6; S.marks.add(sp); S.photos[id] = 1;
+          } else { const s = glowSprite(it.color, it.size, it.visited ? 0.7 : 0.3); s.position.copy(W3(it.pos)); S.marks.add(s); }
+        }
       }
       api.deepRender = (key, st, w, h, D0, opt = {}) => {
         const cam = api.mapCamera(st, w, h, D0);
         const S = deepScene(key);
+        if (key === "deep") Object.keys(GAL_PHOTO).forEach(id => tex("gal_" + id));
         deepMarks(S, opt.items || []);
-        if (S.cmb) S.cmb.visible = !!opt.cmb;
+        if (S.disc) S.disc.update(M.cam);
+        if (S.web) S.web.material.uniforms.uScale.value = h * M.R.getPixelRatio() * 0.5 / Math.tan(M.cam.fov * Math.PI / 360);
+        if (S.cmb) {
+          S.cmb.visible = !!opt.cmb;
+          const t = S.cmb.visible && tex("cmb_map"); if (t && !S.cmb.material.uniforms.uHas.value) { S.cmb.material.uniforms.map.value = t; S.cmb.material.uniforms.uHas.value = 1; }
+        }
         S.bg.position.copy(M.cam.position);
         M.R.render(S.scene, M.cam);
         return cam;
+      };
+
+      // ---------- main screen beyond the Solar System: real observatory photographs turned into 3D ----------
+      // nebulae and clusters become a relief whose depth follows the cloud's brightness (stars scattered through the volume),
+      // galaxies are de-projected onto their real disc tilt, ellipticals and globular clusters fill a sphere;
+      // the camera drifts a little so the depth shows. Cygnus X-1 and the CMB are drawn, not photographed.
+      const PHOTO = { orion: { t: "neb", k: 0.34 }, horsehead: { t: "neb", k: 0.3 }, pleiades: { t: "neb", k: 0.24 }, crab: { t: "neb", k: 0.32 },
+        ring: { t: "neb", k: 0.26 }, pillars: { t: "neb", k: 0.38 }, carina: { t: "neb", k: 0.36 }, sgrA: { t: "neb", k: 0.2 }, antennae: { t: "neb", k: 0.3 },
+        omegacen: { t: "glob" }, m87: { t: "sph" },
+        lmc: { t: "disk", i: 35, pa: 8 }, andromeda: { t: "disk", i: 77, pa: -28 }, m33: { t: "disk", i: 55, pa: 75 }, whirlpool: { t: "disk", i: 22, pa: 10 }, sombrero: { t: "disk", i: 84, pa: -4 } };
+      const PH = { id: null, S: null, cam: null };
+      api.photoHas = (id) => !!PHOTO[id] || id === "cygx1" || id === "cmb";
+      function phDispose() {
+        if (!PH.S) return;
+        PH.S.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== PH.keep) o.material.dispose(); });
+        PH.S = null; PH.id = null;
+      }
+      const phVert = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
+      function photoScene(id) {
+        const P = PHOTO[id], t = tex("ph_" + id);
+        if (!t || !t.image || !t.image.width) return null;
+        const img = t.image, A = img.height / img.width, W = 2, H = 2 * A;
+        const scene = new T.Scene(), S = { scene, W, H, spin: [] };
+        S.bg = bgStars(1400, "photo" + id); scene.add(S.bg);
+        if (P.t === "glob") { // a globular cluster: the photograph's own star colours, placed in a 3D Plummer sphere
+          const cv0 = document.createElement("canvas"); cv0.width = 256; cv0.height = Math.round(256 * A);
+          const g0 = cv0.getContext("2d"); g0.drawImage(img, 0, 0, cv0.width, cv0.height);
+          let d0; try { d0 = g0.getImageData(0, 0, cv0.width, cv0.height).data; } catch (_) { return null; }
+          const rnd = rngOf(seedOf("glob" + id)), gp = [], gc = [], R0 = 0.24;
+          while (gp.length < 28000 * 3) {
+            const o = Math.floor(rnd() * d0.length / 4) * 4, r0 = d0[o] / 255, g1 = d0[o + 1] / 255, b0 = d0[o + 2] / 255, l = Math.max(r0, g1, b0);
+            if (l < 0.25) continue;
+            const r = R0 / Math.sqrt(Math.pow(Math.max(1e-4, rnd()), -2 / 3) - 1); if (r > 1.1) continue;
+            const u = rnd() * 2 - 1, ph = rnd() * TAU, q = Math.sqrt(1 - u * u);
+            gp.push(r * q * Math.cos(ph), r * u, r * q * Math.sin(ph)); const br = (0.3 + rnd() * 0.45) * Math.min(1, 0.2 + r * 2.5); gc.push(r0 / l * br, g1 / l * br, b0 / l * br);
+          }
+          const gpts = pointsOf(gp, gc, 0.013, true, 0.8); scene.add(gpts); S.spin.push([gpts, 0.25]);
+          scene.add(glowSprite("#FFE9C8", 0.9, 0.18)); S.W = 2.1; S.H = 2.1;
+          return S;
+        }
+        // brightness grid (blurred) drives the depth
+        const N = 112, Nr = Math.max(8, Math.round(N * A));
+        const cv = document.createElement("canvas"); cv.width = N; cv.height = Nr;
+        const g = cv.getContext("2d"); g.drawImage(img, 0, 0, N, Nr);
+        let px; try { px = g.getImageData(0, 0, N, Nr).data; } catch (_) { return null; }
+        let L = new Float32Array(N * Nr);
+        for (let i = 0; i < N * Nr; i++) L[i] = (0.3 * px[i * 4] + 0.55 * px[i * 4 + 1] + 0.15 * px[i * 4 + 2]) / 255;
+        const raw = L.slice();
+        for (let pass = 0; pass < 4; pass++) { const B = new Float32Array(N * Nr); for (let y = 0; y < Nr; y++) for (let x = 0; x < N; x++) { let s2 = 0, c = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= N || yy >= Nr) continue; s2 += L[yy * N + xx]; c++; } B[y * N + x] = s2 / c; } L = B; }
+        let mean = 0, mx = 0; for (const v of L) { mean += v; mx = Math.max(mx, v); } mean /= L.length;
+        const sinI = P.i ? Math.tan(Math.min(80, P.i) * Math.PI / 180) : 0, pa = (P.pa || 0) * Math.PI / 180, ms = Math.sin(pa), mc = Math.cos(pa);
+        const depthAt = (x, y, b) => { // x,y plane coords (y up), b = blurred brightness
+          if (P.t === "neb") { const k = P.k * 1.4; return Math.max(-k, Math.min(k, (b - mean) / Math.max(0.05, mx - mean) * k)); }
+          if (P.t === "sph") { const R = Math.min(W, H) * 0.48, r = Math.hypot(x, y) / R; return r < 1 ? Math.sqrt(1 - r * r) * R * 0.35 : 0; }
+          return Math.max(-0.75, Math.min(0.75, (x * ms + y * mc) * sinI)); // disc: depth grows along the minor axis
+        };
+        const geo = new T.PlaneGeometry(W, H, N - 1, Nr - 1), pos = geo.attributes.position;
+        for (let iy = 0; iy < Nr; iy++) for (let ix = 0; ix < N; ix++) { const k = iy * N + ix; pos.setZ(k, depthAt(pos.getX(k), pos.getY(k), L[k])); }
+        geo.computeVertexNormals();
+        const mat = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { map: { value: t }, uM: { value: P.t === "neb" ? 0.2 : 0.14 }, uRound: { value: P.t === "sph" ? 1 : 0 }, uA: { value: A } },
+          vertexShader: phVert, fragmentShader: `uniform sampler2D map; uniform float uM; uniform float uRound; uniform float uA; varying vec2 vUv; void main(){ vec2 e = min(vUv, 1.0 - vUv); float f = smoothstep(0.0, uM, e.x) * smoothstep(0.0, uM * 1.0, e.y);
+            if (uRound > 0.5) { vec2 q = (vUv - 0.5) * vec2(1.0, uA); f = smoothstep(0.5, 0.3, length(q)); } gl_FragColor = vec4(texture2D(map, vUv).rgb * f, 1.0); }` });
+        const mesh = new T.Mesh(geo, mat); scene.add(mesh); S.mesh = mesh;
+        // sparkle: points drawn from the photograph, bright stars spread through the depth
+        const M2 = 256, M2r = Math.max(8, Math.round(M2 * A)); cv.width = M2; cv.height = M2r; g.drawImage(img, 0, 0, M2, M2r);
+        const p2 = g.getImageData(0, 0, M2, M2r).data, rnd = rngOf(seedOf("ph" + id)), gs = gaussOf(rnd), ppos = [], pcol = [];
+        let tries = 0;
+        while (ppos.length < 14000 * 3 && tries++ < 1.5e6) {
+          const ix = Math.floor(rnd() * M2), iy = Math.floor(rnd() * M2r), o = (iy * M2 + ix) * 4;
+          const r0 = p2[o] / 255, g0 = p2[o + 1] / 255, b0 = p2[o + 2] / 255, l = 0.3 * r0 + 0.55 * g0 + 0.15 * b0;
+          if (l < 0.1 || rnd() > Math.pow(l, 2.2) * 2.2) continue;
+          const ex = Math.min(ix, M2 - 1 - ix) / M2, ey = Math.min(iy, M2r - 1 - iy) / M2r; if (Math.min(ex, ey / Math.max(0.3, A)) < 0.1 * rnd() + 0.04) continue;
+          const x = ((ix + rnd()) / M2 - 0.5) * W, y = (0.5 - (iy + rnd()) / M2r) * H;
+          const gx = Math.min(N - 1, Math.floor(ix / M2 * N)), gy = Math.min(Nr - 1, Math.floor(iy / M2r * Nr)), b = L[gy * N + gx];
+          const star = l - raw[gy * N + gx] > 0.28 && P.t !== "sph";
+          let z = depthAt(x, y, b);
+          if (star) z = (rnd() - 0.5) * (P.t === "neb" ? 1.2 : 0.5);
+          else if (P.t === "sph") z *= (rnd() * 2 - 1) * 1.6;
+          else z += gs() * (P.t === "disk" ? 0.012 : 0.035);
+          ppos.push(x, y, z);
+          const m = Math.max(r0, g0, b0, 0.15), br = star ? 1.1 : 0.55;
+          pcol.push(r0 / m * br, g0 / m * br, b0 / m * br);
+        }
+        const pts = pointsOf(ppos, pcol, 0.016, true, 0.7); scene.add(pts);
+        return S;
+      }
+      // Cygnus X-1: a blue supergiant feeding a black hole's accretion disc (an illustration, not a photograph)
+      function cygScene() {
+        const scene = new T.Scene(), S = { scene, W: 2.2, H: 1.2, spin: [] };
+        S.bg = bgStars(1400, "photocyg"); scene.add(S.bg);
+        if (!tex("sun")) return null;
+        const sb = starBody({ id: "cygstar", p1: "#B8CCFF", p2: "#7F9CF0", p3: "#3F5FD0" }); sb.grp.scale.setScalar(0.3); sb.grp.scale.x *= 1.1; sb.grp.position.set(-0.6, 0.08, 0); scene.add(sb.grp); S.upd = sb.update;
+        const sg = glowSprite("#9FB8FF", 1.2, 0.45); sg.position.copy(sb.grp.position); scene.add(sg);
+        const bh = new T.Group(); bh.position.set(0.55, -0.05, 0); bh.rotation.x = 1.15; bh.rotation.z = 0.25; scene.add(bh);
+        const rnd = rngOf(seedOf("cygdisc")), dp = [], dc = [];
+        for (let i = 0; i < 16000; i++) { const r = 0.05 + Math.pow(rnd(), 1.6) * 0.42, a = rnd() * TAU, hot = 1 - (r - 0.05) / 0.42;
+          dp.push(Math.cos(a) * r, (rnd() - 0.5) * 0.012, Math.sin(a) * r); dc.push(1, 0.55 + 0.45 * hot, 0.25 + 0.75 * hot * hot); }
+        const disc = pointsOf(dp, dc, 0.012, true, 0.7); bh.add(disc); S.spin.push([disc, 0.9]);
+        const ring = new T.Mesh(new T.RingGeometry(0.05, 0.48, 96, 1), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
+          vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+          fragmentShader: `varying vec2 vP; void main(){ float r = length(vP); float h = 1.0 - smoothstep(0.05, 0.48, r); float a = atan(vP.y, vP.x); float swirl = 0.75 + 0.25 * sin(a * 3.0 + r * 40.0); gl_FragColor = vec4(vec3(1.0, 0.55 + 0.45 * h, 0.3 + 0.7 * h * h) * h * h * swirl * 1.1, 1.0); }` }));
+        ring.rotation.x = -Math.PI / 2; bh.add(ring); S.spin.push([ring, 0.9]);
+        bh.add(new T.Mesh(new T.SphereGeometry(0.045, 24, 16), new T.MeshBasicMaterial({ color: 0x000000 })));
+        const jet = (sgn) => { const jp = [], jc = []; for (let i = 0; i < 1500; i++) { const t2 = rnd(); jp.push((rnd() - 0.5) * 0.02 * t2, sgn * t2 * 0.6, (rnd() - 0.5) * 0.02 * t2); jc.push(0.5, 0.65, 1); } return pointsOf(jp, jc, 0.022, true, 0.5); };
+        bh.add(jet(1)); bh.add(jet(-1));
+        // the stream of gas pulled from the star to the disc
+        const sp = [], sc = []; for (let i = 0; i < 3000; i++) { const t2 = rnd(); const x = -0.3 + t2 * 0.62, y = 0.06 - t2 * 0.08 + Math.sin(t2 * Math.PI) * 0.12; sp.push(x + (rnd() - 0.5) * 0.03, y + (rnd() - 0.5) * 0.03, (rnd() - 0.5) * 0.03 + Math.sin(t2 * 3) * 0.05); sc.push(0.6, 0.75, 1); }
+        scene.add(pointsOf(sp, sc, 0.02, true, 0.55));
+        return S;
+      }
+      // the cosmic microwave background as the whole sky around us (statistically real map)
+      function cmbScene() {
+        const t = tex("cmb_map"); if (!t) return null;
+        const scene = new T.Scene(), S = { scene, W: 2, H: 2, spin: [] };
+        S.bg = bgStars(1000, "photocmb"); scene.add(S.bg);
+        const sph = new T.Mesh(new T.SphereGeometry(0.92, 96, 64), new T.MeshBasicMaterial({ map: t }));
+        sph.rotation.x = 0.35; scene.add(sph); S.spin.push([sph, 0.08]);
+        const halo = new T.Mesh(new T.SphereGeometry(0.98, 64, 32), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.BackSide,
+          vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+          fragmentShader: `varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(vec3(1.0, 0.6, 0.35) * pow(f, 3.0) * 0.6, 1.0); }` }));
+        scene.add(halo);
+        return S;
+      }
+      // render the current destination's scene into the map canvas; false while its photograph is still loading
+      api.photoRender = (id, w, h, now, offY, availH) => {
+        if (!M) return false;
+        if (PH.id !== id) {
+          if (PHOTO[id]) tex("ph_" + id);
+          const S = PHOTO[id] ? photoScene(id) : id === "cygx1" ? cygScene() : id === "cmb" ? cmbScene() : null;
+          if (!S) return false;
+          phDispose(); PH.S = S; PH.id = id;
+        }
+        const S = PH.S;
+        if (!PH.cam) PH.cam = new T.PerspectiveCamera(38, 1, 0.01, 1000);
+        const cam = PH.cam, tanH = Math.tan(19 * Math.PI / 180);
+        if (PH.w !== w || PH.h !== h || M.w !== -1) { M.R.setSize(w, h, false); PH.w = w; PH.h = h; M.w = -1; }
+        cam.aspect = w / h;
+        const upp = Math.max(S.W / (w * 0.9), S.H / (availH * 0.86)), dist = upp * h / (2 * tanH);
+        const P = PHOTO[id] || {}, amp = P.t === "disk" ? 0.28 : P.t === "sph" ? 0.6 : 0.42;
+        const yaw = amp * Math.sin(now * 0.00011), pitch = 0.14 * Math.sin(now * 0.00007 + 1);
+        cam.position.set(dist * Math.sin(yaw) * Math.cos(pitch), dist * Math.sin(pitch), dist * Math.cos(yaw) * Math.cos(pitch));
+        cam.near = dist * 0.02; cam.far = 1000; cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0);
+        if (offY) cam.setViewOffset(w, h, 0, offY, w, h); else if (cam.view && cam.view.enabled) cam.clearViewOffset();
+        cam.updateProjectionMatrix();
+        for (const [o, sp] of S.spin) { if (o.geometry && o.geometry.type === "RingGeometry") o.rotation.z = now * 0.0001 * sp; else o.rotation.y = now * 0.0001 * sp; }
+        if (S.upd) S.upd(now / 1000);
+        S.bg.position.copy(cam.position);
+        M.R.render(S.scene, cam);
+        return true;
       };
       return api;
     })();
@@ -6475,6 +6801,18 @@ const ShipLab = (() => {
 
     // ---- the one "next goal" for the lobby ----
     function nextGoal() {
+      // 0) the voyage: this chapter's levels, or the next place to fly to
+      const vs = voyStatus();
+      if (!vs.complete) {
+        const gd = vs.G ? (vs.G.f >= 1 ? L` · ${vs.G.g.name}의 신호 도착` : L` · ${vs.G.g.name} ${Math.round(vs.G.f * 100)}%`) : "";
+        return { icon: "compass", label: vs.c.title ? L`${vs.c.year}년 · ${vs.c.title}` : L`${vs.d.name} 탐사`, text: L`${vs.done}/${vs.n}판${gd}`, btn: L("출발"), act: () => openPreLevel() };
+      }
+      if (vs.next) {
+        const nd = DEST_MAP[vs.next.dest], nm = voySignal(nd) || isVisited(nd) ? nd.name : L("미확인 천체");
+        if (canReach(nd)) return { icon: "map", label: L("다음 목적지"), text: nm, btn: L("출발"), act: () => startTravel(nd), hot: true };
+        if (nd.zi > save.ship.engine) return { icon: "engine", label: L`${nm}에 가려면`, text: L`엔진 ${nd.zi}단계 · ${ZONES[nd.zi].engine}`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
+        return { icon: "engine", label: L`${nm}에 가려면`, text: L`연료 탱크 ${nd.range}단계`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
+      }
       const F = setFound();
       // 1) a set that is almost done
       for (const sd of SET_DEFS) {
@@ -7305,9 +7643,18 @@ const ShipLab = (() => {
     // =====================================================
     const SCOPES = [
       ["hubble", "허블"], ["chandra", "찬드라"], ["spitzer", "스피처"], ["kepler", "케플러"], ["tess", "테스"],
-      ["jwst", "제임스 웹"], ["gaia", "가이아"], ["euclid", "유클리드"], ["iss", "국제우주정거장"]
+      ["jwst", "제임스 웹"], ["iss", "국제우주정거장"]
     ];
     const P_ = (id, scope, year, u, title, text, extra = {}) => Object.assign({ id, scope, year, u, title, text }, extra);
+    // each photograph's credit, as its publisher asks it to be shown (NASA images; ESA/Hubble and ESA/Webb ones are CC BY 4.0)
+    const PHOTO_CR = { sl9: "H. Weaver (JHU), T. Smith (STScI), NASA", hdf: "R. Williams (STScI), Hubble Deep Field Team, NASA", sombrero: "NASA, Hubble Heritage Team (STScI/AURA)",
+      hudf: "NASA, ESA, S. Beckwith (STScI), HUDF Team", catseye: "NASA, ESA, HEIC, Hubble Heritage Team (STScI/AURA)", crab: "NASA, ESA, J. Hester, A. Loll (ASU)",
+      m51: "NASA, ESA, S. Beckwith (STScI), Hubble Heritage Team (STScI/AURA)", antennae: "NASA, ESA, Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration",
+      butterfly: "NASA, ESA, Hubble SM4 ERO Team", mystic: "NASA, ESA, M. Livio, Hubble 20th Anniversary Team (STScI)", pillars: "NASA, ESA, Hubble Heritage Team (STScI/AURA)",
+      cxc_casa: "NASA/CXC/SAO", cxc_gc: "NASA/CXC/UMass/D. Wang et al.", ssc_orion: "NASA/JPL-Caltech/T. Megeath (University of Toledo)", ssc_trappist: "NASA/JPL-Caltech",
+      kep_field: "NASA/Ames/JPL-Caltech", kep_186f: "NASA Ames/SETI Institute/JPL-Caltech", tess_sky: "NASA/MIT/TESS, Ethan Kruse (USRA)",
+      jw_deep: "NASA, ESA, CSA, STScI", jw_cliffs: "NASA, ESA, CSA, STScI", jw_neptune: "NASA, ESA, CSA, STScI", jw_pillars: "NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI)",
+      jw_uranus: "NASA, ESA, CSA, STScI; J. DePasquale (STScI)", jw_ring: "ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson", iss_shuttle: "NASA", iss_aurora: "NASA" };
     const ALBUM = [
       P_("sl9", "hubble", 1994, { v: "jupiter" }, L("슈메이커-레비 9 혜성의 조각들"), L("1994년 목성에 부딪치기 전, 목성의 중력에 부서진 혜성 조각 21개가 진주 목걸이처럼 늘어선 모습입니다. 그해 7월 조각들이 차례로 목성에 떨어지자 허블은 목성 대기에 남은 검은 충돌 자국도 찍었습니다.")),
       P_("hdf", "hubble", 1995, { z: 12 }, L("허블 딥 필드"), L("1995년 12월, 큰곰자리에서 아무것도 없어 보이는 하늘 한 점(보름달 지름의 약 12분의 1)을 열흘 동안 찍었더니 은하가 약 3,000개 나타났습니다. 우주가 은하로 가득하다는 것을 처음 눈으로 보여 준 사진입니다.")),
@@ -7322,7 +7669,6 @@ const ShipLab = (() => {
       P_("pillars", "hubble", 2014, { v: "pillars" }, L("창조의 기둥 (독수리 성운)"), L("1995년 허블이 처음 찍어 가장 유명한 우주 사진이 되었고, 2014년 새 카메라(WFC3)로 다시 찍은 모습입니다. 기둥 끝의 가스 속에서 새 별이 태어나고 있습니다. 거리 약 6,500광년.")),
       P_("cxc_casa", "chandra", 1999, { z: 11, o: "con-Cas" }, L("카시오페이아 A"), L("1999년 찬드라가 첫 관측 대상으로 고른 초신성 잔해입니다. 그 첫 사진에서 한가운데의 중성자별이 처음 발견되었습니다. 약 340년 전에 터졌고 거리는 약 1만 1천 광년이며, 이 사진은 그 뒤 여러 해의 관측을 합친 것입니다.")),
       P_("cxc_gc", "chandra", 2002, { v: "sgrA", o: "con-Sgr" }, L("X선으로 본 우리은하 중심"), L("2002년 공개된 우리은하 중심부의 X선 모자이크입니다. 수백 개의 백색왜성·중성자별·블랙홀과 수백만 도의 가스구름이 보이고, 한가운데에 거대 블랙홀 궁수자리 A*가 있습니다.")),
-      P_("cxc_bullet", "chandra", 2006, { z: 13 }, L("총알 은하단"), L("두 은하단이 부딪친 모습입니다. 분홍색은 찬드라가 본 뜨거운 가스, 파란색은 중력렌즈로 알아낸 질량입니다. 질량이 가스와 따로 떨어져 있어, 보이지 않는 암흑물질이 있다는 강력한 증거가 되었습니다.")),
       P_("ssc_orion", "spitzer", 2006, { v: "orion", o: "con-Ori" }, L("적외선으로 본 오리온 성운 주변"), L("먼지에 가려 보이지 않던 오리온 구름 속을 적외선으로 들여다본 사진입니다. 스피처는 이곳에서 행성이 생겨날 수 있는 원반을 가진 아기별 약 2,300개를 찾았습니다.")),
       P_("ssc_trappist", "spitzer", 2017, { v: "trappist" }, L("트라피스트-1의 일곱 행성 (상상도)"), L("2017년 스피처 관측으로 트라피스트-1 둘레를 도는 지구만 한 행성 7개가 확인되었습니다. 그중 3개는 물이 액체로 있을 수 있는 거리에 있습니다. 실제 사진이 아니라 관측 결과를 바탕으로 그린 그림입니다."), { art: 1 }),
       P_("kep_field", "kepler", 2009, { z: 7, o: "con-Cyg" }, L("케플러의 첫 시야"), L("2009년 케플러가 처음 찍은 전체 시야입니다. 백조자리와 거문고자리 사이 하늘이 검출기 42개에 나뉘어 담겼고, 이 가운데 별 약 15만 개의 밝기를 몇 년 동안 쉬지 않고 재어 행성을 찾았습니다.")),
@@ -7334,9 +7680,6 @@ const ShipLab = (() => {
       P_("jw_pillars", "jwst", 2022, { v: "pillars" }, L("적외선으로 다시 본 창조의 기둥"), L("2022년 웹이 적외선으로 찍은 창조의 기둥입니다. 허블 사진보다 먼지 뒤의 별이 훨씬 많이 보이고, 기둥 끝의 붉은 점들은 지금 태어나고 있는 별입니다.")),
       P_("jw_uranus", "jwst", 2023, { v: "uranus" }, L("천왕성과 고리"), L("2023년 웹이 찍은 천왕성입니다. 극지방의 밝은 구름 모자와 희미한 안쪽 고리들까지 보입니다.")),
       P_("jw_ring", "jwst", 2023, { v: "ring", o: "con-Lyr" }, L("고리 성운 (M57)"), L("2023년 웹이 찍은 거문고자리의 고리 성운입니다. 죽어 가는 별이 내뿜은 가스 껍질의 섬세한 구조가 드러났습니다. 거리 약 2,600광년.")),
-      P_("gaia_sky", "gaia", 2018, { z: 11 }, L("가이아의 하늘 지도"), L("가이아가 별 약 17억 개의 위치·밝기·색을 재어 그린 하늘 전체 지도입니다(2018년 2차 자료). 사진이 아니라 별 하나하나의 측정값을 모아 만든 그림입니다.")),
-      P_("euc_horse", "euclid", 2023, { v: "horsehead", o: "con-Ori" }, L("유클리드·허블·웹이 본 말머리성운"), L("유클리드가 2023년 11월 첫 사진으로 공개한 말머리성운(왼쪽)을 허블과 웹 사진으로 차례로 확대해 비교한 그림입니다. 유클리드의 넓은 시야와 웹의 세밀함을 함께 볼 수 있습니다.")),
-      P_("euc_cats", "euclid", 2026, { z: 11, o: "con-Dra" }, L("허블과 유클리드가 함께 본 고양이 눈 성운"), L("유클리드의 넓은 시야(왼쪽)와 허블의 세밀한 사진(오른쪽)을 나란히 놓았습니다. 성운 바깥을 둘러싼 희미한 가스 조각들까지 보입니다.")),
       P_("iss_shuttle", "iss", 2011, { z: 0 }, L("우주왕복선이 도킹한 국제우주정거장"), L("2011년 5월, 지구로 돌아가던 소유스 우주선에서 찍은 사진입니다. 우주왕복선 인데버호가 정거장에 붙어 있는 모습을 밖에서 찍은 유일한 사진입니다.")),
       P_("iss_aurora", "iss", 2017, { z: 0 }, L("우주정거장에서 본 오로라"), L("2017년 국제우주정거장에서 내려다본 오로라입니다. 지구 대기 위로 초록빛 커튼이 펼쳐져 있습니다."))
     ];
@@ -7451,7 +7794,7 @@ const ShipLab = (() => {
         <header class="hg-top"><button id="hg-close" class="icon-btn" type="button" data-icon="back"></button><div><strong>${L("관측 앨범")}</strong><small id="hg-count" class="tnum"></small></div></header>
         <div id="hg-scopes" class="hg-scopes"></div>
         <div class="hg-stage"><img id="hg-img" alt=""><div id="hg-lock" class="hg-lock" hidden></div><button id="hg-prev" type="button" class="hg-nav" aria-label="${L("이전 사진")}">‹</button><button id="hg-next" type="button" class="hg-nav right" aria-label="${L("다음 사진")}">›</button></div>
-        <div class="hg-text"><div class="hg-head"><strong id="hg-title"></strong><span id="hg-year" class="tnum"></span></div><p id="hg-desc"></p><button id="hg-go" type="button" class="btn ghost" hidden></button><small class="hg-credit">${L("사진: NASA, ESA, CSA, STScI, CXC, JPL-Caltech")}</small></div>
+        <div class="hg-text"><div class="hg-head"><strong id="hg-title"></strong><span id="hg-year" class="tnum"></span></div><p id="hg-desc"></p><button id="hg-go" type="button" class="btn ghost" hidden></button><small class="hg-credit" id="hg-credit"></small></div>
         <div id="hg-strip" class="hg-strip"></div>`;
       document.body.appendChild(el);
       if (typeof fillIcons === "function") fillIcons(el);
@@ -7463,7 +7806,7 @@ const ShipLab = (() => {
       st.addEventListener("pointerup", e => {
         if (sx == null) return; const dx = e.clientX - sx; sx = null;
         if (Math.abs(dx) > 40) showAlbum(alIdx + (dx < 0 ? 1 : -1));
-        else if (Math.abs(dx) < 8 && e.target.id === "hg-img") { const p = alList()[alIdx]; if (albumOpen(p)) { sfx.click(); photoViewer(`data/tex/hubble/${p.id}.jpg`, `${p.title} · ${scopeName(p.scope)} · ${LANG === "en" ? p.year : p.year + "년"}`); } }
+        else if (Math.abs(dx) < 8 && e.target.id === "hg-img") { const p = alList()[alIdx]; if (albumOpen(p)) { sfx.click(); photoViewer(`data/tex/hubble/${p.id}.jpg`, `${p.title} · ${scopeName(p.scope)} · ${LANG === "en" ? p.year : p.year + "년"} · ${L("사진: ")}${PHOTO_CR[p.id] || ""}`); } }
       });
       return el;
     }
@@ -7494,6 +7837,7 @@ const ShipLab = (() => {
       const lock = el.querySelector("#hg-lock"); lock.hidden = open; if (!open) lock.textContent = L`🔒 ${albumHint(p)}하면 열려요`;
       el.querySelector("#hg-title").textContent = open ? p.title : L("아직 열리지 않은 사진");
       el.querySelector("#hg-year").textContent = LANG === "en" ? String(p.year) : `${p.year}년`;
+      el.querySelector("#hg-credit").textContent = open && PHOTO_CR[p.id] ? L("사진: ") + PHOTO_CR[p.id] : "";
       el.querySelector("#hg-desc").textContent = open ? p.text : L`${scopeName(p.scope)}이(가) ${p.year}년에 남긴 사진입니다. ${albumHint(p)}하면 볼 수 있어요.`;
       el.querySelectorAll("#hg-strip button").forEach((b, k) => b.classList.toggle("on", k === alIdx));
       const go = el.querySelector("#hg-go"), d = p.u.v && DEST_MAP[p.u.v];
@@ -7510,6 +7854,297 @@ const ShipLab = (() => {
     }
     const openHubble = (photoId) => openAlbum("hubble", photoId);
     const hubbleFor = (destId) => albumFor(destId)[0] || null;
+    // =====================================================
+    // 12b. VOYAGE — story-driven main route (history first, then our own ship)
+    // =====================================================
+    // each chapter: where it happens, how many cleared levels it takes, and (for a new place) the probe or telescope that
+    // first sends its picture. The guide of chapter k+1 flies while the player clears the levels of chapter k.
+    const VOY_GUIDE = {
+      mariner2: { name: L("매리너 2호"), date: [1962, 12, 14], note: L("카메라가 없어서 사진 대신, 금성 표면이 납도 녹을 만큼 뜨겁다는 자료를 보냈어요.") },
+      mariner4: { name: L("매리너 4호"), date: [1965, 7, 15], note: L("화성 표면을 처음 가까이 찍은 사진 21장을 보냈어요. 구덩이투성이 땅이었어요.") },
+      pioneer10: { name: L("파이어니어 10호"), date: [1973, 12, 3], note: L("처음으로 소행성대를 건너 목성 곁을 지나갔어요.") },
+      mariner10: { name: L("매리너 10호"), date: [1974, 3, 29], note: L("금성의 중력을 빌려 방향을 바꾼 뒤, 처음으로 수성에 다가갔어요.") },
+      pioneer11: { name: L("파이어니어 11호"), date: [1979, 9, 1], note: L("처음으로 토성 곁을 지나가며 새로운 고리(F 고리)를 찾았어요.") },
+      voyager2u: { name: L("보이저 2호"), date: [1986, 1, 24], note: L("천왕성을 지나간 단 하나의 탐사선이에요. 새 위성 10개를 찾았어요.") },
+      voyager2n: { name: L("보이저 2호"), date: [1989, 8, 25], note: L("해왕성을 지나간 단 하나의 탐사선이에요. 거대한 어두운 폭풍을 찍었어요.") },
+      newhorizons: { name: L("뉴호라이즌스"), date: [2015, 7, 14], note: L("명왕성을 처음 가까이 찍었어요. 하트 모양의 얼음 평원이 있었어요.") },
+      hipparcos: { name: L("히파르코스 위성"), year: 1997, scope: 1, note: L("가까운 별 11만여 개의 거리를 정밀하게 재어 발표했어요.") },
+      iau: { name: L("국제천문연맹"), year: 1922, scope: 1, note: L("하늘을 88개 별자리로 나누어 정했어요. 옛사람들이 이어 온 별자리 이름이에요.") },
+      hubble: { name: L("허블 우주망원경"), year: 1990, scope: 1, note: L("지구 위 궤도에서 성운과 은하를 선명하게 찍기 시작했어요.") },
+      webb: { name: L("제임스 웹 우주망원경"), year: 2022, scope: 1, note: L("적외선으로 아주 먼 은하들의 빛을 찍었어요.") },
+      cobe: { name: L("코비(COBE) 위성"), year: 1992, scope: 1, note: L("우주 배경 복사에서 아주 작은 온도 얼룩을 처음 찾아 발표했어요.") }
+    };
+    const SPINE = [
+      { key: "rocket", dest: "earth", n: 3, year: 1957, title: L("최초의 인공위성"), text: L("1957년 10월 4일, 스푸트니크 1호가 지구 궤도에 올랐어요. 인류의 우주 여행이 시작됐어요. 퍼즐을 풀어 한 걸음씩 나아가요.") },
+      { key: "gagarin", dest: "earth", n: 3, year: 1961, title: L("첫 유인 우주 비행"), text: L("1961년 4월 12일, 유리 가가린이 보스토크 1호를 타고 지구를 한 바퀴 돌았어요. 사람이 처음 우주에 간 날이에요.") },
+      { key: "moon", dest: "moon", n: 5, year: 1969, title: L("달 착륙"), text: L("1969년 7월 20일, 아폴로 11호의 착륙선 이글이 달에 내려앉았어요. 그 길을 따라 달에 왔어요.") },
+      { key: "shipdev", dest: "moon", n: 6, year: 1977, title: L("우리 우주선 개발"), text: L("탐사선들이 행성으로 날아가는 동안, 우리도 사람이 탈 우주선을 만들어요. 퍼즐을 풀 때마다 개발이 앞으로 나아가요.") },
+      { key: "venus", dest: "venus", n: 8, guide: "mariner2" },
+      { key: "mars", dest: "mars", n: 10, guide: "mariner4", side: ["phobos", "deimos", "eros", "itokawa", "ryugu", "bennu", "didymos", "vesta", "ceres", "belt", "flyby", "trojans"] },
+      { key: "jupiter", dest: "jupiter", n: 12, guide: "pioneer10", side: ["io", "europa", "ganymede", "callisto"] },
+      { key: "mercury", dest: "mercury", n: 10, guide: "mariner10" },
+      { key: "saturn", dest: "saturn", n: 14, guide: "pioneer11", side: ["mimas", "enceladus", "tethys", "rhea", "dione", "titan", "iapetus"] },
+      { key: "uranus", dest: "uranus", n: 14, guide: "voyager2u", side: ["miranda", "ariel", "umbriel", "titania", "oberon"] },
+      { key: "neptune", dest: "neptune", n: 16, guide: "voyager2n", side: ["triton"] },
+      { key: "pluto", dest: "pluto", n: 16, guide: "newhorizons", side: ["arrokoth", "haumea", "makemake", "quaoar", "eris", "sedna", "halley", "67p", "oumuamua"] },
+      { key: "stars", dest: "alphacen", n: 20, guide: "hipparcos", future: 1, side: ["barnard", "sirius", "epseri", "fomalhaut", "vega", "51peg", "55cnc", "muara", "upsand", "42dra", "gamcep", "14and", "8umi", "trappist", "polaris", "betelgeuse"] },
+      { key: "north", dest: "con-UMa", n: 20, guide: "iau", zoneSide: 8 },
+      { key: "zodiac", dest: "con-Leo", n: 20, guide: "iau", zoneSide: 9 },
+      { key: "south", dest: "con-Cru", n: 20, guide: "iau", zoneSide: 10 },
+      { key: "galaxy", dest: "orion", n: 24, guide: "hubble", zoneSide: 11 },
+      { key: "local", dest: "andromeda", n: 26, guide: "hubble", zoneSide: 12 },
+      { key: "deep", dest: "whirlpool", n: 28, guide: "webb", zoneSide: 13, noSide: ["cmb"] },
+      { key: "cmb", dest: "cmb", n: 30, guide: "cobe" }
+    ].filter(s => DEST_MAP[s.dest]);
+    SPINE.forEach((s, i) => {
+      s.i = i;
+      if (s.zoneSide != null) s.side = DESTS.filter(d => d.zi === s.zoneSide && d.id !== s.dest && !(s.noSide || []).includes(d.id)).map(d => d.id);
+      s.side = (s.side || []).filter(id => DEST_MAP[id]);
+    });
+    const SPINE_OF = {}; SPINE.forEach(s => { if (SPINE_OF[s.dest] == null) SPINE_OF[s.dest] = s.i; });
+    const SIDE_OF = {}; SPINE.forEach(s => s.side.forEach(id => { if (SIDE_OF[id] == null) SIDE_OF[id] = s.i; }));
+    // the launches shown between the Moon and our own ship
+    const VOY_TIMELINE = [
+      [1962, L("매리너 2호 발사 · 금성으로")], [1964, L("매리너 4호 발사 · 화성으로")], [1972, L("파이어니어 10호 발사 · 목성으로")],
+      [1973, L("파이어니어 11호, 매리너 10호 발사")], [1977, L("보이저 1호, 2호 발사 · 바깥 행성으로")], [1990, L("허블 우주망원경 발사")],
+      [2006, L("뉴호라이즌스 발사 · 명왕성으로")], [2021, L("제임스 웹 우주망원경 발사")]
+    ];
+
+    // ---- save ----
+    (function voyMigrate() {
+      if (save.voy && typeof save.voy === "object" && Array.isArray(save.voy.sig)) return;
+      const v = { ch: 0, done: 0, sig: [], seen: {} };
+      const vis = new Set(save.visited || ["earth"]);
+      let hi = 0; for (const id of vis) if (SPINE_OF[id] != null) hi = Math.max(hi, SPINE_OF[id]);
+      if (hi > 0 || save.level > 1) {   // an existing voyage: keep everything already reached, skip the opening scenes
+        v.ch = hi; v.done = hi === 0 ? Math.min(SPINE[0].n, save.level - 1) : 0;
+        for (let i = 0; i <= hi; i++) v.seen[SPINE[i].key] = 1;
+        v.seen.timeline = hi >= 3 ? 1 : 0; v.seen.shipdone = hi >= 4 ? 1 : 0;
+        for (const s of SPINE) if (vis.has(s.dest)) for (const id of s.side) if (!v.sig.includes(id)) v.sig.push(id);
+      }
+      save.voy = v;
+    })();
+    if (!save.voy.seen) save.voy.seen = {};
+    const voyCh = () => SPINE[Math.min(save.voy.ch, SPINE.length - 1)];
+    const voyComplete = () => save.voy.done >= voyCh().n;
+    // the next chapter that happens somewhere new
+    function voyNext() { const c = voyCh(); for (let i = c.i + 1; i < SPINE.length; i++) if (SPINE[i].dest !== c.dest) return SPINE[i]; return null; }
+    // the chapter right after this one (may be at the same place)
+    const voyAfter = () => SPINE[voyCh().i + 1] || null;
+    // the probe that flies during this chapter (towards the next new place), with how far along it is
+    function voyGuide() {
+      const a = voyAfter(); if (!a || a.dest === voyCh().dest || !a.guide) return null;
+      const g = VOY_GUIDE[a.guide], need = Math.max(1, Math.round(voyCh().n * 0.35));
+      const f = Math.min(1, save.voy.done / need), rest = Math.max(1, voyCh().n - need);
+      // after passing the target it keeps flying on, a little further with every level
+      return { g, ch: a, f, need, fx: f < 1 ? f : 1 + 0.3 * Math.min(1, (save.voy.done - need) / rest) };
+    }
+    // where the player may fly: places already visited, chapters already opened, and the signals around a visited chapter
+    function spineOK(d) {
+      if (save.visited.includes(d.id)) return true;
+      const v = save.voy, i = SPINE_OF[d.id];
+      if (i != null && (i <= v.ch || (voyComplete() && voyNext() && voyNext().i === i))) return true;
+      if (i == null && v.sig.includes(d.id)) { const s = SIDE_OF[d.id]; return s == null || save.visited.includes(SPINE[s].dest); }
+      return false;
+    }
+    const voySignal = (d) => save.voy.sig.includes(d.id);
+    function voyAddSig(id) { if (DEST_MAP[id] && !save.voy.sig.includes(id)) save.voy.sig.push(id); }
+    // move on through chapters that need no travel (two chapters on Earth, two on the Moon)
+    function voyNormalize() {
+      const out = [];
+      while (voyComplete() && voyAfter() && save.visited.includes(voyAfter().dest)) {
+        const prev = voyCh();
+        save.voy.ch++; save.voy.done = 0;
+        if (prev.key === "shipdev" && !save.voy.seen.shipdone) out.push("shipdone");
+        out.push(voyCh().key);
+      }
+      return out;
+    }
+    // display easing for the probe on the map (it glides to its new place after each cleared level)
+    const voyAnim = { from: 0, to: 0, t0: 0 };
+    function voyGuideShown(now) {
+      const G = voyGuide(); if (!G) return null;
+      if (Math.abs(voyAnim.to - G.fx) > 1e-6) { voyAnim.from = voyAnimF(now); voyAnim.to = G.fx; voyAnim.t0 = now; }
+      return { ...G, fs: voyAnimF(now) };
+    }
+    function voyAnimF(now) { const k = Math.max(0, Math.min(1, (now - voyAnim.t0) / 3200)); const e = 1 - Math.pow(1 - k, 3); return voyAnim.from + (voyAnim.to - voyAnim.from) * e; }
+
+    // ---- called when a level is cleared: returns the story beats to show ----
+    function voyOnClear() {
+      const ev = [], c0 = voyCh(), G0 = voyGuide(), was = voyComplete();
+      save.voy.done++;
+      const G1 = voyGuide();
+      if (G1 && G1.f >= 1 && (!G0 || G0.f < 1)) {
+        voyAddSig(G1.ch.dest);
+        ev.push({ kind: "photo", ch: G1.ch, g: G1.g });
+      }
+      if (!was && voyComplete()) {
+        const steps = voyNormalize();
+        for (const k of steps) ev.push({ kind: "enter", key: k });
+        if (!steps.length && voyNext()) { if (!voyNext().guide) voyAddSig(voyNext().dest); ev.push({ kind: "open", ch: voyNext() }); }
+      }
+      if (c0 !== voyCh()) { voyAnim.from = 0; voyAnim.to = 0; }
+      return ev;
+    }
+    // ---- called when the ship arrives somewhere ----
+    function voyOnArrive(d) {
+      const a = voyAfter();
+      let entered = null;
+      if (a && a.dest === d.id && voyComplete()) { save.voy.ch = a.i; save.voy.done = 0; entered = a; }
+      else if (SPINE_OF[d.id] != null && SPINE_OF[d.id] > save.voy.ch) { save.voy.ch = SPINE_OF[d.id]; save.voy.done = 0; entered = SPINE[SPINE_OF[d.id]]; }   // test build / old saves
+      const s = SPINE_OF[d.id] != null ? SPINE[SPINE_OF[d.id]] : null;
+      const added = [];
+      if (s) for (const id of s.side) if (!save.voy.sig.includes(id)) { save.voy.sig.push(id); added.push(id); }
+      voyAnim.from = 0; voyAnim.to = 0;
+      return { entered, added };
+    }
+    // what the player sees as the current task
+    function voyStatus() {
+      const c = voyCh(), d = DEST_MAP[c.dest], G = voyGuide(), nx = voyNext();
+      const name = c.title || L`${d.name} 탐사`;
+      return { c, d, name, done: Math.min(save.voy.done, c.n), n: c.n, complete: voyComplete(), G, next: nx };
+    }
+    function voyBlockMsg(dest) {
+      if (spineOK(dest)) return dest.zi > save.ship.engine ? L`엔진 ${dest.zi}단계가 있어야 갈 수 있어요. 정비소에서 강화하세요.` : L("연료 탱크를 키워야 갈 수 있어요. 정비소에서 강화하세요.");
+      return L("아직 신호가 잡히지 않은 곳이에요. 메인 퍼즐을 풀어 항해를 이어가세요.");
+    }
+    const voyDate = (g) => g.date ? L`${g.date[0]}년 ${g.date[1]}월 ${g.date[2]}일` : L`${g.year}년`;
+
+    // ---- story card ----
+    let storyArtRaf = 0;
+    function showStory(o) {
+      return new Promise((res) => {
+        const ov = $("story-overlay");
+        if (!ov || (/debug/.test(location.search) && !/story/.test(location.search))) { res(); return; }
+        ov.querySelector(".st-year").textContent = o.year || "";
+        ov.querySelector(".st-title").textContent = o.title || "";
+        ov.querySelector(".st-text").textContent = o.text || "";
+        const ex = ov.querySelector(".st-extra"); ex.textContent = o.extra || ""; ex.hidden = !o.extra;
+        const ol = ov.querySelector(".st-list"); ol.replaceChildren(); ol.hidden = !o.list;
+        if (o.list) o.list.forEach(([y, t], i) => { const li = document.createElement("li"); li.style.animationDelay = (0.25 + i * 0.32) + "s"; li.innerHTML = "<b></b><span></span>"; li.querySelector("b").textContent = y; li.querySelector("span").textContent = t; ol.appendChild(li); });
+        const cv = ov.querySelector(".st-art"); cv.hidden = !o.art && !o.body;
+        const btn = ov.querySelector(".st-btn"); btn.textContent = o.btn || L("계속");
+        ov.classList.remove("go"); void ov.offsetWidth; ov.classList.add("show", "go");
+        cancelAnimationFrame(storyArtRaf);
+        const t0 = performance.now();
+        const paint = (now) => {
+          if (o.body) paintBodyThumb(cv, o.body, 0.36);
+          else if (o.art) drawStoryArt(cv, o.art, (now - t0) / 1000);
+          if (o.art) storyArtRaf = requestAnimationFrame(paint);
+        };
+        requestAnimationFrame(paint);
+        sfx.warp(); haptic(40, 2);
+        const done = () => { cancelAnimationFrame(storyArtRaf); ov.classList.remove("show", "go"); btn.onclick = null; res(); };
+        btn.onclick = () => { sfx.click(); done(); };
+      });
+    }
+    // small animated pictures for the opening scenes (drawn, not photographs)
+    function drawStoryArt(cv, kind, t) {
+      const s = sizeCanvas(cv); if (!s) return;
+      const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h);
+      const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#050A1C"); g.addColorStop(1, "#13224A");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 60; i++) { const x = (i * 97.3) % w, y = (i * 53.7) % (h * 0.8); ctx.fillStyle = `rgba(242,234,214,${0.25 + 0.5 * ((i * 7) % 10) / 10})`; ctx.fillRect(x, y, 1.2, 1.2); }
+      if (kind === "moon") {
+        ctx.fillStyle = "#9A968C"; ctx.beginPath(); ctx.ellipse(w / 2, h * 1.55, w * 0.95, h * 0.75, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = "rgba(60,58,54,0.5)"; for (const [x, y, r] of [[0.25, 0.9, 0.05], [0.62, 0.94, 0.07], [0.8, 0.86, 0.035]]) { ctx.beginPath(); ctx.ellipse(w * x, h * y, w * r, w * r * 0.35, 0, 0, TAU); ctx.fill(); }
+        const k = Math.min(1, t / 3), y = h * (0.12 + 0.6 * (1 - Math.pow(1 - k, 2)));
+        ctx.save(); ctx.translate(w / 2, y);
+        ctx.fillStyle = "#D9B26A"; ctx.fillRect(-11, -8, 22, 12); ctx.fillStyle = "#C8C8C8"; ctx.fillRect(-7, -18, 14, 10);
+        ctx.strokeStyle = "#D9B26A"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-10, 4); ctx.lineTo(-17, 14); ctx.moveTo(10, 4); ctx.lineTo(17, 14); ctx.stroke();
+        if (k < 1) { ctx.fillStyle = "rgba(246,181,60,0.8)"; ctx.beginPath(); ctx.moveTo(-4, 5); ctx.lineTo(4, 5); ctx.lineTo(0, 13 + Math.random() * 5); ctx.fill(); }
+        ctx.restore(); return;
+      }
+      // Earth's limb with a rocket climbing (kind "rocket") or a capsule circling (kind "orbit")
+      const R = w * 1.1, cx = w / 2, cy = h + R * 0.78;
+      const eg = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.06); eg.addColorStop(0, "#2B6FB8"); eg.addColorStop(0.92, "#5FA8E8"); eg.addColorStop(1, "rgba(127,212,216,0)");
+      ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(cx, cy, R * 1.06, 0, TAU); ctx.fill();
+      if (kind === "rocket") {
+        const k = (t % 4.5) / 4.5, x = w * (0.42 + 0.25 * k), y = h * (0.86 - 0.7 * Math.pow(k, 0.8));
+        ctx.strokeStyle = "rgba(242,234,214,0.35)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(w * 0.42, h * 0.88);
+        ctx.quadraticCurveTo(w * 0.45, h * 0.5, x, y); ctx.stroke();
+        ctx.save(); ctx.translate(x, y); ctx.rotate(0.35 * k);
+        ctx.fillStyle = "#F2EAD6"; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(4, -4); ctx.lineTo(4, 8); ctx.lineTo(-4, 8); ctx.lineTo(-4, -4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "rgba(246,181,60,0.9)"; ctx.beginPath(); ctx.moveTo(-3, 8); ctx.lineTo(3, 8); ctx.lineTo(0, 16 + Math.random() * 6); ctx.fill();
+        ctx.restore();
+      } else {
+        const a = t * 0.9, x = cx + Math.cos(-Math.PI / 2 + Math.sin(a) * 0.5) * R * 1.12, y = cy + Math.sin(-Math.PI / 2 + Math.sin(a) * 0.5) * R * 1.12;
+        ctx.strokeStyle = "rgba(242,234,214,0.25)"; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.arc(cx, cy, R * 1.12, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = "#E8E0D0"; ctx.beginPath(); ctx.arc(x, y, 5, 0, TAU); ctx.fill();
+        ctx.fillStyle = "rgba(255,241,204,0.35)"; ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.fill();
+      }
+    }
+    const VOY_ART = { rocket: "rocket", gagarin: "orbit", moon: "moon" };
+    async function voyPlay(events) {
+      for (const e of events) {
+        if (e.kind === "photo") {
+          const d = DEST_MAP[e.ch.dest];
+          await showStory({ year: `${voyDate(e.g)} · ${e.g.name}`, title: e.g.scope ? L`${d.name} 쪽에서 신호가 왔어요` : L`${d.name}의 첫 모습이 도착했어요`, body: d,
+            text: e.g.note, extra: L("지도에는 흐린 신호로만 표시돼요. 우리 우주선으로 도착하면 지도에 나타나요.") });
+        } else if (e.kind === "enter") await voyStoryFor(e.key);
+        else if (e.kind === "open") {
+          const d = DEST_MAP[e.ch.dest];
+          toast(d.zi > save.ship.engine ? L`${d.name}에 가려면 엔진 ${d.zi}단계가 필요해요` : L`${d.name}(으)로 떠날 수 있어요`);
+        }
+      }
+    }
+    async function voyStoryFor(key) {
+      const v = save.voy;
+      if (v.seen[key]) return; v.seen[key] = 1; persistSave();
+      if (key === "shipdone") {
+        await showStory({ year: L("우리 우주선"), title: L("우주선이 완성됐어요"), art: "rocket", text: L("이제 탐사선이 먼저 다녀간 곳을 우리 우주선으로 직접 찾아가요. 첫 목적지는 금성이에요."), btn: L("출발 준비") });
+        return;
+      }
+      const s = SPINE.find(x => x.key === key); if (!s) return;
+      if (key === "shipdev" && !v.seen.timeline) {
+        v.seen.timeline = 1; persistSave();
+        await showStory({ year: "1962 – 2021", title: L("탐사선들이 먼저 떠났어요"), list: VOY_TIMELINE, text: L("사람이 달에 간 뒤로, 탐사선과 우주망원경이 행성과 먼 우주로 날아갔어요.") });
+      }
+      if (s.future && !v.seen.future) {
+        v.seen.future = 1; persistSave();
+        await showStory({ year: L("2026년 이후"), title: L("여기부터는 아직 아무도 가 보지 못했어요"), art: "orbit", text: L("명왕성 너머 별까지 사람이 간 적은 없어요. 이제부터는 상상 속의 미래 기술로 떠나는 항해예요.") });
+      }
+      if (s.title) await showStory({ year: String(s.year), title: s.title, text: s.text, art: VOY_ART[s.key] || null, body: VOY_ART[s.key] ? null : DEST_MAP[s.dest] });
+    }
+    function voyBoot() {
+      if (!save.voy.seen.rocket) voyStoryFor("rocket").then(() => updateLobby());
+    }
+
+    // ---- the guide probe on the solar-system map: a dot gliding along an arc from Earth towards the next place ----
+    function drawGuideProbe(ctx, proj, now) {
+      const G = voyGuideShown(now); if (!G) return;
+      const to = DEST_MAP[G.ch.dest]; if (!to || to.zi > 6) return;
+      const A = worldPos(DEST_MAP.earth), B = worldPos(to);
+      const dx = B[0] - A[0], dy = B[1] - A[1], L0 = Math.hypot(dx, dy) || 1;
+      const C = [(A[0] + B[0]) / 2 - dy / L0 * L0 * 0.28, (A[1] + B[1]) / 2 + dx / L0 * L0 * 0.28, ((A[2] || 0) + (B[2] || 0)) / 2];
+      const at = (f) => { const u = 1 - f; return [u * u * A[0] + 2 * u * f * C[0] + f * f * B[0], u * u * A[1] + 2 * u * f * C[1] + f * f * B[1], u * u * (A[2] || 0) + 2 * u * f * C[2] + f * f * (B[2] || 0)]; };
+      // a slow creep while the player is between levels, so it always looks under way
+      const f = G.fs + 0.012 * (0.5 + 0.5 * Math.sin(now / 2600));
+      ctx.save();
+      ctx.lineWidth = 1.4; ctx.strokeStyle = "rgba(217,178,106,0.55)"; ctx.beginPath();
+      for (let k = 0; k <= 40; k++) { const p = proj(at(f * k / 40)); if (!p[2]) continue; k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }
+      ctx.stroke();
+      ctx.setLineDash([2, 6]); ctx.strokeStyle = "rgba(217,178,106,0.22)"; ctx.beginPath();
+      for (let k = 0; k <= 30; k++) { const p = proj(at(f + Math.max(0, 1 - f) * k / 30)); if (!p[2]) continue; k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }
+      ctx.stroke(); ctx.setLineDash([]);
+      const P = proj(at(f)); if (!P[2]) { ctx.restore(); return; }
+      const Pb = proj(at(Math.max(0, f - 0.02))), ang = Math.atan2(P[1] - Pb[1], P[0] - Pb[0]);
+      // exhaust particles streaming back along the path
+      for (let i = 0; i < 10; i++) {
+        const ph = ((now / 1400) + i / 10) % 1, q = proj(at(Math.max(0, f - ph * 0.06)));
+        if (!q[2]) continue; ctx.fillStyle = `rgba(255,214,150,${(1 - ph) * 0.55})`; ctx.beginPath(); ctx.arc(q[0], q[1], 1.6 * (1 - ph) + 0.4, 0, TAU); ctx.fill();
+      }
+      const pulse = 0.5 + 0.5 * Math.sin(now / 380);
+      const gl = ctx.createRadialGradient(P[0], P[1], 0, P[0], P[1], 14); gl.addColorStop(0, `rgba(255,236,190,${0.55 + 0.3 * pulse})`); gl.addColorStop(1, "rgba(255,236,190,0)");
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(P[0], P[1], 14, 0, TAU); ctx.fill();
+      ctx.translate(P[0], P[1]); ctx.rotate(ang);
+      ctx.fillStyle = "#F2EAD6"; ctx.fillRect(-3, -2.5, 6, 5);
+      ctx.fillStyle = "#7FD4D8"; ctx.fillRect(-2, -9, 4, 6); ctx.fillRect(-2, 3, 4, 6);
+      ctx.rotate(-ang);
+      ctx.font = "700 11px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,241,204,0.92)";
+      ctx.fillText(G.f >= 1 ? L`${G.g.name} · 지나감` : L`${G.g.name} · ${Math.round(G.f * 100)}%`, 0, -14);
+      ctx.restore();
+    }
 
     // =====================================================
     // 10. UI
@@ -7579,17 +8214,19 @@ const ShipLab = (() => {
     const curDest = () => DEST_MAP[save.loc] || DEST_MAP.earth;
     const isVisited = (d) => save.visited.includes(d.id);
     const foundCount = (d) => Math.min(d.cards.length, save.foundN[d.id] || 0);
-    const canReach = (d) => d.zi <= save.ship.engine && d.range <= save.ship.tank;
+    const canReach = (d) => spineOK(d) && d.zi <= save.ship.engine && d.range <= save.ship.tank;
+    // shown on the map: places visited, places we can fly to, and signals sent back by probes and telescopes
     function isDetected(d) {
-      if (isVisited(d) || canReach(d)) return true;
-      const sc = save.ship.scanner;
-      return sc > 0 && d.zi <= save.ship.engine + (sc >= 3 ? 1 : 0) && d.range <= save.ship.tank + sc;
+      return isVisited(d) || canReach(d) || voySignal(d);
     }
     function recommendDest() {
+      const nx = voyComplete() && voyNext() ? DEST_MAP[voyNext().dest] : null;
+      if (nx && !isVisited(nx) && canReach(nx)) return nx;
       return DESTS.find(d => !isVisited(d) && canReach(d)) || null;
     }
     function nextBlocker() {
-      const d = DESTS.find(x => !isVisited(x));
+      const nx = voyComplete() && voyNext() ? DEST_MAP[voyNext().dest] : null;
+      const d = nx && !isVisited(nx) ? nx : DESTS.find(x => !isVisited(x) && spineOK(x));
       if (!d) return null;
       if (d.zi > save.ship.engine) return { dest: d, part: "engine", need: d.zi };
       if (d.range > save.ship.tank) return { dest: d, part: "tank", need: d.range };
@@ -7705,7 +8342,8 @@ const ShipLab = (() => {
 
       const c = getLevelConfig(save.level, d);
       $("launch-label").textContent = L`레벨 ${save.level.toLocaleString()} 시작`;
-      $("launch-sub").textContent = c.isBoss ? L("보스 레벨") : L`이동 ${c.moves + save.ship.hull + fleetBonus().moves}회`;
+      const vs = voyStatus();
+      $("launch-sub").textContent = (vs.complete ? "" : L`${vs.name} ${vs.done}/${vs.n}판 · `) + (c.isBoss ? L("보스 레벨") : L`이동 ${c.moves + save.ship.hull + fleetBonus().moves}회`);
       $("atlas-count").textContent = L`도감 ${save.visited.length}/${DESTS.length}`;
       $("daily-badge").hidden = !(canClaimDaily() || missionsClaimable());
       syncWallet();
@@ -8050,12 +8688,12 @@ const ShipLab = (() => {
         const E0 = elemOf(d.id), mode = Space3D.real ? ":real" : "";
         if (E0) {
           const isPlanet = !!PLANET_EL[d.id], comet = d.render === "comet" || d.id === "halley" || d.id === "67p" || d.id === "oumuamua";
-          Space3D.mapOrbit(d.id + mode, () => orbitPoints(E0), { show: !trk && (isPlanet || isDetected(d)), hi, open: !!E0.hyp,
+          Space3D.mapOrbit(d.id + mode, () => orbitPoints(E0), { show: !trk && isDetected(d), hi, open: !!E0.hyp,
             color: isPlanet ? d.p1 : comet ? 0x7FD4D8 : 0xC8B8A0, base: isPlanet ? 0.34 : 0.24 });
           Space3D.mapOrbit(d.id + (mode ? "" : ":real"), () => [], { show: false });
         } else if (PLANET_EL[d.id]) {
           const r = auR(PLANET_EL[d.id][2]);
-          Space3D.mapOrbit(d.id, () => ringPts(192, a => [Math.cos(a) * r, Math.sin(a) * r, 0]), { show: !trk, hi, color: d.p1, base: 0.34 });
+          Space3D.mapOrbit(d.id, () => ringPts(192, a => [Math.cos(a) * r, Math.sin(a) * r, 0]), { show: !trk && isDetected(d), hi, color: d.p1, base: 0.34 });
         } else if (MOON_OF[d.id]) {
           const par = DEST_MAP[MOON_OF[d.id]];
           const near = fol && (fol === par || MOON_OF[fol.id] === par.id);
@@ -8360,6 +8998,7 @@ const ShipLab = (() => {
       for (const d of shown) hole(proj(worldPos(d)), isVisited(d) ? 70 + 10 * z : 34, isVisited(d) ? 1 : 0.75);
       if (is3) hole([w / 2, h / 2, 1], Math.min(w, h) * 0.2, 0.6);
       ctx.drawImage(fogCanvas, 0, 0, w, h);
+      if (sc.key === "solar" && !(is3 && Space3D.real)) drawGuideProbe(ctx, proj, now);
 
 
       // ---- nodes, far to near ----
@@ -8385,7 +9024,7 @@ const ShipLab = (() => {
       ctx.textAlign = "center";
       for (const { d, wp, p } of items) {
         const sz = Math.min(1.7, Math.max(0.55, p[2]));
-        const in3 = meshed.has(d.id), pr3 = is3 ? cam.pxR(Space3D.r3(d.id), p) : 0;
+        const in3 = meshed.has(d.id), phR = isD ? Space3D.deepPhotoR(d.id) : 0, pr3 = is3 ? cam.pxR(Space3D.r3(d.id), p) : phR ? cam.pxR(phR, p) : 0;
         mapState.nodes.push({ d, x: p[0], y: p[1], r: Math.max(26, pr3 * 1.05) });
         const v = isVisited(d);
         // height stem down to the map plane
@@ -8408,6 +9047,8 @@ const ShipLab = (() => {
             ctx.fillStyle = d.p1 || "#E8E0D0"; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(p[0], p[1], 2.4, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
             ctx.strokeStyle = "rgba(242,234,214,0.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, TAU); ctx.stroke();
           }
+        } else if (phR && pr3 > 5) {
+          // the galaxy's photograph is drawn by the 3D layer
         } else if (v) {
           drawCelestial(ctx, p[0], p[1], (d.render === "comet" ? 5 : MOON_OF[d.id] ? 4.5 : 7.5) * sz, d, now);
         } else {
@@ -8444,6 +9085,12 @@ const ShipLab = (() => {
         labels.push({ d: c.dest, x: p[0], y: p[1] + Math.max(14, prc * 1.5 + 17), pri: sel ? 3 : closeUp ? 0.9 : 0.5, color: col });
       }
       // labels without overlap (current & planets first)
+      // real clusters, superclusters, Bootes void and quasar 3C 273 on the deep-space map
+      if (isD && sc.key === "deep" && Space3D.deepLabels) for (const lb of Space3D.deepLabels()) {
+        if (lb.minor && mapState.zoom < 1.6) continue;
+        const q = proj(lb.pos); if (!q[2] || q[0] < 30 || q[0] > w - 30 || q[1] < 30 || q[1] > h - 30) continue;
+        labels.push({ d: { name: LANG === "en" ? lb.en : lb.ko }, x: q[0], y: q[1] + 4, pri: 0.2, color: lb.faint ? "rgba(170,180,210,0.45)" : "rgba(196,206,232,0.62)" });
+      }
       labels.sort((a, b) => b.pri - a.pri);
       const placed = [];
       ctx.font = "600 11px Pretendard Variable, sans-serif";
@@ -8473,8 +9120,37 @@ const ShipLab = (() => {
     }
     // ---- lobby: close-up of the current body inside the same 3D space ----
     const lobbyCam = { zoom: 1, target: [0, 0], targetH: 0, yaw: 0.5, pitch: 1.2, offY: 0, follow: null };
+    // photographer's credit under each observatory photograph on the main screen
+    const PHOTO_CREDIT = { orion: "NASA, ESA, M. Robberto (STScI/ESA), Hubble Orion Treasury Project Team", horsehead: "NASA, ESA, Hubble Heritage Team (STScI/AURA)",
+      pleiades: "NASA/JPL-Caltech/J. Stauffer (SSC/Caltech) · Spitzer", crab: "NASA, ESA, J. Hester, A. Loll (ASU) · Hubble", ring: "ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson",
+      pillars: "NASA, ESA, Hubble Heritage Team (STScI/AURA)", carina: "NASA, ESA, CSA, STScI · Webb", sgrA: "NASA/CXC/UMass/D. Wang et al. · Chandra",
+      antennae: "NASA, ESA, Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration", omegacen: "NASA, ESA, Hubble SM4 ERO Team", m87: "NASA, ESA, Hubble Heritage Team (STScI/AURA); P. Cote, E. Baltz",
+      lmc: "NASA/JPL-Caltech/M. Meixner (STScI) & SAGE Team · Spitzer", andromeda: "NASA/JPL-Caltech · GALEX", m33: "NASA/JPL-Caltech · GALEX",
+      whirlpool: "NASA, ESA, S. Beckwith (STScI), Hubble Heritage Team (STScI/AURA)", sombrero: "NASA, Hubble Heritage Team (STScI/AURA)" };
+    const lobbyFade = (ctx, w, h, avail) => {
+      ctx.save(); ctx.globalCompositeOperation = "destination-in";
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(0.07, "rgba(0,0,0,1)");
+      g.addColorStop(Math.min(0.9, avail / h), "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0.15)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); ctx.restore();
+    };
     lobbyHook = (ctx, w, h, now, cx, cy, pr, avail) => {
       const d = lobbyBody;
+      // beyond the Solar System: the destination's real photograph, made 3D, with the ship circling it
+      if (d && d.zi > 6 && Space3D.ok && !Space3D.mapFailed && Space3D.photoHas && Space3D.photoHas(d.id) && Space3D.mapReady(mapGL)) {
+        if (!Space3D.photoRender(d.id, w, h, now, h / 2 - cy, avail)) return false;
+        ctx.drawImage(mapGL, 0, 0, w, h);
+        lobbyFade(ctx, w, h, avail);
+        const t = now * 0.00028, ra = Math.min(w * 0.44, avail * 0.46), rb = ra * 0.3, rot = -0.22;
+        const ox = Math.cos(t) * ra, oy = Math.sin(t) * rb, back = Math.sin(t) < 0;
+        const sx = cx + ox * Math.cos(rot) - oy * Math.sin(rot), sy = cy + ox * Math.sin(rot) + oy * Math.cos(rot);
+        const dx = -Math.sin(t) * ra, dy = Math.cos(t) * rb, ang = Math.atan2(dx * Math.sin(rot) + dy * Math.cos(rot), dx * Math.cos(rot) - dy * Math.sin(rot));
+        ctx.save(); if (back) ctx.globalAlpha = 0.55;
+        drawPlayerShip(ctx, sx, sy, ang, back ? 0.6 : 0.95, getSkin(), now); ctx.restore();
+        const cr = d.id === "cmb" ? L("우주 배경 복사: 실제 측정과 같은 통계로 만든 지도") : d.id === "cygx1" ? L("그림: 실제 사진이 아닌 상상도") : PHOTO_CREDIT[d.id];
+        if (cr) { ctx.font = "500 9.5px Pretendard Variable, sans-serif"; ctx.textAlign = "right"; ctx.fillStyle = "rgba(242,234,214,0.5)"; ctx.fillText((d.id === "cmb" || d.id === "cygx1" ? "" : L("사진: ")) + cr, w - 10, Math.min(h - 6, avail - 4)); ctx.textAlign = "start"; }
+        return true;
+      }
       if (Space3D.ok && Space3D.real) setRealScale(false);
       if (!d || d.zi > 6 || !Space3D.ok || Space3D.mapFailed || !Space3D.mapReady(mapGL)) return false;
       if (Space3D.textured(d.id) && !Space3D.has(d.id)) { Space3D.preload([d.id, "milkyway"]); return false; }
@@ -8732,7 +9408,7 @@ const ShipLab = (() => {
     function startTravel(dest) {
       const from = curDest();
       if (!dest || dest.id === from.id) return;
-      if (!canReach(dest) && !isVisited(dest)) { toast(L("아직 갈 수 없는 곳이에요. 정비소에서 우주선을 강화하세요.")); return; }
+      if (!canReach(dest) && !isVisited(dest)) { toast(voyBlockMsg(dest)); return; }
       if (!canReach(dest) && isVisited(dest) && dest.zi > save.ship.engine) { toast(L("엔진이 부족해요.")); return; }
       closeModal("detail-modal"); closeModal("atlas-modal");
       const engineZone = ZONES[Math.min(save.ship.engine, ZONES.length - 1)];
@@ -8754,10 +9430,17 @@ const ShipLab = (() => {
       const first = !isVisited(dest);
       save.loc = dest.id;
       if (first) { save.visited.push(dest.id); track("newdest"); }
+      const va = voyOnArrive(dest), vSteps = va.entered ? [va.entered.key, ...voyNormalize()] : [];
       persistSave();
       travel = null;
-      if (first) showArrival(dest, () => openLobby());
-      else { openLobby(); toast(L`${dest.name}에 도착했어요.`); }
+      const after = async () => {
+        openLobby();
+        for (const k of vSteps) await voyStoryFor(k);
+        if (va.added.length) toast(L`${dest.name} 주변에서 신호 ${va.added.length}곳이 잡혔어요`);
+        updateLobby();
+      };
+      if (first) showArrival(dest, after);
+      else { after(); toast(L`${dest.name}에 도착했어요.`); }
     }
     $("travel-skip").addEventListener("click", () => { sfx.click(); finishTravel(); });
     $("travel").addEventListener("click", e => { if (e.target.id !== "travel-skip" && travel && performance.now() - travel.start > 900) finishTravel(); });
@@ -8980,7 +9663,8 @@ const ShipLab = (() => {
     function openPreLevel() {
       const level = save.level, d = curDest();
       const c = getLevelConfig(level, d);
-      $("pre-sector").textContent = L`${d.name} 궤도 · ${zoneOf(d).name}`;
+      const vs = voyStatus();
+      $("pre-sector").textContent = L`${d.name} 궤도 · ${zoneOf(d).name}` + (vs.complete ? "" : L` · ${vs.name} ${vs.done}/${vs.n}판`);
       $("pre-title").textContent = L`레벨 ${level.toLocaleString()}${c.isBoss ? L(" · 보스") : ""}`;
       const pg = $("pre-goals"); pg.replaceChildren();
       c.goals.forEach(g => pg.appendChild(goalChip(g)));
@@ -9067,6 +9751,7 @@ const ShipLab = (() => {
       if (completedNow) bonus = Math.round(20 + Math.min(400, Math.sqrt(d.cards.length) * 12));
       save.tp += tp + bonus; save.lifetimeTp += tp + bonus; save.wallet += energy;
       save.level = lv + 1;
+      const vEv = voyOnClear();
       persistSave();
 
       const starBox = $("result-stars"); starBox.innerHTML = "";
@@ -9083,14 +9768,22 @@ const ShipLab = (() => {
       for (const msg of setMsgs) { const tt = document.createElement("div"); tt.className = "rc-title set"; tt.textContent = L`컬렉션 '${msg.set.name}' ${msg.last ? L("완성!") : msg.pct + "%"} · ${msg.text}`; rc.appendChild(tt); }
       for (const e of newBadges) { const tt = document.createElement("div"); tt.className = "rc-title set"; tt.textContent = L`기념 배지: ${e.name}`; rc.appendChild(tt); }
       if (completedNow) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.style.color = "var(--brass-hi)"; tt.textContent = L`${d.name} 탐사 완료 보너스 +${bonus}${d.render === "constellation" ? L(" · 별자리 선이 이어졌어요") : ""}`; rc.appendChild(tt); }
+      const vs = voyStatus(), vline = document.createElement("div"); vline.className = "rc-title voy";
+      const gd = vs.G ? L` · ${vs.G.g.name} ${vs.G.f >= 1 ? L("지나감") : Math.round(vs.G.f * 100) + "%"}` : "";
+      vline.textContent = vs.complete ? (vs.next ? L`${vs.name} 완료 · 다음 목적지 ${isVisited(DEST_MAP[vs.next.dest]) || voySignal(DEST_MAP[vs.next.dest]) ? DEST_MAP[vs.next.dest].name : L("미확인 천체")}` : L`${vs.name} 완료`) : L`${vs.name} ${vs.done}/${vs.n}판` + gd;
+      rc.appendChild(vline);
+      const nxD = vs.complete && vs.next ? DEST_MAP[vs.next.dest] : null;
+      if (nxD && !isVisited(nxD) && !canReach(nxD)) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = voyBlockMsg(nxD); rc.appendChild(tt); }
       const eng = save.ship.engine + 1;
       if (eng < ZONES.length && save.tp >= ENGINE_COST[eng] && !recommendDest()) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = L`엔진을 ${ZONES[eng].engine}(으)로 강화할 수 있어요`; rc.appendChild(tt); }
       const prim = $("result-primary"), sec = $("result-secondary");
       sec.textContent = L("항해선"); sec.onclick = () => { sfx.click(); closeModal("result-modal"); openLobby(); };
       prim.textContent = L`레벨 ${(lv + 1).toLocaleString()} 준비`;
       prim.onclick = () => { closeModal("result-modal"); openLobby(); openPreLevel(); };
+      if (nxD && !isVisited(nxD) && canReach(nxD)) { prim.textContent = L`${voySignal(nxD) ? nxD.name : L("미확인 천체")}(으)로 출발`; prim.onclick = () => { closeModal("result-modal"); openLobby(); startTravel(nxD); }; }
       const legend = got.find(c => c.r === 2);
       if (legend) await showLegend(legend);
+      if (vEv.length) await voyPlay(vEv);
       openModal("result-modal"); syncWallet();
       for (let i = 0; i < stars; i++) { await wait(260 + i * 240); starBox.querySelectorAll("svg")[i].outerHTML = STAR_SVG(true); sfx.star(i); }
       await wait(200); sfx.coin();
@@ -9679,6 +10372,7 @@ const ShipLab = (() => {
       const cr = document.createElement("div"); cr.className = "atlas-note";
       cr.innerHTML = L("<b>자료 출처</b><br>태양·행성·달 표면 지도, 토성 고리, 은하수 배경: Solar System Scope (CC BY 4.0, NASA 자료 기반)")
         + L("<br>위성 지도(Celestia 프로젝트): 이오 CC BY 4.0 (ItzImcool, AstroChara, NASA/JPL-Caltech/ASI/USGS 등) · 가니메데·타이탄·트리톤 CC BY 3.0 (Askaniy Anpilogov 외, NASA/JPL-Caltech/ASI/USGS) · 포보스 CC BY 3.0 (Askaniy Anpilogov, Phil Stooke) · 데이모스 CC0 (Phil Stooke) · 미란다·아리엘·엄브리엘·티타니아·오베론 CC BY-SA 4.0 (ItzImcool, Paul Schenk, NASA/JPL/Ted Stryk 외)")
+        + L("<br>우리은하 지도: NASA/JPL-Caltech/R. Hurt(SSC/Caltech) · 은하 사진: 안드로메다·삼각형자리 은하 NASA/JPL-Caltech(GALEX), 대마젤란은하 NASA/JPL-Caltech/STScI(Spitzer), 소용돌이·솜브레로·더듬이 은하 NASA/ESA 허블 · M87은 빛 분포로 그린 그림 · 우주 배경 복사는 실제 측정과 같은 통계로 만든 지도(실제 하늘 지도 아님) · 은하단 위치: 실제 방향과 거리")
         + L("<br>궤도: 행성 NASA JPL Horizons, 소행성·혜성 국제천문연맹 소행성센터(MPC) · 크기·자전·분광형: NASA JPL 소천체 데이터베이스")
         + L("<br>탐사선 경로: NASA JPL Horizons · 탐사선 3D 모델: NASA 3D Resources(보이저, 파이어니어, 주노, 카시니, 제임스 웹, 던, 로제타, 파커). 모델이 없는 탐사선은 단순한 모양")
         + L("<br>3D 엔진: three.js (MIT) · 천체 이름: 국제천문연맹, 미국 지질조사국 행성 명명 사전, 소행성센터");
@@ -9731,7 +10425,7 @@ const ShipLab = (() => {
       window.__so = {
         get state() { return { busy, roundEnded, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
-        craftWorld, worldPos, DEST_MAP, openCard, get Space3D() { return Space3D; },
+        craftWorld, worldPos, DEST_MAP, openCard, SPINE, voyStatus, voyOnClear, spineOK, showStory, voyStoryFor, get Space3D() { return Space3D; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
       };
     }
@@ -9739,6 +10433,7 @@ const ShipLab = (() => {
     initSpaceBg();
     updateLobby();
     syncTools();
+    setTimeout(voyBoot, 700);
     if (migratedFromOld) setTimeout(() => toast(L("새 항해가 시작됐어요. 모아 둔 에너지와 도구는 그대로 옮겼어요.")), 800);
     requestAnimationFrame(loop);
   })();
