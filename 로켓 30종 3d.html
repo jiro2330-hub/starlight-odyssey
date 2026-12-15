@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 게임 에셋 뷰어: 로켓 & 거치대 30종 진화</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Pretendard', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            background-color: #060911;
+            color: #e2e8f0;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* 스크롤바 커스텀 */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06b6d4;
+        }
+        .glass-panel {
+            background: rgba(11, 17, 30, 0.82);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.15);
+            box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.65);
+        }
+        .glow-btn {
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.35);
+        }
+    </style>
+</head>
+<body class="relative w-screen h-screen select-none">
+
+    <!-- 3D 캔버스 컨테이너 -->
+    <div id="canvas-container" class="absolute inset-0 z-0"></div>
+
+    <!-- 상단 헤더 -->
+    <header class="absolute top-0 left-0 right-0 z-10 p-4 flex flex-wrap justify-between items-center gap-3 pointer-events-none">
+        <div class="glass-panel px-5 py-3 rounded-2xl pointer-events-auto flex items-center gap-3.5">
+            <div class="relative flex h-3.5 w-3.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-cyan-500"></span>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-base md:text-lg font-bold tracking-tight text-white">ROCKET & LAUNCHPAD 3D STUDIO</h1>
+                    <span class="text-[10px] mono font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">PRO AAA ASSET</span>
+                </div>
+                <p class="text-xs text-slate-400">고정밀 3D 모듈형 로켓 & 거치대 기믹(Rigging & VFX) 시뮬레이션</p>
+            </div>
+        </div>
+
+        <!-- 뷰 모드 & 셰이더/기믹 컨트롤 -->
+        <div class="glass-panel p-1.5 rounded-2xl pointer-events-auto flex flex-wrap items-center gap-1">
+            <button id="btn-view-single" onclick="setViewMode('single')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-600 text-white glow-btn transition">단일 상세뷰</button>
+            <button id="btn-view-lineup" onclick="setViewMode('lineup')" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/80 transition">30종 전체 라인업</button>
+            <div class="h-5 w-[1px] bg-slate-700/80 mx-1"></div>
+            <button id="btn-toggle-explode" onclick="toggleExplodedView()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/80 transition" title="게임 에셋 파츠 분해도">파츠 분해도</button>
+            <button id="btn-toggle-wire" onclick="toggleWireframe()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/80 transition">와이어프레임</button>
+            <button id="btn-toggle-test" onclick="toggleLaunchAnim()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white shadow-lg transition ml-1 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/></svg>
+                <span>발사/회수 시퀀스</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 좌측: 30종 로켓 리스트 패널 -->
+    <aside class="absolute top-24 left-4 bottom-4 w-80 glass-panel rounded-2xl z-10 flex flex-col overflow-hidden shadow-2xl">
+        <div class="p-4 border-b border-slate-800">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">에셋 카탈로그 (30종)</span>
+                <span id="era-badge" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">전체 시대</span>
+            </div>
+            <!-- 시대별 필터 -->
+            <div class="grid grid-cols-4 gap-1 text-[11px]">
+                <button onclick="filterEra('all')" class="era-btn bg-slate-700 text-white py-1 rounded font-medium">전체</button>
+                <button onclick="filterEra('pioneer')" class="era-btn bg-slate-800/60 text-slate-400 hover:text-white py-1 rounded">초창기</button>
+                <button onclick="filterEra('modern')" class="era-btn bg-slate-800/60 text-slate-400 hover:text-white py-1 rounded">현대/중형</button>
+                <button onclick="filterEra('reusable')" class="era-btn bg-slate-800/60 text-slate-400 hover:text-white py-1 rounded">재사용</button>
+            </div>
+        </div>
+        
+        <div id="rocket-list" class="flex-1 overflow-y-auto p-2 space-y-1">
+            <!-- 자바스크립트로 30개 항목 동적 생성 -->
+        </div>
+    </aside>
+
+    <!-- 우측: 게임 개발용 3D 에셋 스펙 & 거치대 설계 정보 패널 -->
+    <aside id="inspector-panel" class="absolute top-24 right-4 w-80 glass-panel rounded-2xl z-10 p-5 flex flex-col gap-4 transition-all">
+        <div>
+            <div class="flex items-center justify-between">
+                <span id="spec-id" class="mono text-xs text-cyan-400 font-bold">#01 / 30</span>
+                <div class="flex items-center gap-1.5">
+                    <span id="spec-stage-badge" class="mono text-[10px] px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-600/50 font-bold">1단 분리형</span>
+                    <span id="spec-status" class="mono text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-700/50">READY</span>
+                    <span id="spec-year" class="mono text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300">1944</span>
+                </div>
+            </div>
+            <h2 id="spec-name" class="text-xl font-bold text-white mt-1.5">V-2 (A-4)</h2>
+            <p id="spec-desc" class="text-xs text-slate-400 mt-1 leading-relaxed">인류 최초의 탄도 미사일이자 우주 비행의 시초. 단순 원뿔형 동체와 4개의 대형 꼬리 날개가 특징.</p>
+        </div>
+
+        <!-- 로켓 거치대(발사대) 디자인 명세 -->
+        <div class="bg-slate-900/90 p-3.5 rounded-xl border border-amber-500/20 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-16 h-16 bg-amber-500/5 rounded-bl-full pointer-events-none"></div>
+            <div class="flex items-center gap-2 mb-1.5">
+                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider">전용 거치대 (Launch Pad) 기믹</h3>
+            </div>
+            <p id="pad-type" class="text-sm font-semibold text-white">이동식 발사 테이블 (Meillerwagen)</p>
+            <p id="pad-desc" class="text-xs text-slate-400 mt-1 leading-relaxed">소형 4각 철제 발사대와 화염 편향 콘(Blast Deflector)으로 구성된 초기 야전형 거치대.</p>
+        </div>
+
+        <!-- 3D 게임 엔진 반영 스펙 -->
+        <div class="space-y-2">
+            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center justify-between">
+                <span>게임 에셋 아키텍처 (PBR / Rig)</span>
+                <span class="text-[10px] mono text-cyan-400">LOD0 - LOD2</span>
+            </h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-slate-800/60 p-2.5 rounded-xl border border-slate-700/50">
+                    <span class="text-slate-400 block text-[10px]">실제 높이 / 게임 유닛</span>
+                    <span id="spec-height" class="mono font-bold text-white">14.0m (1.4u)</span>
+                </div>
+                <div class="bg-slate-800/60 p-2.5 rounded-xl border border-slate-700/50">
+                    <span class="text-slate-400 block text-[10px]">권장 폴리곤 (LOD0)</span>
+                    <span id="spec-poly" class="mono font-bold text-cyan-300">~2,400 Tris</span>
+                </div>
+                <div class="bg-slate-800/60 p-2.5 rounded-xl border border-slate-700/50">
+                    <span class="text-slate-400 block text-[10px]">단 분리 기준 (Stages)</span>
+                    <span id="spec-rig" class="mono font-bold text-white">1단 / 제어핀 4축</span>
+                </div>
+                <div class="bg-slate-800/60 p-2.5 rounded-xl border border-slate-700/50">
+                    <span class="text-slate-400 block text-[10px]">거치대 상호작용 본</span>
+                    <span id="spec-interact" class="mono font-bold text-amber-300">클램프 개방</span>
+                </div>
+            </div>
+            <!-- 실시간 분리 단계 표시 바 -->
+            <div id="stage-timeline-box" class="bg-slate-900/90 p-2.5 rounded-xl border border-cyan-500/20 mt-2">
+                <div class="flex justify-between items-center text-[10px] mono text-slate-400 mb-1.5">
+                    <span>단 분리 시퀀스 구조</span>
+                    <span id="stage-live-status" class="text-cyan-400 font-bold">대기 중 (조립 완료)</span>
+                </div>
+                <div id="stage-pills" class="flex gap-1">
+                    <!-- 동적으로 단수 블록 생성 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 조작 안내 -->
+        <div class="text-[11px] text-slate-400 border-t border-slate-800/80 pt-3 flex justify-between">
+            <span>🖱️ 좌클릭: 회전</span>
+            <span>우클릭: 팬 이동</span>
+            <span>휠: 줌</span>
+        </div>
+    </aside>
+
+    <!-- 하단 타임라인 슬라이더 -->
+    <div class="absolute bottom-4 left-88 right-88 mx-auto max-w-xl glass-panel px-5 py-3 rounded-2xl z-10 flex items-center gap-4 shadow-xl" style="left: 22rem; right: 22rem;">
+        <button onclick="prevRocket()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+        </button>
+        <div class="flex-1 flex flex-col">
+            <input type="range" id="rocket-slider" min="0" max="29" value="0" class="w-full accent-cyan-500 cursor-pointer" oninput="selectRocket(parseInt(this.value))">
+            <div class="flex justify-between text-[10px] text-slate-400 mono mt-1">
+                <span>1944 (V-2)</span>
+                <span>1969 (Saturn V)</span>
+                <span>2026 (Starship Catch)</span>
+            </div>
+        </div>
+        <button onclick="nextRocket()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </button>
+    </div>
+
+    <script>
+        /**
+         * 30종 로켓 및 전용 거치대(발사대) 데이터베이스
+         * 각 항목은 3D 프로시저럴 생성을 위한 기하학적 파라미터와 게임 디자인 메타데이터를 포함합니다.
+         */
+        const ROCKET_DATA = [
+            // --- 1. 초창기 로켓 (Pioneers: 1940s ~ 1960s) ---
+            {
+                id: 1, name: "V-2 (A-4)", year: "1944", era: "pioneer",
+                height: 14, radius: 0.85, stages: 1, color: 0xe2e8f0, stripe: 0x1e293b, noseType: 'cone',
+                fins: 4, boosters: 0, padType: "simple_table",
+                padName: "초기 철제 발사 테이블 & 화염 콘",
+                desc: "인류 최초의 우주 경계 도달 로켓. 유선형 동체와 대형 꼬리날개가 특징.",
+                padDesc: "4개의 지지 다리와 중앙 원뿔형 화염 분산기로 이루어진 소형 이동식 거치대.",
+                poly: "2,200 Tris", rig: "단일 동체 / 꼬리날개 4축", interact: "지지대 분리"
+            },
+            {
+                id: 2, name: "R-7 스푸트니크 (Sputnik)", year: "1957", era: "pioneer",
+                height: 30, radius: 1.1, stages: 2, color: 0x64748b, stripe: 0xf8fafc, noseType: 'cone',
+                fins: 0, boosters: 4, boosterTaper: true, padType: "tulip_truss",
+                padName: "바이코누르 튤립형 개방 트러스 거치대",
+                desc: "인류 최초의 인공위성 발사체. 4개의 원뿔형 스트랩온 부스터가 코어를 감싸는 형태.",
+                padDesc: "로켓의 허리를 잡아주다가 점화 시 꽃잎처럼 4방향으로 벌어지는 튤립형 거치대.",
+                poly: "6,800 Tris", rig: "코어 + 원뿔 부스터 4개 분리", interact: "튤립 암 4축 개방"
+            },
+            {
+                id: 3, name: "주노 I (익스플로러 1호)", year: "1958", era: "pioneer",
+                height: 21.2, radius: 0.9, stages: 4, color: 0xf8fafc, stripe: 0x0f172a, noseType: 'thin_spire',
+                fins: 4, boosters: 0, padType: "gantry_tower",
+                padName: "케이프 커내버럴 경량 갠트리 타워",
+                desc: "미국 최초의 위성 발사 로켓. 상단에 고체 로켓 클러스터와 긴 탐사선 노즈가 특징.",
+                padDesc: "측면 붉은색 철골 서비스 타워와 기본 원형 화염구로 구성된 초기 미군 발사대.",
+                poly: "3,400 Tris", rig: "1단 + 상단 회전 클러스터", interact: "서비스 암 후퇴"
+            },
+            {
+                id: 4, name: "보스토크-K (Vostok-K)", year: "1961", era: "pioneer",
+                height: 38.4, radius: 1.2, stages: 3, color: 0x475569, stripe: 0xf97316, noseType: 'bulb',
+                fins: 0, boosters: 4, boosterTaper: true, padType: "tulip_truss",
+                padName: "가거리니 스타트 튤립형 발사대",
+                desc: "유리 가가린을 태운 최초의 유인 우주선 발사 로켓. 상단 둥근 유인 캡슐 페어링.",
+                padDesc: "거대한 콘크리트 화염구 위에 설치된 4축 트러스 클램프 거치대.",
+                poly: "7,500 Tris", rig: "4부스터 분리 + 구형 캡슐", interact: "트러스 클램프 개방"
+            },
+            {
+                id: 5, name: "머큐리-레드스톤 (Mercury-Redstone)", year: "1961", era: "pioneer",
+                height: 25.4, radius: 0.95, stages: 1, color: 0xf8fafc, stripe: 0x0f172a, noseType: 'capsule_les',
+                fins: 4, boosters: 0, padType: "gantry_tower",
+                padName: "LC-5 철골 발사대 & 비상탈출탑",
+                desc: "미국 최초의 유인 우주비행 로켓. 상단 검은색 머큐리 캡슐과 붉은 비상탈출로켓(LES) 장착.",
+                padDesc: "발사 직전 옆으로 이동하는 A-프레임 갠트리와 소형 발사 테이블.",
+                poly: "4,100 Tris", rig: "본체 / 캡슐 / 탈출탑(LES)", interact: "엄빌리컬 분리"
+            },
+            {
+                id: 6, name: "머큐리-아틀라스 D (Atlas-D)", year: "1962", era: "pioneer",
+                height: 28.7, radius: 1.5, stages: 1.5, color: 0xcbd5e1, stripe: 0x334155, noseType: 'capsule_les',
+                fins: 0, boosters: 0, skirtEngines: true, padType: "gantry_tower",
+                padName: "LC-14 압력탱크 고정형 발사대",
+                desc: "초박형 풍선 탱크(은색 스테인리스)와 하단 1.5단 부스터 스커트를 지닌 궤도 비행 로켓.",
+                padDesc: "풍선 탱크 보호를 위해 하단 홀드다운 암이 꽉 잡아주는 정밀 클램프 발사대.",
+                poly: "4,600 Tris", rig: "하단 엔진 스커트 투하 리깅", interact: "홀드다운 클램프"
+            },
+            {
+                id: 7, name: "타이탄 II GLV (제미니)", year: "1965", era: "pioneer",
+                height: 33, radius: 1.5, stages: 2, color: 0x94a3b8, stripe: 0xf8fafc, noseType: 'capsule',
+                fins: 0, boosters: 0, padType: "umbilical_tower",
+                padName: "LC-19 백색 2단 엄빌리컬 타워",
+                desc: "2인승 제미니 우주선을 실은 로켓. 은빛 동체와 2단 구조, 상단 제미니 캡슐이 조화.",
+                padDesc: "로켓 높이에 맞춘 백색 철골 타워와 다단 연료 공급 암이 배치된 거치대.",
+                poly: "4,800 Tris", rig: "1단/2단 분리 + 제미니 캡슐", interact: "연료 공급 암 스윙"
+            },
+            {
+                id: 8, name: "새턴 IB (Saturn IB)", year: "1966", era: "pioneer",
+                height: 68, radius: 3.3, stages: 2, color: 0xf8fafc, stripe: 0x0f172a, noseType: 'apollo_les',
+                fins: 8, boosters: 0, clusterTanks: true, padType: "milkstool_pad",
+                padName: "밀크스툴(Milkstool) 고가 발사 받침대",
+                desc: "아폴로 저궤도 테스트용 로켓. 하단에 8개의 탱크가 묶인 클러스터 동체가 특징.",
+                padDesc: "거대한 새턴 V 발사대에 높이를 맞추기 위해 철제 다리(우유의자) 위에 올린 독특한 거치대.",
+                poly: "9,200 Tris", rig: "클러스터 1단 / S-IVB / 아폴로", interact: "스윙 암 다중 개방"
+            },
+            {
+                id: 9, name: "새턴 V (Saturn V)", year: "1969", era: "pioneer",
+                height: 110.6, radius: 5.0, stages: 3, color: 0xf8fafc, stripe: 0x0f172a, noseType: 'apollo_les',
+                fins: 4, boosters: 0, padType: "lut_crawler",
+                padName: "LC-39A 이동식 발사대(LUT) & 붉은 타워",
+                desc: "인류를 달에 보낸 전설의 초대형 로켓. 흑백 체크 패턴과 5개의 F-1 엔진 노즐이 압도적.",
+                padDesc: "거대한 붉은색 발사 엄빌리컬 타워(LUT)와 9개의 스윙 암을 갖춘 초대형 거치대.",
+                poly: "14,500 Tris", rig: "3단 분리 + 달착륙선 페어링 개방", interact: "9개 스윙 암 순차 후퇴"
+            },
+            {
+                id: 10, name: "N1 (소련 달 로켓)", year: "1969", era: "pioneer",
+                height: 105, radius: 6.5, stages: 4, color: 0x64748b, stripe: 0x334155, noseType: 'apollo_les',
+                fins: 0, boosters: 0, conicalBody: true, padType: "heavy_truss",
+                padName: "바이코누르 110번 초대형 원형 거치대",
+                desc: "거대한 원뿔형 다단 동체에 30개의 엔진을 배치한 소련의 초중량 달 탐사 로켓.",
+                padDesc: "엄청난 하중을 견디는 이중 철골 회전 서비스 타워와 대형 화염 분산 거치대.",
+                poly: "16,000 Tris", rig: "격자 트러스 단 분리 (4단)", interact: "트윈 회전 타워 개방"
+            },
+
+            // --- 2. 현대 및 중/대형 로켓 (Modern & Heavy: 1970s ~ 2020s) ---
+            {
+                id: 11, name: "소유즈-U / FG (Soyuz)", year: "1973", era: "modern",
+                height: 49.5, radius: 1.4, stages: 3, color: 0x475569, stripe: 0xf97316, noseType: 'capsule_les',
+                fins: 0, boosters: 4, boosterTaper: true, padType: "tulip_truss",
+                padName: "현대화 튤립 트러스 & 피뢰침 타워",
+                desc: "세계에서 가장 많이 발사된 신뢰의 유인 로켓. 회색 동체와 주황색 페어링 띠가 상징.",
+                padDesc: "4개의 대형 지지 암과 연료 공급 트러스가 로켓을 감싸는 전통 러시아식 발사대.",
+                poly: "8,400 Tris", rig: "코롤레프 십자가 부스터 분리", interact: "4대 지지 암 동시 낙하"
+            },
+            {
+                id: 12, name: "프로톤-K / M (Proton)", year: "1965", era: "modern",
+                height: 58.2, radius: 2.1, stages: 3, color: 0xf8fafc, stripe: 0x1e293b, noseType: 'fairing',
+                fins: 0, boosters: 6, boosterTaper: false, padType: "umbilical_tower",
+                padName: "바이코누르 200번 중량물 발사대",
+                desc: "중앙 탱크 주위에 6개의 원통형 연료 탱크가 밀착된 독특한 실루엣의 러시아 중량급 로켓.",
+                padDesc: "6개 외곽 탱크 하단을 견고하게 고정하는 원형 지지 링과 측면 크레인 타워.",
+                poly: "9,100 Tris", rig: "3단 분리 + 대형 페어링", interact: "클램프 링 해제"
+            },
+            {
+                id: 13, name: "우주왕복선 (Space Shuttle)", year: "1981", era: "modern",
+                height: 56.1, radius: 4.2, stages: 2, color: 0xf8fafc, stripe: 0xf97316, noseType: 'shuttle',
+                fins: 0, boosters: 2, srbColor: 0xf8fafc, tankColor: 0xc2410c, padType: "shuttle_mlp",
+                padName: "LC-39A 왕복선 전용 MLP & 고정 타워",
+                desc: "주황색 외부 연료탱크(ET), 흰색 고체부스터(SRB) 2기, 그리고 날개 달린 오비터의 조합.",
+                padDesc: "비니 캡(통풍 후드) 암과 회전식 작업 구조물(RSS)이 결합된 입체적 발사대.",
+                poly: "18,500 Tris", rig: "SRB 분리 / ET 분리 / 오비터 비행", interact: "비니캡 암 & 꼬리 마스트 후퇴"
+            },
+            {
+                id: 14, name: "아리안 4 (Ariane 4)", year: "1988", era: "modern",
+                height: 58.7, radius: 1.9, stages: 3, color: 0xf8fafc, stripe: 0x0284c7, noseType: 'fairing',
+                fins: 0, boosters: 4, boosterTaper: false, padType: "umbilical_tower",
+                padName: "기아나 ELA-2 철골 발사대",
+                desc: "유럽 상업 발사 시장을 제패했던 슬림한 흰색 동체와 4개의 고체/액체 부스터 로켓.",
+                padDesc: "적도 기아나 우주센터의 열대 기후에 맞춘 이동식 조립 도크와 엄빌리컬 타워.",
+                poly: "7,200 Tris", rig: "부스터 4기 분리 + 듀얼 페어링", interact: "상단 안정화 암 개방"
+            },
+            {
+                id: 15, name: "델타 II (Delta II)", year: "1989", era: "modern",
+                height: 38.9, radius: 1.2, stages: 3, color: 0x0284c7, stripe: 0xf8fafc, noseType: 'fairing',
+                fins: 0, boosters: 6, boosterTaper: false, padType: "gantry_tower",
+                padName: "SLC-17 청색 철골 갠트리 발사대",
+                desc: "특유의 하늘색(Delta Blue) 동체 하단에 6~9개의 소형 고체 부스터가 촘촘히 붙은 화성 탐사 주역.",
+                padDesc: "붉은색과 회색 트러스로 이루어진 슬림한 고정 엄빌리컬 타워와 화염 디플렉터.",
+                poly: "8,900 Tris", rig: "소형 SRB 6기 순차 분리", interact: "작업 플랫폼 폴딩"
+            },
+            {
+                id: 16, name: "타이탄 IV (Titan IV)", year: "1989", era: "modern",
+                height: 62.2, radius: 1.5, stages: 2, color: 0xf8fafc, stripe: 0x334155, noseType: 'fairing',
+                fins: 0, boosters: 2, srbColor: 0xf8fafc, padType: "umbilical_tower",
+                padName: "SLC-40 대형 고체부스터 전용 타워",
+                desc: "거대한 7분절 고체 로켓 부스터 2기를 양옆에 장착한 미 공군의 중량급 위성 발사체.",
+                padDesc: "거대 부스터의 진동을 제어하기 위한 다중 댐퍼 암과 대형 화염 덕트 거치대.",
+                poly: "8,200 Tris", rig: "대형 SRB 2기 분리 + 2단 점화", interact: "다중 댐퍼 암 해제"
+            },
+            {
+                id: 17, name: "아틀라스 V (Atlas V 551)", year: "2002", era: "modern",
+                height: 58.3, radius: 1.9, stages: 2, color: 0xb45309, stripe: 0xf8fafc, noseType: 'fairing',
+                fins: 0, boosters: 5, boosterTaper: false, padType: "mlp_tower",
+                padName: "SLC-41 이동식 발사 플랫폼(MLP)",
+                desc: "구릿빛 단열 코어 동체와 최대 5개의 비대칭 고체 부스터, 대형 5m 페어링이 특징.",
+                padDesc: "깔끔한 수직 피뢰침 타워와 이동식 테이블로 구성된 현대 미 우주군 표준 거치대.",
+                poly: "8,600 Tris", rig: "비대칭 부스터 5기 분리", interact: "수직 피뢰침 보호 시스템"
+            },
+            {
+                id: 18, name: "아리안 5 (Ariane 5)", year: "1996", era: "modern",
+                height: 53.0, radius: 2.7, stages: 2, color: 0xf8fafc, stripe: 0x1d4ed8, noseType: 'fairing',
+                fins: 0, boosters: 2, srbColor: 0xf8fafc, padType: "mlp_tower",
+                padName: "기아나 ELA-3 듀얼 화염덕트 거치대",
+                desc: "제임스 웹 우주망원경을 쏘아 올린 유럽의 주력 대형 로켓. 굵은 중앙 탱크와 2개의 대형 부스터.",
+                padDesc: "거대한 2개의 부스터 화염을 양쪽으로 빼내는 쌍둥이 화염 터널과 냉각수 타워.",
+                poly: "7,900 Tris", rig: "EAP 부스터 2기 + 상단 페어링", interact: "연료 주입 매스트 분리"
+            },
+            {
+                id: 19, name: "델타 IV 헤비 (Delta IV Heavy)", year: "2004", era: "modern",
+                height: 72.0, radius: 2.5, stages: 2, color: 0xc2410c, stripe: 0xf8fafc, noseType: 'fairing',
+                fins: 0, boosters: 2, srbColor: 0xc2410c, padType: "umbilical_tower",
+                padName: "SLC-37B 중량급 CBC 3중 거치대",
+                desc: "주황색 단열 폼 코어(CBC) 3개를 나란히 묶은 압도적 볼륨감의 대형 로켓.",
+                padDesc: "점화 직전 수소 연소 불꽃에 견디도록 설계된 강화 내열 발사 테이블과 대형 타워.",
+                poly: "9,500 Tris", rig: "사이드 CBC 2기 분리 + 코어", interact: "스윙 암 다중 후퇴"
+            },
+            {
+                id: 20, name: "H-IIA / H3 (일본 주력 로켓)", year: "2001", era: "modern",
+                height: 53.0, radius: 2.0, stages: 2, color: 0xf8fafc, stripe: 0xf97316, noseType: 'fairing',
+                fins: 0, boosters: 2, srbColor: 0xf8fafc, padType: "mlp_tower",
+                padName: "다네가시마 요시노부 발사장 거치대",
+                desc: "흰색 동체에 주황색 탱크 띠가 선명한 일본의 정밀 위성 발사체.",
+                padDesc: "해안가 발사대에 맞춘 내염해성 이동 발사대와 쌍둥이 피뢰침 타워.",
+                poly: "6,800 Tris", rig: "SRB-A 2기 분리 + 2단", interact: "이동식 발사대 클램프"
+            },
+            {
+                id: 21, name: "창정 5호 (Long March 5)", year: "2016", era: "modern",
+                height: 57.0, radius: 2.5, stages: 2, color: 0xf8fafc, stripe: 0xdc2626, noseType: 'fairing',
+                fins: 0, boosters: 4, boosterTaper: false, padType: "umbilical_tower",
+                padName: "원창 우주발사장 고정식 대형 타워",
+                desc: "중국 우주정거장 모듈을 발사한 대형 로켓. 굵은 5m 코어와 4개의 대형 액체 부스터.",
+                padDesc: "로켓을 감싸는 다층 개폐식 작업 플랫폼이 특징인 고정형 발사 타워.",
+                poly: "9,200 Tris", rig: "4대 액체 부스터 분리", interact: "개폐식 플랫폼 좌우 개방"
+            },
+            {
+                id: 22, name: "PSLV (인도 극궤도 위성 발사체)", year: "1993", era: "modern",
+                height: 44.0, radius: 1.4, stages: 4, color: 0xf8fafc, stripe: 0xdc2626, noseType: 'fairing',
+                fins: 0, boosters: 6, boosterTaper: false, padType: "gantry_tower",
+                padName: "사티시 다완 우주센터 발사대",
+                desc: "흰색과 붉은색 띠가 교차하는 4단 로켓과 하단 6개의 소형 스트랩온 부스터가 특징.",
+                padDesc: "붉은색 철골 엄빌리컬 타워와 해안 화염 방출구를 갖춘 인도 표준 발사대.",
+                poly: "7,400 Tris", rig: "4단 순차 분리 + 6부스터", interact: "엄빌리컬 암 분리"
+            },
+            {
+                id: 23, name: "SLS (Space Launch System)", year: "2022", era: "modern",
+                height: 98.0, radius: 4.2, stages: 2, color: 0xea580c, stripe: 0xf8fafc, noseType: 'apollo_les',
+                fins: 0, boosters: 2, srbColor: 0xf8fafc, padType: "lut_crawler",
+                padName: "아르테미스 이동식 발사대(ML-1)",
+                desc: "아르테미스 달 탐사 계획을 위한 NASA의 초대형 로켓. 주황색 코어와 5분절 흰색 부스터 2기.",
+                padDesc: "새턴 V의 유산을 계승한 거대한 트러스 타워와 오리온 캡슐 접근 암을 갖춘 거치대.",
+                poly: "13,800 Tris", rig: "5분절 SRB 2기 + 오리온 캡슐", interact: "크루 액세스 암 스윙"
+            },
+            {
+                id: 24, name: "아리안 6 (Ariane 64)", year: "2024", era: "modern",
+                height: 62.0, radius: 2.7, stages: 2, color: 0xf8fafc, stripe: 0x0f172a, noseType: 'fairing',
+                fins: 0, boosters: 4, boosterTaper: false, padType: "mlp_tower",
+                padName: "기아나 ELA-4 수평 조립형 발사대",
+                desc: "모듈형 설계로 비용을 절감한 차세대 유럽 로켓. 4개의 P120C 부스터와 대형 페어링 장착.",
+                padDesc: "거대한 이동식 갠트리 건물이 뒤로 물러나면 드러나는 심플한 고정 발사 테이블.",
+                poly: "8,400 Tris", rig: "4기 부스터 + 재점화 상단", interact: "발사 테이블 홀드다운"
+            },
+
+            // --- 3. 재사용 및 차세대 로켓 (Reusable & SpaceX Era: 2010s ~ 2026+) ---
+            {
+                id: 25, name: "일렉트론 (Electron - Rocket Lab)", year: "2017", era: "reusable",
+                height: 18.0, radius: 0.6, stages: 2, color: 0x0f172a, stripe: 0xdc2626, noseType: 'fairing',
+                fins: 0, boosters: 0, padType: "strongback_pad",
+                padName: "마히아 반도 유압식 스트롱백 발사대",
+                desc: "탄소 복합소재로 제작된 올블랙 소형 위성 발사체. 하단 9개 전기펌프 엔진이 특징.",
+                padDesc: "발사 직전 로켓을 수직으로 세운 뒤 뒤로 젖혀지는 유압식 스트롱백(Strongback) 거치대.",
+                poly: "3,800 Tris", rig: "1단 해상 낙하산 회수 리깅", interact: "스트롱백 틸트 다운"
+            },
+            {
+                id: 26, name: "뉴 글렌 (New Glenn - Blue Origin)", year: "2025", era: "reusable",
+                height: 98.0, radius: 3.5, stages: 2, color: 0xf8fafc, stripe: 0x1e3a8a, noseType: 'fairing',
+                fins: 4, landingLegs: 6, boosters: 0, padType: "mlp_tower",
+                padName: "LC-36 초대형 고정 타워 & 워터 델루지",
+                desc: "7m급 거대 페어링과 1단 재사용을 위한 하단 스트레이크 날개, 6개의 착륙 다리를 가진 대형 로켓.",
+                padDesc: "대형 로켓의 굉음을 흡수하는 거대 급수 타워와 견고한 고정 발사 테이블.",
+                poly: "11,200 Tris", rig: "6축 착륙 다리 전개 + 에어로핀", interact: "홀드다운 클램프 6축"
+            },
+            {
+                id: 27, name: "팰컨 9 블록 5 - 발사 모드", year: "2018", era: "reusable",
+                height: 70.0, radius: 1.85, stages: 2, color: 0xf8fafc, stripe: 0x0f172a, noseType: 'fairing',
+                gridFins: 4, landingLegs: 4, boosters: 0, padType: "strongback_pad",
+                padName: "스페이스X 유압식 스트롱백(TEL) 발사대",
+                desc: "세계 최초 궤도급 1단 재사용의 표준. 검은색 인터스테이지, 티타늄 그리드핀, 접이식 착륙다리 탑재.",
+                padDesc: "로켓을 수평에서 수직으로 기립시키고 점화 순간 빠르게 뒤로 젖혀지는 유압식 TEL 거치대.",
+                poly: "10,500 Tris", rig: "그리드핀 4축 / 착륙다리 4축", interact: "TEL 45도 급속 틸트"
+            },
+            {
+                id: 28, name: "팰컨 9 - 드론십 회수 (ASOG)", year: "2021", era: "reusable",
+                height: 45.0, radius: 1.85, stages: 1, color: 0xe2e8f0, stripe: 0x0f172a, noseType: 'interstage',
+                gridFins: 4, landingLegs: 4, legsDeployed: true, sootEffect: true, padType: "droneship",
+                padName: "자율 우주항 드론십 (A Shortfall of Gravitas)",
+                desc: "대기권 재진입 그을음이 묻은 1단 부스터가 그리드핀과 4개의 착륙 다리를 펼치고 해상 착륙하는 모습.",
+                padDesc: "바다 위에서 파도를 견디며 부스터 착륙 후 로봇(Octagrabber)으로 고정하는 해상 바지선 거치대.",
+                poly: "12,800 Tris", rig: "그리드핀 제어 + 착륙다리 4축 전개", interact: "해상 착륙 및 옥타그래버 고정"
+            },
+            {
+                id: 29, name: "팰컨 헤비 (Falcon Heavy)", year: "2018", era: "reusable",
+                height: 70.0, radius: 1.85, stages: 2, color: 0xf8fafc, stripe: 0x0f172a, noseType: 'fairing',
+                gridFins: 4, landingLegs: 4, boosters: 2, reusableBoosters: true, padType: "strongback_pad",
+                padName: "LC-39A 3중 코어 대응 초대형 TEL 거치대",
+                desc: "팰컨 9 부스터 3기를 나란히 결합한 현역 최강급 로켓. 발사 후 사이드 부스터 2기가 동시 착륙.",
+                padDesc: "3개의 1단 부스터(총 27개 엔진)를 동시에 지지하고 분리하는 강화형 유압 스트롱백 거치대.",
+                poly: "18,400 Tris", rig: "사이드 부스터 2기 동시 역추진 착륙", interact: "트리플 코어 홀드다운"
+            },
+            {
+                id: 30, name: "스타십 & 슈퍼헤비 - 메카질라 회수", year: "2024", era: "reusable",
+                height: 121.0, radius: 4.5, stages: 2, color: 0xcbd5e1, stripe: 0x1e293b, noseType: 'starship',
+                gridFins: 4, boosters: 0, padType: "mechazilla",
+                padName: "스타베이스 메카질라(Mechazilla) 젓가락 캐치 타워",
+                desc: "인류 역사상 가장 크고 강력한 완전 재사용 로켓. 스테인리스 스틸 동체와 상단 스타십 플랩이 특징.",
+                padDesc: "착륙 다리 없이 공중에서 하강하는 슈퍼헤비 부스터를 거대한 두 개의 로봇 팔(젓가락)로 낚아채는 최첨단 발사/회수 거치대.",
+                poly: "22,000 Tris", rig: "부스터 캐치 핀 / 스타십 4대 플랩", interact: "젓가락 로봇팔(Chopsticks) 공중 포획"
+            }
+        ];
+
+        // --- 전역 변수 설정 ---
+        let scene, camera, renderer, controls;
+        let currentRocketIndex = 0;
+        let viewMode = 'single'; // 'single' 또는 'lineup'
+        let isWireframe = false;
+        let isExploded = false;
+        let isAnimating = false;
+        let animProgress = 0;
+
+        let singleGroup = new THREE.Group();
+        let lineupGroup = new THREE.Group();
+        let currentRocketObj = null;
+        let currentPadObj = null;
+        let flameMeshes = [];
+        let smokeParticles = [];
+        let padAnimParts = []; // 거치대 움직이는 관절 파츠 (스윙암, 스트롱백, 젓가락 암 등)
+        let rocketExplodeParts = []; // 분해도 및 단계별 분리 시뮬레이션용 파츠 목록
+        let beaconLights = []; // 발사대 경고등
+
+        // 프로시저럴 캔버스 텍스처 생성기 (동체 패널 라인, 체커보드, 그을음 노이즈)
+        function createRocketTexture(type, baseHex, stripeHex) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            const baseColor = '#' + baseHex.toString(16).padStart(6, '0');
+            const stripeColor = '#' + stripeHex.toString(16).padStart(6, '0');
+
+            ctx.fillStyle = baseColor;
+            ctx.fillRect(0, 0, 512, 512);
+
+            // 미세한 금속/도장 패널 라인 (세로 & 가로 용접선)
+            ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+            ctx.lineWidth = 2;
+            for (let y = 0; y < 512; y += 64) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
+            }
+            for (let x = 0; x < 512; x += 128) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke();
+            }
+
+            // 세로 연료 배관 및 수직 스트라이프 디테일
+            ctx.fillStyle = stripeColor;
+            if (type === 'checker') {
+                // 새턴 V / V-2 스타일 흑백 롤 패턴
+                ctx.fillRect(0, 0, 512, 48);
+                ctx.fillRect(0, 440, 128, 72);
+                ctx.fillRect(256, 440, 128, 72);
+            } else if (type === 'soot') {
+                // 스페이스X 재진입 그을음 그라데이션
+                const grad = ctx.createLinearGradient(0, 120, 0, 512);
+                grad.addColorStop(0, 'rgba(30, 41, 59, 0)');
+                grad.addColorStop(0.5, 'rgba(30, 41, 59, 0.55)');
+                grad.addColorStop(1, 'rgba(15, 23, 42, 0.85)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 512, 512);
+            } else {
+                // 일반 국가/기체 식별 밴드
+                ctx.fillRect(0, 60, 512, 24);
+                ctx.fillStyle = 'rgba(255,255,255,0.18)';
+                ctx.fillRect(40, 140, 18, 280);
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            return tex;
+        }
+
+        // 재질 캐시 (고도화된 PBR 룩)
+        const materials = {
+            metalDark: new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.78, roughness: 0.28 }),
+            metalSteel: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.88, roughness: 0.22 }),
+            padConcrete: new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.12, roughness: 0.88 }),
+            padRed: new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.45, roughness: 0.45 }),
+            padYellow: new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.55, roughness: 0.35 }),
+            nozzle: new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.85, roughness: 0.35 }),
+            ocean: new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.4, roughness: 0.18 }),
+            flameOuter: new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.85 }),
+            flameInner: new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.95 }),
+            beacon: new THREE.MeshBasicMaterial({ color: 0xef4444 })
+        };
+
+        // --- 초기화 ---
+        function init() {
+            const container = document.getElementById('canvas-container');
+
+            // 씬 생성
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x060911);
+            scene.fog = new THREE.FogExp2(0x060911, 0.0038);
+
+            // 카메라
+            camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 1200);
+            camera.position.set(22, 16, 28);
+
+            // 렌더러 (고품질 톤매핑 및 그림자)
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.15;
+            container.appendChild(renderer.domElement);
+
+            // 컨트롤
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.maxPolarAngle = Math.PI / 2 - 0.015;
+
+            // 조명 설정 (골든아워 발사장 스타일의 드라마틱 3점 조명)
+            const hemiLight = new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 0.65);
+            scene.add(hemiLight);
+
+            const sunLight = new THREE.DirectionalLight(0xfff7ed, 1.65);
+            sunLight.position.set(35, 55, 32);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.width = 2048;
+            sunLight.shadow.mapSize.height = 2048;
+            sunLight.shadow.camera.near = 0.5;
+            sunLight.shadow.camera.far = 220;
+            const d = 45;
+            sunLight.shadow.camera.left = -d;
+            sunLight.shadow.camera.right = d;
+            sunLight.shadow.camera.top = d;
+            sunLight.shadow.camera.bottom = -d;
+            sunLight.shadow.bias = -0.0005;
+            scene.add(sunLight);
+
+            // 림 라이트 (로켓 실루엣 강조용 시안 블루 백라이트)
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.85);
+            rimLight.position.set(-32, 24, -28);
+            scene.add(rimLight);
+
+            // 발사대 하단 업라이트 (타워와 노즐 디테일 부각)
+            const padUpLight = new THREE.PointLight(0xf59e0b, 0.8, 35);
+            padUpLight.position.set(4, 2, 4);
+            scene.add(padUpLight);
+
+            // 바닥 그리드 & 아스팔트/콘크리트 주변 지형 원판
+            const gridHelper = new THREE.GridHelper(320, 160, 0x1e293b, 0x0f172a);
+            scene.add(gridHelper);
+
+            const groundDisc = new THREE.Mesh(
+                new THREE.CircleGeometry(140, 64),
+                new THREE.MeshStandardMaterial({ color: 0x0b1120, roughness: 0.9, metalness: 0.1 })
+            );
+            groundDisc.rotation.x = -Math.PI / 2;
+            groundDisc.position.y = -0.02;
+            groundDisc.receiveShadow = true;
+            scene.add(groundDisc);
+
+            // 파티클 풀 초기화 (배기 연기 효과)
+            initSmokeParticles();
+
+            scene.add(singleGroup);
+            scene.add(lineupGroup);
+            lineupGroup.visible = false;
+
+            renderRocketList('all');
+            selectRocket(0);
+
+            window.addEventListener('resize', onWindowResize);
+            animate();
+        }
+
+        function initSmokeParticles() {
+            const smokeGeo = new THREE.DodecahedronGeometry(0.45, 1);
+            const smokeMat = new THREE.MeshStandardMaterial({
+                color: 0xe2e8f0,
+                roughness: 0.95,
+                transparent: true,
+                opacity: 0.55
+            });
+
+            for (let i = 0; i < 45; i++) {
+                const p = new THREE.Mesh(smokeGeo, smokeMat.clone());
+                p.visible = false;
+                scene.add(p);
+                smokeParticles.push({
+                    mesh: p,
+                    vx: 0, vy: 0, vz: 0,
+                    life: 0, maxLife: 1
+                });
+            }
+        }
+
+        /**
+         * 초정밀 3D 로켓 모델 프로시저럴 생성기
+         * 실제 단수(1단 ~ 4단) 기준에 맞춰 메쉬를 개별 스테이지 그룹으로 분리 생성
+         */
+        function buildRocketMesh(data, recordParts = false) {
+            const rocketRoot = new THREE.Group();
+            const scale = 0.22;
+            const h = data.height * scale;
+            const r = data.radius * scale;
+
+            const texType = data.sootEffect ? 'soot' : (data.id === 1 || data.id === 9 ? 'checker' : 'standard');
+            const bodyTexture = createRocketTexture(texType, data.color, data.stripe);
+
+            const bodyMat = new THREE.MeshStandardMaterial({
+                map: bodyTexture,
+                metalness: data.name.includes('스타십') || data.name.includes('아틀라스 D') ? 0.88 : 0.28,
+                roughness: data.sootEffect ? 0.72 : 0.32,
+                wireframe: isWireframe
+            });
+            const stripeMat = new THREE.MeshStandardMaterial({
+                color: data.stripe,
+                metalness: 0.35,
+                roughness: 0.38,
+                wireframe: isWireframe
+            });
+
+            // 1. 단수(Stages) 기준에 따른 코어 동체 계층 분할
+            const stageCount = Math.max(1, Math.round(data.stages)); // 1.5단은 2단 구조로 시각화
+            const totalCoreHeight = h * 0.72;
+            const baseOffsetY = r * 0.4;
+            let currentY = baseOffsetY;
+
+            // 단수별 높이 비율 배분
+            const stageRatios = stageCount === 1 ? [1.0] :
+                                stageCount === 2 ? [0.68, 0.32] :
+                                stageCount === 3 ? [0.54, 0.28, 0.18] :
+                                                   [0.48, 0.24, 0.16, 0.12];
+
+            for (let s = 0; s < stageCount; s++) {
+                const stgGroup = new THREE.Group();
+                const stgH = totalCoreHeight * stageRatios[s];
+                const taperBottom = data.conicalBody ? r * (1 - s * 0.2) : r;
+                const taperTop = data.conicalBody ? r * (1 - (s + 1) * 0.2) : (s === stageCount - 1 && stageCount >= 3 ? r * 0.88 : r);
+
+                const stgGeo = new THREE.CylinderGeometry(taperTop, taperBottom, stgH, 32);
+                const stgMesh = new THREE.Mesh(stgGeo, bodyMat);
+                stgMesh.position.y = currentY + stgH / 2;
+                stgMesh.castShadow = true;
+                stgMesh.receiveShadow = true;
+                stgGroup.add(stgMesh);
+
+                // 외부 연료 배관 (Cable Raceway)
+                if (!data.conicalBody && data.noseType !== 'shuttle') {
+                    const pipeGeo = new THREE.BoxGeometry(taperTop * 0.14, stgH * 0.88, taperTop * 0.16);
+                    const pipeMesh = new THREE.Mesh(pipeGeo, stripeMat);
+                    pipeMesh.position.set(0, currentY + stgH * 0.5, taperTop * 1.01);
+                    stgGroup.add(pipeMesh);
+                }
+
+                // 상단 단 분리 링 (Interstage Ring - 2단 이상일 때 각 단 경계마다 명확한 분리 링 추가)
+                if (stageCount > 1 || s < stageCount - 1) {
+                    const ringH = Math.min(stgH * 0.16, 0.25);
+                    const ringGeo = new THREE.CylinderGeometry(taperTop * 1.025, taperTop * 1.025, ringH, 32);
+                    const ringMesh = new THREE.Mesh(ringGeo, stripeMat);
+                    ringMesh.position.y = currentY + stgH - ringH / 2;
+                    stgGroup.add(ringMesh);
+                }
+
+                // 1단(s === 0) 하단 엔진 노즐 클러스터 & 꼬리날개/그리드핀/착륙다리 부착
+                if (s === 0) {
+                    const nozzleCount = data.radius > 3 ? 5 : (data.radius > 1.5 ? 3 : 1);
+                    for (let i = 0; i < nozzleCount; i++) {
+                        const nRadius = (r / (nozzleCount === 1 ? 1.55 : 3.0));
+                        const nGeo = new THREE.CylinderGeometry(nRadius * 0.48, nRadius, r * 0.48, 20);
+                        const nMesh = new THREE.Mesh(nGeo, materials.nozzle);
+                        
+                        const ribGeo = new THREE.TorusGeometry(nRadius * 0.78, nRadius * 0.06, 8, 20);
+                        const ribMesh = new THREE.Mesh(ribGeo, materials.metalSteel);
+                        ribMesh.rotation.x = Math.PI / 2;
+                        nMesh.add(ribMesh);
+
+                        if (nozzleCount > 1 && i > 0) {
+                            const angle = ((i - 1) / (nozzleCount - 1)) * Math.PI * 2;
+                            nMesh.position.set(Math.cos(angle) * r * 0.56, r * 0.24, Math.sin(angle) * r * 0.56);
+                        } else {
+                            nMesh.position.y = r * 0.24;
+                        }
+                        stgGroup.add(nMesh);
+                    }
+
+                    // 꼬리 날개 (Fins)
+                    if (data.fins > 0) {
+                        const finGeo = new THREE.BoxGeometry(r * 0.85, stgH * 0.22, 0.06);
+                        for (let i = 0; i < data.fins; i++) {
+                            const angle = (i / data.fins) * Math.PI * 2;
+                            const finMesh = new THREE.Mesh(finGeo, stripeMat);
+                            finMesh.position.set(Math.cos(angle) * r * 1.22, stgH * 0.16 + baseOffsetY, Math.sin(angle) * r * 1.22);
+                            finMesh.rotation.y = -angle;
+                            stgGroup.add(finMesh);
+                        }
+                    }
+
+                    // 재사용 로켓 전용: 그리드핀 & 접이식 착륙 다리
+                    if (data.gridFins) {
+                        const gfGeo = new THREE.BoxGeometry(r * 0.48, r * 0.36, 0.06);
+                        for (let i = 0; i < 4; i++) {
+                            const angle = (i / 4) * Math.PI * 2 + Math.PI / 4;
+                            const gf = new THREE.Mesh(gfGeo, materials.metalDark);
+                            gf.position.set(Math.cos(angle) * r * 1.18, stgH * 0.9 + baseOffsetY, Math.sin(angle) * r * 1.18);
+                            gf.rotation.y = -angle;
+                            stgGroup.add(gf);
+                        }
+                    }
+
+                    if (data.landingLegs) {
+                        const legCount = data.landingLegs;
+                        const legLen = stgH * 0.28;
+                        const legGeo = new THREE.BoxGeometry(r * 0.18, legLen, r * 0.24);
+                        for (let i = 0; i < legCount; i++) {
+                            const angle = (i / legCount) * Math.PI * 2;
+                            const legPivot = new THREE.Group();
+                            legPivot.position.set(Math.cos(angle) * r * 1.03, r * 0.45, Math.sin(angle) * r * 1.03);
+                            legPivot.rotation.y = -angle;
+
+                            const legMesh = new THREE.Mesh(legGeo, materials.metalDark);
+                            if (data.legsDeployed) {
+                                legMesh.position.set(legLen * 0.45, -legLen * 0.25, 0);
+                                legMesh.rotation.z = -Math.PI / 3.2;
+                            } else {
+                                legMesh.position.set(0.04, legLen * 0.5, 0);
+                            }
+                            legPivot.add(legMesh);
+                            stgGroup.add(legPivot);
+                        }
+                    }
+                } else {
+                    // 2단 이상 상단 스테이지 전용 진공(Vacuum) 엔진 노즐 내장 (분해도/단분리 시 노출)
+                    const vacNozzle = new THREE.Mesh(
+                        new THREE.CylinderGeometry(taperBottom * 0.28, taperBottom * 0.55, stgH * 0.25, 20),
+                        materials.nozzle
+                    );
+                    vacNozzle.position.y = currentY - stgH * 0.08;
+                    stgGroup.add(vacNozzle);
+                }
+
+                rocketRoot.add(stgGroup);
+                if (recordParts) {
+                    rocketExplodeParts.push({
+                        mesh: stgGroup,
+                        partType: 'stage',
+                        stageIndex: s + 1,
+                        dir: new THREE.Vector3(0, (s - 0.3) * 1.4, 0)
+                    });
+                }
+                currentY += stgH;
+            }
+
+            // 3. 최상단 페이로드 / 페어링 / 유인 캡슐 / 스타십 / 우주왕복선
+            const upperStageGroup = new THREE.Group();
+            const topY = currentY;
+            const noseH = h * 0.28;
+            const topR = data.conicalBody ? r * (1 - stageCount * 0.2) : (stageCount >= 3 ? r * 0.88 : r);
+
+            if (data.noseType === 'cone' || data.noseType === 'thin_spire') {
+                const coneGeo = new THREE.ConeGeometry(topR, noseH, 32);
+                const coneMesh = new THREE.Mesh(coneGeo, bodyMat);
+                coneMesh.position.y = topY + noseH / 2;
+                coneMesh.castShadow = true;
+                upperStageGroup.add(coneMesh);
+
+                if (data.noseType === 'thin_spire') {
+                    const spireGeo = new THREE.CylinderGeometry(topR * 0.14, topR * 0.24, noseH * 0.85, 16);
+                    const spireMesh = new THREE.Mesh(spireGeo, stripeMat);
+                    spireMesh.position.y = topY + noseH + noseH * 0.35;
+                    upperStageGroup.add(spireMesh);
+                }
+            } else if (data.noseType === 'fairing') {
+                const fBase = new THREE.CylinderGeometry(topR * 1.16, topR, noseH * 0.22, 32);
+                const fMid = new THREE.CylinderGeometry(topR * 1.16, topR * 1.16, noseH * 0.48, 32);
+                const fTop = new THREE.ConeGeometry(topR * 1.16, noseH * 0.3, 32);
+
+                const m1 = new THREE.Mesh(fBase, bodyMat); m1.position.y = topY + noseH * 0.11;
+                const m2 = new THREE.Mesh(fMid, bodyMat); m2.position.y = topY + noseH * 0.46;
+                const m3 = new THREE.Mesh(fTop, bodyMat); m3.position.y = topY + noseH * 0.85;
+                
+                const seam = new THREE.Mesh(new THREE.BoxGeometry(topR * 2.35, noseH * 0.8, 0.03), materials.metalDark);
+                seam.position.y = topY + noseH * 0.45;
+                upperStageGroup.add(m1, m2, m3, seam);
+            } else if (data.noseType === 'apollo_les' || data.noseType === 'capsule_les') {
+                const capGeo = new THREE.ConeGeometry(topR * 0.86, noseH * 0.45, 32);
+                const capMesh = new THREE.Mesh(capGeo, stripeMat);
+                capMesh.position.y = topY + noseH * 0.22;
+                upperStageGroup.add(capMesh);
+
+                const lesTower = new THREE.CylinderGeometry(topR * 0.07, topR * 0.12, noseH * 0.58, 12);
+                const lesMesh = new THREE.Mesh(lesTower, materials.padRed);
+                lesMesh.position.y = topY + noseH * 0.72;
+                upperStageGroup.add(lesMesh);
+            } else if (data.noseType === 'starship') {
+                const ssBody = new THREE.CylinderGeometry(topR, topR, noseH * 0.65, 32);
+                const ssNose = new THREE.ConeGeometry(topR, noseH * 0.35, 32);
+                const mBody = new THREE.Mesh(ssBody, bodyMat); mBody.position.y = topY + noseH * 0.32;
+                const mNose = new THREE.Mesh(ssNose, bodyMat); mNose.position.y = topY + noseH * 0.82;
+                
+                const tpsShield = new THREE.Mesh(
+                    new THREE.CylinderGeometry(topR * 1.008, topR * 1.008, noseH * 0.65, 32, 1, false, 0, Math.PI),
+                    materials.metalDark
+                );
+                tpsShield.position.y = topY + noseH * 0.32;
+                upperStageGroup.add(mBody, mNose, tpsShield);
+
+                const flapGeo = new THREE.BoxGeometry(topR * 0.75, noseH * 0.26, 0.09);
+                [-1, 1].forEach(side => {
+                    const topFlap = new THREE.Mesh(flapGeo, stripeMat);
+                    topFlap.position.set(side * topR * 1.12, topY + noseH * 0.75, 0);
+                    const botFlap = new THREE.Mesh(flapGeo, stripeMat);
+                    botFlap.position.set(side * topR * 1.22, topY + noseH * 0.15, 0);
+                    upperStageGroup.add(topFlap, botFlap);
+                });
+            } else if (data.noseType === 'shuttle') {
+                const tankMat = new THREE.MeshStandardMaterial({ color: data.tankColor, roughness: 0.65, wireframe: isWireframe });
+                rocketRoot.children[0].children[0].material = tankMat;
+                const tankCone = new THREE.ConeGeometry(r, noseH * 0.8, 32);
+                const tcMesh = new THREE.Mesh(tankCone, tankMat);
+                tcMesh.position.y = topY + noseH * 0.4;
+                upperStageGroup.add(tcMesh);
+
+                const orbiterGroup = new THREE.Group();
+                const orbBody = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.55, r * 0.65, totalCoreHeight * 0.76, 20), bodyMat);
+                orbBody.position.y = totalCoreHeight * 0.42;
+                const orbNose = new THREE.Mesh(new THREE.ConeGeometry(r * 0.55, noseH * 0.42, 20), stripeMat);
+                orbNose.position.y = totalCoreHeight * 0.8 + noseH * 0.21;
+                
+                const cockpit = new THREE.Mesh(new THREE.BoxGeometry(r * 0.6, r * 0.25, r * 0.4), materials.metalDark);
+                cockpit.position.set(0, totalCoreHeight * 0.78, -r * 0.35);
+
+                const wingGeo = new THREE.BoxGeometry(r * 3.4, totalCoreHeight * 0.36, 0.14);
+                const wingMesh = new THREE.Mesh(wingGeo, stripeMat);
+                wingMesh.position.set(0, totalCoreHeight * 0.25, -r * 0.32);
+
+                const tailGeo = new THREE.BoxGeometry(0.11, totalCoreHeight * 0.22, r * 1.15);
+                const tailMesh = new THREE.Mesh(tailGeo, bodyMat);
+                tailMesh.position.set(0, totalCoreHeight * 0.18, -r * 0.85);
+
+                orbiterGroup.add(orbBody, orbNose, cockpit, wingMesh, tailMesh);
+                orbiterGroup.position.set(0, r * 0.4, -r * 1.38);
+                upperStageGroup.add(orbiterGroup);
+            } else if (data.noseType === 'interstage') {
+                const interGeo = new THREE.CylinderGeometry(r * 1.015, r * 1.015, h * 0.15, 32);
+                const interMesh = new THREE.Mesh(interGeo, stripeMat);
+                interMesh.position.y = topY + (h * 0.075);
+                upperStageGroup.add(interMesh);
+            }
+
+            rocketRoot.add(upperStageGroup);
+            if (recordParts) {
+                rocketExplodeParts.push({
+                    mesh: upperStageGroup,
+                    partType: 'payload',
+                    stageIndex: stageCount + 1,
+                    dir: new THREE.Vector3(0, stageCount * 1.4, data.noseType === 'shuttle' ? -2.2 : 0)
+                });
+            }
+
+            // 4. 스트랩온 부스터 (Strap-on Boosters)
+            if (data.boosters > 0) {
+                const bCount = data.boosters;
+                const bRadius = data.reusableBoosters ? r : r * 0.48;
+                const bHeight = data.reusableBoosters ? totalCoreHeight : totalCoreHeight * 0.62;
+                const bMat = data.srbColor ? new THREE.MeshStandardMaterial({ color: data.srbColor, roughness: 0.38, wireframe: isWireframe }) : bodyMat;
+
+                for (let i = 0; i < bCount; i++) {
+                    const bGroup = new THREE.Group();
+                    const bGeo = data.boosterTaper 
+                        ? new THREE.CylinderGeometry(bRadius * 0.28, bRadius * 1.1, bHeight, 20)
+                        : new THREE.CylinderGeometry(bRadius, bRadius, bHeight, 20);
+                    const bMesh = new THREE.Mesh(bGeo, bMat);
+                    bMesh.position.y = bHeight / 2 + baseOffsetY;
+                    bMesh.castShadow = true;
+
+                    const bCone = new THREE.Mesh(new THREE.ConeGeometry(data.boosterTaper ? bRadius * 0.28 : bRadius, bRadius * 2.2, 20), bMat);
+                    bCone.position.y = bHeight + baseOffsetY + bRadius * 1.1;
+
+                    const bNoz = new THREE.Mesh(new THREE.CylinderGeometry(bRadius * 0.4, bRadius * 0.75, r * 0.35, 16), materials.nozzle);
+                    bNoz.position.y = r * 0.22;
+
+                    bGroup.add(bMesh, bCone, bNoz);
+
+                    let basePos = new THREE.Vector3();
+                    let explodeDir = new THREE.Vector3();
+                    if (bCount === 2) {
+                        const side = i === 0 ? -1 : 1;
+                        basePos.set(side * (r + bRadius * 1.03), 0, 0);
+                        explodeDir.set(side * 2.4, -0.4, 0);
+                    } else {
+                        const angle = (i / bCount) * Math.PI * 2;
+                        const dist = r + bRadius * 0.96;
+                        basePos.set(Math.cos(angle) * dist, 0, Math.sin(angle) * dist);
+                        explodeDir.set(Math.cos(angle) * 2.4, -0.4, Math.sin(angle) * 2.4);
+                    }
+                    bGroup.position.copy(basePos);
+                    rocketRoot.add(bGroup);
+                    if (recordParts) {
+                        rocketExplodeParts.push({
+                            mesh: bGroup,
+                            partType: 'booster',
+                            basePos: basePos.clone(),
+                            dir: explodeDir
+                        });
+                    }
+                }
+            }
+
+            // 이중 코어 엔진 화염
+            const flameGroup = new THREE.Group();
+            const outerFlame = new THREE.Mesh(new THREE.ConeGeometry(r * 0.95, h * 0.38, 20), materials.flameOuter);
+            outerFlame.rotation.x = Math.PI;
+            outerFlame.position.y = -h * 0.18;
+
+            const innerFlame = new THREE.Mesh(new THREE.ConeGeometry(r * 0.48, h * 0.22, 16), materials.flameInner);
+            innerFlame.rotation.x = Math.PI;
+            innerFlame.position.y = -h * 0.10;
+
+            flameGroup.add(outerFlame, innerFlame);
+            flameGroup.visible = false;
+            rocketRoot.add(flameGroup);
+            flameMeshes.push(flameGroup);
+
+            return rocketRoot;
+        }
+
+        /**
+         * 격자 트러스(Lattice Truss) 타워 헬퍼 함수
+         * 단순 박스 대신 실제 게임 에셋처럼 철골 기둥과 대각선 브레이싱을 결합
+         */
+        function createLatticeTower(width, height, depth, material) {
+            const towerGroup = new THREE.Group();
+            const colR = Math.max(width * 0.08, 0.07);
+            const colGeo = new THREE.CylinderGeometry(colR, colR, height, 8);
+
+            // 4개 모서리 메인 철골 기둥
+            [[-1,-1], [1,-1], [-1,1], [1,1]].forEach(([sx, sz]) => {
+                const col = new THREE.Mesh(colGeo, material);
+                col.position.set(sx * (width / 2 - colR), height / 2, sz * (depth / 2 - colR));
+                col.castShadow = true;
+                towerGroup.add(col);
+            });
+
+            // 층별 수평 링 및 대각선 크로스 브레이싱
+            const levels = Math.max(Math.floor(height / 1.4), 3);
+            const stepH = height / levels;
+            const beamGeoX = new THREE.BoxGeometry(width, colR * 1.1, colR * 1.1);
+            const beamGeoZ = new THREE.BoxGeometry(colR * 1.1, colR * 1.1, depth);
+
+            for (let i = 1; i <= levels; i++) {
+                const y = i * stepH;
+                [-1, 1].forEach(side => {
+                    const bx = new THREE.Mesh(beamGeoX, material);
+                    bx.position.set(0, y, side * (depth / 2 - colR));
+                    const bz = new THREE.Mesh(beamGeoZ, material);
+                    bz.position.set(side * (width / 2 - colR), y, 0);
+                    towerGroup.add(bx, bz);
+                });
+            }
+
+            // 최상단 피뢰침(Lightning Mast) & 항공 경고등 비콘
+            const mastH = height * 0.18;
+            const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.02, colR * 0.8, mastH, 8), materials.metalSteel);
+            mast.position.y = height + mastH / 2;
+            towerGroup.add(mast);
+
+            const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), materials.beacon);
+            beacon.position.y = height + mastH;
+            towerGroup.add(beacon);
+            beaconLights.push(beacon);
+
+            return towerGroup;
+        }
+
+        /**
+         * 3D 전용 거치대(발사대, 이동식 런처, 드론십, 메카질라) 고도화 생성기
+         */
+        function buildLaunchPadMesh(data, recordAnimParts = false) {
+            const padGroup = new THREE.Group();
+            const scale = 0.22;
+            const h = data.height * scale;
+            const r = Math.max(data.radius * scale, 0.35);
+
+            // 공통 콘크리트 기초 패드 + 안전 경계선 옐로우 림
+            const baseW = Math.max(r * 6.4, 4.8);
+            const baseH = 0.55;
+            const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(baseW, baseH, baseW), materials.padConcrete);
+            baseMesh.position.y = -baseH / 2;
+            baseMesh.receiveShadow = true;
+            padGroup.add(baseMesh);
+
+            // 화염 분산구 (Flame Trench) & 양측 델루지(냉각수) 파이프
+            const trenchMesh = new THREE.Mesh(new THREE.BoxGeometry(r * 2.7, 0.57, baseW * 0.9), materials.metalDark);
+            trenchMesh.position.y = -baseH / 2 + 0.02;
+            padGroup.add(trenchMesh);
+
+            [-1, 1].forEach(side => {
+                const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, baseW * 0.7, 12), materials.padYellow);
+                pipe.rotation.x = Math.PI / 2;
+                pipe.position.set(side * r * 1.65, 0.12, 0);
+                padGroup.add(pipe);
+            });
+
+            // 거치대 타입별 특화 3D 구조물 & 애니메이션 피벗 등록
+            if (data.padType === 'simple_table') {
+                const cone = new THREE.Mesh(new THREE.ConeGeometry(r * 1.15, 0.65, 20), materials.metalSteel);
+                cone.position.y = 0.32;
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(r * 1.25, 0.09, 10, 28), materials.padYellow);
+                ring.rotation.x = Math.PI / 2;
+                ring.position.y = 0.48;
+                padGroup.add(cone, ring);
+
+            } else if (data.padType === 'tulip_truss') {
+                // 소련 R-7 / 소유즈 튤립형 4방향 트러스 거치대 (점화 시 바깥으로 활짝 열림)
+                for (let i = 0; i < 4; i++) {
+                    const angle = (i / 4) * Math.PI * 2 + Math.PI / 4;
+                    const armContainer = new THREE.Group();
+                    armContainer.rotation.y = angle;
+
+                    const pivot = new THREE.Group();
+                    pivot.position.set(r * 2.1, 0.1, 0);
+
+                    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.22, h * 0.44, 0.3), materials.padRed);
+                    arm.position.set(-r * 0.35, h * 0.22, 0);
+                    arm.rotation.z = 0.22;
+                    pivot.add(arm);
+
+                    armContainer.add(pivot);
+                    padGroup.add(armContainer);
+
+                    if (recordAnimParts) {
+                        padAnimParts.push({ mesh: pivot, type: 'tulip', baseRotZ: 0 });
+                    }
+                }
+
+            } else if (data.padType === 'gantry_tower' || data.padType === 'umbilical_tower' || data.padType === 'mlp_tower') {
+                const towerMat = data.padType === 'gantry_tower' ? materials.padRed : materials.metalSteel;
+                const towerX = -r * 2.5;
+                const towerH = h * 1.05;
+                const tower = createLatticeTower(r * 1.2, towerH, r * 1.2, towerMat);
+                tower.position.set(towerX, 0, 0);
+                padGroup.add(tower);
+
+                [0.35, 0.62, 0.84].forEach(ratio => {
+                    const armLen = Math.abs(towerX) - r * 0.85;
+                    const swingPivot = new THREE.Group();
+                    swingPivot.position.set(towerX + r * 0.4, h * ratio, 0);
+
+                    const arm = new THREE.Mesh(new THREE.BoxGeometry(armLen, 0.14, 0.2), materials.padYellow);
+                    arm.position.set(armLen / 2, 0, 0);
+                    swingPivot.add(arm);
+                    padGroup.add(swingPivot);
+
+                    if (recordAnimParts) {
+                        padAnimParts.push({ mesh: swingPivot, type: 'swing_arm', baseRotY: 0 });
+                    }
+                });
+
+            } else if (data.padType === 'milkstool_pad') {
+                const stoolH = h * 0.35;
+                const topPlate = new THREE.Mesh(new THREE.BoxGeometry(r * 2.7, 0.28, r * 2.7), materials.padRed);
+                topPlate.position.y = stoolH;
+                padGroup.add(topPlate);
+
+                [[-1,-1], [1,-1], [-1,1], [1,1]].forEach(([sx, sz]) => {
+                    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, stoolH, 12), materials.padRed);
+                    leg.position.set(sx * r * 1.15, stoolH / 2, sz * r * 1.15);
+                    padGroup.add(leg);
+                });
+
+            } else if (data.padType === 'lut_crawler' || data.padType === 'shuttle_mlp') {
+                const towerX = -r * 2.7;
+                const towerH = h * 1.1;
+                const tower = createLatticeTower(r * 1.5, towerH, r * 1.5, materials.padRed);
+                tower.position.set(towerX, 0, 0);
+                padGroup.add(tower);
+
+                for (let i = 1; i <= 6; i++) {
+                    const armLen = Math.abs(towerX) - r * 0.75;
+                    const swingPivot = new THREE.Group();
+                    swingPivot.position.set(towerX + r * 0.5, (towerH / 7) * i, 0);
+
+                    const arm = new THREE.Mesh(new THREE.BoxGeometry(armLen, 0.16, 0.24), materials.metalSteel);
+                    arm.position.set(armLen / 2, 0, 0);
+                    swingPivot.add(arm);
+                    padGroup.add(swingPivot);
+
+                    if (recordAnimParts) {
+                        padAnimParts.push({ mesh: swingPivot, type: 'swing_arm', baseRotY: 0 });
+                    }
+                }
+
+            } else if (data.padType === 'heavy_truss') {
+                [-1, 1].forEach(side => {
+                    const t = createLatticeTower(0.85, h * 1.02, 0.85, materials.metalSteel);
+                    t.position.set(side * r * 2.2, 0, 0);
+                    padGroup.add(t);
+                });
+
+            } else if (data.padType === 'strongback_pad') {
+                // 스페이스X / 로켓랩 유압식 스트롱백(TEL) - 발사 시 뒤로 젖혀짐
+                const sbHeight = h * 0.96;
+                const sbPivot = new THREE.Group();
+                sbPivot.position.set(-r * 1.45, 0.1, 0);
+
+                const spine = createLatticeTower(0.45, sbHeight, 0.65, materials.metalSteel);
+                sbPivot.add(spine);
+
+                const cradle = new THREE.Mesh(new THREE.TorusGeometry(r * 1.18, 0.11, 10, 24, Math.PI), materials.padYellow);
+                cradle.rotation.x = Math.PI / 2;
+                cradle.rotation.z = -Math.PI / 2;
+                cradle.position.set(r * 1.25, sbHeight * 0.82, 0);
+                sbPivot.add(cradle);
+
+                padGroup.add(sbPivot);
+                if (recordAnimParts) {
+                    padAnimParts.push({ mesh: sbPivot, type: 'strongback', baseRotZ: 0 });
+                }
+
+            } else if (data.padType === 'droneship') {
+                baseMesh.visible = false;
+                trenchMesh.visible = false;
+                padGroup.children.forEach(c => { if (c !== baseMesh && c !== trenchMesh) c.visible = false; });
+
+                const deck = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.65, 16.5), materials.metalDark);
+                deck.position.y = -0.32;
+                deck.receiveShadow = true;
+                padGroup.add(deck);
+
+                // 착륙 과녁 이중 링 & 방파벽
+                const targetRing = new THREE.Mesh(new THREE.RingGeometry(1.5, 1.85, 36), materials.padYellow);
+                targetRing.rotation.x = -Math.PI / 2;
+                targetRing.position.y = 0.02;
+                padGroup.add(targetRing);
+
+                const blastWall = new THREE.Mesh(new THREE.BoxGeometry(7.5, 1.4, 0.3), materials.padRed);
+                blastWall.position.set(0, 0.7, -5.8);
+                padGroup.add(blastWall);
+
+                const oceanPlane = new THREE.Mesh(new THREE.CircleGeometry(45, 48), materials.ocean);
+                oceanPlane.rotation.x = -Math.PI / 2;
+                oceanPlane.position.y = -0.55;
+                padGroup.add(oceanPlane);
+
+            } else if (data.padType === 'mechazilla') {
+                const towerH = h * 1.18;
+                const towerX = -r * 2.6;
+                const tower = createLatticeTower(1.85, towerH, 1.85, materials.metalSteel);
+                tower.position.set(towerX, 0, 0);
+                padGroup.add(tower);
+
+                // 거대한 두 개의 로봇 팔 (Chopsticks) - 부스터 캐치 시 오므라듦
+                const catchY = h * 0.56;
+                [-1, 1].forEach(side => {
+                    const armPivot = new THREE.Group();
+                    armPivot.position.set(towerX + 0.8, catchY, side * r * 1.35);
+
+                    const chopstick = new THREE.Mesh(new THREE.BoxGeometry(r * 3.8, 0.35, 0.32), materials.padYellow);
+                    chopstick.position.set(r * 1.8, 0, 0);
+                    armPivot.add(chopstick);
+                    padGroup.add(armPivot);
+
+                    if (recordAnimParts) {
+                        padAnimParts.push({ mesh: armPivot, type: 'chopstick', side: side, baseRotY: 0 });
+                    }
+                });
+
+                const olmRing = new THREE.Mesh(new THREE.TorusGeometry(r * 1.38, 0.28, 14, 28), materials.metalDark);
+                olmRing.rotation.x = Math.PI / 2;
+                olmRing.position.y = 0.8;
+                padGroup.add(olmRing);
+            }
+
+            return padGroup;
+        }
+
+        // --- 단일 로켓 선택 및 화면 갱신 ---
+        function selectRocket(index) {
+            currentRocketIndex = index;
+            document.getElementById('rocket-slider').value = index;
+
+            const data = ROCKET_DATA[index];
+
+            // UI 텍스트 업데이트
+            document.getElementById('spec-id').innerText = `#${String(data.id).padStart(2, '0')} / 30`;
+            document.getElementById('spec-year').innerText = data.year;
+            document.getElementById('spec-name').innerText = data.name;
+            document.getElementById('spec-desc').innerText = data.desc;
+            document.getElementById('pad-type').innerText = data.padName;
+            document.getElementById('pad-desc').innerText = data.padDesc;
+            document.getElementById('spec-height').innerText = `${data.height}m (${(data.height * 0.1).toFixed(1)}u)`;
+            document.getElementById('spec-poly').innerText = data.poly;
+            document.getElementById('spec-rig').innerText = `${data.stages}단 분리 | ${data.rig}`;
+            document.getElementById('spec-interact').innerText = data.interact;
+
+            // 단 분리 배지 & 시퀀스 블록 UI 갱신
+            const stageLabel = data.boosters > 0 ? `${data.stages}단 + 부스터 ${data.boosters}기` : `${data.stages}단 분리형`;
+            document.getElementById('spec-stage-badge').innerText = stageLabel;
+            renderStagePills(data);
+
+            // 좌측 리스트 하이라이트 갱신
+            document.querySelectorAll('.rocket-item').forEach(el => {
+                if (parseInt(el.dataset.idx) === index) {
+                    el.classList.add('bg-cyan-950/80', 'border-cyan-500/50', 'text-white');
+                    el.classList.remove('border-transparent', 'text-slate-300');
+                } else {
+                    el.classList.remove('bg-cyan-950/80', 'border-cyan-500/50', 'text-white');
+                    el.classList.add('border-transparent', 'text-slate-300');
+                }
+            });
+
+            // 단일 3D 뷰 재구성
+            while (singleGroup.children.length > 0) {
+                singleGroup.remove(singleGroup.children[0]);
+            }
+            flameMeshes = [];
+            padAnimParts = [];
+            rocketExplodeParts = [];
+
+            currentPadObj = buildLaunchPadMesh(data, true);
+            currentRocketObj = buildRocketMesh(data, true);
+
+            // 거치대 높이에 따른 로켓 Y 오프셋 미세 조정
+            if (data.padType === 'milkstool_pad') {
+                currentRocketObj.position.y = data.height * 0.22 * 0.35;
+            } else if (data.padType === 'mechazilla') {
+                currentRocketObj.position.y = 0.8;
+            }
+
+            singleGroup.add(currentPadObj);
+            singleGroup.add(currentRocketObj);
+
+            if (isExploded) applyExplodedOffsets(1);
+
+            // 카메라 타겟 부드럽게 조정
+            if (viewMode === 'single') {
+                const targetY = (data.height * 0.22) * 0.45;
+                controls.target.set(0, Math.max(targetY, 2.5), 0);
+                const dist = Math.max(data.height * 0.34, 10.5);
+                camera.position.set(dist * 0.92, targetY + dist * 0.42, dist * 1.12);
+            }
+        }
+
+        // --- 게임 에셋 파츠 분해도 (Exploded View) 토글 ---
+        function toggleExplodedView() {
+            isExploded = !isExploded;
+            const btn = document.getElementById('btn-toggle-explode');
+            btn.classList.toggle('bg-cyan-700', isExploded);
+            btn.classList.toggle('text-white', isExploded);
+            applyExplodedOffsets(isExploded ? 1 : 0);
+        }
+
+        function applyExplodedOffsets(factor) {
+            rocketExplodeParts.forEach(part => {
+                if (part.partType === 'booster') {
+                    part.mesh.position.copy(part.basePos).addScaledVector(part.dir, factor);
+                } else {
+                    part.mesh.position.copy(part.dir).multiplyScalar(factor);
+                }
+            });
+        }
+
+        // 단수 시각화 블록 UI 생성
+        function renderStagePills(data) {
+            const container = document.getElementById('stage-pills');
+            container.innerHTML = '';
+            const count = Math.max(1, Math.round(data.stages));
+
+            if (data.boosters > 0) {
+                const bPill = document.createElement('div');
+                bPill.id = 'pill-booster';
+                bPill.className = 'flex-1 py-1 px-1.5 rounded bg-amber-950/70 border border-amber-600/40 text-center text-[10px] mono text-amber-300 transition';
+                bPill.innerText = `부스터(${data.boosters})`;
+                container.appendChild(bPill);
+            }
+
+            for (let i = 1; i <= count; i++) {
+                const pill = document.createElement('div');
+                pill.id = `pill-stage-${i}`;
+                pill.className = 'flex-1 py-1 px-1.5 rounded bg-slate-800 border border-slate-700 text-center text-[10px] mono text-slate-200 transition';
+                pill.innerText = `${i}단`;
+                container.appendChild(pill);
+            }
+
+            const pPill = document.createElement('div');
+            pPill.id = 'pill-payload';
+            pPill.className = 'flex-1 py-1 px-1.5 rounded bg-cyan-950/60 border border-cyan-700/40 text-center text-[10px] mono text-cyan-300 transition';
+            pPill.innerText = '상단/탑재체';
+            container.appendChild(pPill);
+        }
+
+        // --- 뷰 모드 전환 (단일 상세뷰 vs 30종 전체 라인업) ---
+        function buildFullLineup() {
+            while (lineupGroup.children.length > 0) {
+                lineupGroup.remove(lineupGroup.children[0]);
+            }
+            const cols = 10;
+            const spacingX = 11.5;
+            const spacingZ = 14.5;
+
+            ROCKET_DATA.forEach((data, idx) => {
+                const col = idx % cols;
+                const row = Math.floor(idx / cols);
+                const itemGroup = new THREE.Group();
+
+                const pad = buildLaunchPadMesh(data, false);
+                const rocket = buildRocketMesh(data, false);
+                if (data.padType === 'milkstool_pad') {
+                    rocket.position.y = data.height * 0.22 * 0.35;
+                } else if (data.padType === 'mechazilla') {
+                    rocket.position.y = 0.8;
+                }
+
+                itemGroup.add(pad, rocket);
+                itemGroup.position.set(
+                    (col - (cols - 1) / 2) * spacingX,
+                    0,
+                    (row - 1) * spacingZ
+                );
+                lineupGroup.add(itemGroup);
+            });
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            const btnSingle = document.getElementById('btn-view-single');
+            const btnLineup = document.getElementById('btn-view-lineup');
+
+            if (mode === 'single') {
+                singleGroup.visible = true;
+                lineupGroup.visible = false;
+                btnSingle.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white transition";
+                btnLineup.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition";
+                selectRocket(currentRocketIndex);
+            } else {
+                buildFullLineup();
+                singleGroup.visible = false;
+                lineupGroup.visible = true;
+                btnLineup.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white transition";
+                btnSingle.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition";
+                
+                controls.target.set(0, 6, 0);
+                camera.position.set(0, 28, 88);
+            }
+        }
+
+        // --- 와이어프레임 토글 (게임 개발용 토폴로지 확인) ---
+        function toggleWireframe() {
+            isWireframe = !isWireframe;
+            const btn = document.getElementById('btn-toggle-wire');
+            btn.classList.toggle('bg-cyan-700', isWireframe);
+            btn.classList.toggle('text-white', isWireframe);
+
+            scene.traverse(obj => {
+                if (obj.isMesh && obj.material) {
+                    obj.material.wireframe = isWireframe;
+                }
+            });
+        }
+
+        // --- 발사 및 회수 시뮬레이션 토글 ---
+        function toggleLaunchAnim() {
+            isAnimating = !isAnimating;
+            animProgress = 0;
+            const btn = document.getElementById('btn-toggle-test');
+            const statusBadge = document.getElementById('spec-status');
+            
+            btn.querySelector('span').innerText = isAnimating ? "시퀀스 정지" : "발사/회수 시퀀스";
+            statusBadge.innerText = isAnimating ? "ACTIVE SEQ" : "READY";
+            statusBadge.className = isAnimating 
+                ? "mono text-[10px] px-2 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-600/50 animate-pulse"
+                : "mono text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-700/50";
+            
+            flameMeshes.forEach(f => f.visible = isAnimating);
+            smokeParticles.forEach(p => p.mesh.visible = false);
+
+            if (!isAnimating) {
+                document.getElementById('stage-live-status').innerText = '대기 중 (조립 완료)';
+                applyExplodedOffsets(isExploded ? 1 : 0);
+                rocketExplodeParts.forEach(part => {
+                    part.mesh.rotation.set(0, 0, 0);
+                });
+
+                if (currentRocketObj) {
+                    const data = ROCKET_DATA[currentRocketIndex];
+                    currentRocketObj.position.y = data.padType === 'milkstool_pad' ? data.height * 0.22 * 0.35 : (data.padType === 'mechazilla' ? 0.8 : 0);
+                }
+                // 거치대 관절 원위치 복구
+                padAnimParts.forEach(p => {
+                    if (p.type === 'tulip' || p.type === 'strongback') p.mesh.rotation.z = p.baseRotZ;
+                    if (p.type === 'swing_arm' || p.type === 'chopstick') p.mesh.rotation.y = p.baseRotY;
+                });
+            }
+        }
+
+        // --- 리스트 렌더링 및 필터 ---
+        function renderRocketList(era) {
+            const listEl = document.getElementById('rocket-list');
+            listEl.innerHTML = '';
+
+            ROCKET_DATA.forEach((data, idx) => {
+                if (era !== 'all' && data.era !== era) return;
+
+                const btn = document.createElement('button');
+                btn.dataset.idx = idx;
+                btn.onclick = () => {
+                    if (viewMode === 'lineup') setViewMode('single');
+                    selectRocket(idx);
+                };
+                btn.className = `rocket-item w-full text-left px-3 py-2.5 rounded-xl border border-transparent hover:bg-slate-800/70 transition flex items-center justify-between group`;
+                
+                const eraTag = data.era === 'pioneer' ? '초기' : (data.era === 'modern' ? '현대' : '재사용');
+                const tagColor = data.era === 'reusable' ? 'text-emerald-400 bg-emerald-950/60' : 'text-slate-400 bg-slate-800';
+
+                btn.innerHTML = `
+                    <div class="truncate pr-2">
+                        <div class="flex items-center gap-2">
+                            <span class="mono text-[10px] text-cyan-400">${String(data.id).padStart(2, '0')}</span>
+                            <span class="text-xs font-semibold truncate">${data.name}</span>
+                            <span class="mono text-[9px] px-1 rounded bg-slate-800 text-cyan-300 border border-slate-700">${data.stages}단</span>
+                        </div>
+                        <span class="text-[10px] text-slate-400 block truncate mt-0.5">${data.padName}</span>
+                    </div>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded ${tagColor} shrink-0">${eraTag}</span>
+                `;
+                listEl.appendChild(btn);
+            });
+        }
+
+        function filterEra(era) {
+            document.querySelectorAll('.era-btn').forEach(b => {
+                b.classList.remove('bg-slate-700', 'text-white');
+                b.classList.add('bg-slate-800/60', 'text-slate-400');
+            });
+            event.target.classList.remove('bg-slate-800/60', 'text-slate-400');
+            event.target.classList.add('bg-slate-700', 'text-white');
+            renderRocketList(era);
+        }
+
+        function prevRocket() {
+            const next = (currentRocketIndex - 1 + ROCKET_DATA.length) % ROCKET_DATA.length;
+            selectRocket(next);
+        }
+
+        function nextRocket() {
+            const next = (currentRocketIndex + 1) % ROCKET_DATA.length;
+            selectRocket(next);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // --- 메인 렌더링 및 애니메이션 루프 ---
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // 비콘 경고등 깜빡임 효과
+            const pulse = (Math.sin(Date.now() * 0.005) + 1) * 0.5;
+            materials.beacon.color.setRGB(0.4 + pulse * 0.6, 0.1, 0.1);
+
+            if (isAnimating && currentRocketObj && viewMode === 'single') {
+                animProgress += 0.016;
+                const data = ROCKET_DATA[currentRocketIndex];
+                const baseY = data.padType === 'milkstool_pad' ? data.height * 0.22 * 0.35 : (data.padType === 'mechazilla' ? 0.8 : 0);
+
+                // 1. 거치대(Launch Pad) 기믹 애니메이션
+                const padFactor = Math.min(animProgress * 1.2, 1);
+                padAnimParts.forEach(p => {
+                    if (p.type === 'tulip') {
+                        p.mesh.rotation.z = p.baseRotZ - padFactor * 0.65;
+                    } else if (p.type === 'swing_arm') {
+                        p.mesh.rotation.y = p.baseRotY + padFactor * 1.15;
+                    } else if (p.type === 'strongback') {
+                        p.mesh.rotation.z = p.baseRotZ + padFactor * 0.68;
+                    } else if (p.type === 'chopstick') {
+                        const catchFactor = Math.min(Math.max((animProgress - 1.5) * 0.8, 0), 1);
+                        p.mesh.rotation.y = p.baseRotY + p.side * catchFactor * 0.22;
+                    }
+                });
+
+                // 2. 로켓 이륙/회수 궤적 및 단수별 실시간 순차 분리 시뮬레이션
+                const liveStatusEl = document.getElementById('stage-live-status');
+                const stageCount = Math.max(1, Math.round(data.stages));
+
+                if (data.padType === 'droneship' || data.padType === 'mechazilla') {
+                    const descent = Math.max(0, 12 - (animProgress * 4) % 14);
+                    currentRocketObj.position.y = baseY + descent;
+                    liveStatusEl.innerText = descent > 0.2 ? '1단 부스터 역추진 하강 중' : '거치대 안착 완료';
+                } else {
+                    const cycleT = (animProgress * 2.2) % 7.5; // 0 ~ 7.5초 주기
+                    const ascent = Math.pow(cycleT, 1.85) * 0.48;
+                    currentRocketObj.position.y = baseY + ascent;
+
+                    // 고도/시간에 따른 단계별 분리(BECO -> MECO -> 2단/3단 분리)
+                    const boosterSep = data.boosters > 0 && cycleT > 2.2 ? Math.min((cycleT - 2.2) * 1.4, 3.5) : 0;
+                    const stage1Sep = stageCount >= 2 && cycleT > 3.6 ? Math.min((cycleT - 3.6) * 1.6, 4.0) : 0;
+                    const stage2Sep = stageCount >= 3 && cycleT > 4.9 ? Math.min((cycleT - 4.9) * 1.5, 3.5) : 0;
+                    const stage3Sep = stageCount >= 4 && cycleT > 5.8 ? Math.min((cycleT - 5.8) * 1.4, 3.0) : 0;
+
+                    if (stage3Sep > 0) liveStatusEl.innerText = '3단 분리 → 4단 점화!';
+                    else if (stage2Sep > 0) liveStatusEl.innerText = '2단 분리 → 3단 점화!';
+                    else if (stage1Sep > 0) liveStatusEl.innerText = '1단 분리(MECO) → 2단 점화!';
+                    else if (boosterSep > 0) liveStatusEl.innerText = '측면 부스터 분리(BECO)!';
+                    else liveStatusEl.innerText = '1단 메인 엔진 추력 상승';
+
+                    rocketExplodeParts.forEach(part => {
+                        if (part.partType === 'booster') {
+                            part.mesh.position.copy(part.basePos).addScaledVector(part.dir, boosterSep);
+                            part.mesh.position.y -= boosterSep * 0.8;
+                            part.mesh.rotation.z = (part.basePos.x >= 0 ? -1 : 1) * boosterSep * 0.18;
+                        } else if (part.partType === 'stage') {
+                            if (part.stageIndex === 1) {
+                                part.mesh.position.y = -stage1Sep * 1.3;
+                            } else if (part.stageIndex === 2) {
+                                part.mesh.position.y = -stage2Sep * 1.1;
+                            } else if (part.stageIndex === 3) {
+                                part.mesh.position.y = -stage3Sep * 0.9;
+                            }
+                        }
+                    });
+                }
+
+                // 3. 엔진 화염 진동 & 배기 연기 파티클 방출
+                flameMeshes.forEach(f => {
+                    f.scale.y = 0.85 + Math.random() * 0.4;
+                    f.scale.x = 0.9 + Math.random() * 0.22;
+                    f.scale.z = 0.9 + Math.random() * 0.22;
+                });
+
+                // 연기 파티클 스폰 및 업데이트
+                smokeParticles.forEach(p => {
+                    if (!p.mesh.visible && Math.random() < 0.25) {
+                        p.mesh.visible = true;
+                        p.life = 0;
+                        p.maxLife = 0.8 + Math.random() * 0.6;
+                        const spread = Math.max(data.radius * 0.25, 0.4);
+                        p.mesh.position.set((Math.random() - 0.5) * spread, 0.2, (Math.random() - 0.5) * spread);
+                        const angle = Math.random() * Math.PI * 2;
+                        const speed = 0.06 + Math.random() * 0.08;
+                        p.vx = Math.cos(angle) * speed;
+                        p.vy = 0.02 + Math.random() * 0.04;
+                        p.vz = Math.sin(angle) * speed;
+                        p.mesh.scale.setScalar(0.5);
+                    }
+                    if (p.mesh.visible) {
+                        p.life += 0.02;
+                        p.mesh.position.x += p.vx;
+                        p.mesh.position.y += p.vy;
+                        p.mesh.position.z += p.vz;
+                        const s = 0.5 + (p.life / p.maxLife) * 2.2;
+                        p.mesh.scale.setScalar(s);
+                        p.mesh.material.opacity = Math.max(0, 0.55 * (1 - p.life / p.maxLife));
+                        if (p.life >= p.maxLife) p.mesh.visible = false;
+                    }
+                });
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // 실행
+        window.onload = init;
+    </script>
+</body>
+</html>
