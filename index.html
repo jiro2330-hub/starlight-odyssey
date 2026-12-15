@@ -173,6 +173,26 @@
     .sub-game canvas { flex: 1; width: 100%; min-height: 0; touch-action: none; }
     .sub-game .sg-msg { text-align: center; color: #FFF1CC; font-size: 1rem; min-height: 1.5em; margin: 6px 0; }
     .sub-game #sg-retry { margin: 0 auto 8px; min-width: 60%; }
+    .sub-game .sg-bar { display: flex; align-items: center; gap: 8px; min-height: 34px; margin-bottom: 4px; }
+    .sub-game #sg-hud { flex: 1; color: var(--teal); font-size: 0.8125rem; font-weight: 600; }
+    .sub-game .sg-act { height: 32px; padding: 0 14px; font-size: 0.8125rem; }
+    .sub-game .sg-result { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(3,6,18,0.72); animation: sgrIn 0.3s ease-out both; }
+    .sub-game .sg-result[hidden] { display: none; }
+    .sgr-card { width: min(88vw, 360px); padding: 22px 18px 16px; border-radius: 20px; text-align: center; background: linear-gradient(180deg, #1c2a5e, #0e1638); border: 1px solid rgba(217,178,106,0.45); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+    .sgr-stars { display: flex; justify-content: center; gap: 6px; font-size: 2.75rem; line-height: 1; }
+    .sgr-stars i { font-style: normal; color: rgba(242,234,214,0.16); animation: sgrStar 0.45s cubic-bezier(.2,1.6,.4,1) both; }
+    .sgr-stars i.on { color: #FFD66E; text-shadow: 0 0 18px rgba(255,214,110,0.7); }
+    .sgr-card b { display: block; font-family: var(--serif); font-size: 1.5rem; color: #FFF1CC; margin-top: 8px; }
+    .sgr-rew { white-space: pre-line; color: #E8DFC6; font-size: 0.875rem; line-height: 1.5; margin: 8px 0 14px; }
+    .sgr-btns { display: flex; gap: 6px; }
+    .sgr-btns .btn { flex: 1; padding: 0 6px; font-size: 0.8125rem; }
+    @keyframes sgrIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes sgrStar { from { transform: scale(0.2) rotate(-30deg); opacity: 0; } to { transform: none; opacity: 1; } }
+    #sub-tabs.wrap { flex-wrap: wrap; }
+    #sub-tabs.wrap button { flex: 1 1 30%; }
+    button.sp-node { font: inherit; color: inherit; cursor: pointer; padding: 0; }
+    .sp-node.shut { opacity: 0.5; }
+    .sp-node.done small { letter-spacing: -1px; font-size: 0.625rem; color: #FFD66E; }
     .store-card { border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 12px; margin-bottom: 10px; background: rgba(14,24,56,0.6); }
     .store-card.hero { border-color: rgba(217,178,106,0.6); background: linear-gradient(180deg, rgba(217,178,106,0.12), rgba(14,24,56,0.6)); }
     .store-card .sc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
@@ -837,6 +857,121 @@
     .hg-stage { overflow: hidden; }
     .hg-lock { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 80%; padding: 10px 14px; border-radius: 14px; background: rgba(5,9,24,0.7); border: 1px solid var(--line-soft); font-size: 0.8125rem; text-align: center; line-height: 1.5; }
     .hg-lock[hidden] { display: none; }
+
+    /* ================= v6 lobby: the current place fills the screen, everything floats on it ================= */
+    .lobby6 { padding-left: 12px; padding-right: 12px; }
+    .lobby6 > *:not(.lobby-bg) { position: relative; z-index: 1; }
+    .lobby-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .lobby-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .lobby-bg::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(5,9,24,0.78) 0%, rgba(5,9,24,0.25) 16%, rgba(5,9,24,0) 30%, rgba(5,9,24,0) 50%, rgba(5,9,24,0.55) 66%, rgba(5,9,24,0.92) 84%); }
+    .lobby6 > .lb-top { gap: 8px; z-index: 6; }
+    #settings-btn svg { width: 18px; height: 18px; vertical-align: -3px; }
+    #settings-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .pf-btn { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 3px 10px 3px 3px; border-radius: 999px; background: rgba(10,16,34,0.55); border: 1px solid rgba(217,178,106,0.35); color: var(--ivory); text-align: left; }
+    .pf-btn canvas { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #26346a, #0b1230); flex: none; box-shadow: 0 0 0 2px rgba(240,211,148,0.6); }
+    .pf-tx { min-width: 0; }
+    .pf-tx b { display: block; font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+    .pf-tx small { display: block; font-size: 0.6875rem; color: var(--brass-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+    .lb-res { display: flex; gap: 6px; align-items: center; }
+    .res-pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px 0 8px; border-radius: 999px; background: rgba(10,16,34,0.62); border: 1px solid var(--line-soft); color: var(--ivory); font-size: 0.8125rem; font-weight: 700; }
+    .res-pill svg { width: 16px; height: 16px; }
+    .res-pill.hearts svg { color: #EE8A7A; }
+    .res-pill.hearts.inf { border-color: rgba(238,138,122,0.6); }
+    .res-pill .am-ic { color: #C8B8FF; } .res-pill .en-ic { color: var(--brass-hi); margin-left: 4px; }
+    .lobby6 .hearts-pill, #hearts-pill { position: static; display: inline; padding: 0; background: none; border: 0; box-shadow: none; font-size: 0.8125rem; color: var(--ivory); }
+    #hearts-pill svg { display: none; }
+    .wallet-pop { position: absolute; right: 0; top: 46px; z-index: 5; width: min(300px, 86vw); padding: 8px; border-radius: 14px; background: rgba(12,20,46,0.96); border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,0.5); display: grid; gap: 4px; }
+    .wallet-pop[hidden] { display: none; }
+    .wp-row { display: grid; grid-template-columns: 22px auto 1fr; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: rgba(242,234,214,0.04); }
+    .wp-row svg { width: 18px; height: 18px; } .wp-row b { font-size: 0.9375rem; } .wp-row small { color: var(--mist); font-size: 0.6875rem; text-align: right; }
+    .wp-row.tp { color: var(--teal); } .wp-row.en { color: var(--brass-hi); } .wp-row.am { color: #C8B8FF; } .wp-row.ch { color: var(--teal); }
+    .lobby6 .sky-strip { margin: 8px 0 0; padding: 7px 9px; border-radius: 14px; background: rgba(10,16,34,0.5); backdrop-filter: none; }
+    .lobby6 .sky-strip:empty { display: none; }
+    .lb-mid { flex: 1 1 auto; min-height: 0; display: flex; justify-content: space-between; align-items: flex-start; padding-top: 10px; pointer-events: none; }
+    .side { display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
+    .side-btn { position: relative; width: 62px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ivory); }
+    .side-btn > canvas, .side-btn > .sb-ic { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
+      background: radial-gradient(circle at 40% 30%, #33448a, #141c44 70%); border: 2px solid rgba(240,211,148,0.75); box-shadow: 0 4px 14px rgba(0,0,0,0.45), inset 0 0 12px rgba(127,212,216,0.25); }
+    .side-btn.big > canvas { width: 64px; height: 64px; }
+    .side-btn .sb-ic svg { width: 28px; height: 28px; color: #FFE6A0; }
+    .side-btn small { font-size: 0.6875rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(10,16,34,0.78); white-space: nowrap; text-shadow: 0 1px 2px #000; margin-top: -8px; }
+    .side-btn .sb-dot { position: absolute; top: 1px; right: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 2px #10183c; }
+    .side-btn .sb-num { position: absolute; top: -2px; right: 0; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--coral); color: #fff; font-style: normal; font-size: 0.75rem; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 2px #10183c; }
+    .side-btn .sb-dot[hidden], .side-btn .sb-num[hidden] { display: none; }
+    .lb-bottom { flex: none; }
+    .lobby6 .obs-caption { position: static; text-align: center; padding: 0 6px; }
+    .lobby6 .obs-name { font-size: 2rem; margin: 2px 0 4px; }
+    .lobby6 .obs-fact { margin: 0 auto; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.8125rem; }
+    .lobby6 .expedition { margin-top: 10px; padding: 9px 12px; background: rgba(10,16,34,0.6); }
+    .lobby6 .exp-recent { display: none; }
+    .lobby6 .launch { margin: 12px auto 0; width: 82%; height: 76px; border-radius: 24px; flex-direction: column; justify-content: center; gap: 2px; padding: 0 16px;
+      background: linear-gradient(180deg, #8EE06A 0%, #4FBF3A 55%, #3A9E2B 100%); color: #fff; border: 3px solid #D9F7B8; box-shadow: 0 6px 0 #2B7420, 0 12px 26px rgba(0,0,0,0.45); text-shadow: 0 2px 0 rgba(20,70,10,0.55); }
+    .lobby6 .launch strong { font-size: 1.75rem; font-weight: 900; letter-spacing: -0.01em; }
+    .lobby6 .launch span { opacity: 0.95; font-size: 0.75rem; text-align: center; color: #F2FFE4; text-shadow: 0 1px 0 rgba(20,70,10,0.6); }
+    .lobby6 .launch:active { transform: translateY(3px); box-shadow: 0 3px 0 #2B7420, 0 8px 20px rgba(0,0,0,0.45); }
+    .dock5 { grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 12px -12px 0; padding: 6px 8px 0; background: linear-gradient(180deg, rgba(26,36,86,0.96), rgba(16,22,58,0.98)); border-top: 1px solid rgba(217,178,106,0.35); align-items: end; }
+    .dock5 .dock-btn { height: 56px; background: none; border: 0; border-radius: 12px; font-size: 0.6875rem; }
+    .dock5 .dock-btn svg { width: 24px; height: 24px; }
+    .dock5 .dock-btn.home { height: 70px; margin-top: -18px; border-radius: 18px 18px 0 0; background: linear-gradient(180deg, #3B4CA6, #26306E); border: 2px solid rgba(240,211,148,0.6); border-bottom: 0; color: var(--ivory); font-size: 0.8125rem; font-weight: 800; }
+    .dock5 .dock-btn.home svg { width: 32px; height: 32px; color: #FFE6A0; }
+    /* profile */
+    .pf-top { display: flex; gap: 14px; align-items: center; margin: 4px 0 6px; }
+    #pf-big { width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #26346a, #0b1230); box-shadow: 0 0 0 3px rgba(240,211,148,0.6); flex: none; }
+    .pf-namebox { flex: 1; display: grid; gap: 4px; }
+    .pf-namebox label { font-size: 0.75rem; color: var(--mist); }
+    .pf-namebox input { height: 40px; border-radius: 10px; border: 1px solid var(--line); background: rgba(5,9,24,0.5); color: var(--ivory); padding: 0 12px; font-size: 1rem; }
+    .pf-namebox small { color: var(--mist-2); font-size: 0.6875rem; }
+    .pf-icons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 8px; }
+    .pf-icons button { aspect-ratio: 1; border-radius: 50%; background: rgba(242,234,214,0.05); border: 2px solid transparent; padding: 0; }
+    .pf-icons button.on { border-color: var(--brass-hi); }
+    .pf-icons canvas { width: 100%; height: 100%; border-radius: 50%; display: block; }
+    /* ranking */
+    .rank-me { margin-bottom: 8px; }
+    .rank-row { display: grid; grid-template-columns: 34px 34px 1fr auto; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 12px; background: rgba(242,234,214,0.04); margin-bottom: 4px; }
+    .rank-row.me { background: rgba(217,178,106,0.18); border: 1px solid rgba(240,211,148,0.5); }
+    .rank-row .rk { font-weight: 900; text-align: center; color: var(--mist); }
+    .rank-row .rk.t1 { color: #FFD66E; } .rank-row .rk.t2 { color: #D8DEE8; } .rank-row .rk.t3 { color: #E0A070; }
+    .rank-row canvas { width: 34px; height: 34px; border-radius: 50%; background: #141c44; }
+    .rank-row b { display: block; font-size: 0.875rem; } .rank-row small { display: block; font-size: 0.6875rem; color: var(--mist); }
+    .rank-row .sc { text-align: right; font-size: 0.75rem; color: var(--teal); font-weight: 700; }
+    .rank-note { font-size: 0.6875rem; color: var(--mist-2); text-align: center; margin: 8px 0 2px; }
+    /* history */
+    .hist-list { display: grid; gap: 6px; }
+    .hist-era { margin: 10px 0 2px; font-family: var(--serif); color: var(--brass-hi); font-size: 1rem; }
+    .hist-ev { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 12px; background: rgba(242,234,214,0.045); text-align: left; color: var(--ivory); width: 100%; border-left: 3px solid rgba(217,178,106,0.5); }
+    .hist-ev.k-rocket { border-left-color: rgba(238,138,122,0.7); } .hist-ev.k-human { border-left-color: rgba(127,212,216,0.8); } .hist-ev.k-ours { border-left-color: #9FD08A; }
+    .hist-ev .hy { font-weight: 800; font-size: 0.875rem; color: var(--brass-hi); }
+    .hist-ev b { display: block; font-size: 0.875rem; } .hist-ev small { display: block; color: var(--mist); font-size: 0.75rem; line-height: 1.45; margin-top: 2px; }
+    .hist-ev .hgo { font-size: 0.75rem; color: var(--teal); white-space: nowrap; }
+    .hist-ev.locked { opacity: 0.5; }
+    .hist-now { margin: 6px 0 0; padding: 6px 10px; border-radius: 999px; background: rgba(159,208,138,0.15); color: #CFF2BC; font-size: 0.75rem; text-align: center; }
+    #hist-list.atlas-list { display: grid; grid-template-columns: repeat(3, 1fr); }
+    /* pass */
+    .pass-hero { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: linear-gradient(135deg, rgba(168,139,232,0.25), rgba(127,212,216,0.12)); border: 1px solid rgba(168,139,232,0.45); }
+    .ph-pts { flex: 1; } .ph-pts b { font-size: 1.375rem; color: #FFF1CC; } .ph-pts small { display: block; color: var(--mist); font-size: 0.75rem; }
+    .ph-track { height: 8px; border-radius: 99px; background: rgba(242,234,214,0.1); margin-top: 6px; overflow: hidden; } #pass-fill { height: 100%; width: 0; background: linear-gradient(90deg, #A88BE8, #7FD4D8); }
+    #pass-buy { flex: none; padding: 0 12px; font-size: 0.8125rem; }
+    #pass-buy.owned { background: rgba(159,208,138,0.2); color: #CFF2BC; box-shadow: none; }
+    .pass-cols { display: grid; grid-template-columns: 1fr 44px 1fr; text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--mist); margin: 10px 0 4px; }
+    .pass-cols span:last-child { color: #D8C8FF; }
+    .pass-list { display: grid; gap: 0; }
+    .pass-row { display: grid; grid-template-columns: 1fr 44px 1fr; align-items: stretch; }
+    .pass-cell { margin: 3px 4px; padding: 8px 6px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 92px; justify-content: center; }
+    .pass-cell.free { background: linear-gradient(180deg, rgba(95,190,120,0.28), rgba(40,110,70,0.25)); }
+    .pass-cell.prem { background: linear-gradient(180deg, rgba(168,139,232,0.32), rgba(90,60,170,0.28)); }
+    .pass-cell .pc-ic { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: rgba(5,9,24,0.35); }
+    .pass-cell .pc-ic svg { width: 24px; height: 24px; }
+    .pass-cell b { font-size: 0.8125rem; text-align: center; line-height: 1.25; }
+    .pass-cell button { height: 26px; padding: 0 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; background: linear-gradient(180deg, #8EE06A, #4FBF3A); color: #fff; text-shadow: 0 1px 0 rgba(20,70,10,0.6); }
+    .pass-cell .pc-st { font-size: 0.6875rem; color: var(--mist-2); }
+    .pass-cell.got { opacity: 0.55; }
+    .pass-cell.lock .pc-st { color: #D8C8FF; }
+    .pass-mid { display: flex; flex-direction: column; align-items: center; }
+    .pass-mid i { flex: 1; width: 10px; background: rgba(5,9,24,0.6); border-left: 1px solid rgba(217,178,106,0.35); border-right: 1px solid rgba(217,178,106,0.35); }
+    .pass-mid i.on { background: linear-gradient(180deg, #FFE6A0, #D9B26A); }
+    .pass-mid b { width: 30px; height: 22px; border-radius: 8px; display: grid; place-items: center; font-size: 0.75rem; font-weight: 900; background: #2a3570; color: var(--ivory); border: 1px solid rgba(217,178,106,0.5); }
+    .pass-mid b.on { background: linear-gradient(180deg, #FFE6A0, #D9B26A); color: #3A2A08; }
   </style>
 </head>
 <body>
@@ -851,59 +986,59 @@
 
   <div class="app">
     <!-- ================= LOBBY ================= -->
-    <main id="lobby-screen" class="screen active" aria-label="항해선 로비">
-      <header class="topbar">
-        <div class="brand">
-          <svg class="brand-mark" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
-            <circle cx="17" cy="17" r="15"/><ellipse cx="17" cy="17" rx="15" ry="6" transform="rotate(-24 17 17)"/>
-            <circle cx="17" cy="17" r="4.5" fill="currentColor" stroke="none"/><circle cx="29.3" cy="11.6" r="1.8" fill="currentColor" stroke="none"/>
-          </svg>
-          <div>
-            <div class="brand-name">은하수 항해선</div>
-            <span class="brand-sub" lang-ko-only>Starlight Odyssey</span>
-            <span id="brand-title" class="brand-title" hidden></span>
-          </div>
+    <main id="lobby-screen" class="screen active lobby6" aria-label="항해선 로비">
+      <div id="observatory" class="lobby-bg" aria-hidden="true"><canvas id="obs-canvas"></canvas></div>
+      <header class="topbar lb-top">
+        <button id="profile-btn" class="pf-btn" type="button" aria-label="내 정보와 설정"><canvas id="pf-avatar" aria-hidden="true"></canvas><span class="pf-tx"><b id="pf-name"></b><small id="brand-title" hidden></small></span></button>
+        <div class="lb-res">
+          <button id="hearts-top" class="res-pill hearts tnum" type="button" aria-label="하트"><span data-icon="heart"></span><span id="hearts-pill"></span></button>
+          <button id="wallet-top" class="res-pill tnum" type="button" aria-label="재화 모두 보기"><span class="am-ic" data-icon="anti"></span><b id="am-lobby">0</b><span class="en-ic" data-icon="energy"></span><b id="wallet-lobby">0</b></button>
         </div>
-        <div class="top-actions">
-          <div class="wallet tp tnum" title="탐사 포인트: 우주선 강화에 씀"><span data-icon="compass"></span><span id="tp-lobby">0</span></div>
-          <div class="wallet tnum" title="별빛 에너지: 도구와 부스터 구매에 씀"><span data-icon="energy"></span><span id="wallet-lobby">0</span></div>
-          <div class="wallet am tnum" title="반물질: 이어하기와 하트 등에 씀"><span data-icon="anti"></span><span id="am-lobby">0</span></div>
-          <button id="settings-btn" class="icon-btn" type="button" aria-label="설정" data-icon="gear"></button>
+        <div id="wallet-pop" class="wallet-pop" hidden>
+          <div class="wp-row tp"><span data-icon="compass"></span><b id="tp-lobby" class="tnum">0</b><small>탐사 포인트 · 우주선 강화</small></div>
+          <div class="wp-row en"><span data-icon="energy"></span><b id="wallet-lobby2" class="tnum">0</b><small>별빛 에너지 · 도구와 보급품</small></div>
+          <div class="wp-row am"><span data-icon="anti"></span><b id="am-lobby2" class="tnum">0</b><small>반물질 · 하트·이어하기·특별 상품</small></div>
+          <div class="wp-row ch"><span data-icon="chip"></span><b id="chips-lobby" class="tnum">0</b><small>항법 칩 · 서브 퍼즐</small></div>
         </div>
       </header>
-
-      <section id="observatory" class="observatory" role="button" tabindex="0" aria-label="우주 지도 열기">
-        <canvas id="obs-canvas"></canvas>
+      <div id="sky-strip" class="sky-strip"></div>
+      <div class="lb-mid">
+        <div class="side side-l">
+          <button id="open-map" class="side-btn big" type="button"><canvas id="map-thumb" aria-hidden="true"></canvas><i id="map-badge" class="sb-dot" hidden></i><small>우주 지도</small></button>
+          <button id="sub-1" class="side-btn" type="button"><canvas aria-hidden="true"></canvas><small class="sb-t tnum"></small></button>
+          <button id="sub-2" class="side-btn" type="button"><canvas aria-hidden="true"></canvas><small class="sb-t tnum"></small></button>
+        </div>
+        <div class="side side-r">
+          <button id="open-pass" class="side-btn" type="button"><span class="sb-ic" data-icon="ticket"></span><i id="pass-badge" class="sb-num" hidden></i><small id="pass-t" class="sb-t tnum"></small></button>
+          <button id="open-daily" class="side-btn" type="button"><span class="sb-ic" data-icon="gift"></span><i id="daily-badge" class="sb-dot" hidden></i><small>보급·임무</small></button>
+          <button id="open-store" class="side-btn" type="button"><span class="sb-ic" data-icon="bag"></span><small>상점</small></button>
+        </div>
+      </div>
+      <section class="lb-bottom">
         <div class="obs-caption">
           <div id="obs-kicker" class="obs-kicker">태양계의 행성</div>
           <h1 id="obs-name" class="obs-name">지구<small>Earth</small></h1>
           <p id="obs-fact" class="obs-fact"></p>
         </div>
-      </section>
-
-      <section class="expedition" aria-label="탐사 현황">
-        <div id="sky-strip" class="sky-strip"></div>
-        <div class="exp-head">
-          <span id="exp-zone">지구와 달</span>
-          <span><b id="exp-found" class="tnum">0</b> / <span id="exp-total" class="tnum">0</span> 이름 발견</span>
+        <div class="expedition">
+          <div class="exp-head">
+            <span id="exp-zone">지구와 달</span>
+            <span><b id="exp-found" class="tnum">0</b> / <span id="exp-total" class="tnum">0</span> 이름 발견</span>
+          </div>
+          <div class="exp-track"><div id="exp-fill" class="exp-fill"></div></div>
+          <div id="exp-recent" class="exp-recent" hidden></div>
         </div>
-        <div class="exp-track"><div id="exp-fill" class="exp-fill"></div></div>
-        <div id="exp-recent" class="exp-recent" hidden></div>
-        <div id="next-dest" class="next-dest"></div>
-        <button id="sub-entry" class="sub-entry" type="button"><span class="se-ic" data-icon="chip"></span><span class="se-tx"><small>이번 주 서브 퍼즐</small><b></b></span><span class="se-chips tnum"></span></button>
+        <button id="launch-btn" class="launch" type="button">
+          <strong id="launch-label" class="tnum">레벨 1 시작</strong>
+          <span id="launch-sub">이동 18회</span>
+        </button>
       </section>
-
-      <button id="launch-btn" class="launch" type="button">
-        <span id="hearts-pill" class="hearts-pill tnum"></span>
-        <strong id="launch-label" class="tnum">레벨 1 출발</strong>
-        <span id="launch-sub">이동 18회</span>
-      </button>
-
-      <nav class="dock" aria-label="메뉴">
-        <button class="dock-btn" id="open-map" type="button"><span data-icon="map"></span>우주 지도</button>
+      <nav class="dock dock5" aria-label="메뉴">
         <button class="dock-btn" id="open-atlas" type="button"><span data-icon="atlas"></span><span id="atlas-count">도감</span></button>
+        <button class="dock-btn" id="open-rank" type="button"><span data-icon="trophy"></span>랭킹</button>
+        <button class="dock-btn home active" id="go-home" type="button"><span data-icon="home"></span>홈</button>
         <button class="dock-btn" id="open-shop" type="button"><span data-icon="ship"></span>정비소</button>
-        <button class="dock-btn" id="open-daily" type="button"><span data-icon="gift"></span>보급·임무<i id="daily-badge" class="badge" hidden></i></button>
+        <button class="dock-btn" id="open-history" type="button"><span data-icon="history"></span>역사</button>
       </nav>
     </main>
 
@@ -1037,8 +1172,6 @@
         <button class="tab" data-cat="deep" type="button">성운과 은하</button>
         <button class="tab" data-cat="sets" type="button">컬렉션</button>
         <button class="tab" data-cat="korea" type="button">한국 이름</button>
-        <button class="tab" data-cat="probes" type="button">탐사선</button>
-        <button class="tab" data-cat="rockets" type="button">로켓</button>
       </div>
       <div id="atlas-list" class="atlas-list"></div>
     </div>
@@ -1063,6 +1196,57 @@
       <div class="section-label" id="detail-cards-label">발견한 이름</div>
       <div id="detail-cards" class="card-list"></div>
       <div class="btn-row"><button id="detail-go" class="btn primary" type="button">이곳으로 출발</button></div>
+    </div>
+  </div>
+
+  <div id="profile-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pf-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div><h2 id="pf-title">내 항해사</h2><p id="pf-sub"></p></div>
+        <button class="icon-btn" data-close="profile-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div class="pf-top"><canvas id="pf-big" aria-hidden="true"></canvas><div class="pf-namebox"><label for="pf-input">이름</label><input id="pf-input" maxlength="12" autocomplete="off"><small>12자까지</small></div></div>
+      <div class="section-label">아이콘 · 다녀온 천체에서 골라요</div>
+      <div id="pf-icons" class="pf-icons"></div>
+      <div class="section-label">기록</div>
+      <dl id="pf-stats" class="facts"></dl>
+      <div class="btn-row"><button id="settings-btn" class="btn ghost" type="button"><span data-icon="gear"></span> 설정</button></div>
+      <p id="pf-ver" class="note"></p>
+    </div>
+  </div>
+
+  <div id="rank-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="rank-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div><h2 id="rank-title">랭킹</h2><p>레벨과 다녀온 곳으로 순위를 매겨요. 지금은 가상 항해사와 겨루고, 게임을 정식으로 올리면 다른 사람들과 겨뤄요.</p></div>
+        <button class="icon-btn" data-close="rank-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div id="rank-me" class="rank-me"></div>
+      <div id="rank-list" class="rank-list"></div>
+    </div>
+  </div>
+
+  <div id="history-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="hist-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div><h2 id="hist-title">우주 탐험 역사</h2><p id="hist-sub"></p></div>
+        <button class="icon-btn" data-close="history-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div id="next-dest" class="next-dest"></div>
+      <div class="seg" id="hist-tabs" style="margin:10px 0;"><button type="button" data-h="time" class="active">연표</button><button type="button" data-h="probes">탐사선</button><button type="button" data-h="rockets">로켓</button></div>
+      <div id="hist-list" class="hist-list"></div>
+    </div>
+  </div>
+
+  <div id="pass-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pass-title">
+    <div class="sheet pass-sheet">
+      <div class="sheet-head">
+        <div><h2 id="pass-title">항해 패스</h2><p id="pass-sub"></p></div>
+        <button class="icon-btn" data-close="pass-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div class="pass-hero"><div class="ph-pts"><b id="pass-pts" class="tnum">0</b><small id="pass-next"></small><div class="ph-track"><div id="pass-fill"></div></div></div><button id="pass-buy" class="btn primary" type="button">4,900원 · 3배 열기</button></div>
+      <div class="pass-cols"><span>무료</span><span></span><span>항해 패스 · 3배</span></div>
+      <div id="pass-list" class="pass-list"></div>
     </div>
   </div>
 
@@ -1175,9 +1359,18 @@
   <div id="sub-game" class="sub-game">
     <div class="sg-head"><button id="sg-close" class="icon-btn" type="button" aria-label="닫기" data-icon="close"></button><div><b id="sg-title"></b><small id="sg-stage"></small></div></div>
     <p id="sg-goal" class="sg-goal"></p>
+    <div class="sg-bar"><span id="sg-hud" class="tnum"></span><button id="sg-act" class="btn ghost sg-act" type="button" hidden></button></div>
     <canvas id="sg-canvas"></canvas>
     <p id="sg-msg" class="sg-msg"></p>
     <button id="sg-retry" class="btn primary" type="button" hidden>다시 하기</button>
+    <div id="sg-result" class="sg-result" hidden>
+      <div class="sgr-card">
+        <div class="sgr-stars"></div>
+        <b class="sgr-title"></b>
+        <p class="sgr-rew"></p>
+        <div class="sgr-btns"><button id="sgr-path" class="btn ghost" type="button">단계 길</button><button id="sgr-again" class="btn ghost" type="button">다시 하기</button><button id="sgr-next" class="btn primary" type="button">다음 단계</button></div>
+      </div>
+    </div>
   </div>
 
   <div id="story-overlay" class="story-ov" role="dialog" aria-modal="true" aria-live="polite">
@@ -1298,6 +1491,12 @@
     // =====================================================
     const I = (d, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
     const ICONS = {
+      trophy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5"/><path d="M12 14v3M8.5 20h7M9.5 17h5v3h-5z"/></svg>`,
+      home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/></svg>`,
+      history: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3.5 9.5 9H5l3.6 3-1.4 5.5L12 14.6l4.8 2.9-1.4-5.5L19 9h-4.5z" stroke-linejoin="round"/><path d="M4 21h16"/></svg>`,
+      ticket: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M15 6v12" stroke-dasharray="2 2"/><path d="M8 12.2l1.4 1.4L11.8 10"/></svg>`,
+      bag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>`,
+      user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6"/></svg>`,
       anti: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="2.4" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="3.6"/><ellipse cx="12" cy="12" rx="9.5" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.6" transform="rotate(-60 12 12)"/></svg>`,
       heart: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.8-4.6-9.3-9.6C1.6 7.2 4 4 7.3 4c2 0 3.6 1.1 4.7 2.7C13.1 5.1 14.7 4 16.7 4 20 4 22.4 7.2 21.3 10.9c-1.5 5-9.3 9.6-9.3 9.6z"/></svg>`,
       chip: I(`<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="0.6"/><path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3"/>`),
@@ -1346,6 +1545,7 @@
     // =====================================================
     const GRID = 8;
             const SAVE_KEY = "starlightOdysseySave_v5";
+    const GAME_VERSION = "6.0";
     const OLD_SAVE_KEY = "starlightOdysseySave_v4";
 
     const GEMS = [
@@ -5690,10 +5890,10 @@ const ShipLab = (() => {
       const s = sizeCanvas(obsCanvas); if (!s) return;
       const { ctx, w, h } = s;
       ctx.clearRect(0, 0, w, h);
-      const cap = obsCanvas.parentElement.querySelector(".obs-caption");
-      const avail = Math.max(120, h - (cap ? cap.offsetHeight + 6 : h * 0.3));
+      // full-screen home: the current place sits a little above the middle, clear of the bottom panel
+      const avail = Math.max(120, h * 0.78);
       const cx = w * 0.5, cy = avail * 0.5;
-      const pr = Math.min(w * 0.27, (avail / 2 - 4) / 1.95);
+      const pr = Math.min(w * 0.3, h * 0.16);
       const R1 = pr * 1.62, R2 = pr * 1.86;
       if (lobbyBody && lobbyBody.id === "belt") { drawBeltLobby(ctx, w, h, now, cx, cy, avail); return; }
       if (lobbyHook && lobbyHook(ctx, w, h, now, cx, cy, pr, avail)) return;
@@ -9424,20 +9624,20 @@ const ShipLab = (() => {
     }
     // pictures are drawn a few at a time so the list opens at once
     function fillThumbs(list) {
-      const todo = [...list.querySelectorAll(".atlas-card")].filter(c => c._thumb);
-      const step = () => { if (!$("atlas-modal").classList.contains("show")) return; const c = todo.shift(); if (!c) return; if (c.isConnected) c._thumb(); setTimeout(step, 30); };
+      const todo = [...list.querySelectorAll(".atlas-card")].filter(c => c._thumb), modal = list.closest(".modal");
+      const step = () => { if (modal && !modal.classList.contains("show")) return; const c = todo.shift(); if (!c) return; if (c.isConnected) c._thumb(); setTimeout(step, 30); };
       setTimeout(step, 60);
     }
-    function renderProbes() {
-      const list = $("atlas-list"); list.replaceChildren(); list.className = "atlas-list";
+    function renderProbes(list = $("atlas-list")) {
+      list.replaceChildren(); list.className = "atlas-list";
       const ps = Object.values(VOY_PROBES); let n = 0;
       for (const p of ps) { const o = probeOpen(p); if (o) n++; list.appendChild(vehicleCard("probe", p, o, p.name, String(p.launch[0]))); }
       const note = document.createElement("div"); note.className = "atlas-note"; note.style.gridColumn = "1 / -1";
       note.textContent = L`발사한 탐사선 ${n} / ${ps.length} · 눌러서 실제 모양과 궤도를 보세요`;
       list.prepend(note); fillThumbs(list);
     }
-    function renderRockets() {
-      const list = $("atlas-list"); list.replaceChildren(); list.className = "atlas-list";
+    function renderRockets(list = $("atlas-list")) {
+      list.replaceChildren(); list.className = "atlas-list";
       let n = 0;
       for (const r of ROCKET_DB) { const o = rocketOpen(r); if (o) n++; list.appendChild(vehicleCard("rocket", r, o, r.name, String(r.year))); }
       const note = document.createElement("div"); note.className = "atlas-note"; note.style.gridColumn = "1 / -1";
@@ -9506,7 +9706,9 @@ const ShipLab = (() => {
       const k = Math.floor((now - H.t) / regenMs());
       if (k > 0) { H.n = Math.min(max, H.n + k); H.t = H.n >= max ? 0 : H.t + k * regenMs(); persistSave(); }
     }
-    const heartFree = () => save.level <= FREE_LV;
+    // unlimited hearts (from the voyage pass) run until save.hearts.inf
+    const heartInfMs = () => Math.max(0, (save.hearts.inf || 0) - Date.now());
+    const heartFree = () => save.level <= FREE_LV || heartInfMs() > 0;
     function heartLeftMs() { heartsTick(); const H = save.hearts; return H.n >= heartMax() ? 0 : Math.max(0, regenMs() - (Date.now() - H.t)); }
     const mmss = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
     let heartStaked = false, contCount = 0;
@@ -9521,10 +9723,11 @@ const ShipLab = (() => {
     function syncHearts() {
       const el = $("hearts-pill"); if (!el) return;
       heartsTick();
-      const H = save.hearts;
-      if (heartFree()) { el.innerHTML = `${ICONS.heart}<span></span>`; el.querySelector("span").textContent = L`처음 ${FREE_LV}판은 하트 없이`; return; }
-      el.innerHTML = `${ICONS.heart}<span></span>`;
-      el.querySelector("span").textContent = `${H.n}/${heartMax()}` + (H.n < heartMax() ? ` · ${mmss(heartLeftMs())}` : "");
+      const H = save.hearts, inf = heartInfMs(), top = $("hearts-top");
+      if (top) top.classList.toggle("inf", inf > 0 || save.level <= FREE_LV);
+      if (inf > 0) { const m = Math.ceil(inf / 60000); el.textContent = "∞ " + (m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}` : L`${m}분`); return; }
+      if (save.level <= FREE_LV) { el.textContent = L`∞ 처음 ${FREE_LV}판`; return; }
+      el.textContent = `${H.n}` + (H.n < heartMax() ? ` · ${mmss(heartLeftMs())}` : "");
     }
     setInterval(() => { if ($("lobby-screen") && $("lobby-screen").classList.contains("active")) syncHearts(); }, 1000);
     // antimatter: earned by clearing levels (more on hard ones), spent on continues, hearts and more
@@ -9582,27 +9785,30 @@ const ShipLab = (() => {
       grantStore(id); sfx.coin(); toast(L("구매했어요 (테스트용: 실제 결제 없음)"));
     }
     // =====================================================
-    // 12d. SUB PUZZLES — two a week in a three-week rotation; nav chips pay for each stage (stage n costs 2n−1)
+    // 12c. SUB PUZZLES — two a week in a three-week rotation; nav chips pay for each stage (stage n costs 2n−1)
+    //      every stage is rated with 1–3 stars; cleared stages can be replayed for free to earn more stars
     // =====================================================
     const SUB_DEFS = {
-      merge: { name: L("천체 키우기"), desc: L("같은 천체끼리 밀어 합쳐 먼지를 별로 키워요."), ready: 1 },
-      capture: { name: L("반물질 포획"), desc: L("자기장 관을 돌려 반물질이 덫까지 흘러가게 이어요."), ready: 1 },
-      blocks: { name: L("블록 맞추기"), desc: L("도형 조각으로 줄을 채워 지워요."), ready: 1 },
-      cons: { name: L("별자리 잇기"), desc: L("흩어진 별을 실제 별자리 모양대로 이어요."), ready: 1 },
-      spectrum: { name: L("스펙트럼 판독"), desc: L("별빛의 선을 보고 어떤 원소인지 맞혀요."), ready: 1 },
-      sling: { name: L("중력 새총"), desc: L("행성 중력을 빌려 탐사선을 목표까지 날려요."), ready: 1 }
+      merge: { name: L("천체 키우기"), desc: L("같은 천체끼리 밀어 합쳐 먼지를 별로 키워요.") },
+      capture: { name: L("반물질 포획"), desc: L("자기장 관을 돌려 반물질이 덫까지 흘러가게 이어요.") },
+      blocks: { name: L("블록 맞추기"), desc: L("도형 조각을 끌어다 놓아 줄을 채워 지워요.") },
+      cons: { name: L("별자리 잇기"), desc: L("흩어진 별을 실제 별자리 모양대로 이어요.") },
+      spectrum: { name: L("스펙트럼 판독"), desc: L("별빛을 무지개로 나눈 띠를 보고 원소·온도·속도를 알아내요.") },
+      sling: { name: L("중력 새총"), desc: L("움직이는 행성의 중력을 빌려 탐사선을 목표까지 날려요.") }
     };
     const SUB_WEEKS = [["merge", "capture"], ["blocks", "cons"], ["spectrum", "sling"]];
     const SUB_STAGES = 30, SUB_CARRY = 300;
     // weeks start on Monday 00:00 local time; the rotation starts with the week of 2026-12-14
     function subWeekId() { const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)); return Math.round((mon - new Date(2026, 11, 14)) / (7 * 86400000)); }
-    const subPair = () => SUB_WEEKS[((subWeekId() % 3) + 3) % 3];
+    // the test build opens all six puzzles at once
+    const subPair = () => TEST_BUILD ? Object.keys(SUB_DEFS) : SUB_WEEKS[((subWeekId() % 3) + 3) % 3];
     function subState() {
       const wk = subWeekId();
       if (!save.sub || save.sub.week !== wk) {
         if (save.sub) save.chips = Math.min(save.chips, SUB_CARRY);   // leftover chips carry over, up to 300
-        save.sub = { week: wk, done: {}, paid: {} }; persistSave();
+        save.sub = { week: wk, done: {}, paid: {}, stars: {} }; persistSave();
       }
+      if (!save.sub.stars) save.sub.stars = {};
       return save.sub;
     }
     const subCost = (n) => 2 * n - 1;
@@ -9621,416 +9827,867 @@ const ShipLab = (() => {
       if (r.boost) save.boosters[r.boost] = (save.boosters[r.boost] || 0) + 1;
       persistSave(); return r;
     }
+    const SUB_STAR_AM = 5;   // antimatter for each new star earned on a stage
 
-    // ---- the sub-puzzle screen: the week's two puzzles, each a path of 30 stages ----
+    // ---- the sub-puzzle screen: the week's puzzles, each a path of 30 stages ----
     let subTab = null;
     function openSub(tab) {
       const st = subState(), pair = subPair();
       subTab = tab || subTab && pair.includes(subTab) && subTab || pair[0];
-      const box = $("sub-modal"); openModal("sub-modal");
-      $("sub-chips").textContent = save.chips.toLocaleString();
-      const tabs = $("sub-tabs"); tabs.replaceChildren();
+      openModal("sub-modal");
+      $("sub-chips").textContent = TEST_BUILD ? "∞" : save.chips.toLocaleString();
+      const tabs = $("sub-tabs"); tabs.replaceChildren(); tabs.classList.toggle("wrap", pair.length > 2);
       for (const id of pair) { const b = document.createElement("button"); b.type = "button"; b.textContent = SUB_DEFS[id].name; b.className = id === subTab ? "active" : ""; b.addEventListener("click", () => { sfx.click(); openSub(id); }); tabs.appendChild(b); }
-      const def = SUB_DEFS[subTab], done = st.done[subTab] || 0, next = done + 1;
-      $("sub-desc").textContent = def.desc + " " + L`이번 주 ${done}/${SUB_STAGES}단계`;
+      const def = SUB_DEFS[subTab], done = st.done[subTab] || 0, next = done + 1, stars = st.stars[subTab] || {};
+      const starSum = Object.values(stars).reduce((a, b) => a + b, 0);
+      $("sub-desc").textContent = def.desc + " " + L`이번 주 ${done}/${SUB_STAGES}단계 · 별 ${starSum}/${SUB_STAGES * 3}`;
       const path = $("sub-path"); path.replaceChildren();
       for (let n = 1; n <= SUB_STAGES; n++) {
-        const el = document.createElement("div"); el.className = "sp-node" + (n <= done ? " done" : n === next ? " cur" : "") + (n % 5 === 0 ? " big" : "");
+        const open = TEST_BUILD || n <= next;
+        const el = document.createElement("button"); el.type = "button";
+        el.className = "sp-node" + (n <= done ? " done" : n === next ? " cur" : "") + (n % 5 === 0 ? " big" : "") + (open ? "" : " shut");
         el.innerHTML = `<b class="tnum"></b><small class="tnum"></small>`;
-        el.querySelector("b").textContent = n; el.querySelector("small").textContent = n <= done ? "✓" : `${subCost(n)}`;
-        el.title = subReward(n).txt; path.appendChild(el);
+        el.querySelector("b").textContent = n;
+        el.querySelector("small").textContent = n <= done ? "★".repeat(stars[n] || 1) + "☆".repeat(3 - (stars[n] || 1)) : TEST_BUILD ? L("시험") : `${subCost(n)}`;
+        el.title = subReward(n).txt;
+        el.addEventListener("click", () => {
+          if (TEST_BUILD) { sfx.click(); closeModal("sub-modal"); startSubGame(subTab, n, { test: 1 }); return; }
+          if (n <= done) { sfx.click(); closeModal("sub-modal"); startSubGame(subTab, n, { replay: 1 }); return; }
+          if (n === next) { $("sub-go").click(); return; }
+          toast(L("앞 단계를 먼저 깨면 열려요."));
+        });
+        path.appendChild(el);
       }
       const info = $("sub-next"), go = $("sub-go");
-      if (!def.ready) { info.textContent = L("이 서브 퍼즐은 아직 만들고 있어요. 다음 업데이트에서 열려요."); go.disabled = true; go.textContent = L("준비 중"); return; }
-      if (done >= SUB_STAGES) { info.textContent = L("이번 주 30단계를 모두 마쳤어요! 다음 주 월요일에 새 서브 퍼즐이 열려요."); go.disabled = true; go.textContent = L("완주"); return; }
-      const paid = st.paid[subTab] === next, cost = subCost(next);
-      info.textContent = L`${next}단계 · 선물: ${subReward(next).txt}`;
-      go.disabled = !paid && save.chips < cost;
-      go.textContent = paid ? L`${next}단계 이어서 하기` : save.chips < cost ? L`항법 칩 ${cost - save.chips}개 더 필요 · 메인 퍼즐을 깨면 모여요` : L`${next}단계 시작 · 항법 칩 ${cost}`;
+      if (done >= SUB_STAGES && !TEST_BUILD) { info.textContent = L("이번 주 30단계를 모두 마쳤어요! 깬 단계를 다시 해서 별을 채울 수 있어요."); go.disabled = true; go.textContent = L("완주"); return; }
+      const nn = Math.min(next, SUB_STAGES), paid = st.paid[subTab] === nn, cost = subCost(nn);
+      info.textContent = TEST_BUILD ? L("테스트용: 아무 단계나 눌러 바로 해 볼 수 있어요 (칩 안 씀).") : L`${nn}단계 · 선물: ${subReward(nn).txt} · 깬 단계는 눌러서 다시 하기`;
+      go.disabled = !TEST_BUILD && !paid && save.chips < cost;
+      go.textContent = TEST_BUILD ? L`${nn}단계 시작` : paid ? L`${nn}단계 이어서 하기` : save.chips < cost ? L`항법 칩 ${cost - save.chips}개 더 필요 · 메인 퍼즐을 깨면 모여요` : L`${nn}단계 시작 · 항법 칩 ${cost}`;
       go.onclick = () => {
-        if (!paid) { if (save.chips < cost) return; save.chips -= cost; st.paid[subTab] = next; persistSave(); }
-        sfx.click(); closeModal("sub-modal"); startSubGame(subTab, next);
+        if (!TEST_BUILD && !paid) { if (save.chips < cost) return; save.chips -= cost; st.paid[subTab] = nn; persistSave(); }
+        sfx.click(); closeModal("sub-modal"); startSubGame(subTab, nn, TEST_BUILD ? { test: 1 } : {});
       };
     }
-    function subWon(id, n) {
-      const st = subState();
-      st.done[id] = Math.max(st.done[id] || 0, n); delete st.paid[id];
-      const r = giveSubReward(n);
-      sfx.win(); toast(L`${SUB_DEFS[id].name} ${n}단계 완료 · ${r.txt}`);
-      syncWallet(); updateLobby();
+    // a stage won with s stars: first clear pays the stage gift; new stars pay a little antimatter
+    function subWon(id, n, s) {
+      const st = subState(), first = n > (st.done[id] || 0), prev = (st.stars[id] || {})[n] || 0;
+      if (first) { st.done[id] = n; delete st.paid[id]; }
+      st.stars[id] = st.stars[id] || {}; st.stars[id][n] = Math.max(prev, s);
+      const gain = Math.max(0, s - prev) * SUB_STAR_AM;
+      const r = first ? giveSubReward(n) : null;
+      if (gain) save.am += gain;
+      persistSave(); syncWallet(); updateLobby();
+      return { r, gain, first, prev };
     }
 
-    // ---- mini-game host: a full-screen canvas ----
-    const SG = { id: null, n: 0, game: null, raf: 0 };
-    function startSubGame(id, n) {
+    // ---- mini-game host: a full-screen canvas with a starfield, effects, a first-time hint and a result card ----
+    const SG = { id: null, n: 0, game: null, raf: 0, fx: [], txt: [], bg: null, opt: {}, hintT0: 0 };
+    function startSubGame(id, n, opt) {
       const ov = $("sub-game"); ov.classList.add("show");
-      $("sg-title").textContent = SUB_DEFS[id].name; $("sg-stage").textContent = L`${n}단계`;
-      $("sg-msg").textContent = ""; $("sg-retry").hidden = true;
-      SG.id = id; SG.n = n; SG.game = ({ merge: mergeGame, capture: captureGame, blocks: blocksGame, cons: consGame, spectrum: spectrumGame, sling: slingGame })[id](n);
+      $("sg-title").textContent = SUB_DEFS[id].name; $("sg-stage").textContent = L`${n}단계` + (opt && opt.replay ? " · " + L("다시 하기") : opt && opt.test ? " · " + L("테스트") : "");
+      $("sg-msg").textContent = ""; $("sg-retry").hidden = true; $("sg-result").hidden = true;
+      SG.id = id; SG.n = n; SG.opt = opt || {}; SG.fx = []; SG.txt = []; SG.t0 = performance.now();
+      SG.game = ({ merge: mergeGame, capture: captureGame, blocks: blocksGame, cons: consGame, spectrum: spectrumGame, sling: slingGame })[id](n);
       $("sg-goal").textContent = SG.game.goal;
+      save.subTut = save.subTut || {};
+      SG.hint = !save.subTut[id] && SG.game.hint ? SG.game.hint : null; SG.hintT0 = performance.now();
+      syncSubHud();
       cancelAnimationFrame(SG.raf);
       const cv = $("sg-canvas");
-      const loop = (now) => { const s = sizeCanvas(cv); if (s && SG.game) SG.game.draw(s.ctx, s.w, s.h, now); SG.raf = requestAnimationFrame(loop); };
+      const loop = (now) => {
+        const s = sizeCanvas(cv);
+        if (s && SG.game) {
+          const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h);
+          subBg(ctx, w, h, now);
+          SG.game.draw(ctx, w, h, now);
+          subFx(ctx, now);
+          if (SG.hint) subHint(ctx, w, h, now);
+        }
+        SG.raf = requestAnimationFrame(loop);
+      };
       SG.raf = requestAnimationFrame(loop);
+    }
+    function syncSubHud() {
+      const g = SG.game; if (!g) return;
+      $("sg-hud").textContent = g.hud ? g.hud() : "";
+      const a = $("sg-act"), act = g.action ? g.action() : null;
+      a.hidden = !act; if (act) { a.textContent = act.label; a.disabled = !act.on; }
     }
     function endSubGame() { cancelAnimationFrame(SG.raf); SG.game = null; $("sub-game").classList.remove("show"); }
     function subFinish(won) {
       const g = SG.game; if (!g || g.over) return; g.over = true;
-      if (won) { $("sg-msg").textContent = L("성공!"); subWon(SG.id, SG.n); setTimeout(() => { endSubGame(); openSub(SG.id); }, 1400); }
-      else { $("sg-msg").textContent = (g.failMsg || L("더 움직일 수 없어요.")) + " " + L("칩은 이미 냈으니 다시 해도 돼요."); $("sg-retry").hidden = false; }
+      if (won) {
+        const s = Math.max(1, Math.min(3, g.stars ? g.stars() : 3));
+        const res = SG.opt.test ? { r: subReward(SG.n), gain: 0, first: true, test: 1 } : subWon(SG.id, SG.n, s);
+        sfx.win(); haptic(60, 3);
+        setTimeout(() => subResult(s, res), 650);
+      } else { $("sg-msg").textContent = (g.failMsg || L("더 움직일 수 없어요.")) + " " + (SG.opt.replay || SG.opt.test ? "" : L("칩은 이미 냈으니 다시 해도 돼요.")); $("sg-retry").hidden = false; sfx.invalid(); }
     }
+    function subResult(s, res) {
+      const box = $("sg-result"); box.hidden = false;
+      const stars = box.querySelector(".sgr-stars"); stars.replaceChildren();
+      for (let i = 0; i < 3; i++) { const e = document.createElement("i"); e.textContent = "★"; e.className = i < s ? "on" : ""; e.style.animationDelay = (0.15 + i * 0.22) + "s"; stars.appendChild(e); if (i < s) setTimeout(() => sfx.star(i), 150 + i * 220); }
+      box.querySelector(".sgr-title").textContent = s === 3 ? L("완벽해요!") : s === 2 ? L("잘했어요!") : L("성공!");
+      const g = SG.game, lines = [];
+      if (g && g.doneNote) lines.push(g.doneNote);
+      if (res.test) lines.push(L`테스트용이라 선물은 받지 않아요 · 원래 선물: ${res.r.txt}`);
+      else { if (res.first && res.r) lines.push(L`선물: ${res.r.txt}`); if (res.gain) lines.push(L`새로 얻은 별 · 반물질 +${res.gain}`); else if (!res.first) lines.push(res.prev >= s ? L("이전 기록과 같거나 낮아요.") : ""); }
+      if (s < 3 && g && g.starTip) lines.push(g.starTip);
+      box.querySelector(".sgr-rew").textContent = lines.filter(Boolean).join("\n");
+      const st = subState(), nextN = SG.n + 1, nb = $("sgr-next");
+      const canNext = nextN <= SUB_STAGES && (TEST_BUILD || nextN <= (st.done[SG.id] || 0) + 1);
+      nb.hidden = !canNext;
+      nb.textContent = TEST_BUILD || nextN <= (st.done[SG.id] || 0) ? L`${nextN}단계` : L`${nextN}단계 · 칩 ${subCost(nextN)}`;
+    }
+    // background: slow twinkling stars
+    function subBg(ctx, w, h, now) {
+      if (!SG.bg || SG.bg.w !== w || SG.bg.h !== h) { SG.bg = { w, h, s: Array.from({ length: 90 }, () => [Math.random() * w, Math.random() * h, 0.4 + Math.random() * 1.1, Math.random() * 6]) }; }
+      for (const [x, y, r, p] of SG.bg.s) { ctx.fillStyle = `rgba(226,234,255,${0.15 + 0.25 * (0.5 + 0.5 * Math.sin(now / 900 + p))})`; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+    }
+    // effects: sparks and floating words
+    function subBurst(x, y, col, n = 14, sp = 120) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.3 + Math.random()); SG.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t0: performance.now(), life: 450 + Math.random() * 350, col, r: 1.5 + Math.random() * 2 }); } }
+    function subFloat(x, y, text, col = "#FFF1CC") { SG.txt.push({ x, y, text, col, t0: performance.now() }); }
+    function subFx(ctx, now) {
+      SG.fx = SG.fx.filter(p => now - p.t0 < p.life);
+      for (const p of SG.fx) { const k = (now - p.t0) / 1000, a = 1 - (now - p.t0) / p.life; ctx.fillStyle = p.col; ctx.globalAlpha = Math.max(0, a); ctx.beginPath(); ctx.arc(p.x + p.vx * k, p.y + p.vy * k + 40 * k * k, p.r, 0, TAU); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      SG.txt = SG.txt.filter(t => now - t.t0 < 1100);
+      for (const t of SG.txt) { const k = (now - t.t0) / 1100; ctx.globalAlpha = 1 - k; ctx.fillStyle = t.col; ctx.font = "800 20px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillText(t.text, t.x, t.y - k * 36); }
+      ctx.globalAlpha = 1;
+    }
+    // first-time hint: a hand that shows the gesture until the first touch
+    function subHint(ctx, w, h, now) {
+      const H = SG.hint(w, h); if (!H) return;
+      const k = ((now - SG.hintT0) % 1800) / 1800, e = k < 0.15 ? 0 : k > 0.75 ? 1 : (k - 0.15) / 0.6, s = e * e * (3 - 2 * e);
+      const x = H.x0 + (H.x1 - H.x0) * s, y = H.y0 + (H.y1 - H.y0) * s, press = k > 0.1 && k < 0.8;
+      ctx.save(); ctx.globalAlpha = 0.92;
+      if (press) { ctx.strokeStyle = "rgba(255,241,204,0.5)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 16 + 4 * Math.sin(now / 120), 0, TAU); ctx.stroke(); }
+      ctx.translate(x + 6, y + 8); ctx.rotate(-0.35);
+      ctx.fillStyle = "#FFF1CC"; ctx.strokeStyle = "rgba(20,20,30,0.6)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(-5, -16, 10, 22, 5); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(-9, 2, 22, 20, 8); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      if (H.text) { ctx.fillStyle = "rgba(10,16,34,0.75)"; ctx.font = "700 13px Pretendard Variable, sans-serif"; const tw = ctx.measureText(H.text).width + 24; ctx.beginPath(); ctx.roundRect(w / 2 - tw / 2, h - 40, tw, 28, 14); ctx.fill(); ctx.fillStyle = "#FFF1CC"; ctx.textAlign = "center"; ctx.fillText(H.text, w / 2, h - 21); }
+    }
+    function subTouched() { if (SG.hint) { SG.hint = null; save.subTut = save.subTut || {}; save.subTut[SG.id] = 1; persistSave(); } }
+    // small pictures of real bodies (drawn once with the game's own body painter)
+    const SPR = {};
+    function bodySprite(key, px, paint) {
+      const id = key + ":" + px; if (SPR[id]) return SPR[id];
+      const c = document.createElement("canvas"); c.width = c.height = px; const x = c.getContext("2d");
+      if (paint) paint(x, px / 2, px / 2, px * 0.36);
+      else { const d = DEST_MAP[key]; if (d) try { drawCelestial(x, px / 2, px / 2, px * 0.36, d, 0); } catch (e) {} }
+      return (SPR[id] = c);
+    }
+    function wrapText(ctx, text, x, y, maxW, lh, maxLines) {
+      const words = String(text).split(/(\s+)/); let line = "", n = 0;
+      for (const wd of words) { const t = line + wd; if (ctx.measureText(t).width > maxW && line.trim()) { ctx.fillText(line.trim(), x, y + n * lh); n++; line = wd.trimStart(); if (n >= maxLines) return; } else line = t; }
+      if (line.trim() && n < maxLines) ctx.fillText(line.trim(), x, y + n * lh);
+    }
+    const ease3 = (k) => { k = Math.max(0, Math.min(1, k)); return 1 - Math.pow(1 - k, 3); };
+    const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-    // ---- 1) merge: slide the board, equal bodies merge into the next size up; reach the target body ----
+    // =====================================================
+    // 1) CELESTIAL MERGE — slide the board; two equal bodies merge into the next size up
+    // =====================================================
     const MERGE_TIERS = [
-      [L("먼지"), "#8A8478"], [L("자갈"), "#A89A80"], [L("운석"), "#B48A64"], [L("소행성"), "#9C8E7A"], [L("왜소행성"), "#C9B8A0"], [L("위성"), "#BFC4CC"],
-      [L("행성"), "#5FA8E8"], [L("거대 행성"), "#E0B070"], [L("갈색 왜성"), "#A05A3A"], [L("별"), "#FFE6A0"], [L("거성"), "#F08A50"], [L("초신성"), "#FFFFFF"]];
+      [L("먼지"), "#8A8478", null], [L("자갈"), "#A89A80", null], [L("운석"), "#B48A64", null], [L("소행성"), "#9C8E7A", "itokawa"], [L("왜소행성"), "#C9B8A0", "ceres"], [L("위성"), "#BFC4CC", "moon"],
+      [L("행성"), "#5FA8E8", "earth"], [L("거대 행성"), "#E0B070", "jupiter"], [L("갈색 왜성"), "#A05A3A", null], [L("별"), "#FFE6A0", "sirius"], [L("거성"), "#F08A50", "betelgeuse"], [L("초신성"), "#FFFFFF", null]];
+    // the small ones and the ones with no real counterpart are painted here
+    function mergePaint(v) {
+      return (x, cx, cy, r) => {
+        const col = MERGE_TIERS[v - 1][1];
+        if (v <= 3) {
+          // dust: a soft cloud of grains / pebble / meteoroid with a hot edge
+          const rng = mulberry32(v * 97);
+          if (v === 1) { for (let i = 0; i < 26; i++) { const a = rng() * TAU, d = rng() * r * 0.8; x.fillStyle = `rgba(200,190,170,${0.35 + rng() * 0.4})`; x.beginPath(); x.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, r * (0.05 + rng() * 0.07), 0, TAU); x.fill(); } return; }
+          const n = 9, pts = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, rr = r * (v === 2 ? 0.55 : 0.75) * (0.8 + rng() * 0.3); pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.85]); }
+          const g = x.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r); g.addColorStop(0, "#E8DCC8"); g.addColorStop(0.5, col); g.addColorStop(1, "#3A3028");
+          if (v === 3) { x.fillStyle = "rgba(255,150,60,0.35)"; x.beginPath(); x.arc(cx + r * 0.15, cy + r * 0.1, r * 0.95, 0, TAU); x.fill(); }
+          x.fillStyle = g; x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fill();
+          for (let i = 0; i < 4; i++) { x.fillStyle = "rgba(0,0,0,0.25)"; x.beginPath(); x.arc(cx + (rng() - 0.5) * r * 0.7, cy + (rng() - 0.5) * r * 0.6, r * (0.06 + rng() * 0.08), 0, TAU); x.fill(); }
+          return;
+        }
+        if (v === 9) {   // brown dwarf: dim, banded, a faint red glow
+          const gl = x.createRadialGradient(cx, cy, r * 0.8, cx, cy, r * 1.35); gl.addColorStop(0, "rgba(180,60,40,0.4)"); gl.addColorStop(1, "rgba(180,60,40,0)"); x.fillStyle = gl; x.beginPath(); x.arc(cx, cy, r * 1.35, 0, TAU); x.fill();
+          x.save(); x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.clip();
+          for (let i = -6; i <= 6; i++) { x.fillStyle = i % 2 ? "#7A3424" : "#9C4A30"; x.fillRect(cx - r, cy + i * r * 0.16, r * 2, r * 0.17); }
+          const sh = x.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r); sh.addColorStop(0, "rgba(255,200,160,0.35)"); sh.addColorStop(1, "rgba(0,0,0,0.55)"); x.fillStyle = sh; x.fillRect(cx - r, cy - r, r * 2, r * 2); x.restore();
+          return;
+        }
+        if (v === 12) {   // supernova: a white flash with a ragged shell
+          const g = x.createRadialGradient(cx, cy, 0, cx, cy, r * 1.3); g.addColorStop(0, "#FFFFFF"); g.addColorStop(0.25, "#FFF1CC"); g.addColorStop(0.55, "rgba(255,140,90,0.75)"); g.addColorStop(1, "rgba(120,80,255,0)");
+          x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r * 1.3, 0, TAU); x.fill();
+          x.strokeStyle = "rgba(255,255,255,0.8)"; x.lineWidth = r * 0.04; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; x.beginPath(); x.moveTo(cx + Math.cos(a) * r * 0.3, cy + Math.sin(a) * r * 0.3); x.lineTo(cx + Math.cos(a) * r * 1.1, cy + Math.sin(a) * r * 1.1); x.stroke(); }
+          return;
+        }
+      };
+    }
+    function mergeSprite(v, px) { const t = MERGE_TIERS[v - 1]; return t[2] && DEST_MAP[t[2]] ? bodySprite(t[2], px) : bodySprite("merge" + v, px, mergePaint(v)); }
     function mergeGame(n) {
-      const N = 4, target = Math.min(9, 4 + Math.floor((n - 1) / 6));   // stage 1: dwarf planet … stage 25+: star
-      const b = Array.from({ length: N }, () => Array(N).fill(0));
-      const spawn = () => { const e = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!b[r][c]) e.push([r, c]); if (!e.length) return; const [r, c] = e[Math.floor(Math.random() * e.length)]; b[r][c] = Math.random() < 0.9 ? 1 : 2; pop[r * N + c] = performance.now(); };
-      const pop = {};
+      const N = n >= 13 ? 5 : 4, target = Math.min(9, 4 + Math.floor((n - 1) / 5));   // stage 1: asteroid … stage 26+: brown dwarf
+      const holes = new Set(); const nh = n >= 13 ? 1 : 0;
+      while (holes.size < nh) { const r = 1 + Math.floor(Math.random() * (N - 2)), c = 1 + Math.floor(Math.random() * (N - 2)); if (![...holes].some(k => { const [a, b2] = k.split(",").map(Number); return Math.abs(a - r) + Math.abs(b2 - c) < 2; })) holes.add(r + "," + c); }
+      const isHole = (r, c) => holes.has(r + "," + c);
+      let tiles = [], uid = 0, best = 1, moves = 0, undoLeft = 1, usedUndo = false, prev = null, anim = 0;
+      const cellAt = (r, c) => tiles.find(t => t.r === r && t.c === c && !t.gone);
+      const spawn = () => { const e = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!isHole(r, c) && !cellAt(r, c)) e.push([r, c]); if (!e.length) return; const [r, c] = e[Math.floor(Math.random() * e.length)]; tiles.push({ id: ++uid, v: Math.random() < 0.9 ? 1 : 2, r, c, fr: r, fc: c, born: performance.now() }); };
       spawn(); spawn();
-      let best = 1;
+      const snap = () => ({ tiles: tiles.filter(t => !t.gone).map(t => ({ ...t, fr: t.r, fc: t.c })), best, moves });
       const slide = (dr, dc) => {
-        let moved = false;
+        const before = snap();
+        let moved = false; const now = performance.now();
+        tiles = tiles.filter(t => !t.gone); tiles.forEach(t => { t.fr = t.r; t.fc = t.c; t.merged = false; });
         const order = [...Array(N).keys()]; if (dr > 0 || dc > 0) order.reverse();
-        const merged = Array.from({ length: N }, () => Array(N).fill(false));
         for (const i of order) for (const j of order) {
-          const r = dr ? i : j, c = dr ? j : i; if (!b[r][c]) continue;
+          const r = dr ? i : j, c = dr ? j : i, t = cellAt(r, c); if (!t) continue;
           let rr = r, cc = c;
           while (true) {
-            const nr = rr + dr, nc = cc + dc; if (nr < 0 || nr >= N || nc < 0 || nc >= N) break;
-            if (!b[nr][nc]) { b[nr][nc] = b[rr][cc]; b[rr][cc] = 0; rr = nr; cc = nc; moved = true; continue; }
-            if (b[nr][nc] === b[rr][cc] && !merged[nr][nc] && b[nr][nc] < MERGE_TIERS.length) { b[nr][nc]++; b[rr][cc] = 0; merged[nr][nc] = true; moved = true; pop[nr * N + nc] = performance.now(); best = Math.max(best, b[nr][nc]); }
+            const nr = rr + dr, nc = cc + dc; if (nr < 0 || nr >= N || nc < 0 || nc >= N || isHole(nr, nc)) break;
+            const o = cellAt(nr, nc);
+            if (!o) { rr = nr; cc = nc; continue; }
+            if (o.v === t.v && !o.merged && o.v < MERGE_TIERS.length) { t.gone = true; t.r = nr; t.c = nc; o.v++; o.merged = true; o.pop = now + 90; best = Math.max(best, o.v); moved = true; rr = null; }
             break;
           }
+          if (rr !== null && (rr !== t.r || cc !== t.c)) { t.r = rr; t.c = cc; moved = true; }
         }
+        if (moved) { prev = before; anim = now; }
         return moved;
       };
-      const canMove = () => { for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { if (!b[r][c]) return true; if (c + 1 < N && b[r][c] === b[r][c + 1]) return true; if (r + 1 < N && b[r][c] === b[r + 1][c]) return true; } return false; };
+      const canMove = () => { for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { if (isHole(r, c)) continue; const t = cellAt(r, c); if (!t) return true; const a = cellAt(r, c + 1), b2 = cellAt(r + 1, c); if (a && a.v === t.v) return true; if (b2 && b2.v === t.v) return true; } return false; };
+      let geo = null;
       const g = {
-        goal: L`목표: ${MERGE_TIERS[target - 1][0]} 만들기`,
+        dbg: { st: () => ({ N, target, best, moves, holes: [...holes], b: Array.from({ length: N }, (_, r) => Array.from({ length: N }, (_, c) => isHole(r, c) ? -1 : (cellAt(r, c) || {}).v || 0)) }) },
+        goal: L`목표: ${MERGE_TIERS[target - 1][0]} 만들기` + (nh ? " · " + L("블랙홀 칸은 지나갈 수 없어요") : ""),
+        hud: () => L`이동 ${moves} · 가장 큰 천체 ${MERGE_TIERS[best - 1][0]}`,
+        action: () => ({ label: L`되돌리기 ${undoLeft}`, on: undoLeft > 0 && !!prev && !g.over }),
+        act() { if (!prev || undoLeft <= 0 || g.over) return; tiles = prev.tiles; best = prev.best; moves = prev.moves; prev = null; undoLeft--; usedUndo = true; anim = 0; sfx.click(); syncSubHud(); },
+        hint: (w, h) => geo ? { x0: w * 0.3, y0: geo.y0 + geo.S * 0.5, x1: w * 0.75, y1: geo.y0 + geo.S * 0.5, text: L("밀어서 같은 천체를 합쳐요") } : null,
+        stars: () => { const free = N * N - holes.size - tiles.filter(t => !t.gone).length, ratio = free / (N * N - holes.size); const s = ratio >= 0.5 ? 3 : ratio >= 0.25 ? 2 : 1; return usedUndo ? Math.max(1, s - 1) : s; },
+        starTip: L("별 3개: 되돌리기 없이, 판의 절반 이상을 비운 채로 목표 천체를 만들어요."),
         move(dr, dc) {
-          if (g.over) return;
-          if (slide(dr, dc)) { sfx.click(); spawn(); haptic(8, 1); }
-          if (best >= target) subFinish(true); else if (!canMove()) subFinish(false);
+          if (g.over) return; subTouched();
+          if (slide(dr, dc)) {
+            moves++; sfx.click(); haptic(8, 1);
+            setTimeout(() => { if (g.over) return; spawn(); syncSubHud();
+              for (const t of tiles) if (t.pop && !t.gone && t.pop > performance.now() - 200 && geo) { const p = geo.at(t.r, t.c); subBurst(p[0], p[1], MERGE_TIERS[t.v - 1][1], 10, 90); if (t.v >= 5) subFloat(p[0], p[1] - geo.cs * 0.3, MERGE_TIERS[t.v - 1][0]); }
+              if (best >= target) subFinish(true); else if (!canMove()) subFinish(false);
+            }, 120);
+          }
         },
         draw(ctx, w, h, now) {
-          ctx.clearRect(0, 0, w, h);
-          const S = Math.min(w - 24, h - 24), cs = S / N, x0 = (w - S) / 2, y0 = (h - S) / 2;
-          ctx.fillStyle = "rgba(14,24,56,0.8)"; ctx.beginPath(); ctx.roundRect(x0 - 6, y0 - 6, S + 12, S + 12, 16); ctx.fill();
+          const S = Math.min(w - 24, h - 30), cs = S / N, x0 = (w - S) / 2, y0 = (h - S) / 2;
+          geo = { S, cs, x0, y0, at: (r, c) => [x0 + c * cs + cs / 2, y0 + r * cs + cs / 2] };
+          // board: a dark observatory plate with soft cells
+          const bg = ctx.createLinearGradient(0, y0, 0, y0 + S); bg.addColorStop(0, "rgba(20,32,72,0.92)"); bg.addColorStop(1, "rgba(10,18,44,0.92)");
+          ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0 - 8, y0 - 8, S + 16, S + 16, 18); ctx.fill();
+          ctx.strokeStyle = "rgba(217,178,106,0.35)"; ctx.lineWidth = 1.5; ctx.stroke();
           for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-            const x = x0 + c * cs + cs / 2, y = y0 + r * cs + cs / 2;
-            ctx.fillStyle = "rgba(242,234,214,0.05)"; ctx.beginPath(); ctx.roundRect(x - cs * 0.46, y - cs * 0.46, cs * 0.92, cs * 0.92, 10); ctx.fill();
-            const v = b[r][c]; if (!v) continue;
-            const [nm, col] = MERGE_TIERS[v - 1], k = Math.min(1, (now - (pop[r * N + c] || 0)) / 180), sc = 0.7 + 0.3 * (k < 1 ? 1 - Math.pow(1 - k, 3) : 1);
-            const rad = cs * (0.18 + v * 0.018) * sc;
-            const gr = ctx.createRadialGradient(x - rad * 0.3, y - rad * 0.3, rad * 0.1, x, y, rad); gr.addColorStop(0, "rgba(255,255,255,0.95)"); gr.addColorStop(0.18, col); gr.addColorStop(0.75, col); gr.addColorStop(1, "rgba(0,0,0,0.45)");
-            if (v >= 10) { ctx.fillStyle = `rgba(255,230,160,${0.25 + 0.1 * Math.sin(now / 300)})`; ctx.beginPath(); ctx.arc(x, y, rad * 1.6, 0, TAU); ctx.fill(); }
-            ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y - cs * 0.06, rad, 0, TAU); ctx.fill();
-            if (v === 8) { ctx.strokeStyle = "rgba(240,211,148,0.7)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y - cs * 0.06, rad * 1.5, rad * 0.4, -0.3, 0, TAU); ctx.stroke(); }
-            ctx.fillStyle = "#F2EAD6"; ctx.font = `700 ${Math.round(cs * 0.13)}px Pretendard Variable, sans-serif`; ctx.textAlign = "center"; ctx.fillText(nm, x, y + cs * 0.36);
+            const [x, y] = geo.at(r, c);
+            if (isHole(r, c)) {
+              const gg = ctx.createRadialGradient(x, y, 1, x, y, cs * 0.48); gg.addColorStop(0, "#000"); gg.addColorStop(0.45, "#05030c"); gg.addColorStop(0.62, "rgba(255,170,90,0.75)"); gg.addColorStop(0.75, "rgba(140,80,255,0.25)"); gg.addColorStop(1, "rgba(0,0,0,0)");
+              ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(x, y, cs * 0.48, 0, TAU); ctx.fill();
+              ctx.save(); ctx.translate(x, y); ctx.rotate(now / 1400); ctx.strokeStyle = "rgba(255,200,140,0.35)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(0, 0, cs * 0.42, cs * 0.12, 0, 0, TAU); ctx.stroke(); ctx.restore();
+              continue;
+            }
+            ctx.fillStyle = "rgba(242,234,214,0.045)"; ctx.beginPath(); ctx.roundRect(x - cs * 0.46, y - cs * 0.46, cs * 0.92, cs * 0.92, 12); ctx.fill();
           }
+          const k = anim ? ease3((now - anim) / 120) : 1;
+          const px = Math.round(cs * 1.1 * Math.min(2, devicePixelRatio || 1));
+          for (const t of tiles) {
+            if (t.gone && k >= 1) continue;
+            const r = t.fr + (t.r - t.fr) * k, c = t.fc + (t.c - t.fc) * k, x = x0 + c * cs + cs / 2, y = y0 + r * cs + cs / 2;
+            const v = t.gone ? t.v : t.v, born = ease3((now - (t.born || 0)) / 200), pop = t.pop && now > t.pop ? 1 + 0.22 * Math.sin(Math.min(1, (now - t.pop) / 220) * Math.PI) : 1;
+            const sz = cs * (0.5 + Math.min(v, 10) * 0.035) * born * pop, spr = mergeSprite(v, px);
+            if (v >= 10) { const gl = ctx.createRadialGradient(x, y, sz * 0.2, x, y, sz * 0.95); gl.addColorStop(0, "rgba(255,230,160,0.35)"); gl.addColorStop(1, "rgba(255,230,160,0)"); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, sz * 0.95, 0, TAU); ctx.fill(); }
+            ctx.drawImage(spr, x - sz * 0.62, y - sz * 0.66 - cs * 0.04, sz * 1.24, sz * 1.24);
+            if (!t.gone) { ctx.fillStyle = "rgba(10,16,34,0.65)"; ctx.font = `700 ${Math.round(cs * 0.13)}px Pretendard Variable, sans-serif`; ctx.textAlign = "center"; const nm = MERGE_TIERS[v - 1][0], tw = ctx.measureText(nm).width + 10; ctx.beginPath(); ctx.roundRect(x - tw / 2, y + cs * 0.27, tw, cs * 0.17, 6); ctx.fill(); ctx.fillStyle = v === target ? "#FFE6A0" : "#F2EAD6"; ctx.fillText(nm, x, y + cs * 0.4); }
+          }
+          // goal badge: the body to make
+          const gs = Math.min(46, cs * 0.6), gx = x0 + S - gs * 0.5, gy = y0 - 14 - gs * 0.5;
+          if (gy - gs / 2 > 0) { ctx.drawImage(mergeSprite(target, px), gx - gs / 2, gy - gs / 2, gs, gs); ctx.fillStyle = "#FFE6A0"; ctx.font = "700 12px Pretendard Variable, sans-serif"; ctx.textAlign = "right"; ctx.fillText(L("목표"), gx - gs / 2 - 4, gy + 4); }
         }
       };
       return g;
     }
 
-    // ---- 2) antimatter capture: rotate magnetic pipe tiles until the source on the left reaches the trap on the right ----
+    // =====================================================
+    // 2) ANTIMATTER CAPTURE — rotate magnetic conduits until each source reaches its trap
+    // =====================================================
     function captureGame(n) {
       const N = Math.min(8, 4 + Math.floor((n - 1) / 6)), rot = (m) => ((m << 1) | (m >> 3)) & 15;   // bits: 1 N, 2 E, 4 S, 8 W
-      const sr = Math.floor(Math.random() * N), tr = Math.floor(Math.random() * N);
-      // a random self-avoiding path from the left edge to the right edge
-      let path = null;
-      for (let tries = 0; tries < 200 && !path; tries++) {
-        const seen = new Set([sr + "," + 0]), p = [[sr, 0]]; let steps = 0;
-        const dfs = () => {
-          if (++steps > 4000) return false;
-          const [r, c] = p[p.length - 1];
-          if (c === N - 1 && r === tr) return true;
-          const dirs = [[0, 1], [1, 0], [-1, 0], [0, -1]].sort(() => Math.random() - 0.5 + (n > 12 ? 0 : 0));
-          dirs.sort((a, b2) => (b2[1] - a[1]) * (Math.random() < 0.55 ? 1 : 0));
-          for (const [dr, dc] of dirs) { const nr = r + dr, nc = c + dc; if (nr < 0 || nr >= N || nc < 0 || nc >= N || seen.has(nr + "," + nc)) continue; seen.add(nr + "," + nc); p.push([nr, nc]); if (dfs()) return true; p.pop(); }
-          return false;
-        };
-        if (dfs() && p.length >= N + Math.min(N * 2, Math.floor(n / 3))) path = p;
-        else if (tries > 150 && p.length && p[p.length - 1][1] === N - 1 && p[p.length - 1][0] === tr) path = p;
+      const pairs = n >= 18 && N >= 6 ? 2 : 1;
+      const used = new Set();
+      const mkPath = (sr, tr, minLen) => {
+        for (let tries = 0; tries < 160; tries++) {
+          const seen = new Set([sr + ",0", ...used]), p = [[sr, 0]]; let steps = 0;
+          if (used.has(sr + ",0")) return null;
+          const dfs = () => {
+            if (++steps > 3000) return false;
+            const [r, c] = p[p.length - 1];
+            if (c === N - 1 && r === tr) return p.length >= minLen || tries > 120;
+            const dirs = shuffle([[0, 1], [1, 0], [-1, 0], [0, -1]]); if (Math.random() < 0.5) dirs.sort((a, b2) => b2[1] - a[1]);
+            for (const [dr, dc] of dirs) { const nr = r + dr, nc = c + dc; if (nr < 0 || nr >= N || nc < 0 || nc >= N || seen.has(nr + "," + nc)) continue; seen.add(nr + "," + nc); p.push([nr, nc]); if (dfs()) return true; p.pop(); seen.delete(nr + "," + nc); }
+            return false;
+          };
+          if (dfs()) return p;
+        }
+        return null;
+      };
+      let routes = [];
+      for (let attempt = 0; attempt < 30 && routes.length < pairs; attempt++) {
+        routes = []; used.clear();
+        const rows = shuffle([...Array(N).keys()]);
+        for (let k = 0; k < pairs; k++) {
+          const sr = pairs === 2 ? (k ? rows.find(r => r >= N / 2) : rows.find(r => r < N / 2)) : rows[0], tr = Math.floor(Math.random() * N);
+          const tr2 = pairs === 2 ? (k ? N - 1 - Math.floor(Math.random() * Math.floor(N / 2)) : Math.floor(Math.random() * Math.floor(N / 2))) : tr;
+          const p = mkPath(sr, tr2, N + Math.min(N * 2, Math.floor(n / 3)) - (pairs === 2 ? N : 0));
+          if (!p) { routes = []; break; }
+          p.forEach(([r, c]) => used.add(r + "," + c)); routes.push({ sr, tr: tr2, path: p });
+        }
       }
-      if (!path) { path = []; for (let c = 0; c < N; c++) path.push([sr, c]); for (let r = sr; r !== tr; r += Math.sign(tr - sr)) path.push([r + Math.sign(tr - sr), N - 1]);
-      }
+      if (!routes.length) { const sr = Math.floor(N / 2), p = []; for (let c = 0; c < N; c++) p.push([sr, c]); routes = [{ sr, tr: sr, path: p }]; }
       const dirBit = (a, b2) => b2[0] < a[0] ? 1 : b2[1] > a[1] ? 2 : b2[0] > a[0] ? 4 : 8;
-      const T = Array.from({ length: N }, () => Array(N).fill(0));
-      path.forEach((cell, i) => {
-        const prev = i ? path[i - 1] : [cell[0], cell[1] - 1], next = i < path.length - 1 ? path[i + 1] : [cell[0], cell[1] + 1];
-        T[cell[0]][cell[1]] = dirBit(cell, prev) | dirBit(cell, next);
+      const T = Array.from({ length: N }, () => Array(N).fill(0)), want = Array.from({ length: N }, () => Array(N).fill(0)), lock = Array.from({ length: N }, () => Array(N).fill(false));
+      for (const rt of routes) rt.path.forEach((cell, i) => {
+        const prev = i ? rt.path[i - 1] : [cell[0], cell[1] - 1], next = i < rt.path.length - 1 ? rt.path[i + 1] : [cell[0], cell[1] + 1];
+        T[cell[0]][cell[1]] = want[cell[0]][cell[1]] = dirBit(cell, prev) | dirBit(cell, next);
       });
-      const filler = [5, 10, 3, 6, 12, 9, 7, 11];
+      const filler = [5, 10, 3, 6, 12, 9, 7, 11, 13, 14];
       for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!T[r][c]) T[r][c] = filler[Math.floor(Math.random() * filler.length)];
+      // from stage 10 a few conduits on the route are bolted in the right direction
+      if (n >= 10) { const cand = shuffle(routes.flatMap(rt => rt.path.slice(1, -1))); cand.slice(0, Math.min(4, 1 + Math.floor((n - 10) / 5))).forEach(([r, c]) => lock[r][c] = true); }
       const spin = Array.from({ length: N }, () => Array(N).fill(0));
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const k = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < k; i++) T[r][c] = rot(T[r][c]); }
-      let lit = new Set();
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { if (lock[r][c]) continue; const k = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < k; i++) T[r][c] = rot(T[r][c]); }
+      // fewest taps needed on the routes (straight pieces repeat every half turn)
+      const need = (r, c) => { let m = T[r][c]; for (let k = 0; k < 4; k++) { if (m === want[r][c]) return k; m = rot(m); } return 0; };
+      let par = 0; for (const rt of routes) for (const [r, c] of rt.path) par += need(r, c);
+      let lit = new Map(), done = 0, taps = 0, winT = 0;
       const flow = () => {
-        lit = new Set(); if (!(T[sr][0] & 8)) return false;
-        const q = [[sr, 0]]; lit.add(sr + ",0"); let ok = false;
-        while (q.length) {
-          const [r, c] = q.shift(), m = T[r][c];
-          if (r === tr && c === N - 1 && (m & 2)) ok = true;
-          for (const [bit, dr, dc, back] of [[1, -1, 0, 4], [2, 0, 1, 8], [4, 1, 0, 1], [8, 0, -1, 2]]) {
-            if (!(m & bit)) continue; const nr = r + dr, nc = c + dc;
-            if (nr < 0 || nr >= N || nc < 0 || nc >= N || !(T[nr][nc] & back) || lit.has(nr + "," + nc)) continue;
-            lit.add(nr + "," + nc); q.push([nr, nc]);
+        lit = new Map(); let ok = 0;
+        for (const rt of routes) {
+          if (!(T[rt.sr][0] & 8)) continue;
+          const q = [[rt.sr, 0, 0]]; if (!lit.has(rt.sr + ",0")) lit.set(rt.sr + ",0", 0); let reached = false;
+          while (q.length) {
+            const [r, c, d] = q.shift(), m = T[r][c];
+            if (c === N - 1 && (m & 2) && routes.some(x => x.tr === r)) { if (r === rt.tr) reached = true; }
+            for (const [bit, dr, dc, back] of [[1, -1, 0, 4], [2, 0, 1, 8], [4, 1, 0, 1], [8, 0, -1, 2]]) {
+              if (!(m & bit)) continue; const nr = r + dr, nc = c + dc;
+              if (nr < 0 || nr >= N || nc < 0 || nc >= N || !(T[nr][nc] & back) || lit.has(nr + "," + nc)) continue;
+              lit.set(nr + "," + nc, d + 1); q.push([nr, nc, d + 1]);
+            }
           }
+          if (reached) ok++;
         }
         return ok;
       };
-      for (let k = 0; k < 4 && flow(); k++) T[sr][0] = rot(T[sr][0]);   // never start already solved
-      flow();
+      for (let k = 0; k < 4 && flow() === routes.length; k++) { const [r, c] = routes[0].path[0]; T[r][c] = rot(T[r][c]); par++; }
+      done = flow();
       let geo = null;
       const g = {
-        goal: L("목표: 왼쪽의 반물질을 오른쪽 자기장 덫까지 이어요"),
+        dbg: { par: () => par, moves: () => { const out = []; for (const rt of routes) for (const [r, c] of rt.path) { if (lock[r][c]) continue; for (let k = need(r, c); k > 0; k--) out.push([geo.x0 + c * geo.cs + geo.cs / 2, geo.y0 + r * geo.cs + geo.cs / 2]); } return out; } },
+        goal: routes.length > 1 ? L("목표: 두 반물질을 각자 오른쪽 덫까지 이어요") : L("목표: 왼쪽의 반물질을 오른쪽 자기장 덫까지 이어요"),
+        hud: () => L`돌린 횟수 ${taps} · 최소 ${par}번` + (routes.length > 1 ? " · " + L`연결 ${done}/${routes.length}` : ""),
+        hint: (w, h) => { if (!geo) return null; const rt = routes[0], cell = rt.path.find(([r, c]) => !lock[r][c] && need(r, c) > 0) || rt.path[0]; const x = geo.x0 + cell[1] * geo.cs + geo.cs / 2, y = geo.y0 + cell[0] * geo.cs + geo.cs / 2; return { x0: x, y0: y + 40, x1: x, y1: y, text: L("관을 눌러 돌려요") }; },
+        stars: () => taps <= par + 2 ? 3 : taps <= Math.ceil(par * 1.5) + 4 ? 2 : 1,
+        starTip: L`별 3개: 최소 횟수(${par}번)에 가깝게 돌려서 이어요.`,
         tap(x, y) {
-          if (g.over || !geo) return;
+          if (g.over || !geo || winT) return;
           const c = Math.floor((x - geo.x0) / geo.cs), r = Math.floor((y - geo.y0) / geo.cs);
           if (r < 0 || r >= N || c < 0 || c >= N) return;
-          T[r][c] = rot(T[r][c]); spin[r][c] = performance.now(); sfx.click(); haptic(6, 1);
-          if (flow()) subFinish(true);
+          subTouched();
+          if (lock[r][c]) { sfx.invalid(); spin[r][c] = -performance.now(); return; }
+          T[r][c] = rot(T[r][c]); spin[r][c] = performance.now(); taps++; sfx.click(); haptic(6, 1);
+          const was = done; done = flow(); syncSubHud();
+          if (done > was) { sfx.coin(); }
+          if (done === routes.length) { winT = performance.now(); setTimeout(() => subFinish(true), 1100); }
         },
         draw(ctx, w, h, now) {
-          ctx.clearRect(0, 0, w, h);
-          const S = Math.min(w - 70, h - 40), cs = S / N, x0 = (w - S) / 2, y0 = (h - S) / 2; geo = { x0, y0, cs };
-          ctx.fillStyle = "rgba(14,24,56,0.85)"; ctx.beginPath(); ctx.roundRect(x0 - 6, y0 - 6, S + 12, S + 12, 14); ctx.fill();
-          const glow = 0.6 + 0.4 * Math.sin(now / 260);
+          const S = Math.min(w - 84, h - 40), cs = S / N, x0 = (w - S) / 2, y0 = (h - S) / 2; geo = { x0, y0, cs };
+          const bg = ctx.createLinearGradient(0, y0, 0, y0 + S); bg.addColorStop(0, "rgba(22,30,58,0.95)"); bg.addColorStop(1, "rgba(12,16,36,0.95)");
+          ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0 - 8, y0 - 8, S + 16, S + 16, 14); ctx.fill(); ctx.strokeStyle = "rgba(127,212,216,0.3)"; ctx.lineWidth = 1.5; ctx.stroke();
+          // the flow front races along the route once it's connected
+          const flowK = winT ? (now - winT) / 900 : 1, maxD = Math.max(1, ...lit.values());
           for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-            const x = x0 + c * cs + cs / 2, y = y0 + r * cs + cs / 2, on = lit.has(r + "," + c), m = T[r][c];
-            ctx.fillStyle = "rgba(242,234,214,0.04)"; ctx.fillRect(x - cs * 0.47, y - cs * 0.47, cs * 0.94, cs * 0.94);
-            const k = Math.min(1, (now - (spin[r][c] || 0)) / 140), a = (1 - k) * -Math.PI / 2;
-            ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-            ctx.lineCap = "round"; ctx.lineWidth = cs * 0.2; ctx.strokeStyle = "#5A4A2E";
+            const x = x0 + c * cs + cs / 2, y = y0 + r * cs + cs / 2, d = lit.get(r + "," + c), on = d !== undefined && (!winT || d / maxD <= flowK + 0.02), m = T[r][c];
+            ctx.fillStyle = lock[r][c] ? "rgba(217,178,106,0.10)" : "rgba(242,234,214,0.035)"; ctx.beginPath(); ctx.roundRect(x - cs * 0.47, y - cs * 0.47, cs * 0.94, cs * 0.94, 6); ctx.fill();
+            const sp = spin[r][c], k = sp > 0 ? ease3((now - sp) / 160) : 1, a = (1 - k) * -Math.PI / 2, wob = sp < 0 && now + sp < 250 ? Math.sin((now + sp) / 25) * 0.08 : 0;
+            ctx.save(); ctx.translate(x, y); ctx.rotate(a + wob);
+            ctx.lineCap = "round";
             const arm = (bit, dx, dy) => { if (m & bit) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(dx * cs * 0.5, dy * cs * 0.5); ctx.stroke(); } };
-            arm(1, 0, -1); arm(2, 1, 0); arm(4, 0, 1); arm(8, -1, 0);
-            ctx.lineWidth = cs * 0.09; ctx.strokeStyle = on ? `rgba(200,150,255,${glow})` : "#D9B26A";
-            arm(1, 0, -1); arm(2, 1, 0); arm(4, 0, 1); arm(8, -1, 0);
-            ctx.fillStyle = on ? "#E8C8FF" : "#D9B26A"; ctx.beginPath(); ctx.arc(0, 0, cs * 0.07, 0, TAU); ctx.fill();
+            const all = () => { arm(1, 0, -1); arm(2, 1, 0); arm(4, 0, 1); arm(8, -1, 0); };
+            ctx.lineWidth = cs * 0.26; ctx.strokeStyle = "#2B2A33"; all();
+            ctx.lineWidth = cs * 0.18; ctx.strokeStyle = lock[r][c] ? "#8C7140" : "#6B5A3A"; all();
+            if (on) { ctx.lineWidth = cs * 0.11; ctx.strokeStyle = "rgba(200,150,255,0.95)"; ctx.shadowColor = "#B070FF"; ctx.shadowBlur = cs * 0.25; all(); ctx.shadowBlur = 0;
+              ctx.setLineDash([cs * 0.08, cs * 0.14]); ctx.lineDashOffset = -now / 30; ctx.lineWidth = cs * 0.05; ctx.strokeStyle = "#FFFFFF"; all(); ctx.setLineDash([]); }
+            else { ctx.lineWidth = cs * 0.06; ctx.strokeStyle = "#D9B26A"; all(); }
+            ctx.fillStyle = on ? "#F2E0FF" : "#C8A050"; ctx.beginPath(); ctx.arc(0, 0, cs * 0.09, 0, TAU); ctx.fill();
             ctx.restore();
+            if (lock[r][c]) { ctx.fillStyle = "#F0D394"; ctx.font = `700 ${Math.round(cs * 0.2)}px sans-serif`; ctx.textAlign = "center"; ctx.fillText("⚿", x + cs * 0.3, y - cs * 0.24); }
           }
-          // the source and the trap
-          const sy = y0 + sr * cs + cs / 2, ty = y0 + tr * cs + cs / 2;
-          const og = ctx.createRadialGradient(x0 - 22, sy, 2, x0 - 22, sy, 18); og.addColorStop(0, "#FFFFFF"); og.addColorStop(0.4, "#C890FF"); og.addColorStop(1, "rgba(120,60,200,0)");
-          ctx.fillStyle = og; ctx.beginPath(); ctx.arc(x0 - 22, sy, 18, 0, TAU); ctx.fill();
-          ctx.strokeStyle = "#7FD4D8"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x0 + S + 22, ty, 13, 0, TAU); ctx.stroke();
-          ctx.beginPath(); ctx.arc(x0 + S + 22, ty, 7 + 2 * Math.sin(now / 200), 0, TAU); ctx.stroke();
+          // sources (antimatter orbs) and traps (Penning rings)
+          for (const rt of routes) {
+            const sy = y0 + rt.sr * cs + cs / 2, ty = y0 + rt.tr * cs + cs / 2, sx = x0 - 26, tx = x0 + S + 26;
+            const og = ctx.createRadialGradient(sx, sy, 2, sx, sy, 22); og.addColorStop(0, "#FFFFFF"); og.addColorStop(0.35, "#C890FF"); og.addColorStop(1, "rgba(120,60,200,0)");
+            ctx.fillStyle = og; ctx.beginPath(); ctx.arc(sx, sy, 22, 0, TAU); ctx.fill();
+            for (let i = 0; i < 5; i++) { const a = now / 500 + i * TAU / 5; ctx.fillStyle = "#E8C8FF"; ctx.beginPath(); ctx.arc(sx + Math.cos(a) * 14, sy + Math.sin(a) * 6, 1.6, 0, TAU); ctx.fill(); }
+            const full = lit.get(rt.tr + "," + (N - 1)) !== undefined && done === routes.length && winT && now - winT > 700;
+            ctx.strokeStyle = full ? "#E8C8FF" : "#7FD4D8"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tx, ty, 14, 0, TAU); ctx.stroke();
+            ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(tx, ty, 18, 6 + 2 * Math.sin(now / 200), 0, 0, TAU); ctx.stroke();
+            if (full) { const fg = ctx.createRadialGradient(tx, ty, 1, tx, ty, 14); fg.addColorStop(0, "#FFFFFF"); fg.addColorStop(1, "rgba(200,150,255,0.2)"); ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(tx, ty, 13, 0, TAU); ctx.fill(); }
+          }
         }
       };
       return g;
     }
-    // ---- 3) block fit: place shape pieces on an 8×8 grid; full rows and columns clear; clear enough lines ----
+
+    // =====================================================
+    // 3) BLOCK FIT — drag shape pieces onto an 8×8 hull; full rows and columns clear
+    // =====================================================
     const PIECES = [[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[1,0],[1,1]],[[0,1],[1,0],[1,1]],[[0,0],[0,1],[1,1]],
       [[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,1],[1,0],[1,1],[1,2]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],[[0,0],[0,1],[0,2],[0,3],[0,4]]];
     const PIECE_COL = ["#E8C77E", "#7FD4D8", "#EE8A7A", "#A88BE8", "#9FD08A", "#F0A0C8"];
+    function blockCell(ctx, x, y, s, col, a = 1) {
+      ctx.globalAlpha = a;
+      const g = ctx.createLinearGradient(x, y, x + s, y + s); g.addColorStop(0, "#FFFFFF"); g.addColorStop(0.18, col); g.addColorStop(1, col);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x + 1.5, y + 1.5, s - 3, s - 3, Math.max(3, s * 0.18)); ctx.fill();
+      ctx.fillStyle = "rgba(0,0,0,0.18)"; ctx.beginPath(); ctx.roundRect(x + s * 0.12, y + s * 0.62, s * 0.76, s * 0.24, s * 0.1); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.beginPath(); ctx.roundRect(x + s * 0.16, y + s * 0.12, s * 0.42, s * 0.12, s * 0.06); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    function rockCell(ctx, x, y, s, seed) {
+      const rng = mulberry32(seed); ctx.fillStyle = "#5E5850"; ctx.beginPath(); ctx.roundRect(x + 2, y + 2, s - 4, s - 4, s * 0.3); ctx.fill();
+      for (let i = 0; i < 3; i++) { ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.beginPath(); ctx.arc(x + s * (0.25 + rng() * 0.5), y + s * (0.25 + rng() * 0.5), s * (0.07 + rng() * 0.07), 0, TAU); ctx.fill(); }
+      ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.beginPath(); ctx.arc(x + s * 0.35, y + s * 0.3, s * 0.18, 0, TAU); ctx.fill();
+    }
     function blocksGame(n) {
       const N = 8, goal = 3 + Math.floor(n * 0.5), B = Array.from({ length: N }, () => Array(N).fill(0));
-      let lines = 0, sel = -1, geo = null, flash = [];
-      const deal = () => Array.from({ length: 3 }, () => ({ cells: PIECES[Math.floor(Math.random() * (n < 6 ? 9 : PIECES.length))], col: 1 + Math.floor(Math.random() * PIECE_COL.length), used: false }));
+      // from stage 8 some cells start filled with asteroid rubble (it clears with its line)
+      const rocks = n >= 8 ? Math.min(12, 2 + Math.floor((n - 8) / 2)) : 0;
+      for (let k = 0, tries = 0; k < rocks && tries < 400; tries++) { const r = Math.floor(Math.random() * N), c = Math.floor(Math.random() * N); if (B[r][c]) continue; B[r][c] = -1; if (B[r].every(Boolean) || B.every(row => row[c])) { B[r][c] = 0; continue; } k++; }
+      let lines = 0, pieces = 0, streak = 0, sel = -1, geo = null, flash = [], drag = null;
+      const pool = n < 6 ? 9 : n < 14 ? 14 : PIECES.length;
+      const deal = () => Array.from({ length: 3 }, () => ({ cells: PIECES[Math.floor(Math.random() * pool)], col: 1 + Math.floor(Math.random() * PIECE_COL.length), used: false }));
       let tray = deal();
       const fits = (p, r0, c0) => p.cells.every(([r, c]) => r0 + r >= 0 && r0 + r < N && c0 + c >= 0 && c0 + c < N && !B[r0 + r][c0 + c]);
       const anyFit = () => tray.some(p => !p.used && [...Array(N * N).keys()].some(k => fits(p, Math.floor(k / N), k % N)));
+      // pieces a tidy player needs: the cells to fill divided by the average piece size of this stage's pool
+      const avg = PIECES.slice(0, pool).reduce((t, p) => t + p.length, 0) / pool, par3 = Math.ceil(goal * 8 / avg * 1.1), par2 = Math.ceil(par3 * 1.45);
+      const place = (i, r, c) => {
+        const p = tray[i]; if (!p || p.used || !fits(p, r, c)) { sfx.invalid(); return false; }
+        for (const [dr, dc] of p.cells) B[r + dr][c + dc] = p.col;
+        p.used = true; sel = -1; pieces++; sfx.click(); haptic(8, 1); subTouched();
+        const fr = [], fc = [];
+        for (let k = 0; k < N; k++) { if (B[k].every(Boolean)) fr.push(k); if (B.every(row => row[k])) fc.push(k); }
+        const cleared = [];
+        for (const k of fr) for (let j = 0; j < N; j++) cleared.push([k, j, B[k][j]]);
+        for (const k of fc) for (let j = 0; j < N; j++) cleared.push([j, k, B[j][k]]);
+        for (const [a, b2] of cleared) B[a][b2] = 0;
+        const nl = fr.length + fc.length;
+        if (nl) {
+          lines += nl; streak++; flash = [performance.now(), fr, fc];
+          sfx.match(Math.min(4, nl + streak - 1));
+          if (geo) { for (const [a, b2, col] of cleared) { const x = geo.x0 + b2 * geo.cs + geo.cs / 2, y = geo.y0 + a * geo.cs + geo.cs / 2; subBurst(x, y, col > 0 ? PIECE_COL[col - 1] : "#9A8E80", 3, 110); }
+            const cx = geo.x0 + geo.S / 2, cy = geo.y0 + geo.S / 2;
+            if (nl >= 2) subFloat(cx, cy, L`콤보 ×${nl}`, "#FFE6A0"); else if (streak >= 2) subFloat(cx, cy, L`연속 ${streak}`, "#7FD4D8"); }
+        } else streak = 0;
+        if (tray.every(t => t.used)) tray = deal();
+        syncSubHud();
+        if (lines >= goal) subFinish(true); else if (!anyFit()) subFinish(false);
+        return true;
+      };
+      const trayAt = (x, y) => { if (!geo) return -1; for (let i = 0; i < 3; i++) { const t = geo.tray[i]; if (!tray[i].used && x >= t.x && x <= t.x + t.w && y >= t.y && y <= t.y + t.h) return i; } return -1; };
+      // where a dragged piece would land: its top-left cell under the lifted piece
+      const dropCell = (x, y, p) => { const mr = Math.max(...p.cells.map(q => q[0])) + 1, mc = Math.max(...p.cells.map(q => q[1])) + 1; return [Math.round((y - geo.cs * (mr + 1.1) - geo.y0) / geo.cs), Math.round((x - geo.cs * mc / 2 - geo.x0) / geo.cs)]; };
       const g = {
-        goal: L`목표: 줄 ${goal}개 지우기`, failMsg: L("더 놓을 자리가 없어요."),
-        tap(x, y) {
-          if (g.over || !geo) return;
-          // a piece in the tray
-          for (let i = 0; i < 3; i++) { const t = geo.tray[i]; if (!tray[i].used && x >= t.x && x <= t.x + t.w && y >= t.y && y <= t.y + t.h) { sel = sel === i ? -1 : i; sfx.click(); return; } }
+        dbg: { B, tray: () => tray, fits, place, goal, lines: () => lines, pieces: () => pieces, par3, par2, geo: () => geo },
+        goal: L`목표: 줄 ${goal}개 지우기` + (rocks ? " · " + L("소행성 조각도 줄과 함께 지워져요") : ""), failMsg: L("더 놓을 자리가 없어요."),
+        hud: () => L`지운 줄 ${lines}/${goal} · 쓴 조각 ${pieces}`,
+        hint: (w, h) => { if (!geo || tray[0].used) return null; const t = geo.tray[0]; return { x0: t.x + t.w / 2, y0: t.y + t.h / 2, x1: geo.x0 + geo.cs * 2, y1: geo.y0 + geo.cs * 5, text: L("조각을 판으로 끌어다 놓아요") }; },
+        stars: () => pieces <= par3 ? 3 : pieces <= par2 ? 2 : 1,
+        starTip: L`별 3개: 조각 ${par3}개 이내로 줄을 모두 지워요 (여러 줄을 한 번에 지우면 유리해요).`,
+        down(x, y) { if (g.over || !geo) return; const i = trayAt(x, y); if (i >= 0) { drag = { i, x, y, moved: false }; subTouched(); } },
+        drag(x, y) { if (drag) { drag.x = x; drag.y = y; drag.moved = true; } },
+        up(x, y) {
+          if (g.over || !geo) { drag = null; return; }
+          if (drag && drag.moved && Math.hypot(x - geo.tray[drag.i].x - geo.tray[drag.i].w / 2, y - geo.tray[drag.i].y - geo.tray[drag.i].h / 2) > 20) {
+            const p = tray[drag.i], [r, c] = dropCell(x, y, p); place(drag.i, r, c); drag = null; return;
+          }
+          // a plain tap: choose a piece, then tap where its top-left cell goes
+          const i = drag ? drag.i : trayAt(x, y); drag = null;
+          if (i >= 0) { sel = sel === i ? -1 : i; sfx.click(); return; }
           if (sel < 0) return;
-          const c = Math.floor((x - geo.x0) / geo.cs), r = Math.floor((y - geo.y0) / geo.cs), p = tray[sel];
-          if (!fits(p, r, c)) { sfx.invalid(); return; }
-          for (const [dr, dc] of p.cells) B[r + dr][c + dc] = p.col;
-          p.used = true; sel = -1; sfx.click(); haptic(8, 1);
-          const fr = [], fc = [];
-          for (let i = 0; i < N; i++) { if (B[i].every(Boolean)) fr.push(i); if (B.every(row => row[i])) fc.push(i); }
-          for (const i of fr) for (let j = 0; j < N; j++) B[i][j] = 0;
-          for (const j of fc) for (let i = 0; i < N; i++) B[i][j] = 0;
-          if (fr.length + fc.length) { lines += fr.length + fc.length; flash = [performance.now(), fr, fc]; sfx.star(Math.min(2, fr.length + fc.length - 1)); }
-          if (tray.every(t => t.used)) tray = deal();
-          if (lines >= goal) subFinish(true); else if (!anyFit()) subFinish(false);
+          const c = Math.floor((x - geo.x0) / geo.cs), r = Math.floor((y - geo.y0) / geo.cs);
+          if (r >= 0 && r < N && c >= 0 && c < N) place(sel, r, c);
         },
         draw(ctx, w, h, now) {
-          ctx.clearRect(0, 0, w, h);
-          const S = Math.min(w - 20, h * 0.68), cs = S / N, x0 = (w - S) / 2, y0 = 8;
-          const ty = y0 + S + 18, tw = (w - 40) / 3;
-          geo = { x0, y0, cs, tray: [0, 1, 2].map(i => ({ x: 20 + i * tw, y: ty, w: tw - 8, h: Math.min(h - ty - 6, tw) })) };
-          ctx.fillStyle = "rgba(14,24,56,0.85)"; ctx.beginPath(); ctx.roundRect(x0 - 5, y0 - 5, S + 10, S + 10, 12); ctx.fill();
+          const S = Math.min(w - 20, h * 0.66), cs = S / N, x0 = (w - S) / 2, y0 = 10;
+          const ty = y0 + S + 16, tw = (w - 30) / 3;
+          geo = { x0, y0, cs, S, tray: [0, 1, 2].map(i => ({ x: 15 + i * tw, y: ty, w: tw - 8, h: Math.min(h - ty - 6, tw * 0.95) })) };
+          // the hull: dark plates with rivets
+          ctx.fillStyle = "rgba(14,22,50,0.92)"; ctx.beginPath(); ctx.roundRect(x0 - 6, y0 - 6, S + 12, S + 12, 14); ctx.fill(); ctx.strokeStyle = "rgba(127,212,216,0.28)"; ctx.lineWidth = 1.5; ctx.stroke();
           for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-            const v = B[r][c]; ctx.fillStyle = v ? PIECE_COL[v - 1] : "rgba(242,234,214,0.05)";
-            ctx.beginPath(); ctx.roundRect(x0 + c * cs + 2, y0 + r * cs + 2, cs - 4, cs - 4, 5); ctx.fill();
+            const v = B[r][c], x = x0 + c * cs, y = y0 + r * cs;
+            if (v > 0) blockCell(ctx, x, y, cs, PIECE_COL[v - 1]);
+            else if (v < 0) rockCell(ctx, x, y, cs, r * 13 + c);
+            else { ctx.fillStyle = (r + c) % 2 ? "rgba(242,234,214,0.04)" : "rgba(242,234,214,0.065)"; ctx.beginPath(); ctx.roundRect(x + 2, y + 2, cs - 4, cs - 4, 5); ctx.fill(); }
           }
-          if (flash[0] && now - flash[0] < 400) { const a = 1 - (now - flash[0]) / 400; ctx.fillStyle = `rgba(255,241,204,${a * 0.6})`; for (const r of flash[1]) ctx.fillRect(x0, y0 + r * cs, S, cs); for (const c of flash[2]) ctx.fillRect(x0 + c * cs, y0, cs, S); }
-          ctx.fillStyle = "#E8DFC6"; ctx.font = "700 14px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillText(L`지운 줄 ${lines}/${goal}`, w / 2, ty - 4);
+          if (flash[0] && now - flash[0] < 380) { const a = 1 - (now - flash[0]) / 380; ctx.fillStyle = `rgba(255,241,204,${a * 0.55})`; for (const r of flash[1]) ctx.fillRect(x0, y0 + r * cs, S, cs); for (const c of flash[2]) ctx.fillRect(x0 + c * cs, y0, cs, S); }
+          // ghost of where the dragged (or selected) piece would land
+          if (drag && drag.moved) { const p = tray[drag.i], [r, c] = dropCell(drag.x, drag.y, p), ok = fits(p, r, c);
+            for (const [dr, dc] of p.cells) { const rr = r + dr, cc = c + dc; if (rr < 0 || rr >= N || cc < 0 || cc >= N) continue; ctx.fillStyle = ok ? "rgba(159,208,138,0.35)" : "rgba(238,138,122,0.35)"; ctx.fillRect(x0 + cc * cs + 2, y0 + rr * cs + 2, cs - 4, cs - 4); }
+            // lines this drop would clear glow softly
+            if (ok) { const T2 = B.map(row => row.slice()); for (const [dr, dc] of p.cells) T2[r + dr][c + dc] = 1; ctx.strokeStyle = "rgba(255,230,160,0.8)"; ctx.lineWidth = 2;
+              for (let k = 0; k < N; k++) { if (T2[k].every(Boolean)) ctx.strokeRect(x0 + 1, y0 + k * cs + 1, S - 2, cs - 2); if (T2.every(row => row[k])) ctx.strokeRect(x0 + k * cs + 1, y0 + 1, cs - 2, S - 2); } } }
+          // the tray
           tray.forEach((p, i) => {
             const t = geo.tray[i]; if (p.used) return;
-            ctx.fillStyle = i === sel ? "rgba(240,211,148,0.18)" : "rgba(242,234,214,0.05)"; ctx.strokeStyle = i === sel ? "#F0D394" : "rgba(242,234,214,0.15)";
-            ctx.beginPath(); ctx.roundRect(t.x, t.y + 6, t.w, t.h - 6, 10); ctx.fill(); ctx.stroke();
-            const mr = Math.max(...p.cells.map(q => q[0])) + 1, mc = Math.max(...p.cells.map(q => q[1])) + 1, u = Math.min(t.w / (mc + 1), (t.h - 6) / (mr + 1), cs * 0.7);
-            const px = t.x + (t.w - mc * u) / 2, py = t.y + 6 + (t.h - 6 - mr * u) / 2;
-            ctx.fillStyle = PIECE_COL[p.col - 1]; for (const [r, c] of p.cells) { ctx.beginPath(); ctx.roundRect(px + c * u + 1, py + r * u + 1, u - 2, u - 2, 3); ctx.fill(); }
+            const lifted = drag && drag.moved && drag.i === i;
+            ctx.fillStyle = i === sel ? "rgba(240,211,148,0.16)" : "rgba(242,234,214,0.04)"; ctx.strokeStyle = i === sel ? "#F0D394" : "rgba(242,234,214,0.12)";
+            ctx.beginPath(); ctx.roundRect(t.x, t.y, t.w, t.h, 12); ctx.fill(); ctx.stroke();
+            if (lifted) return;
+            const mr = Math.max(...p.cells.map(q => q[0])) + 1, mc = Math.max(...p.cells.map(q => q[1])) + 1, u = Math.min(t.w / (mc + 0.8), t.h / (mr + 0.8), cs * 0.62);
+            const px = t.x + (t.w - mc * u) / 2, py = t.y + (t.h - mr * u) / 2;
+            for (const [r, c] of p.cells) blockCell(ctx, px + c * u, py + r * u, u, PIECE_COL[p.col - 1]);
           });
-          if (sel >= 0) { ctx.fillStyle = "rgba(240,211,148,0.85)"; ctx.font = "12px Pretendard Variable, sans-serif"; ctx.fillText(L("판에서 놓을 칸(조각의 왼쪽 위)을 누르세요"), w / 2, h - 4); }
+          // the piece in the hand, full size, lifted above the finger
+          if (drag && drag.moved) { const p = tray[drag.i], mr = Math.max(...p.cells.map(q => q[0])) + 1, mc = Math.max(...p.cells.map(q => q[1])) + 1;
+            const px = drag.x - cs * mc / 2, py = drag.y - cs * (mr + 1.1);
+            for (const [r, c] of p.cells) blockCell(ctx, px + c * cs, py + r * cs, cs, PIECE_COL[p.col - 1], 0.92); }
+          if (sel >= 0 && !drag) { ctx.fillStyle = "rgba(240,211,148,0.85)"; ctx.font = "12px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillText(L("판에서 놓을 칸(조각의 왼쪽 위)을 누르세요"), w / 2, h - 4); }
         }
       };
       return g;
     }
 
-    // ---- 4) connect the stars: join the real lines of a constellation, tapping one star then another ----
+    // =====================================================
+    // 4) CONNECT THE STARS — join a real constellation's lines; star sizes follow their real brightness
+    // =====================================================
+    let SKY_IDX = null;
+    function skyStarsNear(ra0, de0, rad) {
+      const S = window.SKY_STARS; if (!S || !S.s) return [];
+      if (!SKY_IDX) { SKY_IDX = []; for (let i = 0; i < S.s.length; i += 4) SKY_IDX.push([S.s[i] / 100, S.s[i + 1] / 100, S.s[i + 2] / 100]); }
+      const out = [], R = Math.PI / 180, c0 = Math.cos(de0 * R);
+      for (const s of SKY_IDX) { const dra = ((s[0] - ra0 + 540) % 360 - 180) * c0, dde = s[1] - de0; if (dra * dra + dde * dde < rad * rad) out.push(s); }
+      return out;
+    }
     function consGame(n) {
       const pool = DESTS.filter(d => d.render === "constellation" && d.lines && d.lines.length).map(d => {
-        const pts = [], key = (p) => p[0].toFixed(2) + "," + p[1].toFixed(2), idx = {}, edges = new Set();
-        for (const line of d.lines) for (let i = 0; i < line.length; i++) { const k = key(line[i]); if (idx[k] == null) { idx[k] = pts.length; pts.push(line[i]); } if (i) { const a = idx[key(line[i - 1])], b2 = idx[k]; if (a !== b2) edges.add(Math.min(a, b2) + "-" + Math.max(a, b2)); } }
+        // the same star can appear with slightly different coordinates in different polylines: merge points closer than 0.2°
+        const pts = [], edges = new Set();
+        const find = (p) => { for (let i = 0; i < pts.length; i++) if (Math.abs(((pts[i][0] - p[0] + 540) % 360) - 180) * Math.cos(p[1] * Math.PI / 180) < 0.2 && Math.abs(pts[i][1] - p[1]) < 0.2) return i; pts.push(p); return pts.length - 1; };
+        for (const line of d.lines) { let prev = -1; for (let i = 0; i < line.length; i++) { const k = find(line[i]); if (prev >= 0 && prev !== k) edges.add(Math.min(prev, k) + "-" + Math.max(prev, k)); prev = k; } }
         return { d, pts, edges };
       }).filter(o => o.edges.size >= 3 && o.edges.size <= 30).sort((a, b2) => a.edges.size - b2.edges.size);
       const pick = pool[Math.min(pool.length - 1, Math.floor((n - 1) / 30 * pool.length + Math.random() * 4))];
-      // project around the centre (gnomonic), RA increasing to the left as on a sky chart
       const ra0 = pick.pts.reduce((t, p) => t + p[0], 0) / pick.pts.length, de0 = pick.pts.reduce((t, p) => t + p[1], 0) / pick.pts.length, R = Math.PI / 180;
-      const proj = ([ra, de]) => { let dra = ((ra - ra0 + 540) % 360 - 180) * R; const d = de * R, d0 = de0 * R, cosc = Math.sin(d0) * Math.sin(d) + Math.cos(d0) * Math.cos(d) * Math.cos(dra); return [-(Math.cos(d) * Math.sin(dra)) / cosc, (Math.cos(d0) * Math.sin(d) - Math.sin(d0) * Math.cos(d) * Math.cos(dra)) / cosc]; };
-      const P = pick.pts.map(proj), done = new Set(); let sel = -1, miss = 0, geo = null, bad = null;
-      const decoys = Array.from({ length: Math.min(12, Math.floor(n / 3)) }, () => [Math.random(), Math.random()]);
+      const proj = ([ra, de]) => { const dra = ((ra - ra0 + 540) % 360 - 180) * R, d = de * R, d0 = de0 * R, cosc = Math.sin(d0) * Math.sin(d) + Math.cos(d0) * Math.cos(d) * Math.cos(dra); return [-(Math.cos(d) * Math.sin(dra)) / cosc, (Math.cos(d0) * Math.sin(d) - Math.sin(d0) * Math.cos(d) * Math.cos(dra)) / cosc]; };
+      // magnitudes from the star catalogue; background stars of the same field become decoys as stages rise
+      const span = Math.max(...pick.pts.map(p => Math.hypot(((p[0] - ra0 + 540) % 360 - 180) * Math.cos(de0 * R), p[1] - de0))) + 2;
+      const field = skyStarsNear(ra0, de0, span * 1.15);
+      const magOf = (p) => { let best = 9, bd = 0.6; for (const s of field) { const dd = Math.hypot(((s[0] - p[0] + 540) % 360 - 180) * Math.cos(p[1] * R), s[1] - p[1]); if (dd < bd) { bd = dd; best = s[2]; } } return best; };
+      const fig = pick.pts.map(p => ({ p, m: magOf(p), real: true }));
+      const limit = 3.6 + Math.min(1.8, n * 0.06), nDecoy = Math.min(18, Math.floor(n / 2) + 2);
+      const decoys = field.filter(s => s[2] < limit && !fig.some(f => Math.hypot(f.p[0] - s[0], f.p[1] - s[1]) < 0.8)).sort((a, b2) => a[2] - b2[2]).slice(0, nDecoy).map(s => ({ p: [s[0], s[1]], m: s[2], real: false }));
+      const faint = field.filter(s => s[2] >= limit && s[2] < 6).slice(0, 140);
+      const stars = [...fig, ...decoys], P = stars.map(s => proj(s.p)), FP = faint.map(s => [proj([s[0], s[1]]), s[2]]);
+      const done = new Set(); let sel = -1, miss = 0, hints = 0, geo = null, bad = null, hintE = null, drawFrom = -1, pointer = null, finT = 0;
+      const info = ((LANG === "en" ? window.DEST_INFO_EN : window.DEST_INFO) || {})[pick.d.id];
+      const story = info && info.t && info.t[0] ? info.t[0].split(/(?<=[.다요])\s/)[0] : "";
+      const tryEdge = (a, b2) => {
+        const k = Math.min(a, b2) + "-" + Math.max(a, b2);
+        if (pick.edges.has(k) && !done.has(k)) { done.add(k); sfx.coin(); haptic(8, 1); const [x, y] = geo.S[b2]; subBurst(x, y, "#FFE6A0", 6, 60); syncSubHud();
+          if (done.size >= pick.edges.size) { finT = performance.now(); $("sg-goal").textContent = L`${pick.d.name} 완성!`; g.doneNote = story ? `${pick.d.name} — ${story}` : pick.d.name; setTimeout(() => subFinish(true), 1300); }
+          return true; }
+        if (done.has(k)) return true;
+        miss++; bad = [a, b2, performance.now()]; sfx.invalid(); haptic(30, 1); syncSubHud(); if (miss >= 3) subFinish(false); return false;
+      };
+      const nearest = (x, y, rr = 26) => { let hit = -1, bd = rr; geo.S.forEach((p, i) => { const dd = Math.hypot(p[0] - x, p[1] - y); if (dd < bd) { bd = dd; hit = i; } }); return hit; };
       const g = {
+        dbg: { edges: () => [...pick.edges], pt: (i) => geo.S[i], name: pick.d.name, n: stars.length, decoys: decoys.length },
         goal: L`목표: 별자리 선 ${pick.edges.size}개 잇기 · 틀려도 되는 횟수 3번`, failMsg: L("세 번 틀렸어요."),
-        tap(x, y) {
-          if (g.over || !geo) return;
-          let hit = -1, bd = 26; geo.S.forEach((p, i) => { const dd = Math.hypot(p[0] - x, p[1] - y); if (dd < bd) { bd = dd; hit = i; } });
-          if (hit < 0) return;
-          if (sel < 0 || sel === hit) { sel = sel === hit ? -1 : hit; sfx.click(); return; }
-          const k = Math.min(sel, hit) + "-" + Math.max(sel, hit);
-          if (pick.edges.has(k) && !done.has(k)) { done.add(k); sfx.click(); haptic(8, 1); sel = hit; if (done.size >= pick.edges.size) { $("sg-goal").textContent = L`${pick.d.name} 완성!`; subFinish(true); } }
-          else if (!done.has(k)) { miss++; bad = [sel, hit, performance.now()]; sfx.invalid(); sel = -1; if (miss >= 3) subFinish(false); }
-        },
+        hud: () => L`이은 선 ${done.size}/${pick.edges.size} · 틀린 횟수 ${miss}/3` + (hints ? " · " + L`힌트 ${hints}` : ""),
+        action: () => ({ label: L("힌트"), on: !g.over && !finT }),
+        act() { if (g.over || finT) return; const left = [...pick.edges].filter(k => !done.has(k)); if (!left.length) return; hintE = [left[Math.floor(Math.random() * left.length)], performance.now()]; hints++; sfx.click(); syncSubHud(); },
+        hint: (w, h) => { if (!geo) return null; const [k] = [...pick.edges]; const [a, b2] = k.split("-").map(Number); return { x0: geo.S[a][0], y0: geo.S[a][1], x1: geo.S[b2][0], y1: geo.S[b2][1], text: L("별에서 별로 그어서 이어요") }; },
+        stars: () => { const e = miss + hints; return e === 0 ? 3 : e <= 1 ? 2 : 1; },
+        starTip: L("별 3개: 틀리지 않고 힌트 없이 모두 이어요."),
+        down(x, y) { if (g.over || !geo || finT) return; subTouched(); const i = nearest(x, y); pointer = [x, y];
+          if (i < 0) { sel = -1; return; }
+          if (sel >= 0 && sel !== i) { const ok = tryEdge(sel, i); sel = ok ? i : -1; drawFrom = ok ? i : -1; return; }
+          sel = i; drawFrom = i; sfx.click(); },
+        drag(x, y) { if (drawFrom < 0 || g.over || finT) return; pointer = [x, y]; const i = nearest(x, y, 20); if (i >= 0 && i !== drawFrom) { const ok = tryEdge(drawFrom, i); drawFrom = ok ? i : -1; sel = ok ? i : -1; } },
+        up() { pointer = null; drawFrom = -1; },
         draw(ctx, w, h, now) {
-          ctx.clearRect(0, 0, w, h);
           const xs = P.map(p => p[0]), ys = P.map(p => p[1]), mnx = Math.min(...xs), mxx = Math.max(...xs), mny = Math.min(...ys), mxy = Math.max(...ys);
-          const sc = Math.min((w - 60) / Math.max(1e-6, mxx - mnx), (h - 60) / Math.max(1e-6, mxy - mny));
-          const S = P.map(p => [w / 2 + (p[0] - (mnx + mxx) / 2) * sc, h / 2 - (p[1] - (mny + mxy) / 2) * sc]); geo = { S };
-          ctx.fillStyle = "rgba(242,234,214,0.25)"; for (const [a, b2] of decoys) { ctx.beginPath(); ctx.arc(20 + a * (w - 40), 20 + b2 * (h - 40), 1.4, 0, TAU); ctx.fill(); }
-          ctx.strokeStyle = "rgba(127,212,216,0.85)"; ctx.lineWidth = 2;
-          for (const k of done) { const [a, b2] = k.split("-").map(Number); ctx.beginPath(); ctx.moveTo(...S[a]); ctx.lineTo(...S[b2]); ctx.stroke(); }
-          if (bad && now - bad[2] < 600) { ctx.strokeStyle = `rgba(238,138,122,${1 - (now - bad[2]) / 600})`; ctx.beginPath(); ctx.moveTo(...S[bad[0]]); ctx.lineTo(...S[bad[1]]); ctx.stroke(); }
-          S.forEach((p, i) => {
-            const on = i === sel; ctx.fillStyle = on ? "#FFE6A0" : "#F2EAD6";
-            ctx.beginPath(); ctx.arc(p[0], p[1], on ? 7 : 4.5, 0, TAU); ctx.fill();
-            if (on) { ctx.strokeStyle = "rgba(255,230,160,0.6)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], 13, 0, TAU); ctx.stroke(); }
+          const sc = Math.min((w - 60) / Math.max(1e-6, mxx - mnx), (h - 70) / Math.max(1e-6, mxy - mny)), cx = (mnx + mxx) / 2, cy = (mny + mxy) / 2;
+          const to = (p) => [w / 2 + (p[0] - cx) * sc, h / 2 - (p[1] - cy) * sc];
+          const S = P.map(to); geo = { S };
+          // faint field stars for depth
+          for (const [p, m] of FP) { const [x, y] = to(p); if (x < 0 || x > w || y < 0 || y > h) continue; ctx.fillStyle = `rgba(226,234,255,${0.12 + (6 - m) * 0.06})`; ctx.beginPath(); ctx.arc(x, y, 0.7, 0, TAU); ctx.fill(); }
+          // finished: the whole figure glows
+          const fin = finT ? ease3((now - finT) / 700) : 0;
+          ctx.lineCap = "round";
+          for (const k of done) { const [a, b2] = k.split("-").map(Number); ctx.strokeStyle = `rgba(127,212,216,${0.75 + 0.25 * fin})`; ctx.lineWidth = 2 + fin * 1.5; ctx.shadowColor = "#7FD4D8"; ctx.shadowBlur = 6 + fin * 10; ctx.beginPath(); ctx.moveTo(...S[a]); ctx.lineTo(...S[b2]); ctx.stroke(); }
+          ctx.shadowBlur = 0;
+          if (bad && now - bad[2] < 650) { ctx.strokeStyle = `rgba(238,138,122,${1 - (now - bad[2]) / 650})`; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(...S[bad[0]]); ctx.lineTo(...S[bad[1]]); ctx.stroke(); ctx.setLineDash([]); }
+          if (hintE && now - hintE[1] < 1600) { const [a, b2] = hintE[0].split("-").map(Number); ctx.strokeStyle = `rgba(255,230,160,${0.6 * (0.5 + 0.5 * Math.sin(now / 90))})`; ctx.lineWidth = 2; ctx.setLineDash([3, 6]); ctx.beginPath(); ctx.moveTo(...S[a]); ctx.lineTo(...S[b2]); ctx.stroke(); ctx.setLineDash([]); }
+          if (drawFrom >= 0 && pointer) { ctx.strokeStyle = "rgba(255,230,160,0.6)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(...S[drawFrom]); ctx.lineTo(...pointer); ctx.stroke(); }
+          stars.forEach((s, i) => {
+            const [x, y] = S[i], on = i === sel, r = Math.max(1.6, 5.4 - s.m * 0.85) * (on ? 1.3 : 1), tw = 0.85 + 0.15 * Math.sin(now / 500 + i);
+            const gl = ctx.createRadialGradient(x, y, 0, x, y, r * 3.2); gl.addColorStop(0, `rgba(255,248,230,${0.5 * tw})`); gl.addColorStop(1, "rgba(255,248,230,0)");
+            ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, r * 3.2, 0, TAU); ctx.fill();
+            ctx.fillStyle = on ? "#FFE6A0" : "#F8F2E4"; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+            if (on) { ctx.strokeStyle = "rgba(255,230,160,0.7)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r + 9, 0, TAU); ctx.stroke(); }
           });
-          ctx.fillStyle = "#E8DFC6"; ctx.font = "700 14px Pretendard Variable, sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(L`이은 선 ${done.size}/${pick.edges.size} · 틀린 횟수 ${miss}/3`, w / 2, h - 8);
+          if (fin > 0) { ctx.globalAlpha = fin; ctx.fillStyle = "#FFF1CC"; ctx.font = "800 22px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillText(pick.d.name, w / 2, 26); ctx.globalAlpha = 1; }
         }
       };
       return g;
     }
 
-    // ---- 5) read the spectrum: match a star's dark lines to an element (real wavelengths, nm) ----
+    // =====================================================
+    // 5) READ THE SPECTRUM — which element, how hot, which way it moves (real wavelengths and real stars)
+    // =====================================================
     const ELEM_LINES = { H: [656.3, 486.1, 434.0, 410.2], He: [667.8, 587.6, 501.6, 471.3, 447.1], Na: [589.0, 589.6, 568.8, 616.0], Ca: [393.4, 396.8, 422.7, 443.5], Mg: [516.7, 517.3, 518.4, 470.3], Fe: [438.4, 440.5, 495.8, 527.0, 532.8, 430.8] };
     const ELEM_NAME = { H: L("수소"), He: L("헬륨"), Na: L("나트륨"), Ca: L("칼슘"), Mg: L("마그네슘"), Fe: L("철") };
+    const ELEM_NOTE = { H: L("우주에서 가장 흔한 원소예요. 붉은 656nm 선이 가장 뚜렷해요."), He: L("태양 빛에서 처음 발견돼 '태양(헬리오스)'에서 이름을 땄어요."), Na: L("노란 589nm 부근의 두 줄(D선)이 특징이에요."), Ca: L("보라색 끝의 393·397nm 두 줄(H·K선)이 아주 진해요."), Mg: L("초록 517nm 부근에 세 줄이 모여 있어요."), Fe: L("여러 곳에 흩어진 가는 선이 많아요.") };
+    // spectral classes: temperature band, typical lines, real example stars
+    const STAR_CLS = [
+      { k: "B", t: 20000, band: L("약 20,000K · 푸른 별"), lines: ["He", "H"], ex: [[L("스피카"), "B1", 22400], [L("리겔"), "B8", 12100]] },
+      { k: "A", t: 9600, band: L("약 9,500K · 흰 별"), lines: ["H", "H"], ex: [[L("베가"), "A0", 9600], [L("시리우스"), "A1", 9900]] },
+      { k: "G", t: 5800, band: L("약 5,800K · 노란 별"), lines: ["Ca", "Fe", "Na", "H"], ex: [[L("태양"), "G2", 5800], [L("알파 센타우리 A"), "G2", 5800]] },
+      { k: "K", t: 4300, band: L("약 4,300K · 주황 별"), lines: ["Ca", "Fe", "Na", "Mg"], ex: [[L("아크투루스"), "K1", 4300], [L("알데바란"), "K5", 3900]] },
+      { k: "M", t: 3500, band: L("약 3,500K · 붉은 별"), lines: ["TiO", "Ca", "Na"], ex: [[L("베텔게우스"), "M1", 3600], [L("안타레스"), "M1", 3600]] }
+    ];
+    const TIO = [476.1, 495.4, 516.7, 544.8, 586.2, 615.9, 705.4];
+    // real line-of-sight speeds (km/s): negative = coming closer
+    const MOVERS = [
+      { nm: L("안드로메다 은하"), v: -301, kind: 0 }, { nm: L("바너드 별"), v: -110, kind: 0 }, { nm: L("삼각형자리 은하"), v: -179, kind: 0 },
+      { nm: L("솜브레로 은하"), v: 1024, kind: 1 }, { nm: L("M87 은하"), v: 1284, kind: 1 }, { nm: L("소용돌이 은하"), v: 463, kind: 1 },
+      { nm: L("퀘이사 3C 273"), v: 47000, kind: 2 }, { nm: L("머리털자리 은하단"), v: 6900, kind: 1 }
+    ];
+    const MOVE_OPT = [L("다가오고 있어요 (청색 이동)"), L("천천히 멀어지고 있어요"), L("아주 빠르게 멀어지고 있어요 (빛의 10% 넘게)")];
     function wlColor(nm) { const t = (nm - 380) / 370; const hue = 270 - Math.max(0, Math.min(1, t)) * 270; return `hsl(${hue},85%,55%)`; }
+    function planck(nm, T) { const l = nm * 1e-9; return 1 / (Math.pow(l, 5) * (Math.exp(0.014388 / (l * T)) - 1)); }
     function spectrumGame(n) {
-      const Q = 3 + Math.floor(n / 8), keys = Object.keys(ELEM_LINES); let q = 0, miss = 0, cur = null, geo = null, fb = null;
+      const Q = 3 + Math.floor(n / 8), kinds = n < 6 ? ["el"] : n < 12 ? ["el", "el", "temp"] : ["el", "temp", "move"];
+      let q = 0, miss = 0, cur = null, geo = null, fb = null;
+      const keys = Object.keys(ELEM_LINES);
       const nextQ = () => {
-        const ans = keys[Math.floor(Math.random() * keys.length)], opts = [ans];
-        while (opts.length < (n > 15 ? 4 : 3)) { const k = keys[Math.floor(Math.random() * keys.length)]; if (!opts.includes(k)) opts.push(k); }
-        opts.sort(() => Math.random() - 0.5);
-        const noise = n > 10 ? Array.from({ length: Math.min(4, Math.floor(n / 8)) }, () => 400 + Math.random() * 330) : [];
-        cur = { ans, opts, noise };
+        const kind = kinds[(q + Math.floor(Math.random() * kinds.length)) % kinds.length];
+        if (kind === "el") {
+          const ans = keys[Math.floor(Math.random() * keys.length)], opts = [ans];
+          while (opts.length < (n > 15 ? 4 : 3)) { const k = keys[Math.floor(Math.random() * keys.length)]; if (!opts.includes(k)) opts.push(k); }
+          shuffle(opts);
+          const noise = n > 10 ? Array.from({ length: Math.min(4, Math.floor(n / 8)) }, () => 400 + Math.random() * 330) : [];
+          cur = { kind, ans: opts.indexOf(ans), opts, lines: ELEM_LINES[ans], noise, T: 9000, note: `${ELEM_NAME[ans]} — ${ELEM_NOTE[ans]}` };
+        } else if (kind === "temp") {
+          const ci = Math.floor(Math.random() * STAR_CLS.length), c = STAR_CLS[ci], ex = c.ex[Math.floor(Math.random() * c.ex.length)];
+          const idx = shuffle([...STAR_CLS.keys()].filter(i => i !== ci)).slice(0, n > 20 ? 3 : 2).concat(ci).sort((a, b2) => a - b2);
+          const lines = c.lines.flatMap(e => e === "TiO" ? [] : ELEM_LINES[e].slice(0, e === "H" && c.k === "A" ? 4 : 2));
+          cur = { kind, ans: idx.indexOf(ci), opts: idx.map(i => STAR_CLS[i].band), lines, bands: c.lines.includes("TiO") ? TIO : [], T: ex[2], note: L`${ex[0]} — ${ex[1]}형, 표면 약 ${ex[2].toLocaleString()}K. 뜨거울수록 파란 쪽이 밝아요.` };
+        } else {
+          const m = MOVERS[Math.floor(Math.random() * MOVERS.length)], z = m.v / 299792, mag = Math.abs(m.v) < 10000 ? 20 : 1;
+          cur = { kind, ans: m.kind, opts: MOVE_OPT, lines: ELEM_LINES.H, shift: z, mag, T: 6500, note: L`${m.nm} — 초속 ${Math.abs(m.v).toLocaleString()}km로 ${m.v < 0 ? L("다가와요") : L("멀어져요")}.` + (mag > 1 ? " " + L`(그림은 차이를 ${mag}배로 늘렸어요)` : "") };
+        }
       };
       nextQ();
-      const strip = (ctx, x, y, w2, h2, lines, weak) => {
-        for (let i = 0; i < w2; i += 2) { ctx.fillStyle = wlColor(380 + i / w2 * 370); ctx.fillRect(x + i, y, 2, h2); }
-        ctx.fillStyle = "rgba(0,0,0,0.85)"; for (const nm of lines) ctx.fillRect(x + (nm - 380) / 370 * w2 - 1.2, y, 2.4, h2);
-        if (weak) { ctx.fillStyle = "rgba(0,0,0,0.45)"; for (const nm of weak) ctx.fillRect(x + (nm - 380) / 370 * w2 - 0.8, y, 1.6, h2); }
+      const strip = (ctx, x, y, w2, h2, c, weak) => {
+        const T = c.T || 9000, pk = Math.max(...[400, 450, 500, 550, 600, 650, 700].map(l => planck(l, T)));
+        for (let i = 0; i < w2; i += 2) { const l = 380 + i / w2 * 370, b = c.kind === "temp" ? Math.max(0.18, Math.min(1, planck(l, T) / pk)) : 1; ctx.globalAlpha = b; ctx.fillStyle = wlColor(l); ctx.fillRect(x + i, y, 2, h2); }
+        ctx.globalAlpha = 1;
+        const L0 = (nm) => x + (nm - 380) / 370 * w2;
+        ctx.fillStyle = "rgba(0,0,0,0.85)";
+        const sh = (nm) => c.shift ? nm * (1 + c.shift * (c.mag || 1)) : nm;
+        for (const nm of c.lines || []) ctx.fillRect(L0(sh(nm)) - 1.2, y, 2.4, h2);
+        if (c.bands) for (const nm of c.bands) { const gr = ctx.createLinearGradient(L0(nm), 0, L0(nm + 12), 0); gr.addColorStop(0, "rgba(0,0,0,0.7)"); gr.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gr; ctx.fillRect(L0(nm), y, (12 / 370) * w2, h2); }
+        if (weak) { ctx.fillStyle = "rgba(0,0,0,0.45)"; for (const nm of weak) ctx.fillRect(L0(nm) - 0.8, y, 1.6, h2); }
       };
       const g = {
-        goal: L`목표: 별빛 ${Q}개 판독 · 틀려도 되는 횟수 1번`, failMsg: L("두 번 틀렸어요."),
+        dbg: { ans: () => geo && geo.opts[cur.ans] ? [geo.opts[cur.ans].x + 20, geo.opts[cur.ans].y + 10] : null, kind: () => cur.kind, fb: () => !!fb },
+        goal: L`목표: 별빛 ${Q}개 판독 · 틀려도 되는 횟수 2번`, failMsg: L("세 번 틀렸어요."),
+        hud: () => L`문제 ${Math.min(q + 1, Q)}/${Q} · 틀린 횟수 ${miss}/2`,
+        hint: (w, h) => geo && geo.opts[0] ? { x0: w / 2, y0: geo.opts[0].y + 80, x1: w / 2, y1: geo.opts[0].y + geo.opts[0].h / 2, text: L("위의 띠와 같은 위치에 검은 선이 있는 것을 골라요") } : null,
+        stars: () => miss === 0 ? 3 : miss === 1 ? 2 : 1,
+        starTip: L("별 3개: 하나도 틀리지 않고 모두 맞혀요."),
         tap(x, y) {
-          if (g.over || !geo || fb) return;
+          if (g.over || !geo) return;
+          if (fb) { if (performance.now() - fb.t > 400) { const ok = fb.ok; fb = null; if (miss >= 3) subFinish(false); else if (q >= Q) subFinish(true); else nextQ(); void ok; } return; }
           const i = geo.opts.findIndex(o => x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h); if (i < 0) return;
-          const ok = cur.opts[i] === cur.ans; fb = { i, ok, t: performance.now() };
-          if (ok) { sfx.coin(); q++; } else { sfx.invalid(); miss++; }
-          setTimeout(() => { fb = null; if (miss >= 2) subFinish(false); else if (q >= Q) subFinish(true); else nextQ(); }, 900);
+          subTouched();
+          const ok = i === cur.ans; fb = { i, ok, t: performance.now() };
+          if (ok) { sfx.coin(); q++; const o = geo.opts[i]; subBurst(o.x + o.w / 2, o.y + o.h / 2, "#9FD08A", 12, 100); } else { sfx.invalid(); miss++; }
+          syncSubHud();
         },
         draw(ctx, w, h, now) {
-          ctx.clearRect(0, 0, w, h);
-          const sw = w - 40;
-          ctx.fillStyle = "#E8DFC6"; ctx.font = "700 14px Pretendard Variable, sans-serif"; ctx.textAlign = "left";
-          ctx.fillText(L`이 별의 빛 (${q + 1}/${Q})`, 20, 22);
-          strip(ctx, 20, 32, sw, 54, ELEM_LINES[cur.ans], cur.noise);
-          ctx.fillStyle = "rgba(242,234,214,0.6)"; ctx.font = "11px Pretendard Variable, sans-serif"; ctx.fillText("380 nm", 20, 100); ctx.textAlign = "right"; ctx.fillText("750 nm", 20 + sw, 100);
-          ctx.textAlign = "left"; ctx.fillStyle = "#E8DFC6"; ctx.font = "700 13px Pretendard Variable, sans-serif"; ctx.fillText(L("같은 위치에 검은 선이 있는 원소를 고르세요"), 20, 128);
-          const oh = Math.min(84, (h - 150) / cur.opts.length - 10); geo = { opts: [] };
-          cur.opts.forEach((k, i) => {
-            const y = 140 + i * (oh + 10), o = { x: 14, y, w: w - 28, h: oh }; geo.opts.push(o);
-            const st = fb && fb.i === i ? (fb.ok ? "rgba(127,212,216,0.25)" : "rgba(238,138,122,0.25)") : "rgba(242,234,214,0.05)";
-            ctx.fillStyle = st; ctx.beginPath(); ctx.roundRect(o.x, o.y, o.w, o.h, 10); ctx.fill();
-            ctx.fillStyle = "#FFF1CC"; ctx.font = "700 14px Pretendard Variable, sans-serif"; ctx.fillText(`${ELEM_NAME[k]} (${k})`, o.x + 10, o.y + 20);
-            strip(ctx, o.x + 10, o.y + 28, o.w - 20, Math.max(12, oh - 38), ELEM_LINES[k]);
+          const sw = w - 40, isT = cur.kind === "temp", isM = cur.kind === "move";
+          // the spectrograph: a slit glow and the star's light split into a rainbow
+          ctx.fillStyle = "rgba(14,22,50,0.9)"; ctx.beginPath(); ctx.roundRect(12, 8, w - 24, isM ? 150 : 118, 14); ctx.fill(); ctx.strokeStyle = "rgba(217,178,106,0.3)"; ctx.stroke();
+          ctx.fillStyle = "#E8DFC6"; ctx.font = "700 13px Pretendard Variable, sans-serif"; ctx.textAlign = "left";
+          ctx.fillText(isT ? L("이 별의 빛 · 밝기 곡선과 흡수선") : isM ? L("위: 실험실의 수소 · 아래: 이 천체의 수소") : L`이 별의 빛 (${q + 1}/${Q})`, 22, 28);
+          if (isM) { strip(ctx, 20, 38, sw, 40, { lines: ELEM_LINES.H, T: 6500, kind: "el" }); strip(ctx, 20, 86, sw, 40, cur); }
+          else { strip(ctx, 20, 38, sw, 56, cur, cur.noise);
+            if (isT) { ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1.5; ctx.beginPath(); const pk = Math.max(...[...Array(38).keys()].map(i => planck(380 + i * 10, cur.T))); for (let i = 0; i <= 74; i++) { const l = 380 + i * 5, v = planck(l, cur.T) / pk, xx = 20 + (l - 380) / 370 * sw, yy = 92 - v * 50; i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); } }
+          const yb = isM ? 140 : 108;
+          ctx.fillStyle = "rgba(242,234,214,0.6)"; ctx.font = "11px Pretendard Variable, sans-serif"; ctx.fillText("380 nm", 20, yb); ctx.textAlign = "right"; ctx.fillText("750 nm", 20 + sw, yb);
+          ctx.textAlign = "left"; ctx.fillStyle = "#E8DFC6"; ctx.font = "700 13px Pretendard Variable, sans-serif";
+          const ask = isT ? L("이 별의 표면 온도는?") : isM ? L("이 천체는 어떻게 움직이고 있을까요?") : L("같은 위치에 검은 선이 있는 원소를 고르세요");
+          const y0 = yb + 22; ctx.fillText(ask, 20, y0);
+          const oh = Math.min(isT || isM ? 56 : 84, (h - y0 - 60) / cur.opts.length - 10); geo = { opts: [] };
+          cur.opts.forEach((o, i) => {
+            const y = y0 + 12 + i * (oh + 10), box = { x: 14, y, w: w - 28, h: oh }; geo.opts.push(box);
+            const pick = fb && fb.i === i, show = fb && !fb.ok && i === cur.ans;
+            ctx.fillStyle = pick ? (fb.ok ? "rgba(159,208,138,0.25)" : "rgba(238,138,122,0.25)") : show ? "rgba(159,208,138,0.12)" : "rgba(242,234,214,0.05)";
+            ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 12); ctx.fill();
+            if (pick || show) { ctx.strokeStyle = pick && !fb.ok ? "#EE8A7A" : "#9FD08A"; ctx.lineWidth = 2; ctx.stroke(); }
+            ctx.fillStyle = "#FFF1CC"; ctx.font = "700 14px Pretendard Variable, sans-serif"; ctx.textAlign = "left";
+            if (cur.kind === "el") { ctx.fillText(`${ELEM_NAME[o]} (${o})`, box.x + 12, box.y + 20); strip(ctx, box.x + 12, box.y + 28, box.w - 24, Math.max(12, oh - 38), { lines: ELEM_LINES[o], kind: "el" }); }
+            else { ctx.fillText(o, box.x + 14, box.y + oh / 2 + 5); if (isT) { const c = STAR_CLS.find(s => s.band === o); if (c) { const gg = ctx.createRadialGradient(box.x + box.w - 28, box.y + oh / 2, 1, box.x + box.w - 28, box.y + oh / 2, 14); const col = c.t > 15000 ? "#9FC4FF" : c.t > 8000 ? "#F4F6FF" : c.t > 5000 ? "#FFF1B8" : c.t > 4000 ? "#FFC87A" : "#FF8A5A"; gg.addColorStop(0, "#FFFFFF"); gg.addColorStop(0.4, col); gg.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(box.x + box.w - 28, box.y + oh / 2, 14, 0, TAU); ctx.fill(); } } }
           });
-          ctx.textAlign = "center"; ctx.fillStyle = "#E8DFC6"; ctx.font = "12px Pretendard Variable, sans-serif"; ctx.fillText(L`틀린 횟수 ${miss}/1`, w / 2, h - 6);
+          if (fb) { ctx.fillStyle = "rgba(10,16,34,0.92)"; const ny = h - 70; ctx.beginPath(); ctx.roundRect(12, ny, w - 24, 64, 12); ctx.fill(); ctx.strokeStyle = fb.ok ? "rgba(159,208,138,0.5)" : "rgba(238,138,122,0.5)"; ctx.stroke();
+            ctx.fillStyle = fb.ok ? "#9FD08A" : "#EE8A7A"; ctx.font = "700 12px Pretendard Variable, sans-serif"; ctx.textAlign = "left"; ctx.fillText(fb.ok ? L("정답!") : L("아쉬워요"), 22, ny + 18);
+            ctx.fillStyle = "#E8DFC6"; ctx.font = "12px Pretendard Variable, sans-serif"; wrapText(ctx, cur.note, 22, ny + 34, w - 48, 15, 2);
+            ctx.textAlign = "right"; ctx.fillStyle = "rgba(242,234,214,0.6)"; ctx.fillText(L("눌러서 다음"), w - 22, ny + 18); }
         }
       };
       return g;
     }
 
-    // ---- 6) gravity slingshot: pull back and let go; planets bend the path; reach the target ring ----
+    // =====================================================
+    // 6) GRAVITY SLINGSHOT — planets really orbit, so timing matters; passing behind a moving planet gains speed
+    // =====================================================
+    const SLING_BODIES = ["mars", "jupiter", "saturn", "neptune", "venus", "uranus"];
     function slingGame(n) {
       const rnd = Math.random;
-      const nP = 1 + Math.min(3, Math.floor((n - 1) / 8)), planets = [];
-      for (let i = 0; i < nP; i++) planets.push({ x: 0.35 + rnd() * 0.35, y: 0.2 + rnd() * 0.6, m: 0.5 + rnd() * 0.7, r: 0.04 + rnd() * 0.03, col: ["#E0B070", "#5FA8E8", "#C9A35A", "#EE8A7A"][i % 4] });
-      const tgt = { x: 0.88, y: 0.15 + rnd() * 0.7, r: Math.max(0.035, 0.07 - n * 0.0012) };
-      const start = { x: 0.08, y: 0.5 + (rnd() - 0.5) * 0.4 };
-      let shots = 3, aim = null, fly = null, trail = [], geo = null;
-      const sim = (vx, vy, steps, cb) => { let x = start.x, y = start.y; for (let i = 0; i < steps; i++) { let ax = 0, ay = 0; for (const p of planets) { const dx = p.x - x, dy = p.y - y, d2 = dx * dx + dy * dy, d = Math.sqrt(d2); if (d < p.r) return cb(x, y, "hit"); const a = 0.00018 * p.m / Math.max(d2, 0.002); ax += a * dx / d; ay += a * dy / d; } vx += ax; vy += ay; x += vx; y += vy; if (cb(x, y) === false) return; if (x < -0.1 || x > 1.1 || y < -0.1 || y > 1.1) return cb(x, y, "out"); } };
+      // world: x in [0,1], y in [0,A]; A is fixed from the screen shape when the stage starts
+      const A = Math.max(1.05, Math.min(2.0, (innerHeight - 200) / Math.max(200, innerWidth - 28)));
+      const G = 0.00045, fuelMax = n >= 8 ? (n >= 20 ? 3 : 2) : 0;
+      let sun, planets, tgt, start, cps;
+      const pos = (p, t) => [p.cx + Math.cos(p.ph + p.w * t) * p.R, p.cy + Math.sin(p.ph + p.w * t) * p.R];
+      const accel = (x, y, t) => { let ax = 0, ay = 0, hit = false;
+        const add = (px, py, m, rr) => { const dx = px - x, dy = py - y, d2 = dx * dx + dy * dy, d = Math.sqrt(d2); if (d < rr) hit = true; const a = G * m / Math.max(d2, 0.0015); ax += a * dx / d; ay += a * dy / d; };
+        if (sun) add(sun.x, sun.y, sun.m * 3, 0.05);
+        for (const p of planets) { const [px, py] = pos(p, t); add(px, py, p.m, p.r); }
+        return [ax, ay, hit]; };
+      const sim = (vx, vy, t0, steps, cb) => { let x = start.x, y = start.y, t = t0; for (let i = 0; i < steps; i++) { const [ax, ay, hit] = accel(x, y, t); if (hit) return cb(x, y, "hit"); vx += ax; vy += ay; x += vx; y += vy; t += 1 / 60; if (cb(x, y) === false) return; if (x < -0.15 || x > 1.15 || y < -0.15 || y > A + 0.15) return cb(x, y, "out"); } };
+      const launchV = (dx, dy) => { const pw = Math.min(0.32, Math.hypot(dx, dy)), ang = Math.atan2(dy, dx), v = pw * 0.034; return [Math.cos(ang) * v, Math.sin(ang) * v, pw]; };
+      // how many random shots from the start reach the target (through the checkpoints), from time t0
+      const shoot = (a, pw, t0, keep) => { const [vx, vy] = launchV(Math.cos(a) * pw, Math.sin(a) * pw); let cp = 0, res = null; const pts = keep ? [] : null;
+        sim(vx, vy, t0, 1400, (x, y, why) => { if (why) { res = why; return false; } if (pts) pts.push([x, y]); const c = cps[cp]; if (c && Math.hypot(x - c.x, y - c.y) < c.r) cp++; if (Math.hypot(x - tgt.x, y - tgt.y) < tgt.r) { res = cp >= cps.length ? "win" : "early"; return false; } }); return { res, pts }; };
+      const search = (tries, t0) => { let ok = 0; const wins = []; for (let i = 0; i < tries; i++) { const a = rnd() * TAU, pw = 0.04 + rnd() * 0.28; if (shoot(a, pw, t0).res === "win") { ok++; wins.push([a, pw]); } } return { ok, tries, wins }; };
+      const layout = () => {
+        sun = n >= 13 ? { x: 0.5, y: A * 0.55, m: 0.35 } : null;
+        const nP = n < 6 ? 1 : n < 13 ? 2 : 3; planets = [];
+        for (let i = 0; i < nP; i++) {
+          const cx = 0.3 + rnd() * 0.4, cy = A * (0.3 + rnd() * 0.45), R = n < 6 ? 0.02 + rnd() * 0.03 : 0.07 + rnd() * 0.09, w = (rnd() < 0.5 ? -1 : 1) * (0.35 + rnd() * 0.45) * (n < 6 ? 0.4 : 1);
+          planets.push({ cx: sun ? sun.x : cx, cy: sun ? sun.y : cy, R: sun ? 0.16 + i * 0.12 : R, w: sun ? (0.5 - i * 0.12) * (i % 2 ? -1 : 1) : w, ph: rnd() * TAU, m: 0.5 + rnd() * 0.6, r: 0.035 + rnd() * 0.018, body: SLING_BODIES[(i + n) % SLING_BODIES.length] });
+        }
+        tgt = { x: 0.85, y: A * (0.12 + rnd() * 0.4), r: Math.max(0.04, 0.075 - n * 0.0012) };
+        start = { x: 0.1, y: A * (0.72 + rnd() * 0.18) };
+        cps = [];
+      };
+      // pick a layout whose difficulty suits the stage: easy stages need many winning shots, late ones only a few
+      const need = Math.max(2, Math.round(40 - n * 1.3));
+      let best = null;
+      for (let k = 0; k < 24; k++) {
+        layout(); const r = search(260, 0);
+        if (r.ok >= need) { best = null; break; }
+        if (!best || r.ok > best.ok) best = { ok: r.ok, sun, planets, tgt, start };
+      }
+      if (best) ({ sun, planets, tgt, start } = best);
+      // from stage 21 the probe must pass numbered rings placed along one real winning path (a small grand tour)
+      if (n >= 21) {
+        const r = search(400, 0);
+        if (r.wins.length) {
+          // the rings sit on a shot whose near neighbours also work, so a human hand can repeat it
+          const k = n >= 27 ? [0.38, 0.7] : [0.5]; let bestW = null;
+          for (const [a, pw] of r.wins.slice(0, 40)) {
+            const P = shoot(a, pw, 0, true).pts; if (!P || P.length < 20) continue;
+            const ring = k.map(f => { const q = P[Math.floor(P.length * f)]; return { x: q[0], y: q[1], r: 0.075 }; });
+            cps = ring; let rob = 0; for (const [da, dp] of [[0.03, 0], [-0.03, 0], [0, 0.012], [0, -0.012], [0.015, 0.006], [-0.015, -0.006]]) if (shoot(a + da, pw + dp, 0).res === "win") rob++;
+            if (!bestW || rob > bestW.rob) bestW = { rob, ring };
+          }
+          cps = bestW ? bestW.ring : [];
+        }
+      }
+      let shots = 3, used = 0, aim = null, fly = null, trails = [], geo = null, clock = 0, last = 0;
+      const preview = n < 10 ? 150 : n < 20 ? 100 : 70;
       const g = {
-        goal: L`목표: 탐사선을 고리 안으로 · 남은 발사 ${shots}번`, failMsg: L("발사 기회를 모두 썼어요."),
-        down(x, y) { if (fly || g.over || !geo) return; aim = { x, y }; },
+        dbg: { search: (t = 500) => search(t, clock), aim: (a, pw) => { const [vx, vy] = launchV(Math.cos(a) * pw, Math.sin(a) * pw); fly = { x: start.x, y: start.y, vx, vy, t: clock, pts: [[start.x, start.y]], cp: 0, fuel: fuelMax, steps: 0 }; shots--; used++; } },
+        goal: L`목표: 탐사선을 고리 안으로` + (cps.length ? " · " + L`번호 고리를 차례로 지나서` : "") + (fuelMax ? " · " + L("날아가는 중에 누르면 가속") : ""),
+        hud: () => L`남은 발사 ${shots}번` + (fly && fuelMax ? " · " + L`가속 ${fly.fuel}/${fuelMax}` : fuelMax ? " · " + L`가속 ${fuelMax}번` : ""),
+        hint: (w, h) => geo ? { x0: geo.X(start.x) + 50, y0: geo.Y(start.y) - 30, x1: geo.X(start.x) - 10, y1: geo.Y(start.y) + 40, text: L("누른 채 뒤로 당겼다 놓아요") } : null,
+        stars: () => used <= 1 ? 3 : used === 2 ? 2 : 1,
+        starTip: L("별 3개: 한 번에 성공해요. 행성 뒤쪽을 스치면 속도를 얻어요."),
+        down(x, y) {
+          if (g.over || !geo) return; subTouched();
+          if (fly) { if (fly.fuel > 0) { fly.fuel--; fly.boost = performance.now(); const sp = Math.hypot(fly.vx, fly.vy) || 1e-6; fly.vx += fly.vx / sp * 0.0045; fly.vy += fly.vy / sp * 0.0045; sfx.warp(); haptic(20, 1); syncSubHud(); } return; }
+          aim = { x, y };
+        },
         drag(x, y) { if (aim) aim.cur = { x, y }; },
         up(x, y) {
           if (!aim || fly || g.over) { aim = null; return; }
-          const dx = (aim.x - x) / geo.W, dy = (aim.y - y) / geo.H, pw = Math.min(0.35, Math.hypot(dx, dy)); aim = null;
+          const [vx, vy, pw] = launchV((aim.x - x) / geo.W, (aim.y - y) / geo.W); aim = null;
           if (pw < 0.03) return;
-          const ang = Math.atan2(dy, dx), v = pw * 0.035;
-          fly = { vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, t0: performance.now(), pts: [] }; shots--; sfx.warp();
-          let res = null; sim(fly.vx, fly.vy, 1400, (px, py, why) => { fly.pts.push([px, py]); if (why) { res = why; return false; } if (Math.hypot(px - tgt.x, py - tgt.y) < tgt.r) { res = "win"; return false; } });
-          fly.res = res || "out";
-          $("sg-goal").textContent = L`목표: 탐사선을 고리 안으로 · 남은 발사 ${shots}번`;
+          fly = { x: start.x, y: start.y, vx, vy, t: clock, pts: [[start.x, start.y]], cp: 0, fuel: fuelMax, steps: 0 }; shots--; used++; sfx.warp(); syncSubHud();
         },
         draw(ctx, w, h, now) {
-          ctx.clearRect(0, 0, w, h);
-          const W = w, H = h, X = (v) => v * W, Y = (v) => v * H; geo = { W, H };
+          const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+          // the world keeps its shape on any screen; time runs only while the probe flies, so the preview is exact
+          const W = Math.min(w, h / A), ox = (w - W) / 2, oy = (h - A * W) / 2, X = (v) => ox + v * W, Y = (v) => oy + v * W; geo = { W, X, Y };
+          ctx.strokeStyle = "rgba(127,212,216,0.08)"; ctx.strokeRect(ox + 0.5, oy + 0.5, W - 1, A * W - 1);
+          if (sun) { const sx = X(sun.x), sy = Y(sun.y); const gg = ctx.createRadialGradient(sx, sy, 2, sx, sy, W * 0.09); gg.addColorStop(0, "#FFFFFF"); gg.addColorStop(0.3, "#FFE6A0"); gg.addColorStop(1, "rgba(255,170,80,0)"); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(sx, sy, W * 0.09, 0, TAU); ctx.fill(); }
           for (const p of planets) {
-            const gr = ctx.createRadialGradient(X(p.x) - 4, Y(p.y) - 4, 2, X(p.x), Y(p.y), p.r * W); gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(0.2, p.col); gr.addColorStop(1, "rgba(0,0,0,0.5)");
-            ctx.strokeStyle = "rgba(242,234,214,0.08)"; for (let k = 2; k <= 4; k++) { ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), p.r * W * k * (0.8 + p.m * 0.4), 0, TAU); ctx.stroke(); }
-            ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), p.r * W, 0, TAU); ctx.fill();
+            ctx.strokeStyle = "rgba(242,234,214,0.1)"; ctx.setLineDash([3, 6]); ctx.beginPath(); ctx.arc(X(p.cx), Y(p.cy), p.R * W, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+            const [px, py] = pos(p, clock);
+            for (let k = 1; k <= 3; k++) { ctx.strokeStyle = `rgba(127,212,216,${0.09 - k * 0.02})`; ctx.beginPath(); ctx.arc(X(px), Y(py), p.r * W * (1.6 + k * 0.9 * p.m), 0, TAU); ctx.stroke(); }
+            const sz = p.r * W * 2.6, spr = bodySprite(p.body, Math.round(sz * 2));
+            ctx.drawImage(spr, X(px) - sz * 0.695, Y(py) - sz * 0.695, sz * 1.39, sz * 1.39);
           }
+          cps.forEach((c, i) => { const passed = fly && fly.cp > i; ctx.strokeStyle = passed ? "rgba(159,208,138,0.9)" : "rgba(240,211,148,0.85)"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.arc(X(c.x), Y(c.y), c.r * W, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = ctx.strokeStyle; ctx.font = "800 14px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(i + 1), X(c.x), Y(c.y) + 5); });
           ctx.strokeStyle = "#7FD4D8"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(tgt.x), Y(tgt.y), tgt.r * W, 0, TAU); ctx.stroke();
-          ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(X(tgt.x), Y(tgt.y), tgt.r * W * (0.5 + 0.2 * Math.sin(now / 200)), 0, TAU); ctx.stroke();
-          // aiming: pull back like a slingshot, with a short preview of the path
+          ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(X(tgt.x), Y(tgt.y), tgt.r * W * (0.45 + 0.2 * Math.sin(now / 200)), 0, TAU); ctx.stroke();
           if (aim && aim.cur) {
-            const dx = (aim.x - aim.cur.x) / W, dy = (aim.y - aim.cur.y) / H, pw = Math.min(0.35, Math.hypot(dx, dy)), ang = Math.atan2(dy, dx), v = pw * 0.035;
-            ctx.fillStyle = "rgba(240,211,148,0.7)"; let k = 0;
-            sim(Math.cos(ang) * v, Math.sin(ang) * v, 160, (px, py, why) => { if (why) return false; if (k++ % 8 === 0) { ctx.beginPath(); ctx.arc(X(px), Y(py), 1.8, 0, TAU); ctx.fill(); } });
-            ctx.strokeStyle = "rgba(240,211,148,0.5)"; ctx.beginPath(); ctx.moveTo(X(start.x), Y(start.y)); ctx.lineTo(X(start.x) - dx * W, Y(start.y) - dy * H); ctx.stroke();
+            const dx = (aim.x - aim.cur.x) / W, dy = (aim.y - aim.cur.y) / W, [vx, vy] = launchV(dx, dy);
+            ctx.fillStyle = "rgba(240,211,148,0.8)"; let k = 0;
+            sim(vx, vy, clock, preview, (px, py, why) => { if (why) return false; if (k++ % 5 === 0) { ctx.beginPath(); ctx.arc(X(px), Y(py), 1.8, 0, TAU); ctx.fill(); } });
+            ctx.strokeStyle = "rgba(240,211,148,0.5)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(start.x), Y(start.y)); ctx.lineTo(X(start.x) - dx * W, Y(start.y) - dy * W); ctx.stroke();
           }
-          let px = start.x, py = start.y;
+          for (const tp of trails.slice(-2)) { ctx.strokeStyle = "rgba(242,234,214,0.14)"; ctx.lineWidth = 1; ctx.beginPath(); tp.forEach(([a, b2], i) => i ? ctx.lineTo(X(a), Y(b2)) : ctx.moveTo(X(a), Y(b2))); ctx.stroke(); }
+          let px = start.x, py = start.y, ang = -0.6;
           if (fly) {
-            const k = Math.min(fly.pts.length - 1, Math.floor((now - fly.t0) / 4));
-            ctx.strokeStyle = "rgba(255,214,150,0.6)"; ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = 0; i <= k; i++) { const [a, b2] = fly.pts[i]; i ? ctx.lineTo(X(a), Y(b2)) : ctx.moveTo(X(a), Y(b2)); } ctx.stroke();
-            [px, py] = fly.pts[Math.max(0, k)];
-            if (k >= fly.pts.length - 1) { const r = fly.res; trail.push(fly.pts); fly = null; if (r === "win") subFinish(true); else { sfx.invalid(); if (shots <= 0) subFinish(false); } }
+            const nStep = Math.max(1, Math.min(3, Math.round(dt * 60)));
+            for (let s = 0; s < nStep && fly; s++) {
+              const [ax, ay, hit] = accel(fly.x, fly.y, fly.t); fly.vx += ax; fly.vy += ay; fly.x += fly.vx; fly.y += fly.vy; fly.t += 1 / 60; fly.steps++;
+              fly.pts.push([fly.x, fly.y]); clock = fly.t;
+              const c = cps[fly.cp]; if (c && Math.hypot(fly.x - c.x, fly.y - c.y) < c.r) { fly.cp++; sfx.coin(); subBurst(X(c.x), Y(c.y), "#9FD08A", 10, 80); }
+              let res = null;
+              if (hit) res = "hit"; else if (fly.x < -0.15 || fly.x > 1.15 || fly.y < -0.15 || fly.y > A + 0.15 || fly.steps > 1400) res = "out";
+              else if (Math.hypot(fly.x - tgt.x, fly.y - tgt.y) < tgt.r) res = fly.cp >= cps.length ? "win" : "early";
+              if (res) {
+                trails.push(fly.pts); const fx = fly.x, fy = fly.y; fly = null; syncSubHud();
+                if (res === "win") { subBurst(X(fx), Y(fy), "#7FD4D8", 24, 140); subFinish(true); }
+                else { if (res === "hit") subBurst(X(fx), Y(fy), "#EE8A7A", 16, 120); if (res === "early") subFloat(X(fx), Y(fy) - 10, L("번호 고리를 먼저!"), "#F0D394"); sfx.invalid(); if (shots <= 0) subFinish(false); }
+              }
+            }
+            if (fly) {
+              ctx.strokeStyle = "rgba(255,214,150,0.65)"; ctx.lineWidth = 2; ctx.beginPath(); const P = fly.pts, s0 = Math.max(0, P.length - 220); for (let i = s0; i < P.length; i++) { const [a, b2] = P[i]; i > s0 ? ctx.lineTo(X(a), Y(b2)) : ctx.moveTo(X(a), Y(b2)); } ctx.stroke();
+              px = fly.x; py = fly.y; ang = Math.atan2(fly.vy, fly.vx);
+              if (fly.boost && now - fly.boost < 350) { ctx.fillStyle = "rgba(127,212,216,0.8)"; ctx.beginPath(); ctx.arc(X(px) - Math.cos(ang) * 10, Y(py) - Math.sin(ang) * 10, 6 * (1 - (now - fly.boost) / 350), 0, TAU); ctx.fill(); }
+            }
           }
-          for (const tp of trail.slice(-2)) { ctx.strokeStyle = "rgba(242,234,214,0.15)"; ctx.beginPath(); tp.forEach(([a, b2], i) => i ? ctx.lineTo(X(a), Y(b2)) : ctx.moveTo(X(a), Y(b2))); ctx.stroke(); }
-          ctx.fillStyle = "#F2EAD6"; ctx.beginPath(); ctx.arc(X(px), Y(py), 5, 0, TAU); ctx.fill();
-          ctx.fillStyle = "rgba(127,212,216,0.9)"; ctx.fillRect(X(px) - 9, Y(py) - 1.5, 18, 3);
-          if (!fly && !aim) { ctx.fillStyle = "rgba(232,223,198,0.75)"; ctx.font = "12px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillText(L("화면을 누른 채 뒤로 당겼다가 놓으면 발사돼요"), w / 2, h - 8); }
+          ctx.save(); ctx.translate(X(px), Y(py)); ctx.rotate(ang);
+          ctx.fillStyle = "#D9B26A"; ctx.fillRect(-4, -4, 8, 8); ctx.fillStyle = "#3A5A9A"; ctx.fillRect(-2, -13, 4, 8); ctx.fillRect(-2, 5, 4, 8); ctx.fillStyle = "#F2EAD6"; ctx.beginPath(); ctx.arc(5, 0, 2.5, 0, TAU); ctx.fill();
+          ctx.restore();
+          if (!fly && !aim && shots > 0) { ctx.strokeStyle = "rgba(240,211,148,0.4)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(X(start.x), Y(start.y), 16 + 3 * Math.sin(now / 250), 0, TAU); ctx.stroke(); }
         }
       };
       return g;
     }
 
-    // input on the mini-game canvas: swipes for merge, taps for capture
+    // input on the mini-game canvas: swipes (merge), taps, presses and drags
     function subInput() {
       const cv = $("sg-canvas"); if (!cv) return;
       let p0 = null;
@@ -10040,14 +10697,261 @@ const ShipLab = (() => {
         if (!p0 || !SG.game) return; const dx = e.offsetX - p0.x, dy = e.offsetY - p0.y; p0 = null;
         if (SG.game.up) { SG.game.up(e.offsetX, e.offsetY); return; }
         if (SG.id === "merge") { if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return; if (Math.abs(dx) > Math.abs(dy)) SG.game.move(0, dx > 0 ? 1 : -1); else SG.game.move(dy > 0 ? 1 : -1, 0); }
-        else if (Math.hypot(dx, dy) < 14) SG.game.tap(e.offsetX, e.offsetY);
+        else if (Math.hypot(dx, dy) < 14 && SG.game.tap) SG.game.tap(e.offsetX, e.offsetY);
       });
       window.addEventListener("keydown", e => {
         if (!SG.game || SG.id !== "merge") return;
         const k = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key]; if (k) { e.preventDefault(); SG.game.move(...k); }
       });
-      $("sg-close").addEventListener("click", () => { sfx.click(); endSubGame(); openSub(SG.id); });
-      $("sg-retry").addEventListener("click", () => { sfx.click(); startSubGame(SG.id, SG.n); });
+      $("sg-close").addEventListener("click", () => { sfx.click(); const id = SG.id; endSubGame(); openSub(id); });
+      $("sg-retry").addEventListener("click", () => { sfx.click(); startSubGame(SG.id, SG.n, SG.opt); });
+      $("sg-act").addEventListener("click", () => { if (SG.game && SG.game.act) { SG.game.act(); syncSubHud(); } });
+      $("sgr-path").addEventListener("click", () => { sfx.click(); const id = SG.id; endSubGame(); openSub(id); });
+      $("sgr-again").addEventListener("click", () => { sfx.click(); startSubGame(SG.id, SG.n, TEST_BUILD ? { test: 1 } : { replay: 1 }); });
+      $("sgr-next").addEventListener("click", () => {
+        sfx.click(); const id = SG.id, nn = SG.n + 1, st = subState();
+        if (TEST_BUILD) { startSubGame(id, nn, { test: 1 }); return; }
+        if (nn <= (st.done[id] || 0)) { startSubGame(id, nn, { replay: 1 }); return; }
+        const cost = subCost(nn);
+        if (st.paid[id] !== nn) { if (save.chips < cost) { toast(L`항법 칩 ${cost - save.chips}개가 더 필요해요.`); endSubGame(); openSub(id); return; } save.chips -= cost; st.paid[id] = nn; persistSave(); }
+        startSubGame(id, nn, {});
+      });
+    }
+    // =====================================================
+    // 12f. v6 HOME — profile, ranking (virtual pilots for now), space-history timeline, the 30-tier voyage pass, side icons
+    // =====================================================
+    // ---- profile ----
+    function pfState() {
+      if (!save.profile || typeof save.profile !== "object") save.profile = {};
+      const P = save.profile;
+      if (!P.name) P.name = L`항해사 ${1000 + Math.floor(Math.random() * 9000)}`;
+      if (!P.since) P.since = Date.now();
+      if (!P.seed) P.seed = 1 + Math.floor(Math.random() * 2147483000);
+      return P;
+    }
+    const pfIcon = () => { const P = pfState(), id = P.icon; return id && DEST_MAP[id] && isVisited(DEST_MAP[id]) ? id : (DEST_MAP[save.loc] ? save.loc : "earth"); };
+    // paint a body's picture into a small round canvas
+    function paintBodyIcon(cv, id, zoom = 1.25) {
+      const px = Math.max(16, Math.round((cv.clientWidth || 40) * Math.min(2, devicePixelRatio || 1)));
+      if (cv.width !== px) { cv.width = cv.height = px; }
+      const x = cv.getContext("2d"); x.clearRect(0, 0, px, px);
+      const spr = bodySprite(id, 160), s = px * zoom; x.drawImage(spr, (px - s) / 2, (px - s) / 2, s, s);
+    }
+    function openProfile() {
+      const P = pfState();
+      openModal("profile-modal");
+      $("pf-input").value = P.name;
+      requestAnimationFrame(() => paintBodyIcon($("pf-big"), pfIcon()));
+      $("pf-sub").textContent = save.title ? L`칭호 · ${save.title}` : L("판을 깨고 탐사하면 칭호가 생겨요");
+      const box = $("pf-icons"); box.replaceChildren();
+      const ids = DESTS.filter(d => isVisited(d) && d.zi <= 7).map(d => d.id).slice(0, 36);
+      for (const id of ids) {
+        const b = document.createElement("button"); b.type = "button"; b.className = id === pfIcon() ? "on" : ""; b.title = DEST_MAP[id].name;
+        const c = document.createElement("canvas"); b.appendChild(c); box.appendChild(b);
+        requestAnimationFrame(() => paintBodyIcon(c, id));
+        b.addEventListener("click", () => { sfx.click(); P.icon = id; persistSave(); box.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); paintBodyIcon($("pf-big"), id); syncProfileChip(); });
+      }
+      const dl = $("pf-stats"); dl.replaceChildren();
+      const fact = (k, v) => { const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); dd.textContent = v; dl.append(dt, dd); };
+      const stars = Object.values(save.stars || {}).reduce((a, b) => a + b, 0), found = DESTS.reduce((n, d) => n + foundCount(d), 0);
+      fact(L("레벨"), save.level.toLocaleString()); fact(L("다녀온 곳"), `${save.visited.length} / ${DESTS.length}`); fact(L("모은 별"), stars.toLocaleString());
+      fact(L("발견한 이름"), found.toLocaleString()); fact(L("랭킹 점수"), rankScore(save.level, save.visited.length).toLocaleString());
+      fact(L("항해를 시작한 날"), new Date(P.since).toLocaleDateString(LANG === "en" ? "en-US" : "ko-KR"));
+      $("pf-ver").textContent = L`은하수 항해선 버전 ${GAME_VERSION}`;
+    }
+    function syncProfileChip() {
+      const P = pfState(); $("pf-name").textContent = P.name;
+      paintBodyIcon($("pf-avatar"), pfIcon());
+    }
+
+    // ---- ranking: level and places visited; virtual pilots until the game is published with a real leaderboard ----
+    const rankScore = (lv, places) => places * 10000 + lv;
+    const RK_A = [L("푸른"), L("고요한"), L("빛나는"), L("작은"), L("용감한"), L("머나먼"), L("붉은"), L("은빛"), L("새벽"), L("별빛"), L("조용한"), L("날쌘"), L("반짝이는"), L("한밤의"), L("따뜻한")];
+    const RK_B = [L("혜성"), L("항해사"), L("탐험가"), L("유성"), L("나침반"), L("고래"), L("여우"), L("등대"), L("돛단배"), L("망원경"), L("궤도"), L("오로라"), L("행성"), L("성운"), L("달토끼")];
+    const RK_ICONS = ["moon", "mars", "jupiter", "saturn", "venus", "neptune", "uranus", "mercury", "ceres", "pluto", "europa", "titan", "io", "earth", "sirius", "vega"];
+    const placesForLevel = (lv) => lv < 20 ? 1 : lv < 100 ? 2 : Math.min(DESTS.length, 2 + Math.floor((lv - 100) / 11));
+    function rankBots() {
+      const P = pfState(), rng = mulberry32(P.seed), days = Math.max(0, (Date.now() - P.since) / 86400000);
+      if (!P.rankBase) { P.rankBase = Math.max(5, save.level); persistSave(); }
+      const used = new Set(), out = [];
+      for (let i = 0; i < 99; i++) {
+        let nm; do { nm = RK_A[Math.floor(rng() * RK_A.length)] + " " + RK_B[Math.floor(rng() * RK_B.length)]; } while (used.has(nm) && used.size < RK_A.length * RK_B.length); used.add(nm);
+        const start = Math.round(P.rankBase * (0.2 + rng() * 1.9)), rate = 1.5 + rng() * rng() * 26;
+        const lv = Math.max(1, Math.round(start + rate * days)), pl = Math.max(1, Math.min(DESTS.length, placesForLevel(lv) + Math.floor((rng() - 0.5) * 3)));
+        out.push({ name: nm, lv, pl, icon: RK_ICONS[Math.floor(rng() * RK_ICONS.length)], bot: 1 });
+      }
+      return out;
+    }
+    function openRank() {
+      openModal("rank-modal");
+      const me = { name: pfState().name, lv: save.level, pl: save.visited.length, icon: pfIcon(), me: 1 };
+      const all = rankBots().concat(me).map(r => ({ ...r, sc: rankScore(r.lv, r.pl) })).sort((a, b) => b.sc - a.sc);
+      const myRank = all.findIndex(r => r.me) + 1;
+      const row = (r, i) => {
+        const el = document.createElement("div"); el.className = "rank-row" + (r.me ? " me" : "");
+        el.innerHTML = `<span class="rk tnum ${i < 3 ? "t" + (i + 1) : ""}"></span><canvas></canvas><span><b></b><small></small></span><span class="sc tnum"></span>`;
+        el.querySelector(".rk").textContent = i + 1; el.querySelector("b").textContent = r.name + (r.me ? " · " + L("나") : "");
+        el.querySelector("small").textContent = L`레벨 ${r.lv.toLocaleString()} · 다녀온 곳 ${r.pl}`;
+        el.querySelector(".sc").textContent = r.bot ? L("가상") : "";
+        requestAnimationFrame(() => paintBodyIcon(el.querySelector("canvas"), r.icon));
+        return el;
+      };
+      const meBox = $("rank-me"); meBox.replaceChildren(row(me, myRank - 1));
+      const list = $("rank-list"); list.replaceChildren();
+      all.forEach((r, i) => list.appendChild(row(r, i)));
+      const note = document.createElement("p"); note.className = "rank-note"; note.textContent = L("'가상' 표시는 실제 사람이 아닌 연습 상대예요. 게임을 정식으로 올리면 다른 항해사들의 실제 순위로 바뀌어요.");
+      list.appendChild(note);
+      setTimeout(() => { const m = list.querySelector(".rank-row.me"); if (m) m.scrollIntoView({ block: "center" }); }, 60);
+    }
+
+    // ---- space-exploration history: a timeline that opens as the story reaches each date ----
+    const ERAS = [[1940, L("1940~50년대 · 우주로 가는 길")], [1960, L("1960년대 · 사람이 우주로, 그리고 달로")], [1970, L("1970~80년대 · 행성을 지나가는 탐사선")], [1990, L("1990~2000년대 · 우주 망원경의 시대")], [2010, L("2010~2020년대 · 다시 쓰는 로켓")], [2026, L("2026년 · 우리 우주선")]];
+    function histEvents() {
+      const ev = [];
+      for (const r of ROCKET_DB) ev.push({ y: r.year, d: [r.year, 1, 1], k: "rocket", title: r.key === "f9land" ? L("팰컨 9 1단, 처음으로 바다 위 배에 착륙") : L`${r.name} 첫 발사`, sub: r.desc, go: () => openVehicle("rocket", r) });
+      for (const e of VOY_HIST) {
+        const p = e.p;
+        if (e.kind === "L") ev.push({ y: e.date[0], d: e.date, k: p.key === "vostok1" ? "human" : "probe", title: L`${p.name} 발사`, sub: (rocketFor(p.key) ? rocketFor(p.key).name + " · " : "") + (p.desc || ""), go: () => openVehicle("probe", p), at: e.at });
+        else ev.push({ y: e.date[0], d: e.date, k: p.key === "apollo11" ? "human" : "probe", title: (e.to || []).map(t => DEST_MAP[t] ? DEST_MAP[t].name : t).slice(0, 3).join(" · ") + " · " + p.name, sub: e.note || "", go: () => openVehicle("probe", p), at: e.at });
+      }
+      ev.push({ y: 2026, d: [2026, 12, 1], k: "ours", title: L("우리 우주선 발사"), sub: L("탐사선들이 본 곳으로 사람이 탄 우주선이 떠나요."), ours: 1, go: () => playLaunch({ name: L("우리 우주선"), date: L("2026년"), ours: 1 }) });
+      return ev.sort((a, b) => (a.d[0] - b.d[0]) || (a.d[1] - b.d[1]) || (a.d[2] - b.d[2]));
+    }
+    let histTab = "time";
+    function openHistory(tab) {
+      histTab = tab || histTab; openModal("history-modal");
+      document.querySelectorAll("#hist-tabs button").forEach(b => b.classList.toggle("active", b.dataset.h === histTab));
+      $("hist-sub").textContent = save.voy.act === 1 ? L`이야기는 지금 ${storyYear()}년이에요. 판을 깰 때마다 다음 사건이 열려요.` : L("탐사의 역사를 모두 지나 우리 우주선의 항해가 시작됐어요.");
+      const list = $("hist-list"); list.replaceChildren(); list.className = "hist-list";
+      if (histTab === "probes") { renderProbes(list); return; }
+      if (histTab === "rockets") { renderRockets(list); return; }
+      const reached = (e) => e.ours ? !!save.voy.seen.shipdone : save.voy.act >= 2 || (e.at != null ? e.at <= save.voy.hi : e.y <= storyYear());
+      let era = -1, shownNow = false;
+      for (const e of histEvents()) {
+        const ei = ERAS.reduce((k, x, i) => e.y >= x[0] ? i : k, 0);
+        if (ei !== era) { era = ei; const h = document.createElement("div"); h.className = "hist-era"; h.textContent = ERAS[ei][1]; list.appendChild(h); }
+        const ok = reached(e);
+        if (!ok && !shownNow) { shownNow = true; const n = document.createElement("div"); n.className = "hist-now"; n.textContent = L("▲ 여기까지 왔어요 · 판을 깨면 다음 사건이 열려요"); list.appendChild(n); }
+        const b = document.createElement("button"); b.type = "button"; b.className = `hist-ev k-${e.k}` + (ok ? "" : " locked");
+        b.innerHTML = `<span class="hy tnum"></span><span><b></b><small></small></span><span class="hgo"></span>`;
+        b.querySelector(".hy").textContent = e.y; b.querySelector("b").textContent = ok ? e.title : "???";
+        b.querySelector("small").textContent = ok ? (e.sub.length > 90 ? e.sub.slice(0, 88) + "…" : e.sub) : L("이야기가 이 해에 닿으면 열려요");
+        b.querySelector(".hgo").textContent = ok ? (e.k === "rocket" || e.ours ? L("보기 ›") : L("보기 ›")) : "";
+        b.addEventListener("click", () => { if (!ok) { toast(L("아직 열리지 않은 사건이에요.")); return; } sfx.click(); e.go(); });
+        list.appendChild(b);
+      }
+    }
+
+    // ---- the voyage pass: four weeks, 30 tiers; points from clearing levels; buying it opens the right column at 3× ----
+    const PASS_PRICE = 4900, PASS_TIERS = 30, PASS_WEEKS = 4, PASS_PT = 10;
+    const passSeason = () => Math.floor(subWeekId() / PASS_WEEKS);
+    const passEndsAt = () => { const s = passSeason(); return new Date(2026, 11, 14 + (s + 1) * PASS_WEEKS * 7).getTime(); };
+    const passCost = (n) => 30 + 2 * n;                       // points for tier n; all 30 = 1,830 points ≈ 183 levels in four weeks
+    const passNeed = (n) => { let t = 0; for (let i = 1; i <= n; i++) t += passCost(i); return t; };
+    const PASS_FREE = [
+      ["am", 30], ["energy", 50], ["laser", 1], ["heart", 1], ["inf", 30], ["chips", 15], ["am", 40], ["plusMoves", 1], ["tp", 60], ["blackhole", 1],
+      ["am", 50], ["energy", 80], ["heart", 2], ["chips", 20], ["inf", 60], ["laser", 2], ["am", 60], ["tp", 100], ["plusMoves", 2], ["am", 150],
+      ["energy", 120], ["chips", 25], ["heart", 3], ["blackhole", 1], ["inf", 120], ["am", 80], ["tp", 150], ["laser", 3], ["chips", 30], ["am", 300]];
+    const PASS_ICON = { am: "anti", energy: "energy", laser: "laser", plusMoves: "plus", blackhole: "hole", heart: "heart", inf: "heart", chips: "chip", tp: "compass" };
+    const PASS_COL = { am: "#C8B8FF", energy: "#F0D394", laser: "#7FD4D8", plusMoves: "#9FD08A", blackhole: "#A88BE8", heart: "#EE8A7A", inf: "#FF9AA0", chips: "#7FD4D8", tp: "#7FD4D8" };
+    function passLabel(k, v) {
+      return k === "am" ? L`반물질 ${v}` : k === "energy" ? L`별빛 에너지 ${v}` : k === "laser" ? L`레이저 부스터 ${v}` : k === "plusMoves" ? L`이동 +3 부스터 ${v}` : k === "blackhole" ? L`웜홀 부스터 ${v}`
+        : k === "heart" ? L`하트 ${v}` : k === "inf" ? (v >= 60 ? L`무제한 하트 ${v / 60}시간` : L`무제한 하트 ${v}분`) : k === "chips" ? L`항법 칩 ${v}` : L`탐사 포인트 ${v}`;
+    }
+    function passState() {
+      const s = passSeason();
+      if (!save.pass || save.pass.season !== s) save.pass = { season: s, pts: 0, free: {}, prem: {}, bought: false };
+      return save.pass;
+    }
+    const passTier = (pts) => { let n = 0; while (n < PASS_TIERS && pts >= passNeed(n + 1)) n++; return n; };
+    function passAdd(pts) { const P = passState(), before = passTier(P.pts); P.pts += pts; persistSave(); const after = passTier(P.pts); return { pts, before, after }; }
+    function passClaimable() { const P = passState(), t = passTier(P.pts); let n = 0; for (let i = 1; i <= t; i++) { if (!P.free[i]) n++; if (P.bought && !P.prem[i]) n++; } return n; }
+    function passGrant(k, v) {
+      if (k === "am") save.am += v; else if (k === "energy") save.wallet += v; else if (k === "tp") save.tp += v; else if (k === "chips") save.chips += v;
+      else if (k === "heart") { heartsTick(); save.hearts.n = Math.min(heartMax() + 10, save.hearts.n + v); }
+      else if (k === "inf") { const H = save.hearts; H.inf = Math.max(Date.now(), H.inf || 0) + v * 60000; }
+      else save.boosters[k] = (save.boosters[k] || 0) + v;
+    }
+    function passClaim(i, prem) {
+      const P = passState(); if (passTier(P.pts) < i) return; if (prem && !P.bought) return;
+      const box = prem ? P.prem : P.free; if (box[i]) return;
+      const [k, v0] = PASS_FREE[i - 1], v = prem ? v0 * 3 : v0;
+      passGrant(k, v); box[i] = 1; persistSave(); sfx.coin(); haptic(20, 1); toast(L`받았어요 · ${passLabel(k, v)}`);
+      syncWallet(); updateLobby(); renderPass();
+    }
+    const fmtLeft = (ms) => { const h = Math.max(0, Math.floor(ms / 3600000)), d = Math.floor(h / 24); return d ? L`${d}일 ${h % 24}시간` : L`${h}시간 ${Math.max(0, Math.floor(ms / 60000) % 60)}분`; };
+    function openPass() { openModal("pass-modal"); renderPass(); }
+    function renderPass() {
+      const P = passState(), t = passTier(P.pts);
+      $("pass-sub").textContent = L`시즌 ${P.season + 1} · 남은 기간 ${fmtLeft(passEndsAt() - Date.now())} · 판을 깰 때마다 ${PASS_PT}점`;
+      $("pass-pts").textContent = L`${P.pts.toLocaleString()}점 · ${t}/${PASS_TIERS}단계`;
+      const nextNeed = t < PASS_TIERS ? passNeed(t + 1) : passNeed(PASS_TIERS), prevNeed = passNeed(t);
+      $("pass-next").textContent = t < PASS_TIERS ? L`다음 단계까지 ${(nextNeed - P.pts).toLocaleString()}점` : L("모든 단계를 열었어요!");
+      $("pass-fill").style.width = (t >= PASS_TIERS ? 100 : (P.pts - prevNeed) / Math.max(1, nextNeed - prevNeed) * 100) + "%";
+      const buy = $("pass-buy"); buy.classList.toggle("owned", P.bought); buy.textContent = P.bought ? L("항해 패스 사용 중 · 3배") : L`${PASS_PRICE.toLocaleString()}원 · 오른쪽 3배 열기`;
+      const list = $("pass-list"); list.replaceChildren();
+      for (let i = 1; i <= PASS_TIERS; i++) {
+        const [k, v] = PASS_FREE[i - 1], open = t >= i, row = document.createElement("div"); row.className = "pass-row";
+        const cell = (prem) => {
+          const c = document.createElement("div"), got = prem ? P.prem[i] : P.free[i], lock = prem && !P.bought;
+          c.className = "pass-cell " + (prem ? "prem" : "free") + (got ? " got" : "") + (lock ? " lock" : "");
+          const ic = document.createElement("span"); ic.className = "pc-ic"; ic.innerHTML = ICONS[PASS_ICON[k]] || ""; ic.style.color = PASS_COL[k]; c.appendChild(ic);
+          const b = document.createElement("b"); b.textContent = passLabel(k, prem ? v * 3 : v); c.appendChild(b);
+          if (got) { const s = document.createElement("span"); s.className = "pc-st"; s.textContent = L("받음 ✓"); c.appendChild(s); }
+          else if (lock) { const s = document.createElement("span"); s.className = "pc-st"; s.innerHTML = ICONS.lock; s.querySelector("svg") && (s.querySelector("svg").style.cssText = "width:14px;height:14px"); c.appendChild(s); }
+          else if (open) { const bt = document.createElement("button"); bt.type = "button"; bt.textContent = L("받기"); bt.addEventListener("click", () => passClaim(i, prem)); c.appendChild(bt); }
+          else { const s = document.createElement("span"); s.className = "pc-st tnum"; s.textContent = L`${passNeed(i).toLocaleString()}점`; c.appendChild(s); }
+          return c;
+        };
+        const mid = document.createElement("div"); mid.className = "pass-mid";
+        mid.innerHTML = `<i class="${t >= i ? "on" : ""}"></i><b class="tnum ${open ? "on" : ""}">${i}</b><i class="${t > i ? "on" : ""}"></i>`;
+        row.append(cell(false), mid, cell(true)); list.appendChild(row);
+      }
+      syncSideIcons();
+    }
+    function passBuy() {
+      const P = passState(); if (P.bought) return;
+      if (!TEST_BUILD) { toast(L("결제는 출시할 때 연결돼요. 지금은 살 수 없어요.")); return; }
+      P.bought = true; persistSave(); sfx.win(); toast(L("항해 패스를 열었어요 (테스트용: 실제 결제 없음) · 지난 단계 보상도 받을 수 있어요")); renderPass();
+    }
+
+    // ---- side icons around the background ----
+    function paintSubIcon(cv, id) {
+      const px = Math.round((cv.clientWidth || 54) * Math.min(2, devicePixelRatio || 1)); if (cv.width !== px) cv.width = cv.height = px;
+      const x = cv.getContext("2d"), c = px / 2, r = px * 0.3; x.clearRect(0, 0, px, px);
+      if (id === "merge") { x.drawImage(mergeSprite(6, 160), c - r * 1.5, c - r * 1.5, r * 3, r * 3); }
+      else if (id === "capture") { const g = x.createRadialGradient(c, c, 1, c, c, r * 1.2); g.addColorStop(0, "#fff"); g.addColorStop(0.35, "#C890FF"); g.addColorStop(1, "rgba(120,60,200,0)"); x.fillStyle = g; x.beginPath(); x.arc(c, c, r * 1.2, 0, TAU); x.fill(); x.strokeStyle = "#7FD4D8"; x.lineWidth = px * 0.04; x.beginPath(); x.ellipse(c, c, r * 1.3, r * 0.45, -0.4, 0, TAU); x.stroke(); }
+      else if (id === "blocks") { const s = r * 0.62; [[0, 0, 0], [1, 0, 1], [0, 1, 2], [1, 1, 3]].forEach(([a, b2, k]) => blockCell(x, c - s + a * s, c - s + b2 * s, s, PIECE_COL[k])); }
+      else if (id === "cons") { const pts = [[-0.9, 0.5], [-0.3, -0.2], [0.35, 0.1], [0.9, -0.6], [0.4, 0.8]]; x.strokeStyle = "#7FD4D8"; x.lineWidth = px * 0.03; x.beginPath(); pts.slice(0, 4).forEach(([a, b2], i) => i ? x.lineTo(c + a * r, c + b2 * r) : x.moveTo(c + a * r, c + b2 * r)); x.moveTo(c + 0.35 * r, c + 0.1 * r); x.lineTo(c + 0.4 * r, c + 0.8 * r); x.stroke(); x.fillStyle = "#FFF6E0"; pts.forEach(([a, b2]) => { x.beginPath(); x.arc(c + a * r, c + b2 * r, px * 0.045, 0, TAU); x.fill(); }); }
+      else if (id === "spectrum") { const w = r * 2.4, h = r * 0.9; for (let i = 0; i < w; i++) { x.fillStyle = wlColor(380 + i / w * 370); x.fillRect(c - w / 2 + i, c - h / 2, 1, h); } x.fillStyle = "rgba(0,0,0,0.85)"; for (const nm of [434, 486, 656]) x.fillRect(c - w / 2 + (nm - 380) / 370 * w - 1, c - h / 2, 2, h); }
+      else if (id === "sling") { x.drawImage(bodySprite("jupiter", 160), c - r * 0.2, c - r * 0.6, r * 1.6, r * 1.6); x.strokeStyle = "#F0D394"; x.setLineDash([px * 0.04, px * 0.04]); x.lineWidth = px * 0.025; x.beginPath(); x.moveTo(c - r * 1.2, c + r * 1.0); x.quadraticCurveTo(c - r * 0.3, c - r * 0.2, c + r * 1.2, c - r * 1.1); x.stroke(); x.setLineDash([]); }
+    }
+    function syncSideIcons() {
+      const st = subState(), pr = SUB_WEEKS[((subWeekId() % 3) + 3) % 3];
+      ["sub-1", "sub-2"].forEach((bid, i) => { const b = $(bid), id = pr[i]; if (!b) return; b.dataset.sub = id; b.title = SUB_DEFS[id].name; paintSubIcon(b.querySelector("canvas"), id); b.querySelector(".sb-t").textContent = `${st.done[id] || 0}/${SUB_STAGES}`; });
+      const P = passState(), n = passClaimable(), pb = $("pass-badge");
+      if (pb) { pb.hidden = !n; pb.textContent = n; }
+      if ($("pass-t")) $("pass-t").textContent = fmtLeft(passEndsAt() - Date.now()).replace(/\s?\d+(시간|분|h|m)$/, "") || L("항해 패스");
+      const d = curDest(); if ($("map-thumb")) paintBodyIcon($("map-thumb"), d.id, 1.35);
+      void P;
+    }
+    function lobby6Init() {
+      pfState();
+      $("profile-btn").addEventListener("click", () => { sfx.click(); openProfile(); });
+      $("pf-input").addEventListener("change", () => { const v = $("pf-input").value.trim().slice(0, 12); if (v) { pfState().name = v; persistSave(); syncProfileChip(); } });
+      $("pf-input").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
+      $("wallet-top").addEventListener("click", (e) => { e.stopPropagation(); sfx.click(); $("wallet-pop").hidden = !$("wallet-pop").hidden; });
+      document.addEventListener("click", (e) => { const p = $("wallet-pop"); if (p && !p.hidden && !p.contains(e.target)) p.hidden = true; });
+      $("hearts-top").addEventListener("click", () => { sfx.click(); openShop("am"); });
+      ["sub-1", "sub-2"].forEach(bid => $(bid).addEventListener("click", () => { sfx.click(); openSub($(bid).dataset.sub); }));
+      $("open-pass").addEventListener("click", () => { sfx.click(); openPass(); });
+      $("pass-buy").addEventListener("click", () => { sfx.click(); passBuy(); });
+      $("open-store").addEventListener("click", () => { sfx.click(); openShop("store"); });
+      $("open-rank").addEventListener("click", () => { sfx.click(); openRank(); });
+      $("open-history").addEventListener("click", () => { sfx.click(); openHistory(); });
+      $("go-home").addEventListener("click", () => { sfx.click(); document.querySelectorAll(".modal.show").forEach(m => m.classList.remove("show")); });
+      document.querySelectorAll("#hist-tabs button").forEach(b => b.addEventListener("click", () => { sfx.click(); openHistory(b.dataset.h); }));
+      syncProfileChip();
     }
 
     // =====================================================
@@ -10068,9 +10972,10 @@ const ShipLab = (() => {
       clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
     }
     function syncWallet() {
-      for (const id of ["wallet-lobby", "wallet-shop"]) $(id).textContent = save.wallet.toLocaleString();
-      for (const id of ["tp-lobby", "tp-map", "tp-shop"]) $(id).textContent = save.tp.toLocaleString();
-      for (const id of ["am-lobby", "am-shop"]) if ($(id)) $(id).textContent = save.am.toLocaleString();
+      for (const id of ["wallet-lobby", "wallet-lobby2", "wallet-shop"]) if ($(id)) $(id).textContent = save.wallet.toLocaleString();
+      for (const id of ["tp-lobby", "tp-map", "tp-shop"]) if ($(id)) $(id).textContent = save.tp.toLocaleString();
+      for (const id of ["am-lobby", "am-lobby2", "am-shop"]) if ($(id)) $(id).textContent = save.am.toLocaleString();
+      if ($("chips-lobby")) $("chips-lobby").textContent = save.chips.toLocaleString();
       syncHearts();
     }
     function syncTools() {
@@ -10252,7 +11157,7 @@ const ShipLab = (() => {
       $("launch-sub").textContent = vg.short ? vg.short + (c.isBoss ? L(" · 보스") : c.shower ? L(" · 유성우") : c.hard ? L(" · 어려운 판") : "") : (c.isBoss ? L("보스 레벨") : L`이동 ${c.moves + save.ship.hull + fleetBonus().moves}회`);
       $("atlas-count").textContent = L`도감 ${save.visited.length}/${DESTS.length}`;
       $("daily-badge").hidden = !(canClaimDaily() || missionsClaimable());
-      { const st = subState(), pr = subPair(); $("sub-entry").querySelector("b").textContent = pr.map(id => `${SUB_DEFS[id].name} ${st.done[id] || 0}/${SUB_STAGES}`).join(" · "); $("sub-entry").querySelector(".se-chips").textContent = L`칩 ${save.chips.toLocaleString()}`; }
+      syncSideIcons(); syncProfileChip();
       syncWallet();
     }
     function openLobby() { clearHint(); armedTool = null; showScreen("lobby-screen"); updateLobby(); }
@@ -10831,6 +11736,7 @@ const ShipLab = (() => {
       ctx.fillStyle = "rgba(217,178,106,0.5)"; ctx.font = "500 10px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillText(text, q[0], q[1] - 4); ctx.textAlign = "start";
     }
     function renderMap(now) {
+      if (mapGL.parentNode !== $("map-body")) { glHome("map"); mapGL.style.visibility = ""; }
       const s = sizeCanvas(mapCanvas); if (!s) return;
       stepMapAnim(now);
       tickSim(now);
@@ -11063,13 +11969,18 @@ const ShipLab = (() => {
       g.addColorStop(Math.min(0.9, avail / h), "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0.15)");
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); ctx.restore();
     };
+    let lobbyGL = false;
+    function glHome(where) {
+      const host = where === "lobby" ? $("observatory") : $("map-body");
+      if (mapGL.parentNode !== host) host.insertBefore(mapGL, host.firstChild);
+      if (where === "lobby") { mapGL.hidden = false; mapGL.style.visibility = ""; }
+    }
     lobbyHook = (ctx, w, h, now, cx, cy, pr, avail) => {
       const d = lobbyBody;
       // beyond the Solar System: the destination's real photograph, made 3D, with the ship circling it
       if (d && d.zi > 6 && Space3D.ok && !Space3D.mapFailed && Space3D.photoHas && Space3D.photoHas(d.id) && Space3D.mapReady(mapGL)) {
         if (!Space3D.photoRender(d.id, w, h, now, h / 2 - cy, avail)) return false;
-        ctx.drawImage(mapGL, 0, 0, w, h);
-        lobbyFade(ctx, w, h, avail);
+        glHome("lobby"); lobbyGL = true;
         const t = now * 0.00028, ra = Math.min(w * 0.44, avail * 0.46), rb = ra * 0.3, rot = -0.22;
         const ox = Math.cos(t) * ra, oy = Math.sin(t) * rb, back = Math.sin(t) < 0;
         const sx = cx + ox * Math.cos(rot) - oy * Math.sin(rot), sy = cy + ox * Math.sin(rot) + oy * Math.cos(rot);
@@ -11090,13 +12001,7 @@ const ShipLab = (() => {
       Object.assign(lobbyCam, { target: [p[0], p[1]], targetH: p[2] || 0, zoom: D0 / dist, yaw: 0.5 + now * 0.00003, pitch: 1.18, offY: h / 2 - cy, follow: d, ship: orbitShip3D(d, now) });
       const { cam, meshed } = draw3DScene(now, d, lobbyCam, w, h);
       if (!meshed.has(d.id)) return false;
-      ctx.drawImage(mapGL, 0, 0, w, h);
-      // soften the edges into the lobby background
-      ctx.save(); ctx.globalCompositeOperation = "destination-in";
-      const g = ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(0.07, "rgba(0,0,0,1)");
-      g.addColorStop(Math.min(0.9, avail / h), "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0.15)");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); ctx.restore();
+      glHome("lobby"); lobbyGL = true;
       // names of nearby bodies already visited
       const sc0 = cam.proj(p), bodyPx = cam.pxR(r, sc0);
       ctx.font = "600 11px Pretendard Variable, sans-serif"; ctx.textAlign = "center";
@@ -11327,8 +12232,7 @@ const ShipLab = (() => {
     });
     $("map-back").addEventListener("click", () => { sfx.click(); openLobby(); });
     $("open-map").addEventListener("click", () => { sfx.click(); openMap(); });
-    $("observatory").addEventListener("click", () => { sfx.click(); openMap(); });
-    $("observatory").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sfx.click(); openMap(); } });
+
 
     // =====================================================
     // 14. TRAVEL CINEMATIC
@@ -11740,6 +12644,7 @@ const ShipLab = (() => {
       if (completedNow) bonus = Math.round(20 + Math.min(400, Math.sqrt(d.cards.length) * 12));
       save.tp += tp + bonus; save.lifetimeTp += tp + bonus; save.wallet += energy;
       const rw = levelRewards(stars, !!cfg.hard); heartsRefund();
+      const pa = passAdd(PASS_PT);
       save.streak = (save.lastRes === "fail" ? 0 : (save.streak || 0)) + 1; save.lastRes = "clear";
       save.level = lv + 1;
       const vEv = voyOnClear();
@@ -11749,7 +12654,7 @@ const ShipLab = (() => {
       for (let i = 0; i < 3; i++) starBox.insertAdjacentHTML("beforeend", STAR_SVG(false));
       $("result-title").textContent = L`레벨 ${lv.toLocaleString()} 클리어`;
       $("result-copy").textContent = L`남은 이동 ${bonusMoves}회가 불꽃놀이로 바뀌었어요. 총 ${score.toLocaleString()}점.` + (save.streak >= 2 ? L` · ${save.streak}연승! 다음 판은 특수 블록을 놓고 시작해요` : "");
-      $("result-reward").innerHTML = L`<span class="reward-line" style="color:var(--teal);background:rgba(127,212,216,0.1);">${ICONS.compass}<span class="tnum">탐사 포인트 +${tp + bonus}</span></span> <span class="reward-line">${ICONS.energy}<span class="tnum">+${energy}</span></span> <span class="reward-line" style="color:#C8B8FF;background:rgba(168,139,232,0.12);">${ICONS.anti}<span class="tnum">반물질 +${rw.am}</span></span> <span class="reward-line">${ICONS.chip}<span class="tnum">항법 칩 +${rw.chips}</span></span>`;
+      $("result-reward").innerHTML = L`<span class="reward-line" style="color:var(--teal);background:rgba(127,212,216,0.1);">${ICONS.compass}<span class="tnum">탐사 포인트 +${tp + bonus}</span></span> <span class="reward-line">${ICONS.energy}<span class="tnum">+${energy}</span></span> <span class="reward-line" style="color:#C8B8FF;background:rgba(168,139,232,0.12);">${ICONS.anti}<span class="tnum">반물질 +${rw.am}</span></span> <span class="reward-line">${ICONS.chip}<span class="tnum">항법 칩 +${rw.chips}</span></span>` + ` <span class="reward-line" style="color:#D8C8FF;background:rgba(168,139,232,0.12);">${ICONS.ticket}<span class="tnum">${pa.after > pa.before ? L`패스 ${pa.after}단계 열림!` : L`패스 +${pa.pts}점`}</span></span>`;
       const rc = $("result-cards"); rc.replaceChildren();
       if (got.length) {
         const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = L`${d.name}에서 새로 발견 ${got.length.toLocaleString()}개` + (ev ? L(" · 이벤트 2배") : ""); rc.appendChild(tt);
@@ -12324,7 +13229,6 @@ const ShipLab = (() => {
       }
     }
     $("open-shop").addEventListener("click", () => { sfx.click(); openShop("upgrade"); });
-    $("sub-entry").addEventListener("click", () => { sfx.click(); openSub(); });
     document.querySelectorAll("#shop-tabs button").forEach(b => b.addEventListener("click", () => { sfx.click(); openShop(b.dataset.shop); }));
 
     // =====================================================
@@ -12461,7 +13365,7 @@ const ShipLab = (() => {
       renderSpaceBg(now);
       if (travel) renderTravel(now);
       else if ($("arrival").classList.contains("show") && arrival) renderArrival(now);
-      else if ($("lobby-screen").classList.contains("active")) { if (now - lastObs > 30) { lastObs = now; renderObservatory(now); watch3D(ms); } }
+      else if ($("lobby-screen").classList.contains("active")) { if (now - lastObs > 30) { lastObs = now; lobbyGL = false; renderObservatory(now); if (!lobbyGL && mapGL.parentNode === $("observatory")) mapGL.style.visibility = "hidden"; watch3D(ms); } }
       else if ($("map-screen").classList.contains("active")) { renderMap(now); watch3D(ms); }
       else if ($("game-screen").classList.contains("active")) { updatePhysics(dt); renderBoard(now); }
       if ($("detail-modal").classList.contains("show") && detailBody) {
@@ -12482,13 +13386,14 @@ const ShipLab = (() => {
       window.__so = {
         get state() { return { busy, roundEnded, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
-        craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, voyClock, spineOK, showStory, voyStoryFor, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES,
+        craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, voyClock, spineOK, showStory, voyStoryFor, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
       };
     }
     fillIcons();
     subInput();
     catalogInit();
+    lobby6Init();
     initSpaceBg();
     updateLobby();
     syncTools();
