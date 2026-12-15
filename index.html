@@ -8,6 +8,17 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="은하수 항해선" />
+  <script>
+    (function () {   // full-height fix for the iPhone home-screen app (see html.fullh in the styles)
+      var fit = function () {
+        var st = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+        var de = document.documentElement; if (!st) { de.classList.remove("fullh"); return; }
+        var port = window.innerHeight >= window.innerWidth, H = port ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
+        if (H > window.innerHeight + 8) { de.style.setProperty("--app-h", H + "px"); de.classList.add("fullh"); } else de.classList.remove("fullh");
+      };
+      fit(); window.addEventListener("resize", fit); window.addEventListener("orientationchange", function () { setTimeout(fit, 300); });
+    })();
+  </script>
   <meta name="description" content="이름 붙은 우주를 퍼즐로 탐험하는 우주 여행 퍼즐 게임" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="favicon.png" />
@@ -878,13 +889,20 @@
     .hg-lock { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 80%; padding: 10px 14px; border-radius: 14px; background: rgba(5,9,24,0.7); border: 1px solid var(--line-soft); font-size: 0.8125rem; text-align: center; line-height: 1.5; }
     .hg-lock[hidden] { display: none; }
 
+    /* iPhone home-screen app: the browser can report a screen one status-bar shorter than it is, leaving a strip at the bottom.
+       When that happens a script sets --app-h to the real screen height and every full-screen layer uses it. */
+    html.fullh #space-bg, html.fullh .sky-wash, html.fullh .app, html.fullh .sub-game, html.fullh .modal, html.fullh .launch-ov, html.fullh .story-ov,
+    html.fullh .legend-overlay, html.fullh .final-flash, html.fullh .warp, html.fullh .arrival, html.fullh .travel, html.fullh .skyview,
+    html.fullh .hubble-gal, html.fullh .pv { bottom: auto; height: var(--app-h); }
+    html.fullh, html.fullh body { height: var(--app-h); }
+
     /* ================= v6 lobby: the current place fills the screen, everything floats on it ================= */
     .lobby6 { padding-left: 12px; padding-right: 12px; padding-bottom: 0; }
     .lobby6 > *:not(.lobby-bg) { position: relative; z-index: 1; }
     .lobby-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
     .lobby-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .lobby-bg::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(180deg, rgba(5,9,24,0.78) 0%, rgba(5,9,24,0.25) 16%, rgba(5,9,24,0) 30%, rgba(5,9,24,0) 62%, rgba(5,9,24,0.55) 76%, rgba(5,9,24,0.92) 90%); }
+      background: linear-gradient(180deg, rgba(5,9,24,0.38) 0, rgba(5,9,24,0) calc(env(safe-area-inset-top, 0px) + 14px), rgba(5,9,24,0) 62%, rgba(5,9,24,0.55) 76%, rgba(5,9,24,0.92) 90%); }
     .lobby6 > .lb-top { z-index: 6; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; min-height: 40px; }
     /* iPhone (WebKit) painted the background's dark vignette over plain text layers: give the floating UI its own layers */
     .lobby6 > .lb-top, .lobby6 > .sky-strip, .lobby6 > .lb-bottom, .lobby6 > .dock5 { transform: translateZ(0); }
@@ -5482,16 +5500,16 @@ const ShipLab = (() => {
 
     function initSpaceBg() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      bgCanvas.width = innerWidth * dpr; bgCanvas.height = innerHeight * dpr;
+      bgCanvas.width = innerWidth * dpr; bgCanvas.height = (bgCanvas.clientHeight || innerHeight) * dpr;
       bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (!bgStars.length) {
-        for (let i = 0; i < 140; i++) bgStars.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, z: 0.3 + Math.random() * 1.7, r: 0.4 + Math.random() * 1.2, tw: Math.random() * TAU, warm: Math.random() < 0.18 });
-        for (let i = 0; i < 34; i++) motes.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, vx: (Math.random() - 0.5) * 0.6, vy: (Math.random() - 0.5) * 0.6, s: 1 + Math.random() * 2.2, p: Math.random() * TAU });
+        for (let i = 0; i < 140; i++) bgStars.push({ x: Math.random() * innerWidth, y: Math.random() * (bgCanvas.clientHeight || innerHeight), z: 0.3 + Math.random() * 1.7, r: 0.4 + Math.random() * 1.2, tw: Math.random() * TAU, warm: Math.random() < 0.18 });
+        for (let i = 0; i < 34; i++) motes.push({ x: Math.random() * innerWidth, y: Math.random() * (bgCanvas.clientHeight || innerHeight), vx: (Math.random() - 0.5) * 0.6, vy: (Math.random() - 0.5) * 0.6, s: 1 + Math.random() * 2.2, p: Math.random() * TAU });
       }
     }
 
     function renderSpaceBg(now) {
-      const w = innerWidth, h = innerHeight;
+      const w = innerWidth, h = (bgCanvas.clientHeight || innerHeight);
       bgCtx.clearRect(0, 0, w, h);
       warpSpeed += (1 - warpSpeed) * 0.05;
       for (const s of bgStars) {
