@@ -59,6 +59,10 @@
       down: I(`<path d="M6 9l6 6 6-6"/>`),
       close: I(`<path d="M6 6l12 12M18 6L6 18"/>`),
       hammer: I(`<path d="M14.5 4.5l5 5-2.3 2.3-5-5z"/><path d="M12.2 6.8l-2.6-2.6 2-2 3 1.2M14.8 10.8L5 20.6a1.6 1.6 0 0 1-2.3-2.3l9.8-9.8"/>`),
+      drone: I(`<rect x="9.5" y="9.5" width="5" height="5" rx="1.5"/><path d="M9.5 9.5 6 6M14.5 9.5 18 6M14.5 14.5 18 18M9.5 14.5 6 18"/><ellipse cx="6" cy="6" rx="3" ry="1"/><ellipse cx="18" cy="6" rx="3" ry="1"/><ellipse cx="18" cy="18" rx="3" ry="1"/><ellipse cx="6" cy="18" rx="3" ry="1"/>`),
+      swap: I(`<circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M8.5 15.5C11 10 13 8.5 15.5 8M15.5 8l-.5-3M15.5 8l-3 .8M15.5 8.5C13 14 11 15.5 8.5 16M8.5 16l.5 3M8.5 16l3-.8"/>`),
+      meteor: I(`<circle cx="8.5" cy="15.5" r="5"/><path d="M12 12 20 4M13.5 15.5 21 8M8.5 10.5 16 3"/><path d="M6.5 14.5h.01M10 17.5h.01"/>`),
+      flip: I(`<path d="M12 3v7M8.5 6.5 12 3l3.5 3.5M12 21v-7M8.5 17.5 12 21l3.5-3.5M4 12h16"/>`),
       shuffle: I(`<path d="M16 3h5v5M21 3l-7.5 7.5M4 20l6.5-6.5M16 21h5v-5M21 21l-5.5-5.5M4 4l4.5 4.5"/>`),
       hint: I(`<path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.6V16h6v-.1c0-.6.3-1.2.8-1.6A6.5 6.5 0 0 0 12 2.5z"/>`),
       laser: I(`<path d="M2.5 12h19M6 8l-3.5 4L6 16M18 8l3.5 4L18 16"/>`),
@@ -420,7 +424,7 @@
       level: 1, stars: {}, best: {},
       wallet: 60, tp: 0, lifetimeTp: 0,
       boosters: { laser: 1, plusMoves: 1, blackhole: 0 },
-      tools: { hammer: 2, shuffle: 1 },
+      tools: { hammer: 2, shuffle: 1, meteor: 1, drone: 1, swap: 1 },
       ship: { engine: 0, tank: 1, scanner: 0, hull: 0, cargo: 0 },
       skin: "classic", skinsOwned: ["classic"],
       daily: { last: "", streak: 0 },
@@ -511,7 +515,10 @@
     }
     const SUPPLIES = [
       { key: "hammer", kind: "tools", name: L("망치"), icon: "hammer", cost: 60, desc: L("블록 하나나 장애물 한 겹을 이동 없이 부숩니다.") },
-      { key: "shuffle", kind: "tools", name: L("재배열"), icon: "shuffle", cost: 45, desc: L("보드의 보석을 이동 없이 다시 섞습니다.") },
+      { key: "drone", kind: "tools", name: L("탐사 드론"), icon: "drone", cost: 80, desc: L("드론 5대가 날아가 얼음·운석·사슬·산성 구름 같은 장애물만 골라 부숩니다. 이동 횟수는 그대로예요.") },
+      { key: "swap", kind: "tools", name: L("궤도 교체"), icon: "swap", cost: 70, desc: L("판에서 아무 블록 두 개를 골라 자리를 바꿉니다. 떨어져 있어도 돼요. 이동 횟수는 그대로예요.") },
+      { key: "meteor", kind: "tools", name: L("유성우"), icon: "meteor", cost: 80, desc: L("고른 칸에 큰 유성이 떨어져 둘레 9칸을 부수고, 작은 유성 4개가 근처에 쏟아집니다. 이동 횟수는 그대로예요.") },
+      { key: "shuffle", kind: "tools", name: L("중력 반전"), icon: "flip", cost: 45, desc: L("판 전체의 위아래를 뒤집습니다. 위에 있던 보석이 아래로 가고, 맞춰지는 줄은 바로 터져요. 이동 횟수는 그대로예요.") },
       { key: "laser", kind: "boosters", name: L("탐사선 2개로 출발"), icon: "laser", cost: 70, desc: L("레벨 시작 때 탐사선 블록 2개가 놓입니다.") },
       { key: "plusMoves", kind: "boosters", name: L("이동 +3"), icon: "plus", cost: 80, desc: L("레벨 시작 때 이동 횟수가 3회 늘어납니다.") },
       { key: "blackhole", kind: "boosters", name: L("초신성으로 출발"), icon: "hole", cost: 120, desc: L("레벨 시작 때 초신성 블록 1개가 놓입니다.") }
@@ -537,7 +544,7 @@
       { label: L("에너지 40"), give: { wallet: 40 }, icon: "energy" },
       { label: L("망치 1"), give: { tools: { hammer: 1 } }, icon: "hammer" },
       { label: L("탐사 포인트 60"), give: { tp: 60 }, icon: "compass" },
-      { label: L("재배열 1"), give: { tools: { shuffle: 1 } }, icon: "shuffle" },
+      { label: L("중력 반전 1"), give: { tools: { shuffle: 1 } }, icon: "flip" },
       { label: L("탐사선 출발 1"), give: { boosters: { laser: 1 } }, icon: "laser" },
       { label: L("에너지 120"), give: { wallet: 120 }, icon: "energy" },
       { label: L("초신성 출발 1 + 탐사 포인트 200"), give: { boosters: { blackhole: 1 }, tp: 200 }, icon: "hole", big: true }

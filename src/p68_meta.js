@@ -331,9 +331,9 @@
       bx.disabled = !all || !!m.box;
       bx.addEventListener("click", () => {
         if (!all || m.box) return; m.box = 1;
-        const tool = Math.random() < 0.5 ? "hammer" : "shuffle"; save.tools[tool] = (save.tools[tool] || 0) + 1;
+        const tool = ["hammer", "shuffle", "meteor", "drone", "swap"][Math.floor(Math.random() * 5)]; save.tools[tool] = (save.tools[tool] || 0) + 1;
         save.tp += 50; save.lifetimeTp += 50; persistSave(); sfx.coin(); syncTools && syncTools();
-        toast(L`보급 상자: 탐사 포인트 +50 · ${tool === "hammer" ? L("망치") : L("재배열")} +1`); renderMissions(); updateLobby();
+        toast(L`보급 상자: 탐사 포인트 +50 · ${tool === "hammer" ? L("망치") : tool === "meteor" ? L("유성우") : tool === "drone" ? L("탐사 드론") : tool === "swap" ? L("궤도 교체") : L("중력 반전")} +1`); renderMissions(); updateLobby();
       });
       box.appendChild(bx);
       const h2 = document.createElement("div"); h2.className = "section-label"; h2.textContent = L("이번 주 임무"); box.appendChild(h2);

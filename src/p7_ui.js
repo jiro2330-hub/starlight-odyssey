@@ -27,7 +27,10 @@
       const h = save.tools.hammer, s = save.tools.shuffle;
       $("cnt-hammer").textContent = h; $("cnt-hammer").classList.toggle("zero", h <= 0);
       $("cnt-shuffle").textContent = s; $("cnt-shuffle").classList.toggle("zero", s <= 0);
+      const mt = save.tools.meteor || 0; $("cnt-meteor").textContent = mt; $("cnt-meteor").classList.toggle("zero", mt <= 0);
       $("tool-hammer").classList.toggle("armed", armedTool === "hammer");
+      for (const k of ["drone", "swap"]) { const n = save.tools[k] || 0; $("cnt-" + k).textContent = n; $("cnt-" + k).classList.toggle("zero", n <= 0); }
+      for (const k of ["meteor", "swap"]) $("tool-" + k).classList.toggle("armed", armedTool === k);
     }
     function goalChip(g, cls = "goal-chip", text = null) {
       const el = document.createElement("span"); el.className = cls + " tnum";
@@ -203,7 +206,7 @@
       syncSideIcons(); syncProfileChip();
       syncWallet();
     }
-    function openLobby() { clearHint(); armedTool = null; showScreen("lobby-screen"); updateLobby(); homeIntroMaybe(); }
+    function openLobby() { histTry = null; clearHint(); armedTool = null; showScreen("lobby-screen"); updateLobby(); homeIntroMaybe(); }
 
     // =====================================================
     // 13. SPACE MAP
@@ -1563,7 +1566,7 @@
       const c = getLevelConfig(level, d);
       const vg = voyGoal();
       $("pre-sector").textContent = L`${d.name} 궤도 · ${zoneOf(d).name}` + (vg.sub ? " · " + vg.sub : "");
-      $("pre-title").textContent = L`레벨 ${level.toLocaleString()}` + (c.isBoss ? L(" · 보스") : c.shower ? L(" · 유성우 보너스") : c.hard ? L(" · 어려운 판") : "");
+      $("pre-title").textContent = L`레벨 ${level.toLocaleString()}` + (c.hist ? L(" · 역사 임무") : c.isBoss ? L(" · 보스") : c.shower ? L(" · 유성우 보너스") : c.hard ? L(" · 어려운 판") : "");
       const pg = $("pre-goals"); pg.replaceChildren();
       c.goals.forEach(g => pg.appendChild(goalChip(g)));
       const mv = document.createElement("span"); mv.className = "goal-chip moves tnum"; mv.textContent = L`이동 ${c.moves + save.ship.hull + fleetBonus().moves}회`; pg.appendChild(mv);
@@ -1642,11 +1645,13 @@
         tip = WORLD_TIPS[wk];
         if (!save.seenWorld[wk]) { save.seenWorld[wk] = 1; persistSave(); setTimeout(() => toast(tip), 900); }
       }
-      if (cfg.mission) { tip = MISSION_TIP[cfg.mission.kind]; if (!save.seenWorld["m_" + cfg.mission.kind]) { save.seenWorld["m_" + cfg.mission.kind] = 1; persistSave(); setTimeout(() => toast(tip), 1000); } }
+      if (cfg.mission && !cfg.hist) { tip = MISSION_TIP[cfg.mission.kind]; if (!save.seenWorld["m_" + cfg.mission.kind]) { save.seenWorld["m_" + cfg.mission.kind] = 1; persistSave(); setTimeout(() => toast(tip), 1000); } }
       if (cfg.shower) tip = L("유성우 보너스 판이에요. 판을 하는 동안 특수 블록이 쏟아져요!");
       else if (cfg.hard && !cfg.isBoss) tip = L("어려운 판이에요. 깨면 반물질 100개와 항법 칩을 더 받아요.");
+      if (cfg.hist) tip = HIST_MISSIONS[cfg.hist].tip;
       if (sk >= 2) setTimeout(() => toast(L`${sk}연승 · 이동 +${skMoves}`), 700);
       setStatus(tip); resetHintTimer();
+      histIntro();
       playWarp(L`${d.name} · 레벨 ${cfg.level.toLocaleString()}`);
       if (cfg.shower) setTimeout(() => banner(L("유성우 보너스!"), "#F0D394"), 900);
       else if (cfg.hard && !cfg.isBoss) setTimeout(() => banner(L("어려운 판"), "#EE8A7A"), 900);
@@ -1724,7 +1729,7 @@
       for (const msg of setMsgs) { const tt = document.createElement("div"); tt.className = "rc-title set"; tt.textContent = L`컬렉션 '${msg.set.name}' ${msg.last ? L("완성!") : msg.pct + "%"} · ${msg.text}`; rc.appendChild(tt); }
       for (const e of newBadges) { const tt = document.createElement("div"); tt.className = "rc-title set"; tt.textContent = L`기념 배지: ${e.name}`; rc.appendChild(tt); }
       if (completedNow) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.style.color = "var(--brass-hi)"; tt.textContent = L`${d.name} 탐사 완료 보너스 +${bonus}${d.render === "constellation" ? L(" · 별자리 선이 이어졌어요") : ""}`; rc.appendChild(tt); }
-      if (cfg.mission) { const mm = document.createElement("div"); mm.className = "rc-title"; mm.style.color = MISSION_COL[cfg.mission.kind]; mm.textContent = MISSION_DONE[cfg.mission.kind]; rc.appendChild(mm); }
+      if (cfg.hist || cfg.mission) { const mm = document.createElement("div"); mm.className = "rc-title"; mm.style.color = cfg.mission ? MISSION_COL[cfg.mission.kind] : "#F0D394"; mm.textContent = cfg.hist ? HIST_MISSIONS[cfg.hist].done : MISSION_DONE[cfg.mission.kind]; rc.appendChild(mm); }
       const vg = voyGoal(), vline = document.createElement("div"); vline.className = "rc-title voy";
       vline.textContent = vg.line || ""; if (vg.line) rc.appendChild(vline);
       const nxD = vg.nextDest || null;
@@ -2395,15 +2400,21 @@
     $("tool-hammer").addEventListener("click", () => {
       if (busy || roundEnded) return;
       if (armedTool === "hammer") { armedTool = null; syncTools(); setStatus(L("망치를 내려놓았어요.")); return; }
+      if (armedTool && armedTool !== "hammer") { armedTool = null; swapPick = null; selected = null; syncTools(); }
       if (save.tools.hammer <= 0) { toast(L("망치가 없어요. 정비소에서 살 수 있어요.")); return; }
       sfx.click(); armedTool = "hammer"; selected = null; syncTools(); setStatus(L("부술 칸을 누르세요. 다시 누르면 취소됩니다."));
     });
-    $("tool-shuffle").addEventListener("click", () => { sfx.click(); useShuffle(); });
-    $("tool-hint").addEventListener("click", () => {
+    $("tool-shuffle").addEventListener("click", () => { sfx.click(); useFlip(); });
+    // aimed tools: tap the button to pick it up, tap again to put it down
+    const armTool = (k, have, none, ask) => {
       if (busy || roundEnded) return;
-      sfx.click(); const mv = findPossibleMove();
-      if (mv) { hintPair = mv; setStatus(mv.length === 1 ? L("빛나는 특수 블록을 눌러 발동해 보세요.") : L("반짝이는 두 칸을 서로 바꿔 보세요.")); }
-    });
+      if (armedTool === k) { armedTool = null; swapPick = null; selected = null; syncTools(); setStatus(L("아이템을 내려놓았어요.")); return; }
+      if ((save.tools[k] || 0) <= 0) { toast(none); return; }
+      sfx.click(); armedTool = k; swapPick = null; selected = null; syncTools(); setStatus(ask);
+    };
+    $("tool-meteor").addEventListener("click", () => armTool("meteor", 0, L("유성우가 없어요. 정비소에서 살 수 있어요."), L("큰 유성이 떨어질 칸을 누르세요. 작은 유성 4개가 그 둘레에 쏟아져요.")));
+    $("tool-swap").addEventListener("click", () => armTool("swap", 0, L("궤도 교체가 없어요. 정비소에서 살 수 있어요."), L("자리를 바꿀 첫 번째 블록을 누르세요. 떨어져 있어도 돼요.")));
+    $("tool-drone").addEventListener("click", () => { sfx.click(); useDrones(); });
 
     // =====================================================
     // 20. MAIN LOOP
@@ -2460,7 +2471,7 @@
 
     if (/[?&]debug/.test(location.search)) {
       window.__so = {
-        subState, probePath, gameWait: wait, setFast, homeView, lobbyCam, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
+        subState, probePath, gameWait: wait, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
         craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, voyClock, spineOK, showStory, voyStoryFor, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }

@@ -11,6 +11,8 @@
     let progress = null, spawnedProbes = 0;
     let selected = null, drag = null, busy = false, roundEnded = false;
     let hintPair = [], hintTimer = null, armedTool = null;
+    let moveNo = 0;   // moves made this level: the place takes its turn after each
+    function spendMove() { moveNo++; movesLeft--; }
     let shakeT = 0, flashT = 0;
     let absorbFx = [];
     let fog = [], boss = null, bossBonus = 0, binaryActive = 0, banners = [];
@@ -105,10 +107,11 @@
       fxSeenFlush();
       spawnedProbes = 0; binaryActive = 0; bossBonus = 0; flashT = 0;
       boss = cfg.boss ? { ...cfg.boss, max: cfg.boss.hp, turn: 0, flash: 0, alive: 1 } : null;
-      cfg._turnMark = movesLeft; cfg._cloudHit = 0;
+      moveNo = 0; cfg._turnMark = 0; drones = []; swapPick = null; cfg._cloudHit = 0;
       for (const [r, c, l] of cfg.ice) ice[r][c] = l;
       mark = Array.from({ length: GRID }, () => Array(GRID).fill(0));
       if (cfg.mission) for (const [r, c, hp] of cfg.mission.cells) mark[r][c] = hp;
+      beepAnim = [];
       for (const [r, c] of (cfg.fog || [])) fog[r][c] = 1;
       const cloudSet = new Set((cfg.clouds || []).map(([r, c]) => K(r, c)));
       const rockSet = new Map(cfg.rocks.map(([r, c, hp]) => [K(r, c), hp]));
@@ -226,7 +229,7 @@
         const isHint = hintPair.some(p => p.r === r && p.c === c);
         if (isSel) { bCtx.strokeStyle = "#F0D394"; bCtx.lineWidth = 2; bCtx.stroke(); }
         else if (isHint) { bCtx.strokeStyle = `rgba(240,211,148,${(0.35 + 0.5 * (0.5 + 0.5 * Math.sin(now * 0.009))).toFixed(2)})`; bCtx.lineWidth = 2; bCtx.stroke(); }
-        else if (armedTool === "hammer") { bCtx.strokeStyle = "rgba(240,211,148,0.18)"; bCtx.lineWidth = 1; bCtx.stroke(); }
+        else if (armedTool === "hammer" || armedTool === "meteor" || armedTool === "swap") { bCtx.strokeStyle = "rgba(240,211,148,0.18)"; bCtx.lineWidth = 1; bCtx.stroke(); }
       }
       // place rules drawn under the tiles: storm vortex, ring conveyors
       if (cfg && cfg.vortex) {
@@ -264,6 +267,7 @@
       try { fxDrawUnder(bCtx, now); } catch (err) { decals = []; }
       // place mission marks, under the gems
       if (cfg && cfg.mission) {
+        if (cfg.mission.kind === "beep") beepOrbitPath(bCtx, pad, cell);
         let low = null;
         for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
           if (cfg.mission.kind === "rover" && cfg.mission.cells.some(([a, b]) => a === r && b === c) && (!low || r > low[0])) low = [r, c];
@@ -286,7 +290,7 @@
         if (t.highlight > 0) { bCtx.shadowColor = "#FFFFFF"; bCtx.shadowBlur = 14 * t.highlight; }
         if (t.kind === "rock") drawRock(bCtx, rad * 1.1, t.hp, t.seed);
         else if (t.kind === "cloud") drawAcidCloud(bCtx, rad * 1.15, now, t.seed);
-        else if (t.kind === "probe") drawProbe(bCtx, rad * 1.05, now);
+        else if (t.kind === "probe") { if (cfg && cfg.probeLook === "vostok") drawVostok(bCtx, rad * 1.05, now); else drawProbe(bCtx, rad * 1.05, now); }
         else if (t.special) drawSpecial(bCtx, t.special, t.gemId, rad, now);
         else drawGem(bCtx, t.gemId, rad);
         bCtx.shadowBlur = 0;
@@ -347,6 +351,8 @@
       }
       bCtx.globalAlpha = 1;
       try { fxDrawOver(bCtx, now); } catch (err) { cine = []; shards = []; console.warn(err); }   // one bad frame must never stop the game
+      if (cfg && cfg.mission && cfg.mission.kind === "beep") try { beepDrawOver(bCtx, pad, cell, now); } catch (_) {}
+      try { dronesDraw(bCtx, pad, cell, now); } catch (_) { drones = []; }
       if (flashT > 0) { bCtx.fillStyle = `rgba(255,248,230,${(flashT * 0.45).toFixed(3)})`; bCtx.fillRect(0, 0, size, size); }
       for (const bn of banners) {
         const k = 1 - bn.life, pop = k < 0.15 ? easeOutBack(k / 0.15, 2) : 1;
@@ -560,7 +566,7 @@
         if (fog[r][c]) clearFog(r, c);
         if (mark[r] && mark[r][c] > 0 && t && t.kind !== "rock") {
           mark[r][c]--; score += 30;
-          if (!mark[r][c]) { progress.mission = (progress.mission || 0) + 1; spawnParticles(c, r, MISSION_COL[cfg.mission.kind] || "#F0D394", 10); }
+          if (!mark[r][c]) { progress.mission = (progress.mission || 0) + 1; spawnParticles(c, r, MISSION_COL[cfg.mission.kind] || "#F0D394", 10); if (cfg.mission.kind === "beep") beepCaught(r, c); }
         }
         if (!t) continue;
         if (t.kind === "rock") { if (!rockHit.has(key)) { rockHit.add(key); damageRock(r, c); } continue; }
@@ -820,8 +826,8 @@
       if (fever >= 100 && !allGoalsDone()) await warpNukeDrop();
       if (allGoalsDone()) { await onLevelClear(); return; }
       // after each move the place itself takes a turn (clouds spread, asteroids drift, storms turn...)
-      if (!noWorld && cfg._turnMark !== movesLeft) {
-        cfg._turnMark = movesLeft;
+      if (!noWorld && cfg._turnMark !== moveNo) {
+        cfg._turnMark = moveNo;
         const moved = await worldTurn();
         if (moved) { await collapseAndRefill(); await resolveCascade(null, [], [], false, true); return; }
       }
@@ -833,6 +839,48 @@
       resetHintTimer();
     }
 
+    // ---------- Sputnik's orbit (history mission): two signal marks travel around the board, one cell per move ----------
+    let beepAnim = [];
+    function beepStep() {
+      const m = cfg.mission, n = m.orbit.length, g = cfg.goals.find(x => x.type === "mission");
+      const left = g ? g.target - (progress.mission || 0) : 0;
+      beepAnim = [];
+      for (let k = 0; k < m.at.length; k++) {
+        const [r, c] = m.orbit[m.at[k]];
+        if (mark[r][c] > 0) { mark[r][c] = 0; m.at[k] = (m.at[k] + 1) % n; beepAnim[k] = { fr: r, fc: c, t0: performance.now() }; }
+        else { m.at[k] = (m.at[(k + 1) % m.at.length] + (n >> 1)) % n; beepAnim[k] = { pop: performance.now() }; }   // caught: a new pass starts on the far side
+      }
+      if (m.at.length > 1 && m.at[0] === m.at[1]) m.at[1] = (m.at[1] + 2) % n;
+      for (let k = 0; k < m.at.length; k++) { const [r, c] = m.orbit[m.at[k]]; mark[r][c] = k < left ? 1 : 0; }
+      if (left > 0) { sfx.tone(880, 0.05, "square", 0.018); sfx.tone(880, 0.05, "square", 0.018, 0.14); }
+    }
+    function beepCaught(r, c) {
+      sfx.tone(1318.5, 0.08, "square", 0.04); sfx.tone(1318.5, 0.08, "square", 0.04, 0.13);
+      spawnFloat(c, r, L("삐-삐!"), "#8FE3FF"); haptic(18);
+    }
+    function beepOrbitPath(ctx, pad, cell) {
+      const o = cfg.mission.orbit; if (!o.length) return;
+      ctx.save(); ctx.strokeStyle = "rgba(143,227,255,0.32)"; ctx.lineWidth = 2; ctx.setLineDash([3, 6]);
+      ctx.beginPath(); o.forEach(([r, c], i) => { const x = pad + (c + 0.5) * cell, y = pad + (r + 0.5) * cell; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); ctx.stroke();
+      ctx.restore();
+    }
+    function beepDrawOver(ctx, pad, cell, now) {
+      const m = cfg.mission;
+      for (let k = 0; k < m.at.length; k++) {
+        const [r, c] = m.orbit[m.at[k]]; if (!mark[r][c]) continue;
+        let x = c, y = r, sc = 1; const a = beepAnim[k];
+        if (a && a.t0) { const u = Math.min(1, (now - a.t0) / 380), e = easeInOutCubic(u); x = a.fc + (c - a.fc) * e; y = a.fr + (r - a.fr) * e; }
+        if (a && a.pop) sc = Math.min(1, (now - a.pop) / 300);
+        const px = pad + (x + 0.5) * cell, py = pad + (y + 0.5) * cell, w = (now * 0.0011 + k * 0.5) % 1;
+        ctx.save();
+        ctx.strokeStyle = `rgba(143,227,255,${((1 - w) * 0.75).toFixed(3)})`; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(px, py, cell * (0.4 + w * 0.42) * sc, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = "rgba(170,236,255,0.95)"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.roundRect(px - cell * 0.47 * sc, py - cell * 0.47 * sc, cell * 0.94 * sc, cell * 0.94 * sc, cell * 0.14); ctx.stroke();
+        drawSputnik(ctx, px + cell * 0.27, py - cell * 0.27, cell * 0.17 * sc, now);
+        ctx.restore();
+      }
+    }
     // ---------- the place takes its turn ----------
     async function animateMoves(list, ms = 260) {
       if (!list.length) return;
@@ -842,6 +890,7 @@
     const shuffled = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     async function worldTurn() {
       if (!cfg || roundEnded) return false;
+      if (cfg.mission && cfg.mission.kind === "beep") beepStep();
       let moved = false;
       const notes = [];
       // acid clouds spread when none was cleared during the move
@@ -939,7 +988,7 @@
     async function handleSpecialSwap(a, b) {
       const sa = grid[a.r][a.c].special, sb = grid[b.r][b.c].special;
       await animateSwap(a, b);
-      movesLeft--; updateHUD();
+      spendMove(); updateHUD();
       const posA = b, posB = a; // tile A now sits at b
       if (sa === "rainbow" || sb === "rainbow") {
         const bh = sa === "rainbow" ? posA : posB, other = sa === "rainbow" ? posB : posA;
@@ -1043,7 +1092,7 @@
       if (!t || !t.special || t.special === "rainbow") return;
       if (!litCell(r, c)) { sfx.invalid(); setStatus(L("지금은 빛을 받는 쪽 절반에서만 옮길 수 있어요.")); return; }
       busy = true; selected = null; clearHint(); lastSwipe = null;
-      movesLeft--; updateHUD();
+      spendMove(); updateHUD();
       setStatus(SPECIAL_NAMES[t.special] || "");
       await resolveCascade(new Set([K(r, c)]), [], [], false);
     }
@@ -1072,7 +1121,7 @@
         await wait(dur(60)); await animateSwap(a, b, true);
         busy = false; resetHintTimer(); return;
       }
-      movesLeft--; updateHUD();
+      spendMove(); updateHUD();
       await resolveCascade(null, [b, a], [], false);
     }
 
@@ -1141,16 +1190,120 @@
       setStatus(L("망치로 한 칸을 부쉈어요. 이동 횟수는 그대로입니다."));
       await resolveCascade(new Set([K(r, c)]), [], [], false);
     }
-    async function useShuffle() {
+    // survey drones: five small drones fly out and take on the obstacles only (ice, rock, chains, acid cloud)
+    let drones = [];
+    async function useDrones() {
       if (busy || roundEnded) return;
-      if (save.tools.shuffle <= 0) { toast(L("재배열이 없어요. 정비소에서 살 수 있어요.")); return; }
+      if ((save.tools.drone || 0) <= 0) { toast(L("탐사 드론이 없어요. 정비소에서 살 수 있어요.")); return; }
+      if (anyFalling()) return;
+      const cand = [];
+      for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
+        if (!inBoard(r, c) || bossCell(r, c)) continue;
+        const t = grid[r][c];
+        const w = (ice[r][c] ? 3 + ice[r][c] : 0) + (t && t.kind === "rock" ? 4 : 0) + (t && t.locked ? 3.5 : 0) + (t && t.kind === "cloud" ? 3.5 : 0);
+        if (w > 0) cand.push([w + Math.random(), r, c]);
+      }
+      if (!cand.length) { toast(L("지금은 드론이 부술 장애물이 없어요.")); return; }
+      armedTool = null; swapPick = null; selected = null; save.tools.drone--; persistSave(); syncTools();
+      busy = true; clearHint(); sfx.whoosh();
+      cand.sort((x, y) => y[0] - x[0]);
+      const keys = new Set(), t0 = vnow();
+      cand.slice(0, 5).forEach(([, r, c], i) => {
+        const fly = dur(420 + i * 90);
+        keys.add(K(r, c)); setDelay(K(r, c), fly);
+        drones.push({ t0, D: fly, fx: GRID / 2 + (i - 2) * 0.9, fy: GRID + 0.6, x: c + 0.5, y: r + 0.5 });
+        fxAt(fly, () => { sfx.impact(); spawnRing(c, r, "#9FE8FF", 0.9); spawnParticles(c, r, "#BFF2FF", 8); haptic(14); });
+      });
+      setStatus(L("탐사 드론이 장애물을 부쉈어요. 이동 횟수는 그대로입니다."));
+      await resolveCascade(keys, [], [], false, true);
+      drones = [];
+      if (!roundEnded) { ensurePlayable(); busy = false; resetHintTimer(); }
+    }
+    function dronesDraw(ctx, pad, cell, now) {
+      if (!drones.length) return;
+      const t = vnow();
+      for (const d of drones) {
+        const k = Math.min(1, (t - d.t0) / d.D); if (k >= 1) continue;
+        const e = easeInOutCubic(k), x = pad + (d.fx + (d.x - d.fx) * e) * cell, y = pad + (d.fy + (d.y - d.fy) * e - Math.sin(Math.PI * k) * 1.2) * cell, s = cell * 0.16;
+        ctx.save(); ctx.translate(x, y);
+        ctx.strokeStyle = "#E8F6FF"; ctx.lineWidth = Math.max(1, s * 0.22);
+        for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(dx * s, dy * s); ctx.stroke(); ctx.beginPath(); ctx.ellipse(dx * s, dy * s, s * 0.55, s * 0.18, now * 0.05, 0, TAU); ctx.stroke(); }
+        ctx.fillStyle = "#9FE8FF"; ctx.beginPath(); ctx.arc(0, 0, s * 0.42, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+    }
+    // orbit swap: pick any two blocks on the board and they trade places (no need to be side by side)
+    let swapPick = null;
+    async function useOrbitSwap(r, c) {
+      if (!inBoard(r, c) || busy || roundEnded) return;
+      const t = grid[r][c];
+      if (!t || !isMovable(t) || t.kind === "probe" || t.kind === "rock" || ice[r][c]) { sfx.invalid(); setStatus(L("이 칸은 옮길 수 없어요. 다른 블록을 고르세요.")); return; }
+      if (!swapPick) { swapPick = { r, c }; selected = { r, c }; sfx.click(); setStatus(L("바꿀 두 번째 블록을 누르세요.")); return; }
+      if (swapPick.r === r && swapPick.c === c) { swapPick = null; selected = null; setStatus(L("첫 번째 블록을 다시 고르세요.")); return; }
+      const a = swapPick, b = { r, c }; swapPick = null; selected = null;
+      if ((save.tools.swap || 0) <= 0) { armedTool = null; syncTools(); return; }
+      armedTool = null; save.tools.swap--; persistSave(); syncTools();
+      busy = true; clearHint(); sfx.warp(); haptic(20);
+      await animateSwap(a, b);
+      setStatus(L("궤도 교체: 두 블록의 자리를 바꿨어요. 이동 횟수는 그대로입니다."));
+      await resolveCascade(null, [b, a], [], false, true);
+      if (!roundEnded) { ensurePlayable(); busy = false; resetHintTimer(); }
+    }
+    // meteor shower: you aim the first, big meteor; four more scatter around it, going for goal cells first
+    async function useMeteorShower(r0, c0) {
+      if (busy || roundEnded || !inBoard(r0, c0)) return;
+      if ((save.tools.meteor || 0) <= 0) { armedTool = null; syncTools(); return; }
+      if (anyFalling()) return;
+      armedTool = null; save.tools.meteor--; persistSave(); syncTools();
+      busy = true; clearHint();
+      const weight = (r, c) => {
+        const t = grid[r][c]; let s = Math.random();
+        if (ice[r][c]) s += 4; if (mark[r] && mark[r][c]) s += 4;
+        if (t && t.locked) s += 3; if (t && t.kind === "rock") s += 3; if (t && t.kind === "cloud") s += 3;
+        if (r + 1 < GRID && grid[r + 1] && grid[r + 1][c] && grid[r + 1][c].kind === "probe") s -= 9;   // never under the probe's nose: it would land on the crater
+        for (let rr = 0; rr < r; rr++) if (grid[rr][c] && grid[rr][c].kind === "probe") s += 2.5;   // clearing below a probe brings it down
+        return s;
+      };
+      const keys = new Set(), cand = [];
+      for (let r = r0 - 1; r <= r0 + 1; r++) for (let c = c0 - 1; c <= c0 + 1; c++) { const t = inBoard(r, c) ? grid[r][c] : null; if (inBoard(r, c) && !bossCell(r, c) && !(t && t.kind === "probe")) keys.add(K(r, c)); }
+      startMeteor(r0, c0, "meteor", 0, 0.9);
+      for (let r = r0 - 3; r <= r0 + 3; r++) for (let c = c0 - 3; c <= c0 + 3; c++) {
+        const t = inBoard(r, c) ? grid[r][c] : null;
+        if (!inBoard(r, c) || keys.has(K(r, c)) || bossCell(r, c) || (t && t.kind === "probe") || (!t && !ice[r][c])) continue;
+        cand.push([weight(r, c), r, c]);
+      }
+      cand.sort((a, b) => b[0] - a[0]);
+      cand.slice(0, 4).forEach(([, r, c], i) => { keys.add(K(r, c)); startMeteor(r, c, "meteor", (i + 1) * dur(150), 0.5); });
+      setStatus(L("유성우가 쏟아졌어요. 이동 횟수는 그대로입니다."));
+      await resolveCascade(keys, [], [], false, true);
+      if (!roundEnded) { ensurePlayable(); busy = false; resetHintTimer(); }
+    }
+    // gravity flip (the tool's save key is still "shuffle", so old saves and shop stock carry over):
+    // every column turns upside down at once — what was on top is now at the bottom, then whatever lines up pops
+    async function useFlip() {
+      if (busy || roundEnded) return;
+      if (save.tools.shuffle <= 0) { toast(L("중력 반전이 없어요. 정비소에서 살 수 있어요.")); return; }
+      if (anyFalling()) return;
       save.tools.shuffle--; persistSave(); syncTools();
-      busy = true; clearHint(); sfx.warp();
-      await tween(dur(220), k => { for (const row of grid) for (const t of row) if (isMatchable(t) && !t.locked) { t.scaleX = t.scaleY = 1 - k * 0.6; } });
-      reshuffleColors();
-      await tween(dur(240), k => { for (const row of grid) for (const t of row) if (isMatchable(t) && !t.locked) { t.scaleX = t.scaleY = 0.4 + k * 0.6; } });
-      setStatus(L("보석을 새로 섞었어요. 이동 횟수는 그대로입니다."));
-      busy = false; resetHintTimer();
+      busy = true; clearHint(); sfx.warp(); haptic(30); shakeT = 0.12;
+      const list = [], next = grid.map(row => row.slice());
+      armedTool = null; swapPick = null; selected = null; syncTools();
+      const fixed = (t) => t && (t.kind === "probe" || t.kind === "rock" || t.kind === "cloud" || t.locked);
+      for (const line of gravLines()) {
+        const cells = line.filter(([r, c]) => !bossCell(r, c) && !fixed(grid[r][c]));
+        const n = cells.length;
+        for (let i = 0; i < n; i++) {
+          const [r, c] = cells[i], [nr, nc] = cells[n - 1 - i], t = grid[r][c];
+          next[nr][nc] = t;
+          if (t) list.push({ t, fx: t.x, fy: t.y, tx: nc, ty: nr });
+        }
+      }
+      grid = next;
+      await tween(dur(420), k => { const e = easeInOutCubic(k); for (const m of list) { m.t.x = m.fx + (m.tx - m.fx) * e; m.t.y = m.fy + (m.ty - m.fy) * e; m.t.rot = Math.sin(Math.PI * k) * 0.6; } });
+      for (const m of list) { m.t.x = m.tx; m.t.y = m.ty; m.t.rot = 0; }
+      setStatus(L("중력을 뒤집었어요. 이동 횟수는 그대로입니다."));
+      await resolveCascade(null, [], [], false, true);
+      if (!roundEnded) { ensurePlayable(); busy = false; resetHintTimer(); }
     }
 
     // ---------- Pointer ----------
@@ -1165,6 +1318,8 @@
       if (busy || roundEnded) return;
       const cell = pointerCell(e.clientX, e.clientY); if (!cell) return;
       if (armedTool === "hammer") { useHammer(cell.r, cell.c); return; }
+      if (armedTool === "meteor") { useMeteorShower(cell.r, cell.c); return; }
+      if (armedTool === "swap") { useOrbitSwap(cell.r, cell.c); return; }
       if (!litCell(cell.r, cell.c)) { sfx.invalid(); setStatus(L("지금은 빛을 받는 쪽 절반에서만 옮길 수 있어요.")); return; }
       boardCanvas.setPointerCapture(e.pointerId);
       drag = { r: cell.r, c: cell.c, sx: e.clientX, sy: e.clientY, swapped: false };

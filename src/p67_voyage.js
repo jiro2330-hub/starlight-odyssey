@@ -224,6 +224,72 @@
       else if (SPINE_OF[d.id] != null && SPINE_OF[d.id] > v.ch) { v.ch = SPINE_OF[d.id]; v.done = 0; entered = SPINE[SPINE_OF[d.id]]; }   // test build / old saves
       return { entered, added };
     }
+    // ---- history missions: the level whose clear makes a real event happen plays like that mission ----
+    let histTry = null;   // test build: play one of them right now
+    const HIST_MISSIONS = {
+      sputnik1: { kind: "L", year: L("1957년 10월 4일"), title: L("스푸트니크 1호"), body: "earth",
+        text: L("사람이 만든 첫 인공위성이 96분마다 지구를 한 바퀴 돌며 '삐-삐' 전파를 보냈어요. 세계 곳곳의 사람들이 라디오로 이 소리를 들었어요."),
+        tip: L("판 위를 도는 위성 칸의 보석을 터뜨려 신호를 잡으세요. 위성은 한 번 움직일 때마다 궤도를 따라 한 칸씩 가요."),
+        done: L("스푸트니크의 신호를 다 잡았어요!") },
+      vostok1: { kind: "L", year: L("1961년 4월 12일"), title: L("보스토크 1호"), body: "earth",
+        text: L("유리 가가린이 사람으로는 처음 우주에 나가 지구를 한 바퀴 돌았어요. 108분 비행 뒤 공 모양의 귀환 캡슐이 내려왔고, 가가린은 낙하산을 타고 따로 내렸어요."),
+        tip: L("공 모양 귀환 캡슐을 맨 아래 칸까지 내려보내세요. 캡슐 아래 칸의 보석을 터뜨리면 한 칸씩 내려와요."),
+        done: L("가가린의 캡슐이 무사히 돌아왔어요!") },
+      apollo11: { kind: "F", year: L("1969년 7월 20일"), title: L("아폴로 11호 · 이글 착륙"), art: "moon",
+        text: L("닐 암스트롱은 큰 바위가 흩어진 곳을 피해 직접 조종하며 내려앉았어요. 연료 경고등이 켜질 만큼 아슬아슬한 착륙이었어요."),
+        tip: L("착륙 지점 칸의 보석을 터뜨려 자리를 고르고, 이글을 맨 아래까지 내려보내세요."),
+        done: L("이글이 고요의 바다에 내려앉았어요!") }
+    };
+    function histMissionNow() {
+      if (histTry) return histTry;
+      const v = save.voy; if (!v || v.act !== 1) return null;
+      const e = VOY_HIST[voyFired()]; if (!e) return null;
+      const prevAt = e.i ? VOY_HIST[e.i - 1].at : 0;
+      if (v.hi - prevAt !== e.cost - 1) return null;   // only the level that makes it happen
+      const m = HIST_MISSIONS[e.p.key];
+      return m && m.kind === e.kind ? e.p.key : null;
+    }
+    // the orbit for Sputnik: board cells on an ellipse, in order around the middle
+    function histOrbit(c) {
+      const G = GRID, m = (G - 1) / 2, out = [];
+      for (let r = 0; r < G; r++) for (let q = 0; q < G; q++) {
+        if (!c.mask[r][q]) continue;
+        const e = ((r - m) / (G * 0.33)) ** 2 + ((q - m) / (G * 0.41)) ** 2;
+        if (e > 0.6 && e < 1.25) out.push([r, q, Math.atan2(r - m, q - m)]);
+      }
+      return out.sort((a, b) => a[2] - b[2]).map(([r, q]) => [r, q]);
+    }
+    function histApply(c, level) {
+      if (level !== save.level || c.isBoss || c.boss || c.intro) return;
+      let key = null; try { key = histMissionNow(); } catch (_) { return; }
+      if (!key) return;
+      const keep = c.goals.find(g => g.type === "energy" || g.type === "gem");
+      if (keep) keep.target = Math.max(6, Math.round(keep.target * 0.6));
+      if (key === "sputnik1") {
+        const orbit = histOrbit(c); if (orbit.length < 10) return;
+        const h = orbit.length >> 1;
+        c.mission = { kind: "beep", orbit, at: [0, h], cells: [[...orbit[0], 1], [...orbit[h], 1]] };
+        c.goals = [keep, { type: "mission", kind: "beep", target: 4 }].filter(Boolean);
+        c.probes = 0; c.moves = Math.max(c.moves, 22);
+      } else if (key === "vostok1") {
+        c.mission = null; c.probes = 1; c.probeLook = "vostok";
+        c.goals = [keep, { type: "probe", target: 1, label: L("귀환 캡슐"), look: "vostok" }].filter(Boolean);
+        c.ice.length = Math.floor(c.ice.length / 2); c.moves = Math.max(c.moves, 20);
+      } else if (key === "apollo11") {
+        const cells = missionCells("landing", c, mulberry32(level * 31 + 7)); if (cells.length < 5) return;
+        c.mission = { kind: "landing", cells: cells.map(([r, q]) => [r, q, 1]) };
+        c.probes = 1; c.ice = [];
+        c.goals = [{ type: "probe", target: 1, label: L("이글 착륙") }, { type: "mission", kind: "landing", target: cells.length }];
+      }
+      c.hist = key;
+    }
+    function histIntro() {
+      const key = cfg && cfg.hist, m = key && HIST_MISSIONS[key]; if (!m) return;
+      const seen = save.voy.seen["h_" + key];
+      if ((seen && !histTry) || storyOff()) return;
+      save.voy.seen["h_" + key] = 1; persistSave();
+      setTimeout(() => showStory({ year: m.year, title: m.title, text: m.text, extra: m.tip, art: m.art, body: m.body ? DEST_MAP[m.body] : null, btn: L("임무 시작") }), 1400);
+    }
     // ---- what the lobby, the level screen and the result card say ----
     function voyGoal() {
       const v = save.voy;

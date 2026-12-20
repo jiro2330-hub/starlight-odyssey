@@ -303,7 +303,7 @@
     .board-stage canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
     #board-canvas { display: block; touch-action: none; }
     .status-line { text-align: center; color: #C9CEE0; font-size: 0.8125rem; min-height: 1.4em; margin-top: 10px; line-height: 1.45; }
-    .tool-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 10px; }
+    .tool-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding-top: 10px; }
     .tool-btn {
       position: relative; height: 54px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;
       background: rgba(242, 234, 214, 0.05); border: 1px solid var(--line-soft); font-size: 0.875rem; font-weight: 700;
@@ -1116,5 +1116,8 @@
       .lobby6 .side-btn > canvas, .lobby6 .side-btn > .sb-ic { width: 42px; height: 42px; } .lobby6 .side-btn.big > canvas { width: 46px; height: 46px; } .lobby6 .side { gap: 6px; }
     }
     @media (prefers-reduced-motion: reduce) { .lobby6 .launch::before, .lobby6 .launch::after, .sky-line .ev-dot { animation: none; } }
+    .tool-row .tool-btn { min-width: 0; font-size: 0.75rem; flex-direction: column; justify-content: center; gap: 3px; height: 58px; padding: 6px 2px; white-space: nowrap; letter-spacing: -0.02em; }
+    .tool-row .tool-btn .count { top: -6px; right: -4px; }
+    html[lang="en"] .tool-row .tool-btn { white-space: normal; line-height: 1.1; text-align: center; font-size: 0.75rem; }
   </style>
 </head>

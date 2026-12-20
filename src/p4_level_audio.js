@@ -91,6 +91,7 @@
       }
       c.rhythm = r; c.hard = r === "hard" || r === "boss" || !!c.isBoss; c.shower = r === "shower";
       addMission(c, level, dest);
+      histApply(c, level);
       return c;
     }
     // ---- place missions: marked cells under the gems; clearing a gem on a mark wears it away (two hits on harder levels) ----
@@ -272,17 +273,17 @@
       ice: () => L("성간 얼음"),
       rock: () => L("운석"),
       lock: () => L("중력 사슬"),
-      probe: () => L("착륙선 착륙"),
+      probe: (g) => g.label || L("착륙선 착륙"),
       cloud: () => L("산성 구름"),
       fog: () => L("성운 안개"),
       boss: () => cfg && cfg.boss && cfg.boss.kind === "blackhole" ? L("블랙홀 체력") : L("혜성 체력"),
-      mission: (g) => MISSION_NAME[g.kind] || L("임무")
+      mission: (g) => g.label || MISSION_NAME[g.kind] || L("임무")
     };
-    const MISSION_NAME = { landing: L("착륙 지점 고르기"), rover: L("로버 구출"), storm: L("대적점 잠재우기"), ring: L("고리 조각 모으기"), tail: L("꼬리 샘플 채취"), starseed: L("아기 별 깨우기") };
-    const MISSION_DONE = { landing: L("착륙 지점을 다 골랐어요!"), rover: L("흙을 다 걷어 로버를 구했어요!"), storm: L("대적점의 폭풍이 잠잠해졌어요!"), ring: L("고리 조각을 다 모았어요!"), tail: L("혜성 꼬리 샘플을 다 담았어요!"), starseed: L("아기 별들이 깨어났어요!") };
+    const MISSION_NAME = { landing: L("착륙 지점 고르기"), rover: L("로버 구출"), storm: L("대적점 잠재우기"), ring: L("고리 조각 모으기"), tail: L("꼬리 샘플 채취"), starseed: L("아기 별 깨우기"), beep: L("삐삐 신호") };
+    const MISSION_DONE = { landing: L("착륙 지점을 다 골랐어요!"), rover: L("흙을 다 걷어 로버를 구했어요!"), storm: L("대적점의 폭풍이 잠잠해졌어요!"), ring: L("고리 조각을 다 모았어요!"), tail: L("혜성 꼬리 샘플을 다 담았어요!"), starseed: L("아기 별들이 깨어났어요!"), beep: L("신호를 다 잡았어요!") };
     const MISSION_TIP = { landing: L("착륙 지점: 표시된 칸 위의 보석을 터뜨려 착륙 자리를 깨끗하게 만드세요."), rover: L("로버 구출: 붉은 흙 위의 보석을 터뜨려 흙을 걷으면, 맨 아래 묻힌 로버가 드러나요."),
       storm: L("대적점: 소용돌이 둘레의 폭풍 칸 위에서 터뜨려 폭풍을 약하게 만드세요."), ring: L("고리 조각: 판을 두른 고리 칸 위의 보석을 터뜨려 조각을 모으세요."),
-      tail: L("꼬리 샘플: 판을 가로지르는 혜성 꼬리 위에서 터뜨려 샘플을 담으세요."), starseed: L("아기 별: 성운 가스 덩어리 위에서 터뜨려 아기 별을 깨우세요.") };
+      tail: L("꼬리 샘플: 판을 가로지르는 혜성 꼬리 위에서 터뜨려 샘플을 담으세요."), starseed: L("아기 별: 성운 가스 덩어리 위에서 터뜨려 아기 별을 깨우세요."), beep: L("삐삐 신호: 판 위를 도는 위성 칸의 보석을 터뜨려 신호를 잡으세요.") };
 
     function starsFor(movesLeft, totalMoves) {
       const ratio = movesLeft / Math.max(1, totalMoves);

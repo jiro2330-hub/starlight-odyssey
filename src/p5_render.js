@@ -759,7 +759,29 @@
       ctx.fillStyle = "#F2EAD6"; ctx.beginPath(); ctx.ellipse(0, rad * 0.62, rad * 0.45, rad * 0.16, 0, 0, TAU); ctx.fill();
       ctx.restore();
     }
-    const MISSION_COL = { landing: "#F0C060", rover: "#C8663A", storm: "#E07A45", ring: "#E8D39A", tail: "#7FD4D8", starseed: "#E890C8" };
+    // Sputnik 1: a polished ball with four long antennas swept back
+    function drawSputnik(ctx, x, y, s, now) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(-0.55 + Math.sin(now * 0.002) * 0.08);
+      ctx.strokeStyle = "#E8EEF6"; ctx.lineWidth = Math.max(1, s * 0.16); ctx.lineCap = "round";
+      for (const a of [-0.34, -0.12, 0.12, 0.34]) { ctx.beginPath(); ctx.moveTo(-s * 0.3, a * s); ctx.lineTo(-s * 2.5, a * s * 4.2); ctx.stroke(); }
+      const g = ctx.createRadialGradient(s * 0.3, -s * 0.35, s * 0.08, 0, 0, s); g.addColorStop(0, "#FFFFFF"); g.addColorStop(0.5, "#C9D3E2"); g.addColorStop(1, "#6E7C92");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, s, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+    // Vostok's descent ball: scorched heat shield, a porthole, straps
+    function drawVostok(ctx, rad, now) {
+      ctx.save(); ctx.translate(0, Math.sin(now * 0.004) * rad * 0.05);
+      const s = rad * 0.8, g = ctx.createRadialGradient(-s * 0.35, -s * 0.4, s * 0.1, 0, 0, s);
+      g.addColorStop(0, "#EDE6D6"); g.addColorStop(0.55, "#A99A84"); g.addColorStop(1, "#4A3E34");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, s, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "rgba(40,30,24,0.55)"; ctx.lineWidth = Math.max(1, s * 0.1);
+      for (const a of [-0.9, 0, 0.9]) { ctx.beginPath(); ctx.ellipse(0, 0, s * Math.abs(Math.cos(a)) + 0.5, s, 0, -Math.PI / 2, Math.PI / 2); ctx.stroke(); }
+      ctx.fillStyle = "#1E2A44"; ctx.beginPath(); ctx.arc(s * 0.32, -s * 0.18, s * 0.24, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "#E8D9A8"; ctx.lineWidth = Math.max(1, s * 0.08); ctx.stroke();
+      ctx.fillStyle = Math.sin(now * 0.01) > 0 ? "#EE8A7A" : "#5A2A2A"; ctx.beginPath(); ctx.arc(0, -s * 1.08, s * 0.1, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+    const MISSION_COL = { beep: "#8FE3FF", landing: "#F0C060", rover: "#C8663A", storm: "#E07A45", ring: "#E8D39A", tail: "#7FD4D8", starseed: "#E890C8" };
     function drawMissionMark(ctx, size, kind, hp, now, seed) {
       const s = size * 0.48, col = MISSION_COL[kind] || "#F0D394", rng = mulberry32(seed);
       ctx.save();
@@ -898,10 +920,10 @@
       else if (g.type === "ice") drawIce(ctx, 36, 1, 3);
       else if (g.type === "rock") drawRock(ctx, 15, 1, 11);
       else if (g.type === "lock") { drawGem(ctx, 3, 11); drawLock(ctx, 12, 0); }
-      else if (g.type === "probe") drawProbe(ctx, 17, 0);
+      else if (g.type === "probe") { if (g.look === "vostok") drawVostok(ctx, 17, 0); else drawProbe(ctx, 17, 0); }
       else if (g.type === "cloud") drawAcidCloud(ctx, 14, 0, 3);
       else if (g.type === "fog") drawNebulaFog(ctx, 34, 0, 4);
-      else if (g.type === "mission") { drawMissionMark(ctx, 34, g.kind, 1, 0, 5); if (g.kind === "rover") drawRover(ctx, 34, false, 0); }
+      else if (g.type === "mission") { drawMissionMark(ctx, 34, g.kind, 1, 0, 5); if (g.kind === "rover") drawRover(ctx, 34, false, 0); if (g.kind === "beep") drawSputnik(ctx, 3, -2, 6.5, 0); }
       else if (g.type === "boss") drawBoss(ctx, 0, 0, 16, { kind: cfg && cfg.boss ? cfg.boss.kind : "comet", hp: 0, max: 1, alive: 1, flash: 0 }, 0);
       else { ctx.fillStyle = "#F0D394"; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? 6 : 17; i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); }
       return cv;

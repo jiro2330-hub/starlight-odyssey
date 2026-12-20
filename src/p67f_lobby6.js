@@ -291,7 +291,7 @@
       const vp = homeView.vp = voyProgress();
       $("hp-big").textContent = vp.big; $("hp-line").textContent = vp.line;
       const c = getLevelConfig(save.level, d);
-      const tag = c.isBoss ? L("보스") : c.shower ? L("유성우") : c.hard ? L("어려운 판") : "";
+      const tag = c.hist ? L("역사 임무") : c.isBoss ? L("보스") : c.shower ? L("유성우") : c.hard ? L("어려운 판") : "";
       $("launch-tag").textContent = tag; $("launch-tag").hidden = !tag;
       const ls = $("launch-sub"); ls.textContent = rewardPreview(d); ls.hidden = false;
       return vp;

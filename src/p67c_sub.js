@@ -359,98 +359,100 @@
     // 2) ANTIMATTER CAPTURE — rotate magnetic conduits until each source reaches its trap
     // =====================================================
     function captureGame(n) {
-      const N = Math.min(9, 5 + Math.floor((n - 1) / 5)), rot = (m) => ((m << 1) | (m >> 3)) & 15;   // bits: 1 N, 2 E, 4 S, 8 W
-      const pairs = n >= 12 && N >= 7 ? 2 : 1;
-      const used = new Set();
-      const mkPath = (sr, tr, minLen) => {
-        for (let tries = 0; tries < 160; tries++) {
-          const seen = new Set([sr + ",0", ...used]), p = [[sr, 0]]; let steps = 0;
-          if (used.has(sr + ",0")) return null;
-          const dfs = () => {
-            if (++steps > 3000) return false;
-            const [r, c] = p[p.length - 1];
-            if (c === N - 1 && r === tr) return p.length >= minLen || tries > 120;
-            const dirs = shuffle([[0, 1], [1, 0], [-1, 0], [0, -1]]); if (Math.random() < 0.5) dirs.sort((a, b2) => b2[1] - a[1]);
-            for (const [dr, dc] of dirs) { const nr = r + dr, nc = c + dc; if (nr < 0 || nr >= N || nc < 0 || nc >= N || seen.has(nr + "," + nc)) continue; seen.add(nr + "," + nc); p.push([nr, nc]); if (dfs()) return true; p.pop(); seen.delete(nr + "," + nc); }
-            return false;
-          };
-          if (dfs()) return p;
-        }
-        return null;
-      };
-      let routes = [];
-      for (let attempt = 0; attempt < 30 && routes.length < pairs; attempt++) {
-        routes = []; used.clear();
-        const rows = shuffle([...Array(N).keys()]);
-        for (let k = 0; k < pairs; k++) {
-          const sr = pairs === 2 ? (k ? rows.find(r => r >= N / 2) : rows.find(r => r < N / 2)) : rows[0], tr = Math.floor(Math.random() * N);
-          const tr2 = pairs === 2 ? (k ? N - 1 - Math.floor(Math.random() * Math.floor(N / 2)) : Math.floor(Math.random() * Math.floor(N / 2))) : tr;
-          const p = mkPath(sr, tr2, N + Math.min(N * 2, 3 + Math.floor(n / 2)) - (pairs === 2 ? Math.floor(N / 2) : 0));
-          if (!p) { routes = []; break; }
-          p.forEach(([r, c]) => used.add(r + "," + c)); routes.push({ sr, tr: tr2, path: p });
-        }
+      // only the conduits that matter are on the board, and every one of them must carry the flow:
+      // small boards first, then larger ones with side branches that must close off too
+      const N = Math.min(8, 4 + Math.floor((n - 1) / 6)), rot = (m) => ((m << 1) | (m >> 3)) & 15;   // bits: 1 N, 2 E, 4 S, 8 W
+      const key = (r, c) => r + "," + c, inb = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
+      // route length grows with the stage, but the board stays roughly half empty
+      const minLen = Math.min(Math.round(N * N * 0.4), N + 1 + Math.floor(n / 3)), maxLen = minLen + Math.ceil(N / 2);
+      let path = null;
+      for (let tries = 0; tries < 200 && !path; tries++) {
+        const sr = Math.floor(Math.random() * N), tr = Math.floor(Math.random() * N), seen = new Set([key(sr, 0)]), p = [[sr, 0]]; let steps = 0;
+        const dfs = () => {
+          if (++steps > 4000) return false;
+          const [r, c] = p[p.length - 1];
+          if (p.length > maxLen && tries <= 150) return false;
+          if (c === N - 1 && r === tr) return (p.length >= minLen && p.length <= maxLen) || tries > 150;
+          for (const [dr, dc] of shuffle([[0, 1], [1, 0], [-1, 0], [0, -1]])) { const nr = r + dr, nc = c + dc; if (!inb(nr, nc) || seen.has(key(nr, nc))) continue; seen.add(key(nr, nc)); p.push([nr, nc]); if (dfs()) return true; p.pop(); seen.delete(key(nr, nc)); }
+          return false;
+        };
+        if (dfs()) path = p;
       }
-      if (!routes.length) { const sr = Math.floor(N / 2), p = []; for (let c = 0; c < N; c++) p.push([sr, c]); routes = [{ sr, tr: sr, path: p }]; }
-      const dirBit = (a, b2) => b2[0] < a[0] ? 1 : b2[1] > a[1] ? 2 : b2[0] > a[0] ? 4 : 8;
-      const T = Array.from({ length: N }, () => Array(N).fill(0)), want = Array.from({ length: N }, () => Array(N).fill(0)), lock = Array.from({ length: N }, () => Array(N).fill(false));
-      for (const rt of routes) rt.path.forEach((cell, i) => {
-        const prev = i ? rt.path[i - 1] : [cell[0], cell[1] - 1], next = i < rt.path.length - 1 ? rt.path[i + 1] : [cell[0], cell[1] + 1];
-        T[cell[0]][cell[1]] = want[cell[0]][cell[1]] = dirBit(cell, prev) | dirBit(cell, next);
+      if (!path) { path = []; for (let c = 0; c < N; c++) path.push([Math.floor(N / 2), c]); }
+      const sr = path[0][0], tr = path[path.length - 1][0];
+      const routes = [{ sr, tr, path }];
+      const want = Array.from({ length: N }, () => Array(N).fill(0)), lock = Array.from({ length: N }, () => Array(N).fill(false));
+      const dirBit = (a, b2) => b2[0] < a[0] ? 1 : b2[1] > a[1] ? 2 : b2[0] > a[0] ? 4 : 8, opp = { 1: 4, 2: 8, 4: 1, 8: 2 };
+      path.forEach((cell, i) => {
+        const prev = i ? path[i - 1] : [cell[0], cell[1] - 1], next = i < path.length - 1 ? path[i + 1] : [cell[0], cell[1] + 1];
+        want[cell[0]][cell[1]] = dirBit(cell, prev) | dirBit(cell, next);
       });
-      const filler = n >= 8 ? [3, 6, 12, 9, 7, 11, 13, 14, 5, 10] : [5, 10, 3, 6, 12, 9, 7, 11, 13, 14];
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!T[r][c]) T[r][c] = filler[Math.floor(Math.random() * filler.length)];
-      // from stage 10 a few conduits on the route are bolted in the right direction
-      if (n >= 6) { const cand = shuffle(routes.flatMap(rt => rt.path.slice(1, -1))); cand.slice(0, Math.min(5, 1 + Math.floor((n - 6) / 5))).forEach(([r, c]) => lock[r][c] = true); }
-      // from stage 6, some conduits off the route are bolted too: they block the easy shortcuts
-      const onRoute = new Set(routes.flatMap(rt => rt.path.map(([r, c]) => r + "," + c)));
-      if (n >= 6) { const off = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!onRoute.has(r + "," + c)) off.push([r, c]); shuffle(off).slice(0, Math.min(8, 2 + Math.floor((n - 6) / 3))).forEach(([r, c]) => lock[r][c] = true); }
+      // side branches (from stage 4): short dead-end spurs off the route; each spur's tip is a cap that must point back in
+      const branches = n < 4 ? 0 : Math.min(2 + Math.floor(N / 2), 1 + Math.floor((n - 4) / 4));
+      for (let k = 0, guard = 0; k < branches && guard < 80; guard++) {
+        const pipes = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (want[r][c] && [1, 2, 4, 8].filter(b => want[r][c] & b).length < 3) pipes.push([r, c]);
+        let [r, c] = pipes[Math.floor(Math.random() * pipes.length)], len = 1 + Math.floor(Math.random() * Math.min(3, 1 + n / 8)), grown = 0;
+        while (len-- > 0) {
+          const opts = [[0, 1, 2], [1, 0, 4], [0, -1, 8], [-1, 0, 1]].filter(([dr, dc]) => inb(r + dr, c + dc) && !want[r + dr][c + dc]);
+          if (!opts.length) break;
+          const [dr, dc, bit] = opts[Math.floor(Math.random() * opts.length)];
+          want[r][c] |= bit; r += dr; c += dc; want[r][c] |= opp[bit]; grown++;
+        }
+        if (grown) k++;
+        let filled = 0; for (let r2 = 0; r2 < N; r2++) for (let c2 = 0; c2 < N; c2++) if (want[r2][c2]) filled++;
+        if (filled >= N * N * 0.58) break;
+      }
+      const T = want.map(row => row.slice());
+      const cells = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (want[r][c]) cells.push([r, c]);
+      // bigger boards get a few conduits bolted in the right direction to start the reasoning from
+      if (N >= 6) shuffle(cells.filter(([r, c]) => [5, 10].indexOf(want[r][c]) < 0)).slice(0, Math.min(3, 1 + Math.floor((n - 13) / 6))).forEach(([r, c]) => lock[r][c] = true);
       const spin = Array.from({ length: N }, () => Array(N).fill(0));
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { if (lock[r][c]) continue; const k = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < k; i++) T[r][c] = rot(T[r][c]); }
-      // fewest taps needed on the routes (straight pieces repeat every half turn)
+      for (const [r, c] of cells) { if (lock[r][c]) continue; const k = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < k; i++) T[r][c] = rot(T[r][c]); }
       const need = (r, c) => { let m = T[r][c]; for (let k = 0; k < 4; k++) { if (m === want[r][c]) return k; m = rot(m); } return 0; };
-      let par = 0; for (const rt of routes) for (const [r, c] of rt.path) par += need(r, c);
-      let lit = new Map(), done = 0, taps = 0, winT = 0, limit = 0;
+      // the flow: from the source, along joined arms; solved = trap reached, every conduit lit, no arm left open
+      let lit = new Map(), done = 0, openEnds = 0;
       const flow = () => {
-        lit = new Map(); let ok = 0;
-        for (const rt of routes) {
-          if (!(T[rt.sr][0] & 8)) continue;
-          const q = [[rt.sr, 0, 0]]; if (!lit.has(rt.sr + ",0")) lit.set(rt.sr + ",0", 0); let reached = false;
+        lit = new Map(); openEnds = 0; let reached = false;
+        if (T[sr][0] & 8) {
+          const q = [[sr, 0, 0]]; lit.set(key(sr, 0), 0);
           while (q.length) {
             const [r, c, d] = q.shift(), m = T[r][c];
-            if (c === N - 1 && (m & 2) && routes.some(x => x.tr === r)) { if (r === rt.tr) reached = true; }
             for (const [bit, dr, dc, back] of [[1, -1, 0, 4], [2, 0, 1, 8], [4, 1, 0, 1], [8, 0, -1, 2]]) {
               if (!(m & bit)) continue; const nr = r + dr, nc = c + dc;
-              if (nr < 0 || nr >= N || nc < 0 || nc >= N || !(T[nr][nc] & back) || lit.has(nr + "," + nc)) continue;
-              lit.set(nr + "," + nc, d + 1); q.push([nr, nc, d + 1]);
+              if (r === sr && c === 0 && bit === 8) continue;
+              if (r === tr && c === N - 1 && bit === 2) { reached = true; continue; }
+              if (!inb(nr, nc) || !(T[nr][nc] & back)) { openEnds++; continue; }
+              if (lit.has(key(nr, nc))) continue;
+              lit.set(key(nr, nc), d + 1); q.push([nr, nc, d + 1]);
             }
           }
-          if (reached) ok++;
         }
-        return ok;
+        done = lit.size;
+        return reached && openEnds === 0 && lit.size === cells.length;
       };
-      for (let k = 0; k < 4 && flow() === routes.length; k++) { const [r, c] = routes[0].path[0]; T[r][c] = rot(T[r][c]); par++; }
-      done = flow();
-      // a tap budget: generous at first, tight later (only rotations count)
-      limit = par + Math.max(3, 14 - Math.floor(n / 2.5));
+      let par = 0; for (const [r, c] of cells) par += need(r, c);
+      for (let k = 0; k < 6 && flow(); k++) { const cand = cells.filter(([r, c]) => !lock[r][c] && T[r][c] !== 15), [r, c] = cand[Math.floor(Math.random() * cand.length)]; T[r][c] = rot(T[r][c]); par = 0; for (const [a2, b2] of cells) par += need(a2, b2); }
+      let solved = flow(), taps = 0, winT = 0;
+      const limit = par + Math.max(6, Math.round(cells.length * 0.3), 14 - Math.floor(n / 2.5));
       let geo = null;
       const g = {
-        dbg: { par: () => par, moves: () => { const out = []; for (const rt of routes) for (const [r, c] of rt.path) { if (lock[r][c]) continue; for (let k = need(r, c); k > 0; k--) out.push([geo.x0 + c * geo.cs + geo.cs / 2, geo.y0 + r * geo.cs + geo.cs / 2]); } return out; } },
-        goal: routes.length > 1 ? L("목표: 두 반물질을 각자 오른쪽 덫까지 이어요") : L("목표: 왼쪽의 반물질을 오른쪽 자기장 덫까지 이어요"),
-        hud: () => L`남은 회전 ${Math.max(0, limit - taps)}번 · 최소 ${par}번` + (routes.length > 1 ? " · " + L`연결 ${done}/${routes.length}` : ""),
-        hint: (w, h) => { if (!geo) return null; const rt = routes[0], cell = rt.path.find(([r, c]) => !lock[r][c] && need(r, c) > 0) || rt.path[0]; const x = geo.x0 + cell[1] * geo.cs + geo.cs / 2, y = geo.y0 + cell[0] * geo.cs + geo.cs / 2; return { x0: x, y0: y + 40, x1: x, y1: y, text: L("관을 눌러 돌려요") }; },
+        dbg: { par: () => par, moves: () => { const out = []; for (const [r, c] of cells) { if (lock[r][c]) continue; for (let k = need(r, c); k > 0; k--) out.push([geo.x0 + c * geo.cs + geo.cs / 2, geo.y0 + r * geo.cs + geo.cs / 2]); } return out; } },
+        goal: L("목표: 놓인 관을 모두 이어 반물질을 오른쪽 덫까지 보내요"),
+        hud: () => L`남은 회전 ${Math.max(0, limit - taps)}번 · 불 켜진 관 ${done}/${cells.length}`,
+        hint: (w, h) => { if (!geo) return null; const cell = path.find(([r, c]) => !lock[r][c] && need(r, c) > 0) || cells.find(([r, c]) => !lock[r][c] && need(r, c) > 0) || path[0]; const x = geo.x0 + cell[1] * geo.cs + geo.cs / 2, y = geo.y0 + cell[0] * geo.cs + geo.cs / 2; return { x0: x, y0: y + 40, x1: x, y1: y, text: L("관을 눌러 돌려요") }; },
         stars: () => taps <= par + 1 ? 3 : taps <= par + Math.ceil((limit - par) / 2) ? 2 : 1,
         failMsg: L("회전 횟수를 다 썼어요."),
-        starTip: L`정해진 횟수 안에 이어야 해요. 별 3개: 최소 횟수(${par}번)에 가깝게.`,
+        starTip: L`놓인 관을 하나도 빼지 않고, 끝이 열린 관 없이 이어야 해요. 별 3개: 최소 횟수(${par}번)에 가깝게.`,
         tap(x, y) {
           if (g.over || !geo || winT) return;
           const c = Math.floor((x - geo.x0) / geo.cs), r = Math.floor((y - geo.y0) / geo.cs);
-          if (r < 0 || r >= N || c < 0 || c >= N) return;
+          if (r < 0 || r >= N || c < 0 || c >= N || !T[r][c]) return;
           subTouched();
           if (lock[r][c]) { sfx.invalid(); spin[r][c] = -performance.now(); return; }
           T[r][c] = rot(T[r][c]); spin[r][c] = performance.now(); taps++; sfx.click(); haptic(6, 1);
-          const was = done; done = flow(); syncSubHud();
+          const was = done; solved = flow(); syncSubHud();
           if (done > was) { sfx.coin(); }
-          if (done === routes.length) { winT = performance.now(); setTimeout(() => subFinish(true), 1100); }
+          if (solved) { winT = performance.now(); setTimeout(() => subFinish(true), 1100); }
           else if (taps >= limit) { setTimeout(() => subFinish(false), 300); }
         },
         draw(ctx, w, h, now) {
@@ -461,7 +463,8 @@
           const flowK = winT ? (now - winT) / 900 : 1, maxD = Math.max(1, ...lit.values());
           for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
             const x = x0 + c * cs + cs / 2, y = y0 + r * cs + cs / 2, d = lit.get(r + "," + c), on = d !== undefined && (!winT || d / maxD <= flowK + 0.02), m = T[r][c];
-            ctx.fillStyle = lock[r][c] ? "rgba(217,178,106,0.10)" : "rgba(242,234,214,0.035)"; ctx.beginPath(); ctx.roundRect(x - cs * 0.47, y - cs * 0.47, cs * 0.94, cs * 0.94, 6); ctx.fill();
+            ctx.fillStyle = !m ? "rgba(242,234,214,0.02)" : lock[r][c] ? "rgba(217,178,106,0.12)" : "rgba(242,234,214,0.06)"; ctx.beginPath(); ctx.roundRect(x - cs * 0.47, y - cs * 0.47, cs * 0.94, cs * 0.94, 6); ctx.fill();
+            if (!m) continue;
             const sp = spin[r][c], k = sp > 0 ? ease3((now - sp) / 160) : 1, a = (1 - k) * -Math.PI / 2, wob = sp < 0 && now + sp < 250 ? Math.sin((now + sp) / 25) * 0.08 : 0;
             ctx.save(); ctx.translate(x, y); ctx.rotate(a + wob);
             ctx.lineCap = "round";
@@ -482,7 +485,7 @@
             const og = ctx.createRadialGradient(sx, sy, 2, sx, sy, 22); og.addColorStop(0, "#FFFFFF"); og.addColorStop(0.35, "#C890FF"); og.addColorStop(1, "rgba(120,60,200,0)");
             ctx.fillStyle = og; ctx.beginPath(); ctx.arc(sx, sy, 22, 0, TAU); ctx.fill();
             for (let i = 0; i < 5; i++) { const a = now / 500 + i * TAU / 5; ctx.fillStyle = "#E8C8FF"; ctx.beginPath(); ctx.arc(sx + Math.cos(a) * 14, sy + Math.sin(a) * 6, 1.6, 0, TAU); ctx.fill(); }
-            const full = lit.get(rt.tr + "," + (N - 1)) !== undefined && done === routes.length && winT && now - winT > 700;
+            const full = solved && winT && now - winT > 700;
             ctx.strokeStyle = full ? "#E8C8FF" : "#7FD4D8"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tx, ty, 14, 0, TAU); ctx.stroke();
             ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(tx, ty, 18, 6 + 2 * Math.sin(now / 200), 0, 0, TAU); ctx.stroke();
             if (full) { const fg = ctx.createRadialGradient(tx, ty, 1, tx, ty, 14); fg.addColorStop(0, "#FFFFFF"); fg.addColorStop(1, "rgba(200,150,255,0.2)"); ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(tx, ty, 13, 0, TAU); ctx.fill(); }
@@ -518,7 +521,8 @@
       for (let k = 0, tries = 0; k < rocks && tries < 400; tries++) { const r = Math.floor(Math.random() * N), c = Math.floor(Math.random() * N); if (B[r][c]) continue; B[r][c] = -1; if (B[r].every(Boolean) || B.every(row => row[c])) { B[r][c] = 0; continue; } k++; }
       let lines = 0, pieces = 0, streak = 0, sel = -1, geo = null, flash = [], drag = null;
       const pool = n < 6 ? 9 : n < 14 ? 14 : PIECES.length;
-      const deal = () => Array.from({ length: 3 }, () => ({ cells: PIECES[Math.floor(Math.random() * pool)], col: 1 + Math.floor(Math.random() * PIECE_COL.length), used: false }));
+      const newPiece = () => ({ cells: PIECES[Math.floor(Math.random() * pool)], col: 1 + Math.floor(Math.random() * PIECE_COL.length), used: false, born: performance.now() });
+      const deal = () => Array.from({ length: 3 }, newPiece);
       let tray = deal();
       const fits = (p, r0, c0) => p.cells.every(([r, c]) => r0 + r >= 0 && r0 + r < N && c0 + c >= 0 && c0 + c < N && !B[r0 + r][c0 + c]);
       const anyFit = () => tray.some(p => !p.used && [...Array(N * N).keys()].some(k => fits(p, Math.floor(k / N), k % N)));
@@ -542,7 +546,7 @@
             const cx = geo.x0 + geo.S / 2, cy = geo.y0 + geo.S / 2;
             if (nl >= 2) subFloat(cx, cy, L`콤보 ×${nl}`, "#FFE6A0"); else if (streak >= 2) subFloat(cx, cy, L`연속 ${streak}`, "#7FD4D8"); }
         } else streak = 0;
-        if (tray.every(t => t.used)) tray = deal();
+        tray[i] = newPiece();
         syncSubHud();
         if (lines >= goal) subFinish(true); else if (!anyFit()) subFinish(false);
         return true;
@@ -598,8 +602,11 @@
             ctx.beginPath(); ctx.roundRect(t.x, t.y, t.w, t.h, 12); ctx.fill(); ctx.stroke();
             if (lifted) return;
             const mr = Math.max(...p.cells.map(q => q[0])) + 1, mc = Math.max(...p.cells.map(q => q[1])) + 1, u = Math.min(t.w / (mc + 0.8), t.h / (mr + 0.8), cs * 0.62);
+            const pop = p.born ? Math.min(1, (now - p.born) / 220) : 1, k = pop < 1 ? 0.6 + 0.4 * (1 - Math.pow(1 - pop, 3)) * 1.06 : 1;
+            ctx.save(); ctx.translate(t.x + t.w / 2, t.y + t.h / 2); ctx.scale(k, k); ctx.translate(-(t.x + t.w / 2), -(t.y + t.h / 2));
             const px = t.x + (t.w - mc * u) / 2, py = t.y + (t.h - mr * u) / 2;
             for (const [r, c] of p.cells) blockCell(ctx, px + c * u, py + r * u, u, PIECE_COL[p.col - 1]);
+            ctx.restore();
           });
           // the piece in the hand, full size, lifted above the finger
           if (drag && drag.moved) { const p = tray[drag.i], mr = Math.max(...p.cells.map(q => q[0])) + 1, mc = Math.max(...p.cells.map(q => q[1])) + 1;
@@ -722,8 +729,13 @@
     function wlColor(nm) { const t = (nm - 380) / 370; const hue = 270 - Math.max(0, Math.min(1, t)) * 270; return `hsl(${hue},85%,55%)`; }
     function planck(nm, T) { const l = nm * 1e-9; return 1 / (Math.pow(l, 5) * (Math.exp(0.014388 / (l * T)) - 1)); }
     function spectrumGame(n) {
-      const Q = 3 + Math.floor(n / 8), kinds = n < 6 ? ["el"] : n < 12 ? ["el", "el", "temp"] : ["el", "temp", "move"];
-      let q = 0, miss = 0, cur = null, geo = null, fb = null;
+      // harder as it goes: some of an element's lines go missing, stray lines appear, starlight mixes 2–3 elements
+      // (pick them all), and from stage 10 the whole pattern is red-shifted, so it's the spacing that gives it away
+      const Q = 3 + Math.floor(n / 6), allow = n < 10 ? 2 : 1;
+      const kinds = n < 4 ? ["el"] : n < 10 ? ["el", "mix", "mix"] : n < 20 ? ["mix", "el", "temp", "mix"] : ["mix", "el", "temp", "move", "mix"];
+      let q = 0, miss = 0, cur = null, geo = null, fb = null, picked = new Set();
+      const partial = (ls) => n < 2 ? ls : shuffle(ls.slice()).slice(0, Math.max(2, ls.length - 1 - Math.floor(n / 12))).sort((a, b2) => a - b2);
+      const strays = (k) => Array.from({ length: k }, () => 400 + Math.random() * 330);
       const keys = Object.keys(ELEM_LINES);
       const nextQ = () => {
         const kind = kinds[(q + Math.floor(Math.random() * kinds.length)) % kinds.length];
@@ -731,8 +743,16 @@
           const ans = keys[Math.floor(Math.random() * keys.length)], opts = [ans];
           while (opts.length < (n > 15 ? 4 : 3)) { const k = keys[Math.floor(Math.random() * keys.length)]; if (!opts.includes(k)) opts.push(k); }
           shuffle(opts);
-          const noise = n > 10 ? Array.from({ length: Math.min(4, Math.floor(n / 8)) }, () => 400 + Math.random() * 330) : [];
-          cur = { kind, ans: opts.indexOf(ans), opts, lines: ELEM_LINES[ans], noise, T: 9000, note: `${ELEM_NAME[ans]} — ${ELEM_NOTE[ans]}` };
+          const noise = n >= 3 ? strays(Math.min(5, 1 + Math.floor(n / 6))) : [];
+          const z = n >= 10 ? 0.012 + Math.random() * (0.02 + n * 0.0006) : 0;
+          cur = { kind, ans: opts.indexOf(ans), opts, lines: partial(ELEM_LINES[ans]), noise, shift: z, mag: 1, T: 9000, note: `${ELEM_NAME[ans]} — ${ELEM_NOTE[ans]}` + (z ? " " + L`(모든 선이 붉은 쪽으로 ${Math.round(z * 100)}% 밀려 있었어요. 선 사이 간격은 그대로예요.)` : "") };
+        } else if (kind === "mix") {
+          const k = n >= 20 ? 3 : 2, ans = shuffle(keys.slice()).slice(0, k), opts = ans.slice();
+          while (opts.length < Math.min(keys.length, k + (n >= 15 ? 3 : 2))) { const e = keys[Math.floor(Math.random() * keys.length)]; if (!opts.includes(e)) opts.push(e); }
+          shuffle(opts); picked = new Set();
+          const z = n >= 14 ? 0.01 + Math.random() * 0.02 : 0;
+          cur = { kind, multi: true, ansSet: new Set(ans.map(e => opts.indexOf(e))), opts, lines: ans.flatMap(e => partial(ELEM_LINES[e])), noise: n >= 6 ? strays(Math.min(4, Math.floor(n / 6))) : [], shift: z, mag: 1, T: 9000,
+            note: L`정답: ${ans.map(e => ELEM_NAME[e]).join(", ")}` + (z ? " " + L`· 선이 붉은 쪽으로 ${Math.round(z * 100)}% 밀려 있었어요.` : "") };
         } else if (kind === "temp") {
           const ci = Math.floor(Math.random() * STAR_CLS.length), c = STAR_CLS[ci], ex = c.ex[Math.floor(Math.random() * c.ex.length)];
           const idx = shuffle([...STAR_CLS.keys()].filter(i => i !== ci)).slice(0, n > 20 ? 3 : 2).concat(ci).sort((a, b2) => a - b2);
@@ -756,16 +776,28 @@
         if (weak) { ctx.fillStyle = "rgba(0,0,0,0.45)"; for (const nm of weak) ctx.fillRect(L0(nm) - 0.8, y, 1.6, h2); }
       };
       const g = {
-        dbg: { ans: () => geo && geo.opts[cur.ans] ? [geo.opts[cur.ans].x + 20, geo.opts[cur.ans].y + 10] : null, kind: () => cur.kind, fb: () => !!fb },
-        goal: L`목표: 별빛 ${Q}개 판독 · 틀려도 되는 횟수 2번`, failMsg: L("세 번 틀렸어요."),
-        hud: () => L`문제 ${Math.min(q + 1, Q)}/${Q} · 틀린 횟수 ${miss}/2`,
+        dbg: { ans: () => { if (!geo) return null; if (cur.multi) { const i = [...cur.ansSet].find(k => !picked.has(k)); const o = i != null ? geo.opts[i] : geo.ok; return o ? [o.x + 20, o.y + 10] : null; } return geo.opts[cur.ans] ? [geo.opts[cur.ans].x + 20, geo.opts[cur.ans].y + 10] : null; }, kind: () => cur.kind, fb: () => !!fb },
+        goal: L`목표: 별빛 ${Q}개 판독 · 틀려도 되는 횟수 ${allow}번`, failMsg: L("판독을 너무 많이 틀렸어요."),
+        hud: () => L`문제 ${Math.min(q + 1, Q)}/${Q} · 틀린 횟수 ${miss}/${allow}`,
         hint: (w, h) => geo && geo.opts[0] ? { x0: w / 2, y0: geo.opts[0].y + 80, x1: w / 2, y1: geo.opts[0].y + geo.opts[0].h / 2, text: L("위의 띠와 같은 위치에 검은 선이 있는 것을 골라요") } : null,
         stars: () => miss === 0 ? 3 : miss === 1 ? 2 : 1,
         starTip: L("별 3개: 하나도 틀리지 않고 모두 맞혀요."),
         tap(x, y) {
           if (g.over || !geo) return;
-          if (fb) { if (performance.now() - fb.t > 400) { const ok = fb.ok; fb = null; if (miss >= 3) subFinish(false); else if (q >= Q) subFinish(true); else nextQ(); void ok; } return; }
-          const i = geo.opts.findIndex(o => x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h); if (i < 0) return;
+          if (fb) { if (performance.now() - fb.t > 400) { const ok = fb.ok; fb = null; if (miss > allow) subFinish(false); else if (q >= Q) subFinish(true); else nextQ(); void ok; } return; }
+          const inBox = (o) => o && x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h;
+          if (cur.multi) {
+            if (inBox(geo.ok)) {
+              if (!picked.size) return;
+              subTouched();
+              const ok = picked.size === cur.ansSet.size && [...picked].every(i => cur.ansSet.has(i)); fb = { i: -1, ok, t: performance.now() };
+              if (ok) { sfx.coin(); q++; subBurst(geo.ok.x + geo.ok.w / 2, geo.ok.y + geo.ok.h / 2, "#9FD08A", 14, 110); } else { sfx.invalid(); miss++; }
+              syncSubHud(); return;
+            }
+            const i = geo.opts.findIndex(inBox); if (i < 0) return;
+            subTouched(); sfx.click(); if (picked.has(i)) picked.delete(i); else picked.add(i); return;
+          }
+          const i = geo.opts.findIndex(inBox); if (i < 0) return;
           subTouched();
           const ok = i === cur.ans; fb = { i, ok, t: performance.now() };
           if (ok) { sfx.coin(); q++; const o = geo.opts[i]; subBurst(o.x + o.w / 2, o.y + o.h / 2, "#9FD08A", 12, 100); } else { sfx.invalid(); miss++; }
@@ -781,25 +813,32 @@
           else { strip(ctx, 20, 38, sw, 56, cur, cur.noise);
             if (isT) { ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1.5; ctx.beginPath(); const pk = Math.max(...[...Array(38).keys()].map(i => planck(380 + i * 10, cur.T))); for (let i = 0; i <= 74; i++) { const l = 380 + i * 5, v = planck(l, cur.T) / pk, xx = 20 + (l - 380) / 370 * sw, yy = 92 - v * 50; i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); } }
           const yb = isM ? 140 : 108;
-          ctx.fillStyle = "rgba(242,234,214,0.6)"; ctx.font = "11px Pretendard Variable, sans-serif"; ctx.fillText("380 nm", 20, yb); ctx.textAlign = "right"; ctx.fillText("750 nm", 20 + sw, yb);
+          ctx.fillStyle = "#E8DFC6"; ctx.font = "11px Pretendard Variable, sans-serif"; ctx.fillText("380 nm", 20, yb); ctx.textAlign = "right"; ctx.fillText("750 nm", 20 + sw, yb);
           ctx.textAlign = "left"; ctx.fillStyle = "#E8DFC6"; ctx.font = "700 13px Pretendard Variable, sans-serif";
-          const ask = isT ? L("이 별의 표면 온도는?") : isM ? L("이 천체는 어떻게 움직이고 있을까요?") : L("같은 위치에 검은 선이 있는 원소를 고르세요");
+          const ask = isT ? L("이 별의 표면 온도는?") : isM ? L("이 천체는 어떻게 움직이고 있을까요?") : cur.multi ? L`이 별빛에 들어 있는 원소 ${cur.ansSet.size}개를 모두 고르세요` : cur.shift ? L("선 간격이 같은 원소를 고르세요 (선이 밀려 있어요)") : L("같은 위치에 검은 선이 있는 원소를 고르세요");
           const y0 = yb + 22; ctx.fillText(ask, 20, y0);
-          const oh = Math.min(isT || isM ? 56 : 84, (h - y0 - 60) / cur.opts.length - 10); geo = { opts: [] };
+          const oh = Math.min(isT || isM ? 56 : 84, (h - y0 - (cur.multi ? 120 : 60)) / cur.opts.length - 10); geo = { opts: [] };
           cur.opts.forEach((o, i) => {
             const y = y0 + 12 + i * (oh + 10), box = { x: 14, y, w: w - 28, h: oh }; geo.opts.push(box);
-            const pick = fb && fb.i === i, show = fb && !fb.ok && i === cur.ans;
-            ctx.fillStyle = pick ? (fb.ok ? "rgba(159,208,138,0.25)" : "rgba(238,138,122,0.25)") : show ? "rgba(159,208,138,0.12)" : "rgba(242,234,214,0.05)";
+            const pick = cur.multi ? picked.has(i) && !(fb && !fb.ok && !cur.ansSet.has(i)) : fb && fb.i === i, show = fb && !fb.ok && (cur.multi ? cur.ansSet.has(i) : i === cur.ans);
+            const wrongPick = cur.multi && fb && !fb.ok && picked.has(i) && !cur.ansSet.has(i);
+            ctx.fillStyle = wrongPick ? "rgba(238,138,122,0.25)" : pick ? (!fb ? "rgba(127,212,216,0.2)" : fb.ok ? "rgba(159,208,138,0.25)" : cur.multi ? "rgba(159,208,138,0.2)" : "rgba(238,138,122,0.25)") : show ? "rgba(159,208,138,0.12)" : "rgba(242,234,214,0.05)";
             ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 12); ctx.fill();
-            if (pick || show) { ctx.strokeStyle = pick && !fb.ok ? "#EE8A7A" : "#9FD08A"; ctx.lineWidth = 2; ctx.stroke(); }
+            if (pick || show || wrongPick) { ctx.strokeStyle = wrongPick || (pick && fb && !fb.ok && !cur.multi) ? "#EE8A7A" : !fb ? "#7FD4D8" : "#9FD08A"; ctx.lineWidth = 2; ctx.stroke(); }
             ctx.fillStyle = "#FFF1CC"; ctx.font = "700 14px Pretendard Variable, sans-serif"; ctx.textAlign = "left";
-            if (cur.kind === "el") { ctx.fillText(`${ELEM_NAME[o]} (${o})`, box.x + 12, box.y + 20); strip(ctx, box.x + 12, box.y + 28, box.w - 24, Math.max(12, oh - 38), { lines: ELEM_LINES[o], kind: "el" }); }
+            if (cur.kind === "el" || cur.kind === "mix") { ctx.fillText(`${ELEM_NAME[o]} (${o})`, box.x + 12, box.y + 20); strip(ctx, box.x + 12, box.y + 28, box.w - 24, Math.max(12, oh - 38), { lines: ELEM_LINES[o], kind: "el" }); }
             else { ctx.fillText(o, box.x + 14, box.y + oh / 2 + 5); if (isT) { const c = STAR_CLS.find(s => s.band === o); if (c) { const gg = ctx.createRadialGradient(box.x + box.w - 28, box.y + oh / 2, 1, box.x + box.w - 28, box.y + oh / 2, 14); const col = c.t > 15000 ? "#9FC4FF" : c.t > 8000 ? "#F4F6FF" : c.t > 5000 ? "#FFF1B8" : c.t > 4000 ? "#FFC87A" : "#FF8A5A"; gg.addColorStop(0, "#FFFFFF"); gg.addColorStop(0.4, col); gg.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(box.x + box.w - 28, box.y + oh / 2, 14, 0, TAU); ctx.fill(); } } }
           });
+          if (cur.multi && !fb) {
+            const b = { x: 14, y: h - 62, w: w - 28, h: 52 }; geo.ok = b; const on = picked.size > 0;
+            ctx.fillStyle = on ? "#D9B26A" : "rgba(242,234,214,0.08)"; ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 14); ctx.fill();
+            ctx.fillStyle = on ? "#1A1406" : "#E8DFC6"; ctx.font = "800 15px Pretendard Variable, sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(on ? L`판독 완료 · ${picked.size}개 골랐어요` : L("원소를 골라 주세요"), w / 2, b.y + 32); ctx.textAlign = "left";
+          } else geo.ok = null;
           if (fb) { ctx.fillStyle = "rgba(10,16,34,0.92)"; const ny = h - 70; ctx.beginPath(); ctx.roundRect(12, ny, w - 24, 64, 12); ctx.fill(); ctx.strokeStyle = fb.ok ? "rgba(159,208,138,0.5)" : "rgba(238,138,122,0.5)"; ctx.stroke();
             ctx.fillStyle = fb.ok ? "#9FD08A" : "#EE8A7A"; ctx.font = "700 12px Pretendard Variable, sans-serif"; ctx.textAlign = "left"; ctx.fillText(fb.ok ? L("정답!") : L("아쉬워요"), 22, ny + 18);
             ctx.fillStyle = "#E8DFC6"; ctx.font = "12px Pretendard Variable, sans-serif"; wrapText(ctx, cur.note, 22, ny + 34, w - 48, 15, 2);
-            ctx.textAlign = "right"; ctx.fillStyle = "rgba(242,234,214,0.6)"; ctx.fillText(L("눌러서 다음"), w - 22, ny + 18); }
+            ctx.textAlign = "right"; ctx.fillStyle = "#E8DFC6"; ctx.fillText(L("눌러서 다음"), w - 22, ny + 18); }
         }
       };
       return g;
@@ -839,14 +878,19 @@
         cps = [];
       };
       // pick a layout whose difficulty suits the stage: easy stages need many winning shots, late ones only a few
-      const need = Math.max(2, Math.round(40 - n * 1.3));
+      // every layout is checked by real test shots; a stage is never handed out unless enough of them land
+      const need = Math.max(8, Math.round(40 - n * 1.1));
       let best = null;
-      for (let k = 0; k < 24; k++) {
+      for (let k = 0; k < 60; k++) {
         layout(); const r = search(260, 0);
         if (r.ok >= need) { best = null; break; }
         if (!best || r.ok > best.ok) best = { ok: r.ok, sun, planets, tgt, start };
       }
-      if (best) ({ sun, planets, tgt, start } = best);
+      if (best) {
+        ({ sun, planets, tgt, start } = best);
+        // still too few ways in: soften gravity and widen the target until there are
+        for (let k = 0; k < 6 && search(260, 0).ok < 4; k++) { for (const p of planets) p.m *= 0.75; if (sun) sun.m *= 0.75; tgt.r *= 1.12; }
+      }
       // from stage 21 the probe must pass numbered rings placed along one real winning path (a small grand tour)
       if (n >= 21) {
         const r = search(400, 0);
@@ -859,8 +903,9 @@
             cps = ring; let rob = 0; for (const [da, dp] of [[0.03, 0], [-0.03, 0], [0, 0.012], [0, -0.012], [0.015, 0.006], [-0.015, -0.006]]) if (shoot(a + da, pw + dp, 0).res === "win") rob++;
             if (!bestW || rob > bestW.rob) bestW = { rob, ring };
           }
-          cps = bestW ? bestW.ring : [];
+          cps = bestW && bestW.rob >= 3 ? bestW.ring : [];
         }
+        if (cps.length && search(600, 0).ok < 6) cps = [];
       }
       let shots = 3, used = 0, aim = null, fly = null, trails = [], geo = null, clock = 0, last = 0;
       const preview = n < 10 ? 150 : n < 20 ? 100 : 70;
@@ -917,7 +962,7 @@
               if (hit) res = "hit"; else if (fly.x < -0.15 || fly.x > 1.15 || fly.y < -0.15 || fly.y > A + 0.15 || fly.steps > 1400) res = "out";
               else if (Math.hypot(fly.x - tgt.x, fly.y - tgt.y) < tgt.r) res = fly.cp >= cps.length ? "win" : "early";
               if (res) {
-                trails.push(fly.pts); const fx = fly.x, fy = fly.y; fly = null; syncSubHud();
+                trails.push(fly.pts); const fx = fly.x, fy = fly.y; fly = null; clock = 0; syncSubHud();
                 if (res === "win") { subBurst(X(fx), Y(fy), "#7FD4D8", 24, 140); subFinish(true); }
                 else { if (res === "hit") subBurst(X(fx), Y(fy), "#EE8A7A", 16, 120); if (res === "early") subFloat(X(fx), Y(fy) - 10, L("번호 고리를 먼저!"), "#F0D394"); sfx.invalid(); if (shots <= 0) subFinish(false); }
               }

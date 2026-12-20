@@ -818,3 +818,84 @@ GPS는 적어도 24대의 위성이 여러 궤도에 나뉘어 지구를 돌기 
 깨면 {0}	Clear for {0}
 보스	Boss
 서브 퍼즐	Sub-puzzles
+1957년 10월 4일	October 4, 1957
+1961년 4월 12일	April 12, 1961
+1969년 7월 20일	July 20, 1969
+스푸트니크 1호	Sputnik 1
+보스토크 1호	Vostok 1
+아폴로 11호 · 이글 착륙	Apollo 11 · The Eagle lands
+사람이 만든 첫 인공위성이 96분마다 지구를 한 바퀴 돌며 '삐-삐' 전파를 보냈어요. 세계 곳곳의 사람들이 라디오로 이 소리를 들었어요.	The first human-made satellite circled Earth every 96 minutes, sending out a radio "beep-beep". People all over the world heard it on their radios.
+판 위를 도는 위성 칸의 보석을 터뜨려 신호를 잡으세요. 위성은 한 번 움직일 때마다 궤도를 따라 한 칸씩 가요.	Pop the gem on a satellite cell to catch its signal. The satellites move one cell along their orbit after every move.
+스푸트니크의 신호를 다 잡았어요!	You caught all of Sputnik's signals!
+유리 가가린이 사람으로는 처음 우주에 나가 지구를 한 바퀴 돌았어요. 108분 비행 뒤 공 모양의 귀환 캡슐이 내려왔고, 가가린은 낙하산을 타고 따로 내렸어요.	Yuri Gagarin became the first person in space and went once around Earth. After 108 minutes the ball-shaped capsule came down, and Gagarin landed separately by parachute.
+공 모양 귀환 캡슐을 맨 아래 칸까지 내려보내세요. 캡슐 아래 칸의 보석을 터뜨리면 한 칸씩 내려와요.	Bring the ball-shaped capsule down to the bottom row. Pop the gems under it and it drops one cell at a time.
+가가린의 캡슐이 무사히 돌아왔어요!	Gagarin's capsule is safely home!
+닐 암스트롱은 큰 바위가 흩어진 곳을 피해 직접 조종하며 내려앉았어요. 연료 경고등이 켜질 만큼 아슬아슬한 착륙이었어요.	Neil Armstrong flew the lander by hand to avoid a field of big boulders. It was so close that the low-fuel light came on.
+착륙 지점 칸의 보석을 터뜨려 자리를 고르고, 이글을 맨 아래까지 내려보내세요.	Pop the gems on the landing-site cells to clear a spot, and bring the Eagle down to the bottom.
+이글이 고요의 바다에 내려앉았어요!	The Eagle has landed in the Sea of Tranquility!
+귀환 캡슐	Return capsule
+이글 착륙	Eagle landing
+삐삐 신호	Beep signals
+신호를 다 잡았어요!	All signals caught!
+삐삐 신호: 판 위를 도는 위성 칸의 보석을 터뜨려 신호를 잡으세요.	Beep signals: pop the gem on a satellite cell to catch its signal.
+삐-삐!	Beep-beep!
+임무 시작	Start mission
+역사 임무	History mission
+역사 임무 판 바로 해보기	Try a history mission now
+스푸트니크 1호 · 신호 잡기	Sputnik 1 · Catch the signals
+보스토크 1호 · 캡슐 귀환	Vostok 1 · Capsule return
+
+아폴로 11호 · 착륙	Apollo 11 · Landing
+고른 칸의 가로줄 하나를 지웁니다. 버튼을 한 번 더 누르면 세로줄로 바뀌어요. 이동 횟수는 그대로예요.	Clears the row of the cell you pick. Tap the button again to switch to the column. Doesn't use a move.
+시간 정지	Time stop
+다음 3번은 움직여도 이동 횟수가 줄지 않습니다.	Your next 3 moves don't count.
+유성 5개가 쏟아져 칸 5곳을 부숩니다. 얼음·사슬·운석처럼 목표가 걸린 칸을 먼저 노려요. 이동 횟수는 그대로예요.	Five meteors smash 5 cells, aiming first at cells that hold a goal, like ice, chains and rocks. Doesn't use a move.
+중력 반전	Gravity flip
+판 전체의 위아래를 뒤집습니다. 위에 있던 보석이 아래로 가고, 맞춰지는 줄은 바로 터져요. 이동 횟수는 그대로예요.	Turns the whole board upside down. What was on top goes to the bottom, and any lines that match pop at once. Doesn't use a move.
+중력 반전 1	Gravity flip 1
+시간 정지 · {0}번 남음	Time stop · {0} left
+시간이 다시 흘러요	Time is running again
+레이저로 가로줄을 지웠어요. 이동 횟수는 그대로입니다.	The laser cleared a row. No move used.
+레이저로 세로줄을 지웠어요. 이동 횟수는 그대로입니다.	The laser cleared a column. No move used.
+시간 정지가 없어요. 정비소에서 살 수 있어요.	No time stops left. You can buy them at the shipyard.
+시간 정지 중이에요 · {0}번 남음	Time is stopped · {0} left
+시간 정지 · 다음 3번은 이동 횟수가 줄지 않아요	Time stop · your next 3 moves are free
+시간 정지: 다음 3번은 이동 횟수가 줄지 않아요.	Time stop: your next 3 moves don't count.
+유성우가 없어요. 정비소에서 살 수 있어요.	No meteor showers left. You can buy them at the shipyard.
+유성우가 쏟아졌어요. 이동 횟수는 그대로입니다.	A meteor shower hit. No move used.
+중력 반전이 없어요. 정비소에서 살 수 있어요.	No gravity flips left. You can buy them at the shipyard.
+중력을 뒤집었어요. 이동 횟수는 그대로입니다.	Gravity flipped. No move used.
+ · 역사 임무	 · History mission
+세로줄을 지울 칸을 누르세요. 다시 누르면 취소됩니다.	Tap a cell to clear its column. Tap the button again to cancel.
+레이저를 내려놓았어요.	Laser put away.
+레이저가 없어요. 정비소에서 살 수 있어요.	No lasers left. You can buy them at the shipyard.
+가로줄을 지울 칸을 누르세요. 한 번 더 누르면 세로줄로 바뀌어요.	Tap a cell to clear its row. Tap the button again to switch to columns.
+목표: 놓인 관을 모두 이어 반물질을 오른쪽 덫까지 보내요	Goal: join every conduit on the board and send the antimatter to the trap on the right
+남은 회전 {0}번 · 불 켜진 관 {1}/{2}	Turns left {0} · conduits lit {1}/{2}
+놓인 관을 하나도 빼지 않고, 끝이 열린 관 없이 이어야 해요. 별 3개: 최소 횟수({0}번)에 가깝게.	Use every conduit, with no open ends. 3 stars: close to the fewest turns ({0}).
+탐사 드론	Survey drones
+드론 5대가 날아가 얼음·운석·사슬·산성 구름 같은 장애물만 골라 부숩니다. 이동 횟수는 그대로예요.	Five drones fly out and break only obstacles: ice, rocks, chains and acid clouds. Doesn't use a move.
+궤도 교체	Orbit swap
+판에서 아무 블록 두 개를 골라 자리를 바꿉니다. 떨어져 있어도 돼요. 이동 횟수는 그대로예요.	Pick any two blocks on the board and they trade places, even far apart. Doesn't use a move.
+고른 칸에 큰 유성이 떨어져 둘레 9칸을 부수고, 작은 유성 4개가 근처에 쏟아집니다. 이동 횟수는 그대로예요.	A big meteor hits the cell you pick and breaks the 9 cells around it, and 4 small meteors rain down nearby. Doesn't use a move.
+탐사 드론이 없어요. 정비소에서 살 수 있어요.	No survey drones left. You can buy them at the shipyard.
+지금은 드론이 부술 장애물이 없어요.	There are no obstacles for the drones right now.
+탐사 드론이 장애물을 부쉈어요. 이동 횟수는 그대로입니다.	The drones broke the obstacles. No move used.
+이 칸은 옮길 수 없어요. 다른 블록을 고르세요.	This cell can't be moved. Pick another block.
+바꿀 두 번째 블록을 누르세요.	Tap the second block to swap.
+첫 번째 블록을 다시 고르세요.	Pick the first block again.
+궤도 교체: 두 블록의 자리를 바꿨어요. 이동 횟수는 그대로입니다.	Orbit swap: the two blocks traded places. No move used.
+아이템을 내려놓았어요.	Item put away.
+큰 유성이 떨어질 칸을 누르세요. 작은 유성 4개가 그 둘레에 쏟아져요.	Tap where the big meteor should land. 4 small meteors will rain down around it.
+궤도 교체가 없어요. 정비소에서 살 수 있어요.	No orbit swaps left. You can buy them at the shipyard.
+자리를 바꿀 첫 번째 블록을 누르세요. 떨어져 있어도 돼요.	Tap the first block to swap. They don't need to be next to each other.
+(모든 선이 붉은 쪽으로 {0}% 밀려 있었어요. 선 사이 간격은 그대로예요.)	(Every line was shifted {0}% toward red. The gaps between lines stay the same.)
+정답: {0}	Answer: {0}
+· 선이 붉은 쪽으로 {0}% 밀려 있었어요.	· The lines were shifted {0}% toward red.
+목표: 별빛 {0}개 판독 · 틀려도 되는 횟수 {1}번	Goal: read {0} starlights · mistakes allowed {1}
+판독을 너무 많이 틀렸어요.	Too many wrong readings.
+문제 {0}/{1} · 틀린 횟수 {2}/{3}	Question {0}/{1} · mistakes {2}/{3}
+이 별빛에 들어 있는 원소 {0}개를 모두 고르세요	Pick all {0} elements in this starlight
+선 간격이 같은 원소를 고르세요 (선이 밀려 있어요)	Pick the element with the same line spacing (the lines are shifted)
+판독 완료 · {0}개 골랐어요	Done reading · {0} picked
+원소를 골라 주세요	Pick the elements

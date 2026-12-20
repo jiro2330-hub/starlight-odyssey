@@ -408,6 +408,12 @@
         b.addEventListener("click", () => { pan.hidden = true; labFire(spec); });
         pan.appendChild(b);
       }
+      const hh = document.createElement("div"); hh.className = "lab-h"; hh.textContent = L("역사 임무 판 바로 해보기"); pan.appendChild(hh);
+      for (const [key, name] of [["sputnik1", L("스푸트니크 1호 · 신호 잡기")], ["vostok1", L("보스토크 1호 · 캡슐 귀환")], ["apollo11", L("아폴로 11호 · 착륙")]]) {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = name;
+        b.addEventListener("click", () => { pan.hidden = true; histTry = key; launchLevel(); });
+        pan.appendChild(b);
+      }
       const reset = document.createElement("button"); reset.type = "button"; reset.className = "lab-reset"; reset.textContent = L("처음 보는 연출로 되돌리기");
       reset.addEventListener("click", () => { save.fxSeen = {}; save.phen = {}; persistSave(); toast(L("연출과 우주 현상 카드를 처음 상태로 되돌렸어요.")); });
       pan.appendChild(reset);

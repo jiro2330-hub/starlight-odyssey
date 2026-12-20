@@ -20,7 +20,7 @@ BOT_CONS = """async (n)=>{ __so.startSubGame('cons', n, {test:1}); await new Pro
   const g=__so.SG.game; const E=g.dbg.edges(); for(const k of E){ const [a,b]=k.split('-').map(Number); const A=g.dbg.pt(a), B=g.dbg.pt(b); g.down(A[0],A[1]); g.up(); g.down(B[0],B[1]); g.up(); g.down(-99,-99); g.up(); } await new Promise(r=>setTimeout(r,1600));
   return { n, edges: E.length, name: g.dbg.name, stars: g.dbg.n, decoys: g.dbg.decoys, over: !!g.over, s: g.stars() }; }"""
 BOT_SPEC = """async (n)=>{ __so.startSubGame('spectrum', n, {test:1}); await new Promise(r=>setTimeout(r,500));
-  const g=__so.SG.game; const kinds=[]; let guard=0; while(!g.over && guard++<40){ await new Promise(r=>setTimeout(r,60)); const a=g.dbg.ans(); if(!a) continue; kinds.push(g.dbg.kind()); g.tap(a[0],a[1]); await new Promise(r=>setTimeout(r,450)); g.tap(5,5); }
+  const g=__so.SG.game; const kinds=[]; let guard=0; while(!g.over && guard++<160){ await new Promise(r=>setTimeout(r,60)); const a=g.dbg.ans(); if(!a) continue; kinds.push(g.dbg.kind()); g.tap(a[0],a[1]); await new Promise(r=>setTimeout(r,450)); g.tap(5,5); }
   return { n, kinds: kinds.join(','), over: !!g.over, s: g.stars() }; }"""
 BOT_SLING = """async (n)=>{ __so.startSubGame('sling', n, {test:1}); await new Promise(r=>setTimeout(r,500));
   const g=__so.SG.game; const r=g.dbg.search(500); return { n, ok: r.ok, tries: r.tries }; }"""
