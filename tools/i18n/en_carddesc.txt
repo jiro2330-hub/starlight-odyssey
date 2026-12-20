@@ -1,0 +1,279 @@
+0	An asteroid on an Earth-like orbit, sometimes called "Earth's second moon"
+1	A quasi-satellite that hangs around Earth. Hawaiian for "an oscillating celestial fragment"
+2	An asteroid that will pass very close to Earth in April 2029. The serpent of chaos in Egyptian myth
+3	Where Apollo 11 landed in 1969
+4	One of the largest impact basins on the near side of the Moon
+5	A round sea standing alone at the upper right of the near side
+6	Apollo 17 landed at its edge
+7	The widest dark plain on the Moon
+8	Danish astronomer Tycho Brahe. Bright rays stretch out in every direction
+9	Polish astronomer who argued that Earth goes around the Sun
+10	German astronomer who found the laws of planetary motion
+11	Ancient Greek philosopher. Its floor is smoothly flooded with lava
+12	Ancient Greek astronomer who first proposed a Sun-centered system. The brightest crater on the near side
+13	Polar explorer Ernest Shackleton. At the Moon's south pole, its floor lies in permanent shadow
+14	Aeronautical engineer Theodore von Kármán. In 2019 Chang'e 4 made the first landing on the far side here
+15	Konstantin Tsiolkovsky, father of rocket theory
+16	Nam Byeong-cheol, a late Joseon astronomer. A Korean name on the far side of the Moon
+17	A giant impact basin about 1,500 km across. Its name means "heat"
+18	Jeong Cheol (Songgang), a Joseon poet
+19	Yun Seon-do (Gosan), a Joseon poet
+20	Composer Ludwig van Beethoven
+21	Dutch painter Rembrandt
+22	Russian writer Leo Tolstoy
+23	Japanese painter Katsushika Hokusai. A young crater with long rays
+24	Russian composer Sergei Rachmaninoff
+25	Dutch painter Vincent van Gogh
+26	Japanese-American sculptor Ruth Asawa. Approved in 2024
+27	Na Hye-seok (1896–1948), poet, painter, writer and journalist. Pen name Jeongwol
+28	Physicist James Clerk Maxwell. A rare male name among Venus features
+29	Ishtar, Babylonian goddess of love
+30	Aphrodite, Greek goddess of love
+31	Maat, Egyptian goddess of truth. The highest volcano on Venus
+32	Anthropologist Margaret Mead. The largest crater on Venus
+33	Hwang Jini, a Joseon poet
+34	A canyon about 700 km long named after the Korean word for Venus, "Geumseong"
+35	A Korean woman's name
+36	Mago Halmi, a goddess in Korean folklore who helps people
+37	A 16th-century Korean poet
+38	Samsin, the Korean deity who watches over children, pictured as a kind grandmother
+39	Moon goddess of Korean myth, wife of the Sun
+40	Mountain goddess of Korean folklore
+41	Mountain of the Greek gods. The tallest volcano in the solar system
+42	The Mariner 9 probe. About 4,000 km long
+43	Hellas, the old name for Greece. The largest impact basin on Mars
+44	A plateau crowded with giant volcanoes
+45	The southern of Tharsis's three volcanoes
+46	The middle of Tharsis's three volcanoes
+47	The northern of Tharsis's three volcanoes
+48	Astronomer Walter Gale. Landing site of the Curiosity rover
+49	Bosnian for "lake". Landing site of the Perseverance rover
+50	Landing site of Viking 2 and China's Zhurong rover
+51	Where the InSight lander measured marsquakes
+52	One of the first Martian features ever drawn through a telescope
+53	A village name in North Korea
+54	Jinju, a city in Korea
+55	A village name in Korea
+56	Naju, a city in Korea
+57	The Nakdong River in Korea
+58	Angeline Stickney Hall, wife of discoverer Asaph Hall. Nearly half as wide as Phobos
+59	Jonathan Swift, who wrote about Mars's two moons in Gulliver's Travels before they were found
+60	Voltaire, the French writer who put two Martian moons in a story
+61	The first asteroid landed on, by NEAR Shoemaker in 2001
+62	Hideo Itokawa, father of Japanese rocketry. Hayabusa brought back the first asteroid sample
+63	The undersea Dragon Palace of Japanese folklore. Hayabusa2 brought back samples
+64	A sacred bird of Egyptian myth. OSIRIS-REx brought back samples
+65	Greek for "twin"
+66	The small moon that the DART probe deliberately hit in 2022 to change its orbit
+67	The Vestal priestess of Rome's founding myth. A south polar basin about 500 km wide
+68	A Vestal priestess. An older basin buried beneath Rheasilvia
+69	Roman god of harrowing. A crater glowing with white salt spots
+70	A lonely mountain thought to be an ice volcano
+71	Hopi god of sprouting corn. The largest crater on Ceres
+72	Jacheongbi, Jeju farming goddess who brought five grains to Jeju and began farming
+73	King Sejong the Great of Joseon. Named in 1996 for his 600th birthday
+74	Na Il-seong, a first-generation Korean astronomer. The first asteroid named after a living Korean
+75	Gwalleuk, a Baekje monk who brought astronomy to Japan
+76	Pallas Athena of Greek myth. The second asteroid discovered
+77	Juno, a goddess of Roman myth
+78	Greek goddess of health
+79	Greek goddess of justice
+80	A Celtic god. China's Chang'e 2 flew past it
+81	An asteroid that may be made of metal. A probe of the same name is on its way
+82	Scientist of King Sejong's reign who built the rain gauge and the self-striking water clock
+83	Bohyeonsan in Yeongcheon, home of the Korea Astronomy and Space Science Institute's observatory
+84	The city of Gwangju
+85	The first asteroid a spacecraft (Galileo) flew close to
+86	Galileo found the first asteroid moon, Dactyl, while passing
+87	The first moon of an asteroid ever found
+88	A dark asteroid passed by NEAR Shoemaker
+89	The old name of Paris. Rosetta flew past
+90	A diamond-shaped asteroid passed by Rosetta
+91	Amharic for "marvelous". The first asteroid the Lucy probe passed
+92	Dinkinesh's tiny moon, found by Lucy
+93	Anthropologist Donald Johanson, who found the fossil "Lucy". Lucy flew past
+94	Bilemot Cave, a lava tube on Jeju Island
+95	Manjanggul, a lava tube on Jeju Island
+96	Herald of Odysseus in the Trojan War
+97	A figure in the Trojan War story
+98	A companion of Odysseus
+99	A Greek warrior of the Trojan War
+100	Achilles's friend and his father
+101	Zeus's first wife. The innermost moon
+102	The nymph who raised Zeus
+103	The goat or nymph who nursed baby Zeus
+104	A nymph loved by Zeus
+105	A lover of Zeus. The largest of the outer irregular moons
+106	A lover of Zeus
+107	A queen of Sparta
+108	Goddess of necessity. A moon that orbits backward
+109	A lover of Zeus. A moon that orbits backward
+110	A queen of Crete. A moon that orbits backward
+111	A nymph who tricked Zeus. A moon that orbits backward
+112	The Norse trickster god. The most powerful volcano in the solar system
+113	Hawaiian volcano goddess. A plume 300 km high
+114	The giant who stole fire. Erupting for decades
+115	The Hindu smith god
+116	An Irish place name. Ice rafts broken up and frozen again
+117	A king of Welsh myth. A young crater with bright rays
+118	Minos, king of Crete
+119	Galileo Galilei, who found Jupiter's moons. The largest dark region
+120	Seth Nicholson, an astronomer who studied Jupiter's moons
+121	Egyptian god of the underworld
+122	The Norse hall of warriors. One of the largest multi-ring basins in the solar system
+123	Home of the Norse gods
+124	Pan, god of shepherds. A dumpling-shaped moon orbiting inside the Encke Gap
+125	The shepherd Daphnis. It makes waves in the Keeler Gap
+126	The giant who holds up the sky
+127	A shepherd moon guarding the F ring
+128	A shepherd moon outside the F ring
+129	It swaps orbits with Janus every few years
+130	The two-faced god. It swaps orbits with Epimetheus
+131	A Trojan moon leading Dione on the same orbit
+132	A Trojan moon sharing Tethys's orbit
+133	A moon riddled with holes like a sponge
+134	A distant moon orbiting backward. Source of the Phoebe ring
+135	William Herschel, who discovered Mimas. About 130 km across
+136	One of the "tiger stripes", where water vapor sprays out
+137	One of the "tiger stripes"
+138	The Greek hero Odysseus. About 450 km across
+139	Odysseus's home island. It wraps three quarters of the way around the moon
+140	A Lakota spider spirit. A bright-rayed crater
+141	A sky god of Korean myth
+142	Dangun, the mythical founder of the Korean people, son of the creator god
+143	Taebaeksan, the sacred mountain where the creator god came down to earth in Korean myth
+144	Hwanin, the creator god of Korean myth
+145	The sea monster of Norse legend. Titan's largest methane sea
+146	A siren of Greek myth
+147	Ancestor of sea creatures in Māori myth
+148	The paradise in Coleridge's poem. A bright, shining continent
+149	The paradise of a novel. Huygens landed nearby
+150	Egyptian scorpion goddess. Target of the Dragonfly probe
+151	Giovanni Cassini, who discovered Iapetus. The charcoal-black hemisphere
+152	Battle site in The Song of Roland. The bright hemisphere
+153	King Lear's youngest daughter
+154	Ophelia from Hamlet
+155	From The Taming of the Shrew
+156	From Troilus and Cressida
+157	From Othello
+158	From Romeo and Juliet
+159	From The Merchant of Venice
+160	From As You Like It
+161	From Pope's poem The Rape of the Lock
+162	The mischievous fairy of A Midsummer Night's Dream
+163	The fairy queen in Romeo and Juliet
+164	From Timon of Athens
+165	The monster of The Tempest
+166	The witch who was Caliban's mother
+167	The magician of The Tempest
+168	The city of Romeo and Juliet. About 20 km high, the tallest cliff in the solar system
+169	The Scottish town where Macbeth is set
+170	The Italian city where Much Ado About Nothing is set
+171	Shakespeare's Hamlet
+172	A water nymph
+173	Goddess of the sea
+174	A daughter of Poseidon
+175	A sea nymph
+176	A lover of Poseidon
+177	The sea horse of Greek myth. Found in 2013
+178	The shape-shifting sea god
+179	A Nereid sea nymph. A very elongated orbit
+180	Nymph of the sand
+181	A sea nymph. The most distant moon
+182	A mischievous Zulu water spirit. A geyser seen by Voyager 2
+183	A Tongan sea spirit
+184	Clyde Tombaugh, who discovered Pluto. The heart-shaped region
+185	Sputnik, the first artificial satellite. The nitrogen glacier on the left of the heart
+186	Edmund Hillary, first to climb Everest
+187	The ferryman of the river of the dead. Pluto's largest moon
+188	Goddess of the night
+189	The nine-headed serpent
+190	Hyecho, a Silla monk, traveler and scholar who crossed Asia from China to Arabia
+191	"Sky" in the Powhatan language. The most distant object a spacecraft (New Horizons) has passed
+192	Arrokoth's large lobe. Powhatan for "baby"
+193	Arrokoth's small lobe. Powhatan for "snowman"
+194	Daughter of the Hawaiian goddess Haumea
+195	A Hawaiian sea spirit
+196	The creator god of Rapa Nui (Easter Island)
+197	The Tongva creator god. It has a ring outside its Roche limit
+198	Sky god, son of Quaoar
+199	Daughter of Eris, spirit of lawlessness
+200	Inuit goddess of the sea
+201	Edmond Halley, who first worked out its period. Next return in 2061
+202	A great comet visible to the naked eye for more than a year in 1997
+203	The comet that crashed into Jupiter in 1994 and vanished
+204	Found by the NEOWISE infrared space telescope. A naked-eye comet in summer 2020
+205	The comet Deep Impact fired an impactor into in 2005
+206	The comet whose tail dust Stardust brought back
+207	Its discoverers, Klim Churyumov and Svetlana Gerasimenko
+208	An island in the Nile. Where the Philae lander first touched down
+209	An ancient Egyptian city. Where Philae finally came to rest
+210	Hawaiian for "a messenger from afar arriving first". The first known interstellar object
+211	The second interstellar object, found by amateur astronomer Gennady Borisov
+212	A sea giant of Norse myth, husband of the star Rán
+213	A Semitic god. An object in the dust disk
+214	Latin for "half" — about half of Jupiter's mass. The first exoplanet around a Sun-like star
+215	Galileo Galilei, who opened the sky with the telescope
+216	Tycho Brahe, master of precise observation
+217	Hans Lipperhey, who filed the first telescope patent
+218	Spectacle maker Zacharias Janssen
+219	Thomas Harriot, the first to draw the Moon through a telescope
+220	The hero of Don Quixote
+221	The woman Don Quixote loved
+222	Don Quixote's horse
+223	Don Quixote's loyal squire
+224	Ibn al-Saffar, an 11th-century Andalusian astronomer
+225	Astronomer Ibn al-Samh
+226	Astronomer Maslama al-Majriti
+227	From the Latin for "orbit", a name dedicated to space exploration
+228	The ancient name of Palmyra, an old city in Syria
+229	Latin for "hope"
+230	Hallasan on Jeju. Named by Korea in a 2019 contest, paired with the star "Baekdu"
+231	After TRAPPIST, the Belgian telescope used to find it. It has seven Earth-sized planets
+232	Betelgeuse's companion star, named in 2025
+233	One of the 88 constellations defined by the International Astronomical Union
+234	A star name newly approved by the IAU in October 2026
+235	A star name newly approved by the IAU in November 2026
+236	A star name newly approved by the IAU in September 2026
+237	A modern name
+238	A star name newly approved by the IAU in July 2026
+239	A star name newly approved by the IAU in August 2026
+240	A name from Arabic
+241	The brightest star-forming region visible to the naked eye
+242	Four young stars gathered in a trapezoid at the heart of the nebula
+243	A nebula recorded by the French scholar de Mairan
+244	Number 33 in Edward Barnard's catalog of dark nebulae
+245	A nebula glowing like a flame near the Horsehead
+246	The Seven Sisters of Greek myth. Jomsaengi-byeol in Korean
+247	The nearest open cluster. The face of the bull
+248	Remnant of a supernova recorded in 1054. Number 1 in Messier's catalog
+249	A neutron star spinning about 30 times a second
+250	A round shell cast off by a dying star
+251	A bright planetary nebula shaped like a dumbbell
+252	Star-forming pillars photographed by Hubble and James Webb
+253	A nebula like an eagle spreading its wings
+254	A star-forming region four times larger than the Orion Nebula
+255	A supergiant that erupted violently in the 19th century
+256	The star of James Webb's first photos
+257	The Milky Way's largest globular cluster, about 10 million stars
+258	The brightest globular cluster in the Northern Hemisphere
+259	The first widely accepted stellar black hole
+260	The center of the Milky Way. Its shadow image was released in 2022
+261	A bright nebula toward the galactic center
+262	A nebula split into three parts
+263	Recorded by Magellan's round-the-world expedition
+264	The most active star-forming region in the Local Group
+265	The closest supernova seen since the telescope was invented
+266	The small partner of the Large Magellanic Cloud
+267	One of the most distant objects visible to the naked eye
+268	A small elliptical companion of Andromeda
+269	A dwarf elliptical companion of Andromeda
+270	The third-largest galaxy in the Local Group
+271	The first galaxy whose spiral structure was drawn
+272	A companion galaxy hanging at the end of the Whirlpool's arm
+273	A galaxy that looks like a wide-brimmed Mexican hat
+274	Colliding galaxies with tails like an insect's antennae
+275	The first black hole photographed, in 2019
+276	The nearest big galaxy cluster, with more than a thousand galaxies
+277	The universe's first light, found by Penzias and Wilson in 1965
+278	A photo of about 10,000 galaxies in one tiny patch of sky

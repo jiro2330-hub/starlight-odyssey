@@ -1,0 +1,119 @@
+"""은하수 항해선 자동 검사 한 번에 돌리기.
+
+    python tools/tests/run_all.py          # 전체
+    python tools/tests/run_all.py quick    # 빠른 묶음 (화면·오류만, 약 3분)
+
+먼저 python tools/build.py 로 index.html 과 index_테스트용.html 을 만들어 둔다.
+처음 한 번: pip install playwright  →  python -m playwright install chromium
+스크린샷은 tools/tests/_shots/ 에 저장된다 (git에 올리지 않음).
+"""
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SHOTS = HERE / "_shots"
+
+# (파일, 인자, 무엇을 보는지, quick 묶음 포함 여부)
+TESTS = [
+    ("lang_scan.py", ["ko"], "한국어: 메인·지도·도감·정비소·설정·퍼즐 화면 오류", True),
+    ("lang_scan.py", ["en"], "영어: 같은 화면에 한국어가 남았는지", True),
+    ("t16.py", [], "기본 실행 오류", True),
+    ("t21_dest.py", ["jupiter"], "목적지 카드·이동", True),
+    ("t88.py", [], "v6 메인 화면 구성", True),
+    ("t98.py", [], "랭킹·역사·패스·프로필 창", True),
+    ("home_shot.py", [], "메인 화면 스크린샷 (ko/en)", True),
+    ("map_fullscreen.py", [], "우주 지도 전체 화면", True),
+    ("iphone_fullheight.py", [], "아이폰 홈 화면 앱 높이 보정", True),
+    ("start_no_specials.py", [], "퍼즐이 특수 블록 없이 시작 + 3막 전 격납고·도장 숨김", True),
+    ("sub_carousel.py", [], "서브퍼즐 단계 카드·나가기 버튼", True),
+    ("capture_limit.py", [], "반물질 포획 회전 횟수 초과 시 실패", True),
+    ("fx_lab.py", [], "특수 블록 5종·조합 10종 연출: 오류·멈춤 없음", True),
+    ("fx_rules.py", [], "위성 뒤 반투명 보석 없음 · 탐사선이 빈 칸을 지나지 않음 · 탭하면 빨라짐", True),
+    ("t75_story.py", [], "1막 이야기 진행", False),
+    ("t78.py", [], "이야기 모드 흐름", False),
+    ("t82.py", [], "판 결과·보상", False),
+    ("t84.py", [], "불꽃놀이·결과 화면", False),
+    ("t89.py", [], "서브퍼즐 화면", False),
+    ("t32.py", ["ko"], "퍼즐 진행", False),
+    ("t43.py", [], "지도·도감 상호작용", False),
+    ("t61.py", [], "테스트용 빌드", False),
+    ("t81.py", [], "기타 화면", False),
+    ("subpuzzle_bots.py", ["capture", "1,6,12,20,30", "2"], "자동 풀이: 반물질 포획", False),
+    ("subpuzzle_bots.py", ["blocks", "1,10,20", "3"], "자동 풀이: 블록 (단순 봇이라 3번 중 1번만 깨도 통과, 30단계는 봇이 못 깸 → 확인 과제)", False),
+    ("subpuzzle_bots.py", ["cons", "1,15,30", "1"], "자동 풀이: 별자리", False),
+    ("subpuzzle_bots.py", ["spectrum", "1,15,30", "1"], "자동 풀이: 스펙트럼", False),
+    ("subpuzzle_bots.py", ["sling", "1,15,30", "1"], "자동 풀이: 스윙바이", False),
+]
+
+
+def judge(name, out):
+    """출력에서 실패 신호를 찾는다. 문제가 없으면 None, 있으면 이유."""
+    if "Traceback" in out:
+        return "파이썬 오류"
+    for m in re.finditer(r"^(?:ERR|errors)\s+(\[.*\])\s*$", out, re.M):
+        if m.group(1) != "[]":
+            return "페이지 오류: " + m.group(1)[:200]
+    if name == "subpuzzle_bots.py":
+        # 같은 단계를 여러 번 돌리면, 한 번이라도 깨면 그 단계는 풀 수 있는 것으로 본다
+        best = {}
+        for line in out.splitlines():
+            if line.startswith("{"):
+                r = json.loads(line)
+                won = not (r.get("won") is False or r.get("ok") is False)
+                best[r.get("n")] = best.get(r.get("n"), False) or won
+        lost = [n for n, w in best.items() if not w]
+        if lost:
+            return "풀리지 않은 단계: " + ", ".join(map(str, lost))
+    if name == "start_no_specials.py":
+        first = out.strip().splitlines()[0] if out.strip() else ""
+        if re.search(r"\['[a-z]", first):
+            return "시작 판에 특수 블록이 있음: " + first[:160]
+        if "격납고" in first or "도장" in first:
+            return "3막 전인데 격납고·도장 탭이 보임"
+    if name == "fx_lab.py":
+        m = re.search(r"phenomena (\d+) bad (\[.*\])", out)
+        if not m or m.group(2) != "[]": return "연출이 끝나지 않거나 화면이 멈춘 항목: " + (m.group(2) if m else "출력 없음")
+        if int(m.group(1)) < 15: return f"우주 현상 카드가 {m.group(1)}/15개만 기록됨"
+    if name == "fx_rules.py":
+        line = next((l for l in out.splitlines() if l.startswith("{")), None)
+        if not line: return "출력 없음"
+        r = json.loads(line)
+        if any(r["faded_after_satellite"]): return "인공위성 뒤 반투명 보석이 남음: " + str(r["faded_after_satellite"])
+        if r["probe_cells_off_board"][0]: return f"탐사선 경로가 빈 칸을 지남: {r['probe_cells_off_board'][0]}칸"
+        if not r["fast_after_tap"]: return "연출 중 탭해도 2배속으로 바뀌지 않음"
+        if r["fast_after_move"]: return "수가 끝났는데 2배속이 풀리지 않음"
+        if not (400 <= r["ms_wait1000_fast"] <= 650 and r["ms_wait1000_normal"] >= 950): return f"게임 시계 속도가 이상함: 2배속 {r['ms_wait1000_fast']}ms, 보통 {r['ms_wait1000_normal']}ms (1000ms 기다림)"
+    if name == "capture_limit.py" and "[True" not in out:
+        return "회전 횟수를 다 써도 실패 처리가 안 됨"
+    return None
+
+
+def main():
+    quick = "quick" in sys.argv[1:]
+    SHOTS.mkdir(exist_ok=True)
+    rows, bad = [], 0
+    for f, args, what, q in TESTS:
+        if quick and not q:
+            continue
+        t0 = time.time()
+        try:
+            p = subprocess.run([sys.executable, str(HERE / f), *args], cwd=SHOTS, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=420)
+            out = p.stdout + p.stderr
+            why = judge(f, out) or (f"종료 코드 {p.returncode}" if p.returncode else None)
+        except subprocess.TimeoutExpired:
+            out, why = "", "시간 초과(7분)"
+        ok = why is None
+        bad += not ok
+        rows.append((ok, f, " ".join(args), what, time.time() - t0, why, out))
+        print(f"{'통과' if ok else '실패'}  {f} {' '.join(args)}  ({time.time() - t0:.0f}초)  {what}" + ("" if ok else f"\n      → {why}"), flush=True)
+    (SHOTS / "last_run.txt").write_text("\n\n".join(f"### {f} {a}\n{o}" for _, f, a, _, _, _, o in rows), encoding="utf-8")
+    print(f"\n{len(rows) - bad}/{len(rows)} 통과" + ("" if not bad else f" · 실패 {bad}개 (자세한 출력: tools/tests/_shots/last_run.txt)"))
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

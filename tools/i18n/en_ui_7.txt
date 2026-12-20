@@ -1,0 +1,89 @@
+슈메이커-레비 9 혜성의 조각들	Fragments of Comet Shoemaker-Levy 9
+1994년 목성에 부딪치기 전, 목성의 중력에 부서진 혜성 조각 21개가 진주 목걸이처럼 늘어선 모습입니다. 그해 7월 조각들이 차례로 목성에 떨어지자 허블은 목성 대기에 남은 검은 충돌 자국도 찍었습니다.	Before hitting Jupiter in 1994, the comet had been torn by Jupiter's gravity into 21 pieces strung out like a necklace of pearls. When the pieces fell into Jupiter one after another that July, Hubble also photographed the dark impact scars left in its atmosphere.
+카시오페이아 A	Cassiopeia A
+1999년 찬드라가 첫 관측 대상으로 고른 초신성 잔해입니다. 그 첫 사진에서 한가운데의 중성자별이 처음 발견되었습니다. 약 340년 전에 터졌고 거리는 약 1만 1천 광년이며, 이 사진은 그 뒤 여러 해의 관측을 합친 것입니다.	The supernova remnant Chandra chose as its first target in 1999; that first image revealed the neutron star at its centre for the first time. It exploded about 340 years ago, about 11,000 light-years away. This picture combines many later years of observations.
+X선으로 본 우리은하 중심	The centre of the Milky Way in X-rays
+2002년 공개된 우리은하 중심부의 X선 모자이크입니다. 수백 개의 백색왜성·중성자별·블랙홀과 수백만 도의 가스구름이 보이고, 한가운데에 거대 블랙홀 궁수자리 A*가 있습니다.	An X-ray mosaic of the Milky Way's centre released in 2002, showing hundreds of white dwarfs, neutron stars and black holes in clouds of multi-million-degree gas, with the giant black hole Sagittarius A* at the middle.
+총알 은하단	Bullet Cluster
+두 은하단이 부딪친 모습입니다. 분홍색은 찬드라가 본 뜨거운 가스, 파란색은 중력렌즈로 알아낸 질량입니다. 질량이 가스와 따로 떨어져 있어, 보이지 않는 암흑물질이 있다는 강력한 증거가 되었습니다.	Two galaxy clusters after a collision. Pink is the hot gas Chandra sees; blue is where gravitational lensing shows the mass is. Because the mass sits apart from the gas, it became strong evidence for invisible dark matter.
+적외선으로 본 오리온 성운 주변	The Orion Nebula region in infrared
+먼지에 가려 보이지 않던 오리온 구름 속을 적외선으로 들여다본 사진입니다. 스피처는 이곳에서 행성이 생겨날 수 있는 원반을 가진 아기별 약 2,300개를 찾았습니다.	An infrared look inside the dusty Orion clouds that hide them from ordinary light. Spitzer found about 2,300 young stars here with disks that could form planets.
+트라피스트-1의 일곱 행성 (상상도)	The seven planets of TRAPPIST-1 (illustration)
+2017년 스피처 관측으로 트라피스트-1 둘레를 도는 지구만 한 행성 7개가 확인되었습니다. 그중 3개는 물이 액체로 있을 수 있는 거리에 있습니다. 실제 사진이 아니라 관측 결과를 바탕으로 그린 그림입니다.	In 2017 Spitzer observations confirmed seven Earth-sized planets around TRAPPIST-1, three of them at distances where water could be liquid. This is an illustration based on the observations, not a photograph.
+케플러의 첫 시야	Kepler's first view
+2009년 케플러가 처음 찍은 전체 시야입니다. 백조자리와 거문고자리 사이 하늘이 검출기 42개에 나뉘어 담겼고, 이 가운데 별 약 15만 개의 밝기를 몇 년 동안 쉬지 않고 재어 행성을 찾았습니다.	Kepler's first full field of view in 2009: a patch of sky between Cygnus and Lyra spread over 42 detectors. Kepler measured the brightness of about 150,000 of these stars nonstop for years to find planets.
+케플러-186f (상상도)	Kepler-186f (illustration)
+2014년 발표된 케플러-186f는 별의 생명 가능 지대에서 처음 발견된 지구 크기 행성입니다. 거리 약 500광년. 실제 사진이 아니라 관측 결과를 바탕으로 그린 그림입니다.	Announced in 2014, Kepler-186f was the first Earth-sized planet found in its star's habitable zone. About 500 light-years away. This is an illustration based on the observations, not a photograph.
+TESS가 2년 동안 본 하늘	Two years of sky from TESS
+2018~2020년 TESS가 남쪽 하늘과 북쪽 하늘을 차례로 찍어 하늘의 약 75%를 담은 모자이크입니다. 이 2년 동안 외계 행성 후보를 2,000여 개 찾았습니다.	A mosaic of the southern and northern skies TESS imaged in 2018–2020, covering about 75% of the sky. In those two years it found over 2,000 exoplanet candidates.
+웹의 첫 딥 필드 (SMACS 0723)	Webb's First Deep Field (SMACS 0723)
+2022년 7월 공개된 웹의 첫 사진입니다. 팔을 뻗어 든 모래알 하나만 한 하늘에 은하단과 그 뒤의 은하 수천 개가 담겼습니다. 활처럼 휘어진 은하들은 중력렌즈 때문입니다.	Webb's first image, released in July 2022: a patch of sky the size of a grain of sand held at arm's length, holding a galaxy cluster and thousands of galaxies behind it. The arc-shaped galaxies are bent by gravitational lensing.
+우주 절벽 (용골자리 성운)	Cosmic Cliffs (Carina Nebula)
+2022년 7월 첫 공개 사진 가운데 하나입니다. 적외선이 먼지를 뚫고 들어가, 그동안 숨어 있던 아기별 수백 개를 드러냈습니다.	One of the first images released in July 2022. Infrared light cuts through the dust to reveal hundreds of young stars that had been hidden.
+해왕성과 고리	Neptune and its rings
+2022년 웹이 찍은 해왕성입니다. 1989년 보이저 2호가 지나간 뒤 이렇게 선명한 해왕성 고리는 처음이었습니다.	Neptune as Webb saw it in 2022 — the clearest view of its rings since Voyager 2 flew past in 1989.
+적외선으로 다시 본 창조의 기둥	Pillars of Creation in infrared
+2022년 웹이 적외선으로 찍은 창조의 기둥입니다. 허블 사진보다 먼지 뒤의 별이 훨씬 많이 보이고, 기둥 끝의 붉은 점들은 지금 태어나고 있는 별입니다.	Webb's infrared view of the Pillars of Creation in 2022. Far more stars show through the dust than in Hubble's picture, and the red spots at the tips are stars being born.
+천왕성과 고리	Uranus and its rings
+2023년 웹이 찍은 천왕성입니다. 극지방의 밝은 구름 모자와 희미한 안쪽 고리들까지 보입니다.	Uranus as Webb saw it in 2023, showing the bright polar cap and even its faint inner rings.
+고리 성운 (M57)	Ring Nebula (M57)
+2023년 웹이 찍은 거문고자리의 고리 성운입니다. 죽어 가는 별이 내뿜은 가스 껍질의 섬세한 구조가 드러났습니다. 거리 약 2,600광년.	Webb's 2023 view of the Ring Nebula in Lyra, revealing the fine structure of the gas shells thrown off by a dying star. About 2,600 light-years away.
+가이아의 하늘 지도	Gaia's map of the sky
+가이아가 별 약 17억 개의 위치·밝기·색을 재어 그린 하늘 전체 지도입니다(2018년 2차 자료). 사진이 아니라 별 하나하나의 측정값을 모아 만든 그림입니다.	A map of the whole sky drawn from Gaia's measurements of the positions, brightness and colours of about 1.7 billion stars (second data release, 2018). It is built from star-by-star measurements, not a photograph.
+유클리드·허블·웹이 본 말머리성운	The Horsehead Nebula by Euclid, Hubble and Webb
+유클리드가 2023년 11월 첫 사진으로 공개한 말머리성운(왼쪽)을 허블과 웹 사진으로 차례로 확대해 비교한 그림입니다. 유클리드의 넓은 시야와 웹의 세밀함을 함께 볼 수 있습니다.	Euclid's first-light view of the Horsehead Nebula from November 2023 (left), zoomed in step by step with Hubble and Webb images. You can compare Euclid's wide view with Webb's fine detail.
+허블과 유클리드가 함께 본 고양이 눈 성운	The Cat's Eye Nebula by Hubble and Euclid
+유클리드의 넓은 시야(왼쪽)와 허블의 세밀한 사진(오른쪽)을 나란히 놓았습니다. 성운 바깥을 둘러싼 희미한 가스 조각들까지 보입니다.	Euclid's wide view (left) beside Hubble's detailed picture (right), showing even the faint fragments of gas around the nebula.
+우주왕복선이 도킹한 국제우주정거장	The ISS with a Space Shuttle docked
+2011년 5월, 지구로 돌아가던 소유스 우주선에서 찍은 사진입니다. 우주왕복선 인데버호가 정거장에 붙어 있는 모습을 밖에서 찍은 유일한 사진입니다.	Taken in May 2011 from a Soyuz spacecraft heading home. It is the only photograph taken from outside of a Space Shuttle — Endeavour — docked to the station.
+우주정거장에서 본 오로라	An aurora seen from the space station
+2017년 국제우주정거장에서 내려다본 오로라입니다. 지구 대기 위로 초록빛 커튼이 펼쳐져 있습니다.	An aurora seen from the International Space Station in 2017, green curtains spread above Earth's atmosphere.
+{0}에 도착	reach {0}
+'{0}' 구간 열기	open the '{0}' stretch
+실제 하늘에서 {0} 관측	observe {0} in the real sky
+ 또는 	 or 
+관측 앨범에 새 사진: {0} (탐사 포인트 +20)	New picture in the observing album: {0} (+20 exploration points)
+관측 앨범에 새 사진 {0}장 (탐사 포인트 +{1})	{0} new pictures in the observing album (+{1} exploration points)
+관측 앨범이 생겼어요. 사진 {0}장이 열려 있어요.	You now have an observing album, with {0} pictures already open.
+관측 앨범 완성! 탐사 포인트 +500	Observing album complete! +500 exploration points
+관측 앨범	Observing album
+사진: NASA, ESA, CSA, STScI, CXC, JPL-Caltech	Images: NASA, ESA, CSA, STScI, CXC, JPL-Caltech
+사진 {0}/{1} · 그곳에 가거나 실제 하늘에서 찾으면 열려요	{0}/{1} pictures · go there or find it in the real sky to unlock
+잠긴 사진	Locked picture
+🔒 {0}하면 열려요	🔒 To unlock: {0}
+아직 열리지 않은 사진	Not unlocked yet
+{0}이(가) {1}년에 남긴 사진입니다. {2}하면 볼 수 있어요.	A picture {0} took in {1}. To unlock it: {2}.
+국제우주정거장	International Space Station
+ · 지구 위 약 420 km · 약 92분에 한 바퀴	 · about 420 km above Earth · one orbit every ~92 minutes
+1998년 첫 모듈을 시작으로 미국·러시아·유럽·일본·캐나다가 함께 지은 우주정거장입니다. 지구 위 약 400 km를 약 92분마다 돌고, 2000년 11월부터 사람이 쉬지 않고 머물고 있습니다.	A space station built together by the US, Russia, Europe, Japan and Canada, starting with its first module in 1998. It circles about 400 km above Earth every ~92 minutes and has been continuously crewed since November 2000.
+찬드라 X선 망원경	Chandra X-ray Observatory
+ · 지구에서 1만 6천~13만 km를 오가는 타원 궤도 · 약 64시간에 한 바퀴	 · an elliptical orbit 16,000–133,000 km from Earth · one orbit every ~64 hours
+1999년 7월 우주왕복선 컬럼비아호가 올린 X선 우주망원경입니다. 지구 대기는 X선을 막기 때문에 우주에서만 볼 수 있는 블랙홀 주변, 초신성 잔해, 은하단의 수백만 도 가스를 관측합니다.	An X-ray space telescope launched by the Space Shuttle Columbia in July 1999. Earth's atmosphere blocks X-rays, so only from space can it watch the multi-million-degree gas around black holes, in supernova remnants and in galaxy clusters.
+스피처 우주망원경	Spitzer Space Telescope
+ · 지구를 뒤따라 태양을 도는 궤도	 · a solar orbit trailing behind Earth
+2003년 발사된 적외선 우주망원경입니다. 지구를 뒤따라 태양을 도는 궤도에서 16년 넘게 먼지 속에 숨은 아기별, 행성이 생기는 원반, 외계 행성을 관측했고 2020년 1월 임무를 마쳤습니다.	An infrared space telescope launched in 2003. From a solar orbit trailing Earth it spent more than 16 years watching young stars hidden in dust, planet-forming disks and exoplanets, ending its mission in January 2020.
+케플러 우주망원경	Kepler Space Telescope
+2009년 발사되어 별빛이 행성에 가려 아주 살짝 어두워지는 순간을 찾는 방법으로 외계 행성 2,600여 개를 확인했습니다. 연료가 떨어진 2018년 10월 임무를 마쳤습니다.	Launched in 2009, it confirmed more than 2,600 exoplanets by catching the tiny dips in starlight when planets pass in front of their stars. It ended its mission in October 2018 when it ran out of fuel.
+테스(TESS)	TESS
+ · 달과 맞물린 13.7일 주기의 길쭉한 궤도	 · a long 13.7-day orbit in step with the Moon
+2018년 발사된 외계 행성 탐색 위성입니다. 달과 2:1로 맞물려 13.7일마다 도는 길쭉한 궤도에서 하늘을 구역별로 훑으며, 가까운 밝은 별 둘레의 행성을 찾습니다.	An exoplanet survey satellite launched in 2018. From a long 13.7-day orbit in 2:1 step with the Moon it sweeps the sky sector by sector, looking for planets around nearby bright stars.
+가이아	Gaia
+ · L2 지점(지구에서 약 150만 km)	 · at the L2 point (about 1.5 million km from Earth)
+유럽우주국이 2013년 L2 지점으로 보낸 별 측량 위성입니다. 별 약 18억 개의 위치·거리·움직임을 재어 우리은하의 가장 정밀한 3D 지도를 만들었고, 2025년 관측을 마쳤습니다.	The European Space Agency's star-surveying mission, sent to L2 in 2013. It measured the positions, distances and motions of about 1.8 billion stars to make the most precise 3D map of the Milky Way, finishing its observations in 2025.
+유클리드	Euclid
+유럽우주국이 2023년 7월 L2 지점으로 보낸 우주망원경입니다. 하늘의 3분의 1에 있는 은하 수십억 개를 찍어, 암흑물질과 암흑에너지가 우주의 모습을 어떻게 빚었는지 지도로 그립니다.	A European Space Agency telescope sent to L2 in July 2023. By imaging billions of galaxies across a third of the sky, it maps how dark matter and dark energy have shaped the universe.
+ · {0}년 임무 종료	 · mission ended in {0}
+우주 망원경 관측 앨범	Space telescope observing album
+지구를 도는 망원경과 우주정거장의 사진 {0}/{1}	Pictures from telescopes and the space station {0}/{1}
+우주 망원경이 찍은 모습 {0}/{1}	As seen by space telescopes {0}/{1}
+우주 망원경이 찍은 모습	As seen by a space telescope
+우주 망원경이 찍은 모습 (잠김)	As seen by a space telescope (locked)
+{0}하면 열려요	To unlock: {0}
+허블	Hubble
+찬드라	Chandra
+스피처	Spitzer
+케플러	Kepler
+테스	TESS
+제임스 웹	Webb
+가이아	Gaia
+유클리드	Euclid

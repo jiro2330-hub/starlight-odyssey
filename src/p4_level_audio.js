@@ -1,0 +1,466 @@
+
+    // =====================================================
+    // 5. LEVEL GENERATOR (deterministic per level)
+    // =====================================================
+    const SHAPES = {
+      full: ["########", "########", "########", "########", "########", "########", "########", "########"],
+      corners: ["..####..", ".######.", "########", "########", "########", "########", ".######.", "..####.."],
+      hourglass: ["########", "########", ".######.", "..####..", "..####..", ".######.", "########", "########"],
+      donut: ["########", "########", "########", "###..###", "###..###", "########", "########", "########"],
+      twin: ["########", "########", "###..###", "###..###", "###..###", "###..###", "########", "########"],
+      cross: ["..####..", "..####..", "########", "########", "########", "########", "..####..", "..####.."],
+      arch: ["########", "########", "########", "########", "########", "###..###", "##....##", "##....##"],
+      diamond: ["...##...", "..####..", ".######.", "########", "########", ".######.", "..####..", "...##..."]
+    };
+    // boards drawn for particular places (picked often there, never elsewhere)
+    const WORLD_SHAPES = {
+      crater: ["..####..", ".######.", "########", "########", "########", "########", ".######.", "..####.."],
+      belt: ["##.#####", "########", "#####.##", "########", "########", ".#######", "########", "####.###"],
+      band: ["########", "########", "########", ".######.", ".######.", "########", "########", "########"],
+      ring: ["..####..", ".######.", "########", "###..###", "###..###", "########", ".######.", "..####.."],
+      tilt: ["######..", "#######.", "########", "########", "########", "########", ".#######", "..######"],
+      binary: ["###..###", "########", "########", "########", "########", "########", "########", "###..###"],
+      nebula: ["..##.##.", ".#######", "########", "#######.", ".#######", "########", ".######.", "..##.##."],
+      lens: ["..####..", ".######.", "########", "########", "########", "########", ".######.", "..####.."]
+    };
+    // the puzzle rule each place adds (from level 4 on)
+    const WORLD_OF = {
+      moon: "lowgrav", venus: "cloud", titan: "cloud",
+      uranus: "gravR", miranda: "gravR", ariel: "gravR", umbriel: "gravR", titania: "gravR", oberon: "gravR",
+      neptune: "gravL", triton: "gravL",
+      cygx1: "blackhole", sgrA: "blackhole", m87: "blackhole"
+    };
+    const WORLD_SHAPE_OF = { lowgrav: ["crater"], drift: ["belt"], vortex: ["band", "full"], conveyor: ["ring"], gravR: ["tilt"], gravL: ["tilt"], binary: ["binary"], fog: ["nebula", "lens"], blackhole: ["lens", "full"], cloud: ["full", "corners"] };
+    function worldOf(d) {
+      if (!d) return null;
+      if (WORLD_OF[d.id]) return WORLD_OF[d.id];
+      if (d.zi === 2) return "drift";
+      if (d.zi === 3) return "vortex";
+      if (d.zi === 4) return "conveyor";
+      if (d.zi === 7) return "binary";
+      if (d.zi >= 11 && !["pleiades", "omegacen", "cmb"].includes(d.id)) return "fog";
+      return null;
+    }
+    const WORLD_TIPS = {
+      lowgrav: L("달의 약한 중력: 보석이 천천히 떠내려옵니다. 군데군데 운석 구덩이가 파여 있어요."),
+      cloud: L("산성 구름: 옆에서 매치하면 걷힙니다. 한 수 동안 하나도 못 걷으면 옆 보석으로 번져요."),
+      drift: L("떠도는 소행성: 운석이 한 수마다 옆 칸으로 한 칸씩 움직입니다."),
+      vortex: L("폭풍 소용돌이: 한 수마다 소용돌이 안의 바깥 8칸이 시계 방향으로 한 칸씩 돕니다."),
+      conveyor: L("고리 흐름: 화살표 줄은 한 수마다 오른쪽으로 한 칸씩 흘러갑니다."),
+      gravR: L("기울어진 행성: 중력이 오른쪽을 향합니다. 보석이 왼쪽에서 들어와 오른쪽으로 쌓여요."),
+      gravL: L("옆으로 당기는 중력: 보석이 오른쪽에서 들어와 왼쪽으로 쌓입니다."),
+      binary: L("쌍성: 한 수마다 빛을 받는 쪽이 바뀝니다. 밝은 쪽 절반에서만 보석을 옮길 수 있어요."),
+      fog: L("성운 안개: 안개 속 보석은 보이지 않아요. 안개 칸이나 바로 옆에서 매치하면 걷힙니다."),
+      blackhole: L("블랙홀: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 주변 보석을 삼키고 회복합니다."),
+      comet: L("보스 혜성: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 꼬리로 보석을 얼립니다.")
+    };
+    const SHAPE_KEYS = Object.keys(SHAPES);
+    const MECH_INTRO = { 3: "ice", 9: "rock", 14: "probe", 19: "lock" };
+    const MECH_TIPS = {
+      ice: L("성간 얼음: 얼음에 덮인 보석으로 매치하면 얼음이 한 겹씩 깨집니다."),
+      rock: L("운석: 바로 옆에서 매치하거나 특수 블록으로 맞히면 부서집니다. 운석은 움직일 수 없어요."),
+      probe: L("착륙선: 보드 맨 아래까지 내려보내면 착륙합니다. 아래 블록을 없애 길을 터 주세요."),
+      lock: L("중력 사슬: 묶인 보석은 옮길 수 없어요. 그 보석으로 매치하면 사슬이 풀립니다."),
+      shape: L("보드 모양이 바뀌었어요. 빈 칸 너머로도 블록이 떨어집니다.")
+    };
+
+    const boss0 = (b) => b ? 6 : 0;
+    const cfgBoss = (goals) => goals.some(g => g.type === "boss");
+    // ten-level rhythm: easy (1-3) → normal (4-6) → hard (7-8) → meteor-shower bonus (9) → boss (0); tutorials stay easy
+    function rhythmOf(level) {
+      if (level < 5) return "easy";
+      const d = level % 10;
+      return d === 0 ? "boss" : d <= 3 ? "easy" : d <= 6 ? "normal" : d <= 8 ? "hard" : "shower";
+    }
+    function getLevelConfig(level, dest = null) {
+      const c = getLevelConfigBase(level, dest), r = rhythmOf(level);
+      const k = r === "easy" ? 0.85 : r === "hard" ? 1.15 : r === "shower" ? 0.8 : 1;
+      for (const g of c.goals) if (g.type === "gem" || g.type === "energy") g.target = Math.max(6, Math.round(g.target * k));
+      c.moves = Math.max(10, Math.min(30, c.moves + (r === "easy" ? 2 : r === "hard" ? -2 : r === "shower" ? 2 : 0)));
+      // easy and bonus levels also carry fewer obstacles (a quarter fewer, one probe less)
+      if ((r === "easy" || r === "shower") && level >= 5) {
+        const cut = (arr) => { const n = Math.max(1, Math.round(arr.length * 0.75)); arr.length = Math.min(arr.length, n); };
+        cut(c.ice); cut(c.rocks); cut(c.locks);
+        if (c.probes > 1) c.probes--;
+        for (const g of c.goals) {
+          if (g.type === "ice") g.target = c.ice.reduce((t, x) => t + (x[2] || 1), 0);
+          else if (g.type === "rock") g.target = c.rocks.length;
+          else if (g.type === "lock") g.target = c.locks.length;
+          else if (g.type === "probe") g.target = c.probes;
+        }
+      }
+      c.rhythm = r; c.hard = r === "hard" || r === "boss" || !!c.isBoss; c.shower = r === "shower";
+      addMission(c, level, dest);
+      return c;
+    }
+    // ---- place missions: marked cells under the gems; clearing a gem on a mark wears it away (two hits on harder levels) ----
+    const MISSION_OF = { moon: "landing", mars: "rover", jupiter: "storm", saturn: "ring", halley: "tail", "67p": "tail",
+      orion: "starseed", horsehead: "starseed", carina: "starseed", pillars: "starseed", crab: "starseed", ring: "starseed" };
+    function missionCells(kind, c, rng) {
+      const out = [], G = GRID, ok = (r, q) => r >= 0 && r < G && q >= 0 && q < G && c.mask[r][q] && !(c.boss && r >= c.boss.r && r <= c.boss.r + 1 && q >= c.boss.c && q <= c.boss.c + 1);
+      const add = (r, q) => { if (ok(r, q) && !out.some(([a, b]) => a === r && b === q)) out.push([r, q]); };
+      if (kind === "landing") { const r0 = 2 + Math.floor(rng() * 3), c0 = 2 + Math.floor(rng() * 3); for (let r = r0; r < r0 + 3; r++) for (let q = c0; q < c0 + 3; q++) add(r, q); add(r0 - 1, c0 + 1); add(r0 + 3, c0 + 1); add(r0 + 1, c0 - 1); add(r0 + 1, c0 + 3); }
+      else if (kind === "rover") { const q0 = 2 + Math.floor(rng() * 4); for (let r = 1; r < G; r++) { add(r, q0); if (r >= 4) add(r, q0 + 1); } }
+      else if (kind === "storm") { const cr = c.vortex ? c.vortex.r : 3 + Math.floor(rng() * 2), cc = c.vortex ? c.vortex.c : 3 + Math.floor(rng() * 2); for (let r = cr - 2; r <= cr + 2; r++) for (let q = cc - 3; q <= cc + 3; q++) { const e = ((r - cr) / 2.2) ** 2 + ((q - cc) / 3.2) ** 2; if (e <= 1 && e > 0.18) add(r, q); } }
+      else if (kind === "ring") { for (let r = 0; r < G; r++) for (let q = 0; q < G; q++) { const e = ((r - 3.5) / 2.2) ** 2 + ((q - 3.5) / 3.6) ** 2; if (e > 0.62 && e < 1.15) add(r, q); } }
+      else if (kind === "tail") { const flip = rng() < 0.5; for (let k = 0; k < G; k++) { const q = flip ? G - 1 - k : k; add(k, q); add(k + 1, q); } }
+      else if (kind === "starseed") { for (let n = 0, guard = 0; n < 4 && guard < 30; guard++) { const r = 1 + Math.floor(rng() * (G - 2)), q = Math.floor(rng() * (G - 1)); if (ok(r, q) && ok(r, q + 1) && ok(r - 1, q)) { add(r, q); add(r, q + 1); add(r - 1, q); n++; } } }
+      return out;
+    }
+    function addMission(c, level, dest) {
+      const kind = dest && MISSION_OF[dest.id];
+      if (!kind || level < 6 || c.isBoss || c.boss) return;
+      const rng = mulberry32(level * 7919 + 13 + hashStr(dest.id) % 997);
+      if (rng() < 0.4) return;   // most, not all, levels at the place carry its mission
+      const cells = missionCells(kind, c, rng); if (cells.length < 5) return;
+      const hp = c.hard ? 2 : 1;
+      // keep at most two goals: the mission takes the place of the last one
+      if (c.goals.length >= 2) { const gone = c.goals.pop(); if (gone.type === "probe") c.probes = 0; }
+      c.mission = { kind, cells: cells.map(([r, q]) => [r, q, hp]) };
+      c.goals.push({ type: "mission", kind, target: cells.length });
+    }
+    function getLevelConfigBase(level, dest = null) {
+      const bias = mechBias(dest);
+      const rng = mulberry32(level * 2654435761 + 97 + (dest ? hashStr(dest.id) % 9973 : 0));
+      const tier = Math.max(0, Math.min(1, Math.log10(level) / 4));
+      const isBoss = level % 10 === 0;
+      const boss = isBoss ? 1 : 0;
+
+      let world = level >= 4 ? worldOf(dest) : null;
+      let shapeKey = "full";
+      if (level === 6) shapeKey = "corners";
+      else if (world && WORLD_SHAPE_OF[world] && rng() < 0.65) { const ks = WORLD_SHAPE_OF[world]; shapeKey = ks[Math.floor(rng() * ks.length)]; }
+      else if (level > 6 && (isBoss || rng() < 0.55)) shapeKey = SHAPE_KEYS[1 + Math.floor(rng() * (SHAPE_KEYS.length - 1))];
+      const mask = (SHAPES[shapeKey] || WORLD_SHAPES[shapeKey]).map(row => [...row].map(ch => ch === "#"));
+      const full = (r, c) => r >= 0 && r < GRID && c >= 0 && c < GRID && mask[r][c];
+      // moon: a few craters punched into the board
+      if (world === "lowgrav") {
+        let n = 2 + Math.floor(rng() * 2);
+        for (let k = 0; k < 40 && n; k++) {
+          const r = 1 + Math.floor(rng() * (GRID - 2)), c = 1 + Math.floor(rng() * (GRID - 2));
+          if (full(r, c) && full(r - 1, c) && full(r + 1, c) && full(r, c - 1) && full(r, c + 1)) { mask[r][c] = false; n--; }
+        }
+      }
+      // a boss (comet, or a black hole far from home) takes a 2x2 hole in the middle of the board
+      let bossCfg = null;
+      if (world === "blackhole" || (isBoss && level >= 10)) {
+        const kind = world === "blackhole" || (dest && dest.zi >= 11) ? "blackhole" : "comet";
+        const spots = [];
+        for (let r = 1; r <= 5; r++) for (let c = 1; c <= 5; c++) if (Math.abs(r - 3) + Math.abs(c - 3) <= 3 && full(r, c) && full(r + 1, c) && full(r, c + 1) && full(r + 1, c + 1)) spots.push([r, c]);
+        if (spots.length) {
+          const [r, c] = spots[Math.floor(rng() * spots.length)];
+          mask[r][c] = mask[r + 1][c] = mask[r][c + 1] = mask[r + 1][c + 1] = false;
+          bossCfg = { kind, r, c, hp: Math.round(12 + tier * 28 + boss0(isBoss) + rng() * 4) };
+        }
+      }
+      let vortex = null, conveyor = null;
+      if (world === "vortex") {
+        const spots = [];
+        for (let r = 1; r < GRID - 1; r++) for (let c = 1; c < GRID - 1; c++) { let ok = true; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (!full(r + dr, c + dc)) ok = false; if (ok) spots.push([r, c]); }
+        if (spots.length) { const [r, c] = spots[Math.floor(rng() * spots.length)]; vortex = { r, c }; } else world = null;
+      }
+      if (world === "conveyor") {
+        const rows = []; for (let r = 0; r < GRID; r++) if (mask[r].every(Boolean)) rows.push(r);
+        if (rows.length) { conveyor = [rows[Math.floor(rng() * rows.length)]]; if (tier > 0.3 && rows.length > 1) { const o = rows.filter(x => x !== conveyor[0]); conveyor.push(o[Math.floor(rng() * o.length)]); } } else world = null;
+      }
+      const playable = [];
+      for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (mask[r][c]) playable.push([r, c]);
+
+      const colors = (level >= 61 && rng() < 0.1 + tier * 0.75) ? 6 : 5;
+
+      const avail = [];
+      if (world === "drift") avail.length = 0;
+      if (level >= 3) avail.push("ice");
+      if (level >= 9) avail.push("rock");
+      if (level >= 14) avail.push("probe");
+      if (level >= 19) avail.push("lock");
+      const intro = MECH_INTRO[level] || null;
+      let mechanics = [];
+      if (intro) mechanics = [intro];
+      else if (world === "drift" || world === "cloud" || world === "fog" || bossCfg) mechanics = world === "drift" ? ["rock"] : [];
+      else if (avail.length && level > 2) {
+        const pickFrom = [...avail];
+        if (bias && pickFrom.includes(bias) && rng() < 0.6) mechanics.push(pickFrom.splice(pickFrom.indexOf(bias), 1)[0]);
+        else mechanics.push(pickFrom.splice(Math.floor(rng() * pickFrom.length), 1)[0]);
+        if ((isBoss || level >= 30) && pickFrom.length && rng() < 0.3 + tier * 0.55) {
+          mechanics.push(pickFrom.splice(Math.floor(rng() * pickFrom.length), 1)[0]);
+        }
+        if (level >= 1500 && (isBoss || rng() < tier - 0.6) && pickFrom.length) {
+          mechanics.push(pickFrom.splice(Math.floor(rng() * pickFrom.length), 1)[0]);
+        }
+      }
+
+      // shuffled playable cell pool
+      const pool = [...playable];
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      const used = new Set();
+      const take = (n, filter = () => true) => {
+        const out = [];
+        for (const cell of pool) {
+          if (out.length >= n) break;
+          const k = cell[0] + "," + cell[1];
+          if (used.has(k) || !filter(cell)) continue;
+          used.add(k); out.push(cell);
+        }
+        return out;
+      };
+
+      const goals = [];
+      const ice = [], rocks = [], locks = [], clouds = [], fog = [];
+      let probes = 0;
+      if (bossCfg) goals.push({ type: "boss", target: bossCfg.hp });
+      if (world === "cloud") {
+        const n = Math.round(3 + tier * 6 + rng() * 2);
+        for (const [r, c] of take(n, ([r]) => r >= 2)) clouds.push([r, c]);
+        goals.push({ type: "cloud", target: clouds.length });
+      }
+      if (world === "fog") {
+        const n = Math.round(7 + tier * 12 + rng() * 3);
+        for (const [r, c] of take(n, ([r]) => r >= 1)) fog.push([r, c]);
+        goals.push({ type: "fog", target: fog.length });
+      }
+
+      if (level === 1) {
+        goals.push({ type: "energy", target: 24 });
+      } else if (level === 2) {
+        goals.push({ type: "gem", gemId: 0, target: 14 });
+        goals.push({ type: "energy", target: 30 });
+      } else {
+        for (const m of mechanics) {
+          if (m === "ice") {
+            const n = Math.round(4 + tier * 14 + boss * 3 + rng() * 3);
+            const dbl = level >= 26 ? 0.1 + tier * 0.55 : 0;
+            let total = 0;
+            for (const [r, c] of take(n, ([r]) => r >= 1)) {
+              const layers = rng() < dbl ? 2 : 1;
+              ice.push([r, c, layers]); total += layers;
+            }
+            goals.push({ type: "ice", target: total });
+          } else if (m === "rock") {
+            const n = Math.round(3 + tier * 9 + boss * 2 + rng() * 2);
+            for (const [r, c] of take(n, ([r]) => r >= 2)) rocks.push([r, c, level >= 40 && rng() < 0.2 + tier * 0.7 ? 2 : 1]);
+            goals.push({ type: "rock", target: rocks.length });
+          } else if (m === "lock") {
+            const n = Math.round(3 + tier * 10 + boss * 2 + rng() * 2);
+            for (const [r, c] of take(n)) locks.push([r, c]);
+            goals.push({ type: "lock", target: locks.length });
+          } else if (m === "probe") {
+            probes = 2 + Math.floor(tier * 2.5);
+            goals.push({ type: "probe", target: probes });
+          }
+        }
+        if (goals.length < 2 && !bossCfg) {
+          const g1 = Math.floor(rng() * colors);
+          goals.push({ type: "gem", gemId: g1, target: Math.round(10 + tier * 28 + boss * 4 + rng() * 5) });
+          if (!mechanics.length && rng() < 0.5) {
+            let g2 = Math.floor(rng() * colors); if (g2 === g1) g2 = (g1 + 1) % colors;
+            goals.push({ type: "gem", gemId: g2, target: Math.round(8 + tier * 24 + rng() * 4) });
+          }
+        }
+      }
+
+      const moves = Math.max(11, Math.min(28, Math.round(
+        20 + boss * 3 + (cfgBoss(goals) ? 3 : 0) + (clouds.length ? 1 : 0) + rng() * 4 - tier * 9 + (probes ? 2 : 0) + (colors === 6 ? 1 : 0) + (mechanics.length - 1) * 2 + (level < 30 ? 2 : 0) + (level < 300 ? 2 : level < 2000 ? 1 : 0)
+      )));
+      const gravity = world === "gravR" ? "right" : world === "gravL" ? "left" : "down";
+      return { level, isBoss, moves, goals, mask, shapeKey, colors, ice, rocks, locks, probes, intro, mechanics, world, boss: bossCfg, clouds, fog, vortex, conveyor, gravity, lowgrav: world === "lowgrav", binary: world === "binary" };
+    }
+
+    const GOAL_LABEL = {
+      energy: () => L("별빛 모으기"),
+      gem: (g) => GEMS[g.gemId].name,
+      ice: () => L("성간 얼음"),
+      rock: () => L("운석"),
+      lock: () => L("중력 사슬"),
+      probe: () => L("착륙선 착륙"),
+      cloud: () => L("산성 구름"),
+      fog: () => L("성운 안개"),
+      boss: () => cfg && cfg.boss && cfg.boss.kind === "blackhole" ? L("블랙홀 체력") : L("혜성 체력"),
+      mission: (g) => MISSION_NAME[g.kind] || L("임무")
+    };
+    const MISSION_NAME = { landing: L("착륙 지점 고르기"), rover: L("로버 구출"), storm: L("대적점 잠재우기"), ring: L("고리 조각 모으기"), tail: L("꼬리 샘플 채취"), starseed: L("아기 별 깨우기") };
+    const MISSION_DONE = { landing: L("착륙 지점을 다 골랐어요!"), rover: L("흙을 다 걷어 로버를 구했어요!"), storm: L("대적점의 폭풍이 잠잠해졌어요!"), ring: L("고리 조각을 다 모았어요!"), tail: L("혜성 꼬리 샘플을 다 담았어요!"), starseed: L("아기 별들이 깨어났어요!") };
+    const MISSION_TIP = { landing: L("착륙 지점: 표시된 칸 위의 보석을 터뜨려 착륙 자리를 깨끗하게 만드세요."), rover: L("로버 구출: 붉은 흙 위의 보석을 터뜨려 흙을 걷으면, 맨 아래 묻힌 로버가 드러나요."),
+      storm: L("대적점: 소용돌이 둘레의 폭풍 칸 위에서 터뜨려 폭풍을 약하게 만드세요."), ring: L("고리 조각: 판을 두른 고리 칸 위의 보석을 터뜨려 조각을 모으세요."),
+      tail: L("꼬리 샘플: 판을 가로지르는 혜성 꼬리 위에서 터뜨려 샘플을 담으세요."), starseed: L("아기 별: 성운 가스 덩어리 위에서 터뜨려 아기 별을 깨우세요.") };
+
+    function starsFor(movesLeft, totalMoves) {
+      const ratio = movesLeft / Math.max(1, totalMoves);
+      return ratio >= 0.3 ? 3 : ratio >= 0.12 ? 2 : 1;
+    }
+
+    const SPEED_MAP = { cozy: 1.0, normal: 0.74, fast: 0.52 };
+    let speedScale = SPEED_MAP[save.speed] || 1.0;
+    const dur = (ms) => Math.max(40, Math.round(ms * speedScale));
+
+    // =====================================================
+    // 6. AUDIO — synthesized SFX + ambient music
+    // =====================================================
+    let audioCtx = null;
+    function getAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    class Sfx {
+      tone(freq, length = 0.16, type = "sine", vol = 0.06, delay = 0) {
+        if (!save.sound) return;
+        const ctx = getAudio(); if (!ctx) return;
+        const t = ctx.currentTime + delay;
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0008, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + length);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(t); osc.stop(t + length + 0.03);
+      }
+      // filtered noise: rumbles, whooshes and impacts for the special-block scenes
+      noise(length = 0.3, vol = 0.08, freq = 800, delay = 0, sweep = 0) {
+        if (!save.sound) return;
+        const ctx = getAudio(); if (!ctx) return;
+        const t = ctx.currentTime + delay, n = Math.ceil(ctx.sampleRate * length);
+        if (!this._nb || this._nb.length < n) { this._nb = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 1.2), ctx.sampleRate); const d = this._nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+        const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        src.buffer = this._nb; f.type = "lowpass"; f.frequency.setValueAtTime(freq, t); if (sweep) f.frequency.exponentialRampToValueAtTime(Math.max(60, freq * sweep), t + length);
+        g.gain.setValueAtTime(0.0008, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.05, length * 0.3)); g.gain.exponentialRampToValueAtTime(0.0008, t + length);
+        src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(t, Math.random() * 0.3, length + 0.05);
+      }
+      ignite() { this.noise(0.45, 0.07, 1800, 0, 0.35); this.tone(220, 0.3, "sawtooth", 0.02); this.tone(660, 0.25, "sine", 0.03, 0.1); }
+      whoosh() { this.noise(0.4, 0.06, 500, 0, 4); }
+      impact() { this.noise(0.6, 0.16, 1200, 0, 0.12); this.tone(70, 0.5, "sine", 0.14); this.tone(48, 0.6, "triangle", 0.1, 0.03); }
+      nova() { this.tone(180, 0.45, "sine", 0.05); this.tone(360, 0.4, "triangle", 0.03, 0.05); this.noise(0.42, 0.05, 300, 0, 6); }
+      click() { this.tone(660, 0.05, "sine", 0.04); }
+      swap() { this.tone(440, 0.07, "triangle", 0.045); this.tone(560, 0.07, "sine", 0.03, 0.03); }
+      invalid() { this.tone(230, 0.1, "sine", 0.05); this.tone(185, 0.12, "sine", 0.045, 0.07); }
+      match(combo = 1) {
+        const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
+        const f = notes[Math.min(combo - 1, notes.length - 1)];
+        this.tone(f, 0.2, "sine", 0.06); this.tone(f * 1.5, 0.22, "triangle", 0.03, 0.04);
+      }
+      crack() { this.tone(1400, 0.06, "triangle", 0.04); this.tone(900, 0.08, "sine", 0.035, 0.02); }
+      rock() { this.tone(160, 0.14, "triangle", 0.08); this.tone(110, 0.2, "sine", 0.07, 0.02); }
+      unlock() { this.tone(880, 0.08, "square", 0.02); this.tone(1320, 0.12, "sine", 0.04, 0.05); }
+      probe() { [659.25, 783.99, 987.77, 1318.5].forEach((f, i) => this.tone(f, 0.18, "sine", 0.05, i * 0.06)); }
+      plane() { this.tone(460, 0.15, "sine", 0.045); this.tone(720, 0.2, "triangle", 0.04, 0.08); }
+      laser() { this.tone(880, 0.12, "sawtooth", 0.028); this.tone(440, 0.16, "sine", 0.045, 0.03); }
+      boom() { this.tone(135, 0.25, "sine", 0.12); this.tone(78, 0.32, "triangle", 0.09, 0.03); }
+      nuke() { this.tone(92, 0.55, "sawtooth", 0.07); this.tone(58, 0.65, "sine", 0.14, 0.04); this.tone(180, 0.4, "triangle", 0.07, 0.09); }
+      warp() { [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.22, "sine", 0.045, i * 0.045)); }
+      coin() { this.tone(988, 0.08, "square", 0.02); this.tone(1318.5, 0.16, "sine", 0.045, 0.06); }
+      win() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone(f, 0.3, "triangle", 0.06, i * 0.09)); }
+      star(i) { this.tone([784, 988, 1318.5][i] || 1318.5, 0.32, "triangle", 0.06); }
+    }
+    const sfx = new Sfx();
+
+    // Haptics: Vibration API (Android) + iOS 18 Safari switch-checkbox fallback
+    const haptic = (() => {
+      let lbl = null, last = 0;
+      const canVibrate = typeof navigator.vibrate === "function";
+      function iosTick() {
+        if (!lbl) {
+          const inp = document.createElement("input");
+          inp.type = "checkbox"; inp.setAttribute("switch", ""); inp.id = "haptic-switch";
+          inp.setAttribute("aria-hidden", "true"); inp.tabIndex = -1;
+          inp.style.cssText = "position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;";
+          lbl = document.createElement("label"); lbl.htmlFor = "haptic-switch"; lbl.setAttribute("aria-hidden", "true");
+          lbl.style.cssText = "position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;";
+          document.body.append(inp, lbl);
+        }
+        try { lbl.click(); } catch (_) {}
+      }
+      return (ms = 20, ticks = 1) => {
+        if (!save.vibrate) return;
+        const now = performance.now();
+        if (now - last < 45) return;
+        last = now;
+        if (canVibrate) { try { navigator.vibrate(ms); } catch (_) {} return; }
+        iosTick();
+        for (let i = 1; i < ticks; i++) setTimeout(iosTick, i * 90);
+      };
+    })();
+
+    // Slow, airy pad with a sparse bell melody. Root shifts per chapter.
+    class Music {
+      constructor() { this.master = null; this.timer = null; this.step = 0; this.root = 0; this.playing = false; }
+      ensure() {
+        const ctx = getAudio(); if (!ctx) return null;
+        if (!this.master) {
+          this.master = ctx.createGain(); this.master.gain.value = 0;
+          this.filter = ctx.createBiquadFilter(); this.filter.type = "lowpass"; this.filter.frequency.value = 1400; this.filter.Q.value = 0.4;
+          this.delay = ctx.createDelay(1.5); this.delay.delayTime.value = 0.42;
+          this.fb = ctx.createGain(); this.fb.gain.value = 0.32;
+          this.filter.connect(this.master);
+          this.filter.connect(this.delay); this.delay.connect(this.fb); this.fb.connect(this.delay); this.delay.connect(this.master);
+          this.master.connect(ctx.destination);
+        }
+        return ctx;
+      }
+      setChapter(ch) { this.root = [0, 5, -2, 3, -5, 2, 7, -3][ch % 8]; }
+      voice(freq, start, length, vol, type = "sine") {
+        const ctx = audioCtx;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.linearRampToValueAtTime(vol, start + Math.min(2.2, length * 0.35));
+        g.gain.linearRampToValueAtTime(0.0001, start + length);
+        o.connect(g); g.connect(this.filter);
+        o.start(start); o.stop(start + length + 0.05);
+      }
+      bell(freq, start) {
+        const ctx = audioCtx;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.exponentialRampToValueAtTime(0.05, start + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + 2.4);
+        o.connect(g); g.connect(this.filter);
+        o.start(start); o.stop(start + 2.5);
+      }
+      bar() {
+        const ctx = audioCtx; if (!ctx || !this.playing) return;
+        const prog = [[0, 4, 7, 11], [-3, 0, 4, 7], [5, 9, 12, 16], [2, 5, 9, 12]];
+        const chord = prog[this.step % prog.length];
+        const base = 130.81 * Math.pow(2, this.root / 12);
+        const t = ctx.currentTime + 0.05;
+        const len = 7.2;
+        chord.forEach((semi, i) => {
+          const f = base * Math.pow(2, semi / 12);
+          this.voice(f, t, len, 0.022, "sine");
+          this.voice(f * 1.003, t, len, 0.012, "triangle");
+          if (i === 0) this.voice(f / 2, t, len, 0.03, "sine");
+        });
+        const penta = [0, 2, 4, 7, 9, 12, 14, 16];
+        for (let k = 0; k < 4; k++) {
+          if (Math.random() < 0.55) {
+            const semi = penta[Math.floor(Math.random() * penta.length)] + chord[0];
+            this.bell(base * 4 * Math.pow(2, semi / 12), t + 0.6 + k * 1.6 + Math.random() * 0.3);
+          }
+        }
+        this.step++;
+      }
+      start() {
+        if (!save.music || this.playing) return;
+        const ctx = this.ensure(); if (!ctx) return;
+        this.playing = true;
+        this.master.gain.cancelScheduledValues(ctx.currentTime);
+        this.master.gain.setValueAtTime(this.master.gain.value, ctx.currentTime);
+        this.master.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 3);
+        this.bar();
+        this.timer = setInterval(() => this.bar(), 6800);
+      }
+      stop() {
+        this.playing = false;
+        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+        if (this.master && audioCtx) {
+          this.master.gain.cancelScheduledValues(audioCtx.currentTime);
+          this.master.gain.setValueAtTime(this.master.gain.value, audioCtx.currentTime);
+          this.master.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1.2);
+        }
+      }
+    }
+    const music = new Music();

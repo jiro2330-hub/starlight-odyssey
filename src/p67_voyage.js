@@ -1,0 +1,456 @@
+    // =====================================================
+    // 12b. VOYAGE — act 1: real launches in date order · act 2: building our ship · act 3: our ship visits what the probes saw
+    // =====================================================
+    // ---- probes: real path data where the map has it (craft), otherwise a computed path through the bodies they met ----
+    // legs: [body, date] in order after launch from Earth; the same body twice = staying with it; end = no longer drawn
+    const VOY_PROBES = {
+      sputnik1: { name: L("스푸트니크 1호"), launch: [1957, 10, 4], earth: 1 },
+      vostok1: { name: L("보스토크 1호"), launch: [1961, 4, 12], earth: 1 },
+      mariner2: { name: L("매리너 2호"), en: "Mariner 2", desc: L("1962년 금성을 처음으로 가까이 지나간 탐사선입니다. 카메라는 없었지만 금성 표면이 매우 뜨겁다는 것을 알아냈습니다."), launch: [1962, 8, 27], legs: [["venus", [1962, 12, 14]]] },
+      mariner4: { name: L("매리너 4호"), en: "Mariner 4", desc: L("1965년 화성을 처음으로 가까이 지나가며 표면 사진 21장을 보낸 탐사선입니다."), launch: [1964, 11, 28], legs: [["mars", [1965, 7, 15]]] },
+      apollo11: { name: L("아폴로 11호"), launch: [1969, 7, 16], earth: 1 },
+      mariner9: { name: L("매리너 9호"), en: "Mariner 9", desc: L("1971년 다른 행성의 궤도에 처음 들어간 탐사선입니다. 화성 전체 지도와 포보스·데이모스 사진을 남겼습니다."), launch: [1971, 5, 30], legs: [["mars", [1971, 11, 14]], ["mars", [1972, 10, 27]]], end: [1972, 10, 27] },
+      pioneer10: { name: L("파이어니어 10호"), craft: "pioneer10", launch: [1972, 3, 3] },
+      pioneer11: { name: L("파이어니어 11호"), craft: "pioneer11", launch: [1973, 4, 6] },
+      mariner10: { name: L("매리너 10호"), en: "Mariner 10", desc: L("금성의 중력을 빌려 1974년 처음으로 수성에 다가간 탐사선입니다. 그 뒤 태양 둘레를 돌며 수성 곁을 세 번 지나갔습니다."), launch: [1973, 11, 3], legs: [["venus", [1974, 2, 5]], ["mercury", [1974, 3, 29]]] },
+      voyager2: { name: L("보이저 2호"), craft: "voyager2", launch: [1977, 8, 20] },
+      voyager1: { name: L("보이저 1호"), craft: "voyager1", launch: [1977, 9, 5] },
+      giotto: { name: L("지오토"), en: "Giotto", desc: L("유럽우주국이 보낸 혜성 탐사선입니다. 1986년 핼리 혜성의 핵을 처음으로 가까이 찍었습니다."), launch: [1985, 7, 2], legs: [["halley", [1986, 3, 14]]], end: [1992, 7, 23] },
+      hipparcos: { name: L("히파르코스 위성"), launch: [1989, 8, 8], scope: 1, earth: 1 },
+      galileo: { name: L("갈릴레오"), en: "Galileo", desc: L("1995년부터 8년 동안 목성을 돈 탐사선입니다. 가는 길에 소행성 가스프라와 이다를 처음 가까이 찍었고, 2003년 목성 대기로 뛰어들어 임무를 마쳤습니다."), launch: [1989, 10, 18], legs: [["flyby", [1991, 10, 29]], ["jupiter", [1995, 12, 7]], ["jupiter", [2003, 9, 21]]], end: [2003, 9, 21] },
+      cobe: { name: L("코비(COBE) 위성"), launch: [1989, 11, 18], scope: 1, earth: 1 },
+      hubble: { name: L("허블 우주망원경"), craft: "hubble", launch: [1990, 4, 24], scope: 1 },
+      near: { name: L("니어 슈메이커"), en: "NEAR Shoemaker", desc: L("2000년 소행성 에로스의 궤도에 들어간 첫 탐사선입니다. 2001년 에로스 표면에 내려앉으며 임무를 마쳤습니다."), launch: [1996, 2, 17], legs: [["eros", [2000, 2, 14]], ["eros", [2001, 2, 28]]], end: [2001, 2, 28] },
+      cassini: { name: L("카시니-하위헌스"), craft: "cassini", launch: [1997, 10, 15] },
+      chandra: { name: L("찬드라 X선 망원경"), craft: "chandra", launch: [1999, 7, 23], scope: 1 },
+      hayabusa: { name: L("하야부사"), en: "Hayabusa", desc: L("일본 우주항공연구개발기구(JAXA)의 탐사선입니다. 소행성 이토카와의 먼지를 담아 2010년 지구로 돌아왔습니다."), launch: [2003, 5, 9], legs: [["itokawa", [2005, 9, 12]], ["itokawa", [2007, 4, 25]], ["earth", [2010, 6, 13]]], end: [2010, 6, 13] },
+      spitzer: { name: L("스피처 우주망원경"), craft: "spitzer", launch: [2003, 8, 25], scope: 1 },
+      rosetta: { name: L("로제타"), craft: "rosetta", launch: [2004, 3, 2] },
+      newhorizons: { name: L("뉴호라이즌스"), craft: "newhorizons", launch: [2006, 1, 19] },
+      dawn: { name: L("던"), craft: "dawn", launch: [2007, 9, 27] },
+      kepler: { name: L("케플러 우주망원경"), craft: "kepler", launch: [2009, 3, 7], scope: 1 },
+      hayabusa2: { name: L("하야부사2"), en: "Hayabusa2", desc: L("소행성 류구의 표면과 땅속 돌을 담아 2020년 지구로 보낸 일본 탐사선입니다. 지도에서는 귀환한 뒤의 여정은 그리지 않습니다."), launch: [2014, 12, 3], legs: [["ryugu", [2018, 6, 27]], ["ryugu", [2019, 11, 13]], ["earth", [2020, 12, 5]]], end: [2020, 12, 5] },
+      osirisrex: { name: L("오시리스-렉스"), craft: "osirisrex", launch: [2016, 9, 8] },
+      lucy: { name: L("루시"), craft: "lucy", launch: [2021, 10, 16] },
+      dart: { name: L("다트(DART)"), en: "DART", desc: L("소행성의 궤도를 바꿀 수 있는지 시험하려고 2022년 디모르포스에 일부러 부딪힌 탐사선입니다."), launch: [2021, 11, 24], legs: [["didymos", [2022, 9, 26]]], end: [2022, 9, 26] },
+      jwst: { name: L("제임스 웹 우주망원경"), craft: "jwst", launch: [2021, 12, 25], scope: 1 }
+    };
+    for (const k in VOY_PROBES) VOY_PROBES[k].key = k;
+    // the story in date order: L = launch, F = the probe (or telescope) reaches / sees its targets
+    const VOY_HIST = [
+      ["L", "sputnik1"], ["L", "vostok1"],
+      ["L", "mariner2"], ["F", "mariner2", [1962, 12, 14], ["venus"], L("카메라가 없어서 사진 대신, 금성 표면이 납도 녹을 만큼 뜨겁다는 자료를 보냈어요.")],
+      ["L", "mariner4"], ["F", "mariner4", [1965, 7, 15], ["mars"], L("화성 표면을 처음 가까이 찍은 사진 21장을 보냈어요. 구덩이투성이 땅이었어요.")],
+      ["L", "apollo11"], ["F", "apollo11", [1969, 7, 20], ["moon"], L("착륙선 이글이 고요의 바다에 내려앉았어요. 사람이 처음으로 다른 천체에 발을 디뎠어요.")],
+      ["L", "mariner9"], ["F", "mariner9", [1971, 11, 14], ["phobos", "deimos"], L("다른 행성의 궤도를 돈 첫 탐사선이에요. 화성의 두 위성을 처음 가까이 찍었어요.")],
+      ["L", "pioneer10"], ["F", "pioneer10", [1972, 7, 15], ["belt"], L("처음으로 소행성대에 들어섰어요. 부딪히지 않고 무사히 건너갔어요.")],
+      ["L", "pioneer11"], ["L", "mariner10"],
+      ["F", "pioneer10", [1973, 12, 3], ["jupiter"], L("처음으로 목성 곁을 지나가며 거대한 줄무늬와 대적점을 찍었어요.")],
+      ["F", "mariner10", [1974, 3, 29], ["mercury"], L("금성의 중력을 빌려 방향을 바꾼 뒤, 처음으로 수성에 다가갔어요.")],
+      ["L", "voyager2"], ["L", "voyager1"],
+      ["F", "voyager1", [1979, 3, 5], ["io", "europa", "ganymede", "callisto"], L("목성의 네 큰 위성을 자세히 찍었어요. 이오에서는 화산이 터지고 있었어요.")],
+      ["F", "pioneer11", [1979, 9, 1], ["saturn"], L("처음으로 토성 곁을 지나가며 새로운 고리(F 고리)를 찾았어요.")],
+      ["F", "voyager1", [1980, 11, 12], ["mimas", "enceladus", "tethys", "rhea", "dione", "iapetus"], L("토성의 위성들을 가까이 찍었어요. 미마스에는 거대한 구덩이가 있었어요.")],
+      ["L", "giotto"],
+      ["F", "voyager2", [1986, 1, 24], ["uranus", "miranda", "ariel", "umbriel", "titania", "oberon"], L("천왕성을 지나간 단 하나의 탐사선이에요. 새 위성 10개를 찾았어요.")],
+      ["F", "giotto", [1986, 3, 14], ["halley"], L("핼리 혜성의 핵을 처음으로 가까이 찍었어요. 감자 모양의 검은 덩어리였어요.")],
+      ["L", "hipparcos"],
+      ["F", "voyager2", [1989, 8, 25], ["neptune", "triton"], L("해왕성을 지나간 단 하나의 탐사선이에요. 거대한 어두운 폭풍과 트리톤의 얼음 화산을 찍었어요.")],
+      ["L", "galileo"], ["L", "cobe"], ["L", "hubble"],
+      ["F", "galileo", [1991, 10, 29], ["flyby"], L("목성으로 가는 길에 소행성 가스프라를 처음으로 가까이 찍었어요.")],
+      ["F", "cobe", [1992, 4, 23], ["cmb"], L("우주 배경 복사에서 아주 작은 온도 얼룩을 처음 찾아 발표했어요.")],
+      ["F", "hubble", [1995, 11, 2], ["orion", "horsehead", "pleiades", "crab", "omegacen", "lmc", "andromeda", "m33", "whirlpool", "sombrero", "antennae", "m87"], L("수리를 마친 허블이 성운과 이웃 은하들을 선명하게 찍기 시작했어요.")],
+      ["L", "near"],
+      ["F", "hipparcos", [1997, 6, 1], ["alphacen", "barnard", "sirius", "epseri", "fomalhaut", "vega", "polaris", "betelgeuse", "*con"], L("별 11만여 개의 위치와 거리를 정밀하게 재어 발표했어요. 별자리와 가까운 별들이 정확한 자리를 찾았어요.")],
+      ["L", "cassini"], ["L", "chandra"],
+      ["F", "chandra", [1999, 8, 26], ["cygx1", "sgrA"], L("X선으로 블랙홀 주변의 뜨거운 가스를 보기 시작했어요.")],
+      ["F", "near", [2000, 2, 14], ["eros"], L("소행성 궤도를 돈 첫 탐사선이에요. 1년 뒤에는 에로스 표면에 내려앉았어요.")],
+      ["L", "hayabusa"], ["L", "spitzer"], ["L", "rosetta"],
+      ["F", "cassini", [2005, 1, 14], ["titan"], L("착륙선 하위헌스가 타이탄의 짙은 구름을 뚫고 내려가, 강바닥 같은 땅을 찍었어요.")],
+      ["F", "hayabusa", [2005, 9, 12], ["itokawa"], L("땅콩 모양의 소행성에 내려앉아 먼지를 담아 지구로 가져왔어요.")],
+      ["F", "hubble", [2005, 12, 9], ["eris", "haumea", "makemake", "quaoar", "sedna"], L("명왕성 너머의 왜소행성들은 지상 망원경이 찾았고, 허블이 다시 관측해 크기를 쟀어요. 탐사선이 간 적은 없어요.")],
+      ["L", "newhorizons"], ["L", "dawn"], ["L", "kepler"],
+      ["F", "kepler", [2010, 1, 4], ["51peg", "55cnc", "muara", "upsand", "42dra", "gamcep", "14and", "8umi"], L("케플러가 첫 외계 행성들을 발표하며 외계 행성 찾기의 시대가 열렸어요. 이 행성들은 지상 망원경이 먼저 찾은 것들이에요.")],
+      ["F", "dawn", [2011, 7, 16], ["vesta"], L("소행성 베스타의 궤도에 들어가 거대한 충돌 흔적을 찍었어요.")],
+      ["F", "rosetta", [2014, 8, 6], ["67p"], L("혜성에 도착해 함께 날며, 오리 모양의 핵에 착륙선 필레를 내려보냈어요.")],
+      ["L", "hayabusa2"],
+      ["F", "dawn", [2015, 3, 6], ["ceres"], L("왜소행성 세레스의 궤도에 들어가, 구덩이 속에서 빛나는 하얀 점을 찍었어요.")],
+      ["F", "newhorizons", [2015, 7, 14], ["pluto"], L("명왕성을 처음 가까이 찍었어요. 하트 모양의 얼음 평원이 있었어요.")],
+      ["L", "osirisrex"],
+      ["F", "spitzer", [2017, 2, 22], ["trappist"], L("트라피스트-1 둘레에서 지구만 한 행성 7개를 찾았다고 발표했어요.")],
+      ["F", "hubble", [2017, 10, 19], ["oumuamua"], L("태양계 밖에서 온 첫 손님이에요. 지상 망원경이 발견하고 허블이 뒤쫓아 관측했어요.")],
+      ["F", "hayabusa2", [2018, 6, 27], ["ryugu"], L("팽이 모양의 소행성 류구에 도착해 표면과 땅속의 돌을 담아 왔어요.")],
+      ["F", "osirisrex", [2018, 12, 3], ["bennu"], L("소행성 베누에 도착했어요. 표본을 담아 2023년 지구로 보냈어요.")],
+      ["F", "newhorizons", [2019, 1, 1], ["arrokoth"], L("지금까지 탐사선이 가 본 가장 먼 천체예요. 눈사람처럼 두 덩어리가 붙어 있었어요.")],
+      ["L", "lucy"], ["L", "dart"], ["L", "jwst"],
+      ["F", "jwst", [2022, 7, 12], ["carina", "pillars", "ring"], L("적외선으로 성운 속에 숨은 아기 별들을 찍은 첫 사진들을 공개했어요.")],
+      ["F", "dart", [2022, 9, 26], ["didymos"], L("소행성의 위성 디모르포스에 일부러 부딪혀 궤도를 바꾸는 데 성공했어요.")]
+    ].map(e => ({ kind: e[0], p: VOY_PROBES[e[1]], date: e[0] === "L" ? VOY_PROBES[e[1]].launch : e[2], to: e[3] || [], note: e[4] || "", cost: e[0] === "L" ? 2 : 1 }));
+    // the constellations all arrive together with the star catalogue
+    for (const e of VOY_HIST) e.to = e.to.flatMap(id => id === "*con" ? DESTS.filter(d => d.render === "constellation").map(d => d.id) : [id]).filter(id => DEST_MAP[id]);
+    let _c = 0; VOY_HIST.forEach((e, i) => { _c += e.cost; e.at = _c; e.i = i; });
+    const VOY_H_TOTAL = _c;
+    // act 2: the parts of our ship
+    const SHIP_PARTS = [L("엔진"), L("선체"), L("연료 탱크"), L("항법 컴퓨터"), L("생명 유지 장치"), L("태양 전지판"), L("통신 안테나"), L("착륙 장치")];
+    const PART_LV = 3;
+    // act 3: where our ship goes, in the order the probes first went (levels to clear at each place before moving on)
+    const SPINE = [
+      { key: "home", dest: "moon", n: 0 },
+      { key: "venus", dest: "venus", n: 8 },
+      { key: "mars", dest: "mars", n: 10, side: ["phobos", "deimos", "eros", "itokawa", "ryugu", "bennu", "didymos", "vesta", "ceres", "belt", "flyby", "trojans"] },
+      { key: "jupiter", dest: "jupiter", n: 12, side: ["io", "europa", "ganymede", "callisto"] },
+      { key: "mercury", dest: "mercury", n: 10 },
+      { key: "saturn", dest: "saturn", n: 14, side: ["mimas", "enceladus", "tethys", "rhea", "dione", "titan", "iapetus"] },
+      { key: "uranus", dest: "uranus", n: 14, side: ["miranda", "ariel", "umbriel", "titania", "oberon"] },
+      { key: "neptune", dest: "neptune", n: 16, side: ["triton"] },
+      { key: "pluto", dest: "pluto", n: 16, side: ["arrokoth", "haumea", "makemake", "quaoar", "eris", "sedna", "halley", "67p", "oumuamua"] },
+      { key: "stars", dest: "alphacen", n: 20, future: 1, zoneSide: 7 },
+      { key: "north", dest: "con-UMa", n: 20, zoneSide: 8 },
+      { key: "zodiac", dest: "con-Leo", n: 20, zoneSide: 9 },
+      { key: "south", dest: "con-Cru", n: 20, zoneSide: 10 },
+      { key: "galaxy", dest: "orion", n: 24, zoneSide: 11 },
+      { key: "local", dest: "andromeda", n: 26, zoneSide: 12 },
+      { key: "deep", dest: "whirlpool", n: 28, zoneSide: 13, noSide: ["cmb"] },
+      { key: "cmb", dest: "cmb", n: 30 }
+    ].filter(s => DEST_MAP[s.dest]);
+    SPINE.forEach((s, i) => {
+      s.i = i;
+      if (s.zoneSide != null) s.side = DESTS.filter(d => d.zi === s.zoneSide && d.id !== s.dest && !(s.noSide || []).includes(d.id)).map(d => d.id);
+      s.side = (s.side || []).filter(id => DEST_MAP[id]);
+    });
+    const SPINE_OF = {}; SPINE.forEach(s => { if (SPINE_OF[s.dest] == null) SPINE_OF[s.dest] = s.i; });
+    const SIDE_OF = {}; SPINE.forEach(s => s.side.forEach(id => { if (SIDE_OF[id] == null) SIDE_OF[id] = s.i; }));
+
+    // ---- save ----
+    (function voyMigrate() {
+      const v0 = save.voy;
+      if (v0 && typeof v0 === "object" && v0.act) return;
+      const v = { act: 1, hi: 0, part: 0, ch: 0, done: 0, sig: [], seen: {}, launched: {} };
+      const vis = (save.visited || ["earth"]).filter(id => id !== "earth" && id !== "moon");
+      if (vis.length) {   // an existing voyage: all of history has happened, the ship is built, carry on from the furthest place reached
+        v.act = 3; v.hi = VOY_H_TOTAL; v.part = SHIP_PARTS.length;
+        for (const e of VOY_HIST) { if (e.kind === "L") v.launched[e.p.key] = 1; else for (const id of e.to) if (!v.sig.includes(id)) v.sig.push(id); }
+        let hi = 0; for (const id of save.visited) if (SPINE_OF[id] != null) hi = Math.max(hi, SPINE_OF[id]);
+        v.ch = hi; v.seen = { intro: 1, act2: 1, shipdone: 1 };
+      } else v.hi = Math.min(4, Math.max(0, (save.level || 1) - 1));
+      save.voy = v;
+    })();
+    for (const k of ["sig"]) if (!Array.isArray(save.voy[k])) save.voy[k] = [];
+    for (const k of ["seen", "launched"]) if (!save.voy[k] || typeof save.voy[k] !== "object") save.voy[k] = {};
+    const voyAct = () => save.voy.act;
+    const voyFired = () => VOY_HIST.filter(e => e.at <= save.voy.hi).length;
+    const daysOf = (d) => jdToDays(d[0], d[1], d[2]);
+    // the story clock (days since J2000): it reaches each event's date as that event happens, and moves between them level by level
+    function voyClockAt(hi) {
+      const k = VOY_HIST.findIndex(e => e.at > hi);
+      if (k < 0) return Math.max(daysOf(VOY_HIST[VOY_HIST.length - 1].date) + 30, (Date.now() - Date.UTC(2000, 0, 1, 12)) / 86400000);
+      const e = VOY_HIST[k], prev = VOY_HIST[k - 1];
+      const a = prev ? daysOf(prev.date) + (prev.kind === "L" ? Math.min(30, (daysOf(e.date) - daysOf(prev.date)) * 0.3) : 0) : daysOf([1957, 9, 20]);
+      const b = daysOf(e.date), c0 = prev ? prev.at : 0;
+      return a + (b - a) * Math.max(0, Math.min(1, (hi - c0) / (e.at - c0)));
+    }
+    const voyClock = () => save.voy.act === 1 ? voyClockAt(save.voy.hi) : null;
+    const clockAnim = { from: 0, to: 0, t0: 0 };
+    function voyClockShown(now) {
+      const c = voyClock(); if (c == null) return null;
+      if (Math.abs(clockAnim.to - c) > 1e-6) { clockAnim.from = clockAnim.t0 ? voyClockAnimV(now) : c; clockAnim.to = c; clockAnim.t0 = now; }
+      return voyClockAnimV(now);
+    }
+    function voyClockAnimV(now) { const k = Math.max(0, Math.min(1, (now - clockAnim.t0) / 3500)); const e = 1 - Math.pow(1 - k, 3); return clockAnim.from + (clockAnim.to - clockAnim.from) * e; }
+
+    // ---- act 3: chapters ----
+    const voyCh = () => SPINE[Math.min(save.voy.ch, SPINE.length - 1)];
+    const voyComplete = () => save.voy.act === 3 && save.voy.done >= voyCh().n;
+    function voyNext() { if (save.voy.act !== 3) return null; const c = voyCh(); for (let i = c.i + 1; i < SPINE.length; i++) if (SPINE[i].dest !== c.dest) return SPINE[i]; return null; }
+    const voyAfter = () => SPINE[voyCh().i + 1] || null;
+    // shown on the map: the Earth and the Moon, every place the ship has been, and the signals the probes sent back
+    const voySignal = (d) => save.voy.sig.includes(d.id);
+    function voyShown(d) { return d.id === "earth" || d.id === "moon" || save.visited.includes(d.id) || voySignal(d); }
+    // where the ship may fly
+    function spineOK(d) {
+      if (save.visited.includes(d.id)) return true;
+      const v = save.voy; if (v.act !== 3) return false;
+      const i = SPINE_OF[d.id];
+      if (i != null) return i <= v.ch || (voyComplete() && voyNext() && voyNext().i === i);
+      if (!v.sig.includes(d.id)) return false;
+      const s = SIDE_OF[d.id]; return s == null || save.visited.includes(SPINE[s].dest);
+    }
+    function voyAddSig(id) { if (DEST_MAP[id] && !save.voy.sig.includes(id)) save.voy.sig.push(id); }
+    function voyNormalize() {
+      const out = [];
+      while (voyComplete() && voyAfter() && save.visited.includes(voyAfter().dest)) { save.voy.ch++; save.voy.done = 0; out.push(voyCh().key); }
+      return out;
+    }
+
+    // ---- called when a level is cleared: returns the story beats to show ----
+    function voyOnClear() {
+      const v = save.voy, ev = [];
+      if (v.act === 1) {
+        const f0 = voyFired(); v.hi++;
+        const f1 = voyFired();
+        for (let k = f0; k < f1; k++) {
+          const e = VOY_HIST[k];
+          if (e.kind === "L") { v.launched[e.p.key] = 1; ev.push({ kind: "launch", e }); }
+          else {
+            e.to.forEach(voyAddSig);
+            if (e.to.includes("moon")) { if (!save.visited.includes("moon")) save.visited.push("moon"); save.loc = "moon"; }
+            ev.push({ kind: "photo", e });
+          }
+        }
+        if (f1 >= VOY_HIST.length) { v.act = 2; v.part = 0; v.done = 0; ev.push({ kind: "act2" }); }
+      } else if (v.act === 2) {
+        v.done++;
+        if (v.done >= PART_LV) {
+          v.done = 0; v.part++;
+          ev.push({ kind: "part", name: SHIP_PARTS[v.part - 1], k: v.part });
+          if (v.part >= SHIP_PARTS.length) { v.act = 3; v.ch = 0; v.done = 0; ev.push({ kind: "shipdone" }); }
+        }
+      } else {
+        const was = voyComplete(); v.done++;
+        if (!was && voyComplete()) {
+          const steps = voyNormalize();
+          for (const k of steps) ev.push({ kind: "enter", key: k });
+          if (!steps.length && voyNext()) ev.push({ kind: "open", ch: voyNext() });
+        }
+      }
+      return ev;
+    }
+    // ---- called when the ship arrives somewhere (act 3) ----
+    function voyOnArrive(d) {
+      const v = save.voy; let entered = null; const added = [];
+      if (v.act !== 3) return { entered, added };
+      const a = voyAfter();
+      if (a && a.dest === d.id && voyComplete()) { v.ch = a.i; v.done = 0; entered = a; }
+      else if (SPINE_OF[d.id] != null && SPINE_OF[d.id] > v.ch) { v.ch = SPINE_OF[d.id]; v.done = 0; entered = SPINE[SPINE_OF[d.id]]; }   // test build / old saves
+      return { entered, added };
+    }
+    // ---- what the lobby, the level screen and the result card say ----
+    function voyGoal() {
+      const v = save.voy;
+      if (v.act === 1) {
+        const e = VOY_HIST[voyFired()], prevAt = e.i ? VOY_HIST[e.i - 1].at : 0, got = v.hi - prevAt;
+        const yr = new Date(Date.UTC(2000, 0, 1, 12) + voyClock() * 86400000).getUTCFullYear();
+        const what = e.kind === "L" ? L`${e.p.name} 발사` : L`${e.p.name}의 소식`;
+        return { label: L`${yr}년 · 우주 탐사의 역사`, text: L`다음: ${what} · ${got}/${e.cost}판`, sub: L`${what}까지 ${got}/${e.cost}판`, short: `${what} ${got}/${e.cost}`, line: L`${yr}년 · ${what}까지 ${got}/${e.cost}판` };
+      }
+      if (v.act === 2) {
+        const nm = SHIP_PARTS[v.part] || "";
+        return { label: L`우리 우주선 개발 · 부품 ${v.part}/${SHIP_PARTS.length}`, text: L`${nm} ${v.done}/${PART_LV}판`, short: `${nm} ${v.done}/${PART_LV}`, sub: L`${nm} 만드는 중 ${v.done}/${PART_LV}판`, line: L`우리 우주선 · ${nm} ${v.done}/${PART_LV}판` };
+      }
+      const c = voyCh(), d = DEST_MAP[c.dest], nx = voyNext();
+      const name = L`${d.name} 탐사`;
+      if (!voyComplete()) return { label: name, text: L`${Math.min(v.done, c.n)}/${c.n}판`, short: `${d.name} ${Math.min(v.done, c.n)}/${c.n}`, sub: L`${name} ${Math.min(v.done, c.n)}/${c.n}판`, line: L`${name} ${Math.min(v.done, c.n)}/${c.n}판` };
+      if (!nx) return { label: L("대항해"), text: L("모든 목적지를 지났어요"), line: "" , done: 1 };
+      const nd = DEST_MAP[nx.dest];
+      return { label: L("다음 목적지"), text: nd.name, nextDest: nd, line: c.n ? L`${name} 완료 · 다음 목적지 ${nd.name}` : L`다음 목적지 ${nd.name}` };
+    }
+    function voyBlockMsg(dest) {
+      if (save.voy.act !== 3) return L("우리 우주선이 아직 없어요. 메인 퍼즐을 풀어 탐사의 역사를 이어가세요.");
+      if (spineOK(dest)) return dest.zi > save.ship.engine ? L`엔진 ${dest.zi}단계가 있어야 갈 수 있어요. 정비소에서 강화하세요.` : L("연료 탱크를 키워야 갈 수 있어요. 정비소에서 강화하세요.");
+      return voySignal(dest) ? L("앞선 목적지의 탐사를 먼저 마쳐야 갈 수 있어요.") : L("아직 신호가 잡히지 않은 곳이에요. 메인 퍼즐을 풀어 항해를 이어가세요.");
+    }
+    const voyDate = (d) => L`${d[0]}년 ${d[1]}월 ${d[2]}일`;
+
+    // ---- story cards ----
+    let storyArtRaf = 0;
+    const storyOff = () => /debug/.test(location.search) && !/story/.test(location.search);
+    function showStory(o) {
+      return new Promise((res) => {
+        const ov = $("story-overlay");
+        if (!ov || storyOff()) { res(); return; }
+        ov.querySelector(".st-year").textContent = o.year || "";
+        ov.querySelector(".st-title").textContent = o.title || "";
+        ov.querySelector(".st-text").textContent = o.text || "";
+        const ex = ov.querySelector(".st-extra"); ex.textContent = o.extra || ""; ex.hidden = !o.extra;
+        const ol = ov.querySelector(".st-list"); ol.replaceChildren(); ol.hidden = !o.list;
+        if (o.list) o.list.forEach(([y, t], i) => { const li = document.createElement("li"); li.style.animationDelay = (0.25 + i * 0.32) + "s"; li.innerHTML = "<b></b><span></span>"; li.querySelector("b").textContent = y; li.querySelector("span").textContent = t; ol.appendChild(li); });
+        const cv = ov.querySelector(".st-art"); cv.hidden = !o.art && !o.body;
+        const btn = ov.querySelector(".st-btn"); btn.textContent = o.btn || L("계속");
+        ov.classList.remove("go"); void ov.offsetWidth; ov.classList.add("show", "go");
+        cancelAnimationFrame(storyArtRaf);
+        const t0 = performance.now();
+        let alive = true;
+        const paint = (now) => {
+          if (!alive) return;
+          if (o.body) paintBodyThumb(cv, o.body, 0.36);
+          else if (o.art) drawStoryArt(cv, o.art, (now - t0) / 1000);
+          if (o.art) storyArtRaf = requestAnimationFrame(paint);
+        };
+        requestAnimationFrame(paint);
+        sfx.warp(); haptic(40, 2);
+        const done = () => { alive = false; cancelAnimationFrame(storyArtRaf); ov.classList.remove("show", "go"); btn.onclick = null; res(); };
+        btn.onclick = () => { sfx.click(); done(); };
+      });
+    }
+    // small drawn pictures for the opening and ship scenes (drawings, not photographs)
+    function drawStoryArt(cv, kind, t) {
+      const s = sizeCanvas(cv); if (!s) return;
+      const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h);
+      const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#050A1C"); g.addColorStop(1, "#13224A");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 60; i++) { const x = (i * 97.3) % w, y = (i * 53.7) % (h * 0.8); ctx.fillStyle = `rgba(242,234,214,${0.25 + 0.5 * ((i * 7) % 10) / 10})`; ctx.fillRect(x, y, 1.2, 1.2); }
+      if (kind === "moon") {
+        ctx.fillStyle = "#9A968C"; ctx.beginPath(); ctx.ellipse(w / 2, h * 1.55, w * 0.95, h * 0.75, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = "rgba(60,58,54,0.5)"; for (const [x, y, r] of [[0.25, 0.9, 0.05], [0.62, 0.94, 0.07], [0.8, 0.86, 0.035]]) { ctx.beginPath(); ctx.ellipse(w * x, h * y, w * r, w * r * 0.35, 0, 0, TAU); ctx.fill(); }
+        const k = Math.min(1, t / 3), y = h * (0.12 + 0.6 * (1 - Math.pow(1 - k, 2)));
+        ctx.save(); ctx.translate(w / 2, y);
+        ctx.fillStyle = "#D9B26A"; ctx.fillRect(-11, -8, 22, 12); ctx.fillStyle = "#C8C8C8"; ctx.fillRect(-7, -18, 14, 10);
+        ctx.strokeStyle = "#D9B26A"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-10, 4); ctx.lineTo(-17, 14); ctx.moveTo(10, 4); ctx.lineTo(17, 14); ctx.stroke();
+        if (k < 1) { ctx.fillStyle = "rgba(246,181,60,0.8)"; ctx.beginPath(); ctx.moveTo(-4, 5); ctx.lineTo(4, 5); ctx.lineTo(0, 13 + Math.random() * 5); ctx.fill(); }
+        ctx.restore(); return;
+      }
+      // a ship taking shape: parts light up one by one
+      const R = w * 1.1, cx = w / 2, cy = h + R * 0.78;
+      const eg = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.06); eg.addColorStop(0, "#2B6FB8"); eg.addColorStop(0.92, "#5FA8E8"); eg.addColorStop(1, "rgba(127,212,216,0)");
+      ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(cx, cy, R * 1.06, 0, TAU); ctx.fill();
+      const n = kind === "ship" ? SHIP_PARTS.length : Math.max(0, save.voy.part);
+      ctx.save(); ctx.translate(w / 2, h * 0.42 + Math.sin(t * 1.2) * 3);
+      const parts = [[-30, -6, 60, 12], [-18, -14, 36, 28], [22, -8, 14, 16], [-4, -20, 8, 6], [-12, 14, 24, 5], [-58, -4, 26, 8], [-2, -32, 4, 12], [32, -4, 10, 8]];
+      parts.forEach(([x, y, ww, hh], i) => { ctx.fillStyle = i < n ? (i === 5 ? "#7FD4D8" : i === 0 ? "#D9B26A" : "#E8E0D0") : "rgba(242,234,214,0.12)"; ctx.fillRect(x, y, ww, hh); });
+      if (n >= SHIP_PARTS.length) { ctx.fillStyle = "rgba(246,181,60,0.85)"; ctx.beginPath(); ctx.moveTo(-30, -4); ctx.lineTo(-30, 4); ctx.lineTo(-44 - Math.random() * 8, 0); ctx.fill(); }
+      ctx.restore();
+    }
+    async function voyPlay(events) {
+      for (const x of events) {
+        if (x.kind === "photo") {
+          const e = x.e, d = DEST_MAP[e.to[0]], more = e.to.length - 1;
+          const nm = d ? d.name : "";
+          if (e.to.includes("moon")) { await showStory({ year: voyDate(e.date), title: L("달 착륙"), art: "moon", text: e.note, extra: L("이제 달에서 퍼즐을 풀며 탐사를 이어가요.") }); continue; }
+          const title = e.p.scope ? (more ? L`${e.p.name}이(가) ${nm} 외 ${more}곳을 관측했어요` : L`${e.p.name}이(가) ${nm}을(를) 관측했어요`) : (more ? L`${nm} 외 ${more}곳의 첫 모습이 도착했어요` : L`${nm}의 첫 모습이 도착했어요`);
+          await showStory({ year: `${voyDate(e.date)} · ${e.p.name}`, title, body: d, text: e.note,
+            extra: L("지도에는 흐린 신호로만 표시돼요. 우리 우주선으로 도착하면 지도에 나타나요.") });
+        } else if (x.kind === "act2") {
+          await showStory({ year: L("2026년"), title: L("이제 우리 우주선을 만들 차례예요"), art: "parts", text: L`탐사선들이 보낸 사진으로 갈 곳이 생겼어요. 메인 퍼즐로 부품 ${SHIP_PARTS.length}가지를 모아 사람이 탈 우주선을 만들어요.`, extra: L("탐사선들은 이제 각자의 궤도를 따라 계속 날아가요.") });
+        } else if (x.kind === "part") {
+          toast(L`${x.name} 완성 · 부품 ${x.k}/${SHIP_PARTS.length}`);
+        } else if (x.kind === "shipdone") {
+          save.voy.seen.shipdone = 1; persistSave();
+          await playLaunch({ name: L("우리 우주선"), date: L("2026년"), ours: 1 });
+          await showStory({ year: L("우리 우주선"), title: L("우주선이 완성됐어요"), art: "ship", text: L("이제 탐사선이 먼저 다녀간 곳을 우리 우주선으로 직접 찾아가요. 첫 목적지는 금성이에요."), btn: L("출발 준비") });
+        } else if (x.kind === "enter") await voyStoryFor(x.key);
+        else if (x.kind === "open") {
+          const d = DEST_MAP[x.ch.dest];
+          toast(d.zi > save.ship.engine ? L`${d.name}에 가려면 엔진 ${d.zi}단계가 필요해요` : L`${d.name}(으)로 떠날 수 있어요`);
+        }
+      }
+    }
+    // launches are shown after the result card: the film, then the map with the probe leaving
+    async function voyLaunches(events) {
+      const ls = events.filter(x => x.kind === "launch");
+      for (const x of ls) await playLaunch({ name: x.e.p.name, date: voyDate(x.e.date), p: x.e.p });
+      const last = ls.length ? ls[ls.length - 1].e.p : null;
+      if (last && !last.earth) { openMap("solar"); setTimeout(() => voyFocusProbe(last), 120); }
+      else if (last) { openLobby(); toast(L`${last.name}이(가) 지구 궤도에 올랐어요`); }
+      return !!last;
+    }
+    async function voyStoryFor(key) {
+      const v = save.voy;
+      if (v.seen[key]) return; v.seen[key] = 1; persistSave();
+      if (key === "intro") {
+        await showStory({ year: "1957", title: L("우주 탐사의 역사를 따라가요"), art: "moon", text: L("인류가 쏘아 올린 탐사선들을 실제 날짜 순서대로 하나씩 발사해요. 퍼즐을 풀 때마다 시간이 흐르고, 탐사선이 실제 궤도를 따라 날아가 처음 보는 천체의 모습을 보내와요."), extra: L("첫 발사는 1957년 10월 4일, 스푸트니크 1호예요.") });
+        return;
+      }
+      const s = SPINE.find(x => x.key === key); if (!s) return;
+      if (s.future && !v.seen.future) {
+        v.seen.future = 1; persistSave();
+        await showStory({ year: L("2026년 이후"), title: L("여기부터는 아직 아무도 가 보지 못했어요"), art: "ship", text: L("명왕성 너머 별까지 사람이 간 적은 없어요. 이제부터는 상상 속의 미래 기술로 떠나는 항해예요.") });
+      }
+    }
+    function voyBoot() {
+      if (!save.voy.seen.intro) voyStoryFor("intro").then(() => updateLobby());
+    }
+
+    // ---- the cinematic launch (one rocket for every launch) ----
+    // ---- probes on the solar-system map ----
+    const VOY_PATH = {};
+    function voyPathOf(p) {
+      if (VOY_PATH[p.key]) return VOY_PATH[p.key];
+      const pts = [["earth", daysOf(p.launch)], ...(p.legs || []).map(([b, d]) => [b, daysOf(d)])];
+      const out = pts.map(([b, t]) => { const E = elemOf(b); const q = E ? eclPos(E, t - JREF) : [1, 0, 0]; return { b, t, q, r: Math.hypot(q[0], q[1]), a: Math.atan2(q[1], q[0]), z: q[2] || 0 }; });
+      return (VOY_PATH[p.key] = out);
+    }
+    // heliocentric position of a probe without path data: smooth transfers between the bodies it met, riding along while it stays with one
+    function voyProbeEcl(p, days) {
+      if (days < daysOf(p.launch) || (p.end && days > daysOf(p.end))) return null;
+      const P = voyPathOf(p);
+      for (let i = 1; i < P.length; i++) {
+        const A = P[i - 1], B = P[i];
+        if (days > B.t && i < P.length - 1) continue;
+        if (A.b === B.b && A.b !== "earth") { const E = elemOf(A.b); return E ? eclPos(E, days - JREF) : null; }
+        let dA = B.a - A.a; while (dA < 0.25) dA += TAU; while (dA > TAU + 0.25) dA -= TAU;
+        if (days > B.t) {
+          // after its last encounter it keeps going round the Sun on its own orbit (at Kepler's pace for that distance)
+          const ang = B.a + (0.9856 * Math.PI / 180) * Math.pow(B.r, -1.5) * (days - B.t);
+          return [Math.cos(ang) * B.r, Math.sin(ang) * B.r, B.z];
+        }
+        const u = (days - A.t) / Math.max(1, B.t - A.t);
+        const e = Math.max(0, Math.min(1, u)), s = e * e * (3 - 2 * e), r = A.r + (B.r - A.r) * s, ang = A.a + dA * u;
+        return [Math.cos(ang) * r, Math.sin(ang) * r, A.z + (B.z - A.z) * s];
+      }
+      return null;
+    }
+    const VOY_SYNTH = Object.values(VOY_PROBES).filter(p => !p.craft && !p.earth && p.legs);
+    const voyColor = (p) => 0xD9B26A;
+    // real probes from the map's own list appear once the story has launched them (others only once our ship exists)
+    const STORY_CRAFT = {}; for (const k in VOY_PROBES) if (VOY_PROBES[k].craft) STORY_CRAFT[VOY_PROBES[k].craft] = k;
+    function voyCraftShown(id) {
+      const k = STORY_CRAFT[id] || (VOY_PROBES[id] && !VOY_PROBES[id].craft ? id : null);
+      if (k) return !!save.voy.launched[k];
+      return save.voy.act === 3;
+    }
+    // called every frame before the 3D map is drawn: place the computed probes
+    function voySync3D(t) {
+      const out = [];
+      for (const p of VOY_SYNTH) {
+        const on = !!save.voy.launched[p.key], P = on ? voyProbeEcl(p, t + JREF) : null, pos = P ? eclToWorld(P) : null;
+
+        if (pos) out.push({ p, pos });
+      }
+      return out;
+    }
+    // while the story is in its history act the map runs on the story clock (paused) so the planets stand where they really were
+    function voyMapOpen() {
+      const c = voyClock();
+      mapState.probeSync = c != null;
+      if (c != null) {
+        const keep = clockAnim.t0 ? voyClockAnimV(performance.now()) : c; setSpeed(0); mapState.probeSync = true; sim.days = keep;
+        // frame the newest probe still flying, together with the Earth
+        const fly = VOY_HIST.slice(0, voyFired()).filter(e => e.kind === "L" && !e.p.earth && !e.p.scope).map(e => e.p).reverse().find(p => voyProbePos(p, c));
+        if (fly) voyFrame(fly, c);
+      }
+    }
+    function voyProbePos(p, days) {
+      if (p.craft) return craft[p.craft] && craft[p.craft].d ? craftWorld(p.craft, days - JREF) : null;
+      // at that day, with the planets where they were then (not where the map clock is now)
+      const q = voyProbeEcl(p, days); return q ? craftMapEcl(q, days - JREF, false, null) : null;
+    }
+    function voyFrame(p, days) {
+      if (!use3D() || mapState.scale !== "solar") return;
+      const W = voyProbePos(p, days), E = eclToWorld(eclPos(elemOf("earth"), days - JREF)); if (!W) return;
+      const span = Math.max(0.3, Math.hypot(W[0] - E[0], W[1] - E[1]));
+      Object.assign(mapState, { follow: null, anim: null, target: [(W[0] + E[0]) / 2, (W[1] + E[1]) / 2], targetH: 0, zoom: D0 / (span * 2.4) });
+      voyLastLaunch = p.key;
+    }
+    function voyFocusProbe(p) {
+      if (!use3D() || mapState.scale !== "solar") return;
+      const E = worldPos(DEST_MAP.earth);
+      Object.assign(mapState, { follow: null, anim: null, target: [E[0], E[1]], targetH: E[2] || 0, zoom: D0 / 0.9 });
+      // replay the departure: the clock eases from the launch day to now
+      clockAnim.from = daysOf(p.launch); clockAnim.to = voyClock() || clockAnim.from; clockAnim.t0 = performance.now();
+      mapState.probeSync = voyClock() != null;
+      voyLastLaunch = p.key;
+    }
+    let voyLastLaunch = null;
+    function drawGuideProbe(ctx, proj, now) {
+      const c = voyClockShown(now);
+      if (c != null && mapState.probeSync) sim.days = c;
+      // the path itself is drawn in 3D like every other probe; here only a soft marker on the newest one
+      const p = voyLastLaunch && VOY_PROBES[voyLastLaunch];
+      if (!p || p.craft || !save.voy.launched[p.key] || !mapState.probeSync) return;
+      const W = craftWorld(p.key, sim.days - JREF); if (!W) return;
+      const S = proj(W); if (!S || !S[2]) return;
+      const pulse = 0.5 + 0.5 * Math.sin(now / 380);
+      const gl = ctx.createRadialGradient(S[0], S[1], 0, S[0], S[1], 10); gl.addColorStop(0, `rgba(255,236,190,${0.12 + 0.12 * pulse})`); gl.addColorStop(1, "rgba(255,236,190,0)");
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(S[0], S[1], 10, 0, TAU); ctx.fill();
+    }
+

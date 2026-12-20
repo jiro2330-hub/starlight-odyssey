@@ -1,0 +1,37 @@
+달의 약한 중력: 보석이 천천히 떠내려옵니다. 군데군데 운석 구덩이가 파여 있어요.	Moon's weak gravity: gems drift down slowly, and craters are punched into the board.
+산성 구름: 옆에서 매치하면 걷힙니다. 한 수 동안 하나도 못 걷으면 옆 보석으로 번져요.	Acid clouds: match next to them to clear them. If you clear none in a move, one spreads to a neighbouring gem.
+떠도는 소행성: 운석이 한 수마다 옆 칸으로 한 칸씩 움직입니다.	Drifting asteroids: rocks slide one cell sideways after every move.
+폭풍 소용돌이: 한 수마다 소용돌이 안의 바깥 8칸이 시계 방향으로 한 칸씩 돕니다.	Storm vortex: after every move, the eight cells around its eye turn one step clockwise.
+고리 흐름: 화살표 줄은 한 수마다 오른쪽으로 한 칸씩 흘러갑니다.	Ring flow: rows marked with arrows flow one cell to the right after every move.
+기울어진 행성: 중력이 오른쪽을 향합니다. 보석이 왼쪽에서 들어와 오른쪽으로 쌓여요.	Tilted planet: gravity points right. Gems enter from the left and pile up on the right.
+옆으로 당기는 중력: 보석이 오른쪽에서 들어와 왼쪽으로 쌓입니다.	Sideways gravity: gems enter from the right and pile up on the left.
+쌍성: 한 수마다 빛을 받는 쪽이 바뀝니다. 밝은 쪽 절반에서만 보석을 옮길 수 있어요.	Binary stars: the lit side switches after every move. You can only move gems in the lit half.
+성운 안개: 안개 속 보석은 보이지 않아요. 안개 칸이나 바로 옆에서 매치하면 걷힙니다.	Nebula fog: gems inside the fog are hidden. Match on or next to a fog cell to clear it.
+블랙홀: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 주변 보석을 삼키고 회복합니다.	Black hole: match right beside it to wear it down. Every third move it swallows nearby gems and heals.
+보스 혜성: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 꼬리로 보석을 얼립니다.	Boss comet: match right beside it to wear it down. Every third move its tail freezes gems.
+산성 구름	Acid clouds
+성운 안개	Nebula fog
+블랙홀 체력	Black hole HP
+혜성 체력	Comet HP
+블랙홀 봉인!	Black hole sealed!
+혜성 격파!	Comet shattered!
+멋진 연쇄!	Great chain!
+초신성 연쇄!	Supernova chain!
+산성 구름이 옆으로 번졌어요.	An acid cloud spread.
+혜성 꼬리가 보석 3개를 얼렸어요.	The comet's tail froze 3 gems.
+블랙홀이 보석을 삼키고 회복했어요.	The black hole swallowed gems and healed.
+혜성이 꼬리를 휘두르려 해요. 다음 수에 얼음이 날아옵니다.	The comet is winding up its tail. Ice will fly next move.
+블랙홀이 꿈틀거려요. 다음 수에 주변 보석을 삼킵니다.	The black hole stirs. It will swallow nearby gems next move.
+왼쪽 별이 빛나요. 왼쪽 절반에서 옮기세요.	The left star is shining. Move gems in the left half.
+오른쪽 별이 빛나요. 오른쪽 절반에서 옮기세요.	The right star is shining. Move gems in the right half.
+우주 대청소!	Cosmic sweep!
+웜홀 공명!	Wormhole resonance!
+블랙홀 합체!	Black hole merger!
+중력 붕괴!	Gravitational collapse!
+비행선 편대!	Airship squadron!
+특수 화물 투하!	Special cargo drop!
+십자 레이저!	Cross laser!
+삼중 레이저!	Triple laser!
+대폭발!	Big bang!
+지금은 빛을 받는 쪽 절반에서만 옮길 수 있어요.	Right now you can only move gems in the lit half.
+산성 구름은 옮길 수 없어요. 바로 옆에서 매치해 걷어 내세요.	Acid clouds can't be moved. Match right beside one to clear it.

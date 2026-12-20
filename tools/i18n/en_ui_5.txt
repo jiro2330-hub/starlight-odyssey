@@ -1,0 +1,147 @@
+눌러서 실제 하늘에서 찾기	Tap to find it in the real sky
+실제 하늘에서 찾기	Find it in the real sky
+지상에서 보기	View from the ground
+북	north
+북동	northeast
+동	east
+남동	southeast
+남	south
+남서	southwest
+서	west
+북서	northwest
+지상에서 본 하늘	Sky from the ground
+손으로 돌리기	Drag
+폰 들어 보기	Point phone
+카메라	Camera
+행성·달	Planets
+이름	Names
+땅	Ground
+−1달	−1 mo
+−1일	−1 day
+시각	Time
++1일	+1 day
++1달	+1 mo
+지금	Now
+오늘 밤 9시	9 pm tonight
+새벽 4시	4 am
+현재 위치를 가져오지 못해 서울 하늘을 보여 줘요. 위치 이름을 눌러 도시를 고를 수 있어요.	Couldn't get your location, so this is the sky over Seoul. Tap the place name to pick a city.
+관측 위치	Observing location
+현재 위치 (GPS)	My location (GPS)
+현재 위치를 찾는 중이에요…	Finding your location…
+한국	Korea
+세계 주요 도시	Major world cities
+달 {0}%	Moon {0}%
+{0} · {1}쪽 하늘 · 고도 {2}°	{0} · {1} sky · altitude {2}°
+{0} · 지금은 지평선 아래	{0} · below the horizon now
+ · {0}쯤 떠오름	 · rises around {0}
+오늘 관측 완료	Observed today
+별자리를 가운데 원에 맞추세요	Put a constellation in the centre circle
+관측은 지금 시각에서만 할 수 있어요	You can only observe at the current time
+지평선에 너무 가까워요	Too close to the horizon
+해가 져야 별이 보여요	Stars show up after sunset
+별자리를 가운데 원에 맞추면 이름과 방향을 알려 줘요	Put a constellation in the centre circle to see its name and direction
+{0} 관측하기	Observe {0}
+폰 방향 센서와 카메라는 https 주소(예: GitHub Pages)로 열었을 때만 쓸 수 있어요.	The phone's motion sensors and camera only work when the game is opened from an https address (such as GitHub Pages).
+방향 센서 사용이 허락되지 않았어요.	Motion sensor access wasn't allowed.
+이 기기에서는 방향 센서를 쓸 수 없어요.	This device has no usable motion sensor.
+카메라를 쓸 수 없어요. 카메라 허락을 확인해 주세요.	The camera isn't available. Please check camera permission.
+폰을 하늘로 들어 보세요. 방향이 어긋나면 화면을 좌우로 밀어 맞출 수 있어요.	Hold your phone up to the sky. If the direction is off, swipe left or right to line it up.
+현재 위치 · {0} 부근	My location · near {0}
+현재 위치	My location
+태양	Sun
+서울	Seoul
+부산	Busan
+인천	Incheon
+대구	Daegu
+대전	Daejeon
+광주	Gwangju
+울산	Ulsan
+세종	Sejong
+수원	Suwon
+성남	Seongnam
+고양	Goyang
+용인	Yongin
+파주	Paju
+의정부	Uijeongbu
+춘천	Chuncheon
+원주	Wonju
+강릉	Gangneung
+속초	Sokcho
+양양	Yangyang
+평창	Pyeongchang
+영월 별마로천문대	Yeongwol Byeolmaro Observatory
+청주	Cheongju
+충주	Chungju
+제천	Jecheon
+천안	Cheonan
+공주	Gongju
+보령	Boryeong
+서산	Seosan
+전주	Jeonju
+군산	Gunsan
+익산	Iksan
+나주	Naju
+목포	Mokpo
+순천	Suncheon
+여수	Yeosu
+해남	Haenam
+완도	Wando
+포항	Pohang
+경주	Gyeongju
+안동	Andong
+구미	Gumi
+김천	Gimcheon
+창원	Changwon
+김해	Gimhae
+진주	Jinju
+통영	Tongyeong
+거제	Geoje
+제주	Jeju
+서귀포	Seogwipo
+울릉도	Ulleungdo
+독도	Dokdo
+도쿄	Tokyo
+오사카	Osaka
+베이징	Beijing
+상하이	Shanghai
+홍콩	Hong Kong
+타이베이	Taipei
+하노이	Hanoi
+방콕	Bangkok
+마닐라	Manila
+싱가포르	Singapore
+자카르타	Jakarta
+뉴델리	New Delhi
+두바이	Dubai
+이스탄불	Istanbul
+모스크바	Moscow
+카이로	Cairo
+나이로비	Nairobi
+케이프타운	Cape Town
+런던	London
+파리	Paris
+베를린	Berlin
+로마	Rome
+마드리드	Madrid
+빈	Vienna
+잘츠부르크	Salzburg
+레이캬비크	Reykjavík
+뉴욕	New York
+워싱턴 D.C.	Washington, D.C.
+토론토	Toronto
+시카고	Chicago
+로스앤젤레스	Los Angeles
+샌프란시스코	San Francisco
+밴쿠버	Vancouver
+앵커리지	Anchorage
+하와이 마우나케아	Mauna Kea, Hawaii
+멕시코시티	Mexico City
+상파울루	São Paulo
+부에노스아이레스	Buenos Aires
+산티아고	Santiago
+칠레 아타카마	Atacama, Chile
+시드니	Sydney
+멜버른	Melbourne
+오클랜드	Auckland
+이 기기는 나침반 값을 주지 않아 처음 방향이 북쪽으로 잡혀요. 화면을 좌우로 밀어 방향을 맞추세요.	This device doesn't report a compass heading, so the starting direction is taken as north. Swipe left or right to line it up.
+폰을 잠깐 눕혀 들었다가 하늘로 올려 보세요. 방향이 어긋나면 화면을 좌우로 밀어 맞출 수 있어요.	Hold your phone flat for a moment, then raise it to the sky. If the direction is off, swipe left or right to line it up.

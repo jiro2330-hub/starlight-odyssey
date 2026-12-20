@@ -1,0 +1,798 @@
+ · {0}의 신호 도착	 · signal from {0} received
+{0}년 · {1}	{0} · {1}
+{0}/{1}판{2}	{0}/{1} levels{2}
+다음 목적지	Next destination
+{0}에 가려면	To reach {0}
+매리너 2호	Mariner 2
+카메라가 없어서 사진 대신, 금성 표면이 납도 녹을 만큼 뜨겁다는 자료를 보냈어요.	It had no camera, so instead of pictures it sent data showing that Venus's surface is hot enough to melt lead.
+매리너 4호	Mariner 4
+화성 표면을 처음 가까이 찍은 사진 21장을 보냈어요. 구덩이투성이 땅이었어요.	It sent back 21 pictures, the first close-ups of Mars. The ground was covered in craters.
+처음으로 소행성대를 건너 목성 곁을 지나갔어요.	It was the first to cross the asteroid belt and fly past Jupiter.
+매리너 10호	Mariner 10
+금성의 중력을 빌려 방향을 바꾼 뒤, 처음으로 수성에 다가갔어요.	It borrowed Venus's gravity to change course, then became the first to reach Mercury.
+처음으로 토성 곁을 지나가며 새로운 고리(F 고리)를 찾았어요.	It was the first to fly past Saturn and found a new ring (the F ring).
+천왕성을 지나간 단 하나의 탐사선이에요. 새 위성 10개를 찾았어요.	The only probe ever to fly past Uranus. It found 10 new moons.
+해왕성을 지나간 단 하나의 탐사선이에요. 거대한 어두운 폭풍을 찍었어요.	The only probe ever to fly past Neptune. It photographed a giant dark storm.
+명왕성을 처음 가까이 찍었어요. 하트 모양의 얼음 평원이 있었어요.	It took the first close-up pictures of Pluto, showing a heart-shaped plain of ice.
+히파르코스 위성	Hipparcos satellite
+가까운 별 11만여 개의 거리를 정밀하게 재어 발표했어요.	It measured and published precise distances to more than 110,000 nearby stars.
+국제천문연맹	International Astronomical Union
+하늘을 88개 별자리로 나누어 정했어요. 옛사람들이 이어 온 별자리 이름이에요.	It divided the sky into 88 official constellations, keeping names handed down from ancient times.
+지구 위 궤도에서 성운과 은하를 선명하게 찍기 시작했어요.	From orbit above Earth it began taking sharp pictures of nebulae and galaxies.
+적외선으로 아주 먼 은하들의 빛을 찍었어요.	It captured the infrared light of very distant galaxies.
+코비(COBE) 위성	COBE satellite
+우주 배경 복사에서 아주 작은 온도 얼룩을 처음 찾아 발표했어요.	It was the first to find and announce tiny temperature ripples in the cosmic background radiation.
+최초의 인공위성	The first satellite
+1957년 10월 4일, 스푸트니크 1호가 지구 궤도에 올랐어요. 인류의 우주 여행이 시작됐어요. 퍼즐을 풀어 한 걸음씩 나아가요.	On October 4, 1957, Sputnik 1 reached orbit around Earth. Humanity's journey into space had begun. Solve puzzles to move forward, one step at a time.
+첫 유인 우주 비행	The first human in space
+1961년 4월 12일, 유리 가가린이 보스토크 1호를 타고 지구를 한 바퀴 돌았어요. 사람이 처음 우주에 간 날이에요.	On April 12, 1961, Yuri Gagarin circled Earth once aboard Vostok 1. It was the first time a person went to space.
+달 착륙	Moon landing
+1969년 7월 20일, 아폴로 11호의 착륙선 이글이 달에 내려앉았어요. 그 길을 따라 달에 왔어요.	On July 20, 1969, Apollo 11's lander Eagle touched down on the Moon. You followed its path to get here.
+우리 우주선 개발	Building our own ship
+탐사선들이 행성으로 날아가는 동안, 우리도 사람이 탈 우주선을 만들어요. 퍼즐을 풀 때마다 개발이 앞으로 나아가요.	While the probes fly to the planets, we build a ship for people. Every puzzle you solve moves the work forward.
+매리너 2호 발사 · 금성으로	Mariner 2 launches · to Venus
+매리너 4호 발사 · 화성으로	Mariner 4 launches · to Mars
+파이어니어 10호 발사 · 목성으로	Pioneer 10 launches · to Jupiter
+파이어니어 11호, 매리너 10호 발사	Pioneer 11 and Mariner 10 launch
+보이저 1호, 2호 발사 · 바깥 행성으로	Voyager 1 and 2 launch · to the outer planets
+허블 우주망원경 발사	Hubble Space Telescope launches
+뉴호라이즌스 발사 · 명왕성으로	New Horizons launches · to Pluto
+제임스 웹 우주망원경 발사	James Webb Space Telescope launches
+엔진 {0}단계가 있어야 갈 수 있어요. 정비소에서 강화하세요.	You need engine level {0} to go there. Upgrade it at the workshop.
+연료 탱크를 키워야 갈 수 있어요. 정비소에서 강화하세요.	You need a bigger fuel tank to go there. Upgrade it at the workshop.
+아직 신호가 잡히지 않은 곳이에요. 메인 퍼즐을 풀어 항해를 이어가세요.	No signal from there yet. Keep solving the main puzzles to continue the voyage.
+{0}년	{0}
+계속	Continue
+{0} 쪽에서 신호가 왔어요	A signal came from {0}
+{0}의 첫 모습이 도착했어요	The first look at {0} has arrived
+지도에는 흐린 신호로만 표시돼요. 우리 우주선으로 도착하면 지도에 나타나요.	On the map it shows only as a faint signal. It appears on the map once our ship arrives.
+{0}에 가려면 엔진 {1}단계가 필요해요	You need engine level {1} to reach {0}
+{0}(으)로 떠날 수 있어요	You can set off for {0}
+우리 우주선	Our ship
+우주선이 완성됐어요	The ship is ready
+이제 탐사선이 먼저 다녀간 곳을 우리 우주선으로 직접 찾아가요. 첫 목적지는 금성이에요.	Now we visit, in our own ship, the places the probes passed first. The first destination is Venus.
+출발 준비	Get ready
+탐사선들이 먼저 떠났어요	The probes went first
+사람이 달에 간 뒤로, 탐사선과 우주망원경이 행성과 먼 우주로 날아갔어요.	After people reached the Moon, probes and space telescopes headed for the planets and deep space.
+2026년 이후	After 2026
+여기부터는 아직 아무도 가 보지 못했어요	No one has been beyond this point yet
+명왕성 너머 별까지 사람이 간 적은 없어요. 이제부터는 상상 속의 미래 기술로 떠나는 항해예요.	No person has ever traveled past Pluto to the stars. From here on, the voyage uses imagined future technology.
+{0} · 지나감	{0} · passed
+{0} {1}/{2}판 · 	{0} {1}/{2} levels · 
+{0} 주변에서 신호 {1}곳이 잡혔어요	Picked up {1} signals around {0}
+ · {0} {1}/{2}판	 · {0} {1}/{2} levels
+지나감	passed
+{0} 완료 · 다음 목적지 {1}	{0} complete · next destination {1}
+{0} 완료	{0} complete
+{0} {1}/{2}판	{0} {1}/{2} levels
+{0}(으)로 출발	Set off for {0}
+{0} 탐사	Exploring {0}
+탐사선을 하나씩 쏘아 올리는 동안, 우리도 사람이 탈 우주선을 만들어요. 퍼즐을 풀 때마다 개발이 앞으로 나아가요.	While the probes launch one by one, we build a ship for people. Every puzzle you solve moves the work forward.
+{0} 발사	{0} launches
+{0}이(가) 지구를 떠나 우주로 올라갔어요.	{0} left Earth and rose into space.
+{0}이(가) 지구를 떠났어요. 판을 깰 때마다 실제 날짜를 따라 조금씩 날아가요.	{0} has left Earth. With every level you clear, it flies a little further, following its real dates.
+우주 지도에서 지금 어디쯤 가고 있는지 볼 수 있어요.	You can see where it is now on the space map.
+스푸트니크 1호	Sputnik 1
+보스토크 1호	Vostok 1
+아폴로 11호	Apollo 11
+매리너 9호	Mariner 9
+지오토	Giotto
+갈릴레오	Galileo
+니어 슈메이커	NEAR Shoemaker
+카시니-하위헌스	Cassini–Huygens
+하야부사	Hayabusa
+하야부사2	Hayabusa2
+다트(DART)	DART
+착륙선 이글이 고요의 바다에 내려앉았어요. 사람이 처음으로 다른 천체에 발을 디뎠어요.	The lander Eagle touched down in the Sea of Tranquility. People set foot on another world for the first time.
+다른 행성의 궤도를 돈 첫 탐사선이에요. 화성의 두 위성을 처음 가까이 찍었어요.	The first probe to orbit another planet. It took the first close-up pictures of Mars's two moons.
+처음으로 소행성대에 들어섰어요. 부딪히지 않고 무사히 건너갔어요.	It was the first to enter the asteroid belt, and it crossed safely without being hit.
+처음으로 목성 곁을 지나가며 거대한 줄무늬와 대적점을 찍었어요.	It was the first to fly past Jupiter, photographing its giant bands and the Great Red Spot.
+목성의 네 큰 위성을 자세히 찍었어요. 이오에서는 화산이 터지고 있었어요.	It photographed Jupiter's four large moons in detail. Volcanoes were erupting on Io.
+토성의 위성들을 가까이 찍었어요. 미마스에는 거대한 구덩이가 있었어요.	It took close-up pictures of Saturn's moons. Mimas had a giant crater.
+핼리 혜성의 핵을 처음으로 가까이 찍었어요. 감자 모양의 검은 덩어리였어요.	It took the first close-up pictures of Halley's Comet's nucleus: a dark, potato-shaped lump.
+해왕성을 지나간 단 하나의 탐사선이에요. 거대한 어두운 폭풍과 트리톤의 얼음 화산을 찍었어요.	The only probe ever to fly past Neptune. It photographed a giant dark storm and Triton's ice volcanoes.
+목성으로 가는 길에 소행성 가스프라를 처음으로 가까이 찍었어요.	On its way to Jupiter it took the first close-up pictures of an asteroid, Gaspra.
+수리를 마친 허블이 성운과 이웃 은하들을 선명하게 찍기 시작했어요.	After its repair, Hubble began taking sharp pictures of nebulae and neighbouring galaxies.
+별 11만여 개의 위치와 거리를 정밀하게 재어 발표했어요. 별자리와 가까운 별들이 정확한 자리를 찾았어요.	It measured and published precise positions and distances for more than 110,000 stars, pinning down the constellations and nearby stars.
+X선으로 블랙홀 주변의 뜨거운 가스를 보기 시작했어요.	It began seeing the hot gas around black holes in X-rays.
+소행성 궤도를 돈 첫 탐사선이에요. 1년 뒤에는 에로스 표면에 내려앉았어요.	The first probe to orbit an asteroid. A year later it touched down on Eros.
+착륙선 하위헌스가 타이탄의 짙은 구름을 뚫고 내려가, 강바닥 같은 땅을 찍었어요.	The Huygens lander dropped through Titan's thick haze and photographed ground that looked like riverbeds.
+땅콩 모양의 소행성에 내려앉아 먼지를 담아 지구로 가져왔어요.	It landed on a peanut-shaped asteroid and brought its dust back to Earth.
+명왕성 너머의 왜소행성들은 지상 망원경이 찾았고, 허블이 다시 관측해 크기를 쟀어요. 탐사선이 간 적은 없어요.	The dwarf planets beyond Pluto were found by ground-based telescopes, and Hubble observed them again to measure their size. No probe has ever visited them.
+케플러가 첫 외계 행성들을 발표하며 외계 행성 찾기의 시대가 열렸어요. 이 행성들은 지상 망원경이 먼저 찾은 것들이에요.	Kepler announced its first exoplanets and opened the age of planet hunting. The planets here were first found by ground-based telescopes.
+소행성 베스타의 궤도에 들어가 거대한 충돌 흔적을 찍었어요.	It went into orbit around the asteroid Vesta and photographed a giant impact scar.
+혜성에 도착해 함께 날며, 오리 모양의 핵에 착륙선 필레를 내려보냈어요.	It reached the comet, flew alongside it and sent the Philae lander down to its duck-shaped nucleus.
+왜소행성 세레스의 궤도에 들어가, 구덩이 속에서 빛나는 하얀 점을 찍었어요.	It went into orbit around the dwarf planet Ceres and photographed bright white spots inside a crater.
+트라피스트-1 둘레에서 지구만 한 행성 7개를 찾았다고 발표했어요.	It announced seven Earth-sized planets around TRAPPIST-1.
+태양계 밖에서 온 첫 손님이에요. 지상 망원경이 발견하고 허블이 뒤쫓아 관측했어요.	The first visitor from outside the solar system. A ground-based telescope found it, and Hubble followed it.
+팽이 모양의 소행성 류구에 도착해 표면과 땅속의 돌을 담아 왔어요.	It reached the spinning-top-shaped asteroid Ryugu and brought back rock from its surface and from below it.
+소행성 베누에 도착했어요. 표본을 담아 2023년 지구로 보냈어요.	It reached the asteroid Bennu, collected a sample and sent it to Earth in 2023.
+지금까지 탐사선이 가 본 가장 먼 천체예요. 눈사람처럼 두 덩어리가 붙어 있었어요.	The most distant object any probe has visited. It looked like a snowman made of two lumps.
+적외선으로 성운 속에 숨은 아기 별들을 찍은 첫 사진들을 공개했어요.	It released its first pictures, showing infant stars hidden inside nebulae in infrared light.
+소행성의 위성 디모르포스에 일부러 부딪혀 궤도를 바꾸는 데 성공했어요.	It deliberately crashed into the asteroid moon Dimorphos and succeeded in changing its orbit.
+엔진	Engine
+항법 컴퓨터	Navigation computer
+생명 유지 장치	Life support
+태양 전지판	Solar panels
+통신 안테나	Communications antenna
+착륙 장치	Landing gear
+{0}의 소식	News from {0}
+{0}년 · 우주 탐사의 역사	{0} · History of space exploration
+다음: {0} · {1}/{2}판	Next: {0} · {1}/{2} levels
+{0}까지 {1}/{2}판	{1}/{2} levels to {0}
+{0}년 · {1}까지 {2}/{3}판	{0} · {2}/{3} levels to {1}
+우리 우주선 개발 · 부품 {0}/{1}	Building our ship · part {0}/{1}
+{0} 만드는 중 {1}/{2}판	Building the {0} {1}/{2} levels
+우리 우주선 · {0} {1}/{2}판	Our ship · {0} {1}/{2} levels
+{0}/{1}판	{0}/{1} levels
+대항해	The grand voyage
+모든 목적지를 지났어요	You've passed every destination
+다음 목적지 {0}	Next destination {0}
+우리 우주선이 아직 없어요. 메인 퍼즐을 풀어 탐사의 역사를 이어가세요.	We don't have our own ship yet. Keep solving the main puzzles to continue the history of exploration.
+앞선 목적지의 탐사를 먼저 마쳐야 갈 수 있어요.	Finish exploring the earlier destinations first.
+이제 달에서 퍼즐을 풀며 탐사를 이어가요.	From now on you'll solve puzzles on the Moon as the story continues.
+{0}이(가) {1} 외 {2}곳을 관측했어요	{0} observed {1} and {2} more
+{0}이(가) {1}을(를) 관측했어요	{0} observed {1}
+{0} 외 {1}곳의 첫 모습이 도착했어요	The first look at {0} and {1} more has arrived
+2026년	2026
+이제 우리 우주선을 만들 차례예요	Now it's our turn to build a ship
+탐사선들이 보낸 사진으로 갈 곳이 생겼어요. 메인 퍼즐로 부품 {0}가지를 모아 사람이 탈 우주선을 만들어요.	The probes' pictures have shown us where to go. Collect {0} parts through the main puzzles to build a ship for people.
+탐사선들은 이제 각자의 궤도를 따라 계속 날아가요.	The probes now carry on along their own orbits.
+{0} 완성 · 부품 {1}/{2}	{0} complete · part {1}/{2}
+{0}이(가) 지구 궤도에 올랐어요	{0} reached orbit around Earth
+우주 탐사의 역사를 따라가요	Follow the history of space exploration
+인류가 쏘아 올린 탐사선들을 실제 날짜 순서대로 하나씩 발사해요. 퍼즐을 풀 때마다 시간이 흐르고, 탐사선이 실제 궤도를 따라 날아가 처음 보는 천체의 모습을 보내와요.	Launch humanity's probes one by one in their real order. Every puzzle you solve moves time forward, and the probes fly along their real orbits and send back first looks at new worlds.
+첫 발사는 1957년 10월 4일, 스푸트니크 1호예요.	The first launch is Sputnik 1, on October 4, 1957.
+점화	Ignition
+발사!	Liftoff!
+1단 분리	Stage separation
+궤도 진입	Orbit reached
+{0} 분리	{0} separates
+발사 준비 완료 · {0}	Ready for launch · {0}
+건너뛰기	Skip
+1962년 금성을 처음으로 가까이 지나간 탐사선입니다. 카메라는 없었지만 금성 표면이 매우 뜨겁다는 것을 알아냈습니다.	In 1962 it became the first probe to fly close past Venus. It had no camera, but it found that Venus's surface is extremely hot.
+1965년 화성을 처음으로 가까이 지나가며 표면 사진 21장을 보낸 탐사선입니다.	In 1965 it became the first probe to fly close past Mars, sending back 21 pictures of the surface.
+1971년 다른 행성의 궤도에 처음 들어간 탐사선입니다. 화성 전체 지도와 포보스·데이모스 사진을 남겼습니다.	In 1971 it became the first probe to orbit another planet. It mapped all of Mars and photographed Phobos and Deimos.
+금성의 중력을 빌려 1974년 처음으로 수성에 다가간 탐사선입니다. 그 뒤 태양 둘레를 돌며 수성 곁을 세 번 지나갔습니다.	It used Venus's gravity to become the first probe to reach Mercury in 1974, then circled the Sun and flew past Mercury three times.
+유럽우주국이 보낸 혜성 탐사선입니다. 1986년 핼리 혜성의 핵을 처음으로 가까이 찍었습니다.	The European Space Agency's comet probe. In 1986 it took the first close-up pictures of Halley's Comet's nucleus.
+1995년부터 8년 동안 목성을 돈 탐사선입니다. 가는 길에 소행성 가스프라와 이다를 처음 가까이 찍었고, 2003년 목성 대기로 뛰어들어 임무를 마쳤습니다.	It orbited Jupiter for eight years from 1995. On the way it took the first close-ups of the asteroids Gaspra and Ida, and in 2003 it ended its mission by plunging into Jupiter's atmosphere.
+2000년 소행성 에로스의 궤도에 들어간 첫 탐사선입니다. 2001년 에로스 표면에 내려앉으며 임무를 마쳤습니다.	In 2000 it became the first probe to orbit an asteroid, Eros. It ended its mission by touching down on Eros in 2001.
+일본 우주항공연구개발기구(JAXA)의 탐사선입니다. 소행성 이토카와의 먼지를 담아 2010년 지구로 돌아왔습니다.	A probe of the Japan Aerospace Exploration Agency (JAXA). It brought dust from the asteroid Itokawa back to Earth in 2010.
+소행성 류구의 표면과 땅속 돌을 담아 2020년 지구로 보낸 일본 탐사선입니다. 지도에서는 귀환한 뒤의 여정은 그리지 않습니다.	A Japanese probe that sent rock from the surface and interior of the asteroid Ryugu to Earth in 2020. The map does not show its journey after the return.
+소행성의 궤도를 바꿀 수 있는지 시험하려고 2022년 디모르포스에 일부러 부딪힌 탐사선입니다.	A probe that deliberately crashed into Dimorphos in 2022 to test whether an asteroid's orbit can be changed.
+처음 {0}판은 하트 없이	First {0} levels need no hearts
+하트 1개 받기 · 반물질 {0}	Get 1 heart · {0} antimatter
+다음 하트까지 {0}	Next heart in {0}
+처음 {0}판은 하트가 줄지 않아요	You don't lose hearts in the first {0} levels
+하트 {0}/{1} · 실패하면 1개가 줄어요	Hearts {0}/{1} · you lose one if you fail
+ · 다음 하트 {0}	 · next heart in {0}
+하트 1개를 받았어요	You got 1 heart
+<span class="reward-line" style="color:var(--teal);background:rgba(127,212,216,0.1);">{0}<span class="tnum">탐사 포인트 +{1}</span></span> <span class="reward-line">{2}<span class="tnum">+{3}</span></span> <span class="reward-line" style="color:#C8B8FF;background:rgba(168,139,232,0.12);">{4}<span class="tnum">반물질 +{5}</span></span> <span class="reward-line">{6}<span class="tnum">항법 칩 +{7}</span></span>	<span class="reward-line" style="color:var(--teal);background:rgba(127,212,216,0.1);">{0}<span class="tnum">Exploration points +{1}</span></span> <span class="reward-line">{2}<span class="tnum">+{3}</span></span> <span class="reward-line" style="color:#C8B8FF;background:rgba(168,139,232,0.12);">{4}<span class="tnum">Antimatter +{5}</span></span> <span class="reward-line">{6}<span class="tnum">Nav chips +{7}</span></span>
+이동 5회 더 하기 · 반물질 {0}	5 more moves · {0} antimatter
+반물질 {0}개 · 판을 깨면 20~40개, 어려운 판은 100개를 받아요	{0} antimatter · you get 20–40 per level cleared, 100 for hard levels
+가진 반물질 {0}	Antimatter: {0}
+ · 그만두면 하트 1개가 줄어요	 · quitting costs 1 heart
+반물질: 이어하기와 하트 등에 씀	Antimatter: spent on continues, hearts and more
+ · 유성우	 · meteor shower
+ · 어려운 판	 · hard level
+레벨 {0}	Level {0}
+ · 유성우 보너스	 · meteor shower bonus
+깨면 반물질 100 · 	Clear it for 100 antimatter · 
+{0}연승 중 · 	{0}-level win streak · 
+유성우 보너스 판이에요. 특수 블록이 쏟아져요!	Meteor shower bonus level. Special blocks pour in!
+어려운 판이에요. 깨면 반물질 100개와 항법 칩을 더 받아요.	A hard level. Clear it for 100 antimatter and extra nav chips.
+{0}연승 · 특수 블록을 놓고 시작해요	{0} wins in a row · you start with special blocks
+유성우 보너스!	Meteor shower bonus!
+어려운 판	Hard level
+남은 이동 → 불꽃놀이!	Moves left → fireworks!
+남은 이동 {0}회가 불꽃놀이로 바뀌었어요. 총 {1}점.	Your {0} moves left turned into fireworks. Total {1} points.
+ · {0}연승! 다음 판은 특수 블록을 놓고 시작해요	 · {0} wins in a row! You'll start the next level with special blocks
+임무	Mission
+착륙 지점 고르기	Clear the landing site
+로버 구출	Rescue the rover
+대적점 잠재우기	Calm the Great Red Spot
+고리 조각 모으기	Collect ring pieces
+꼬리 샘플 채취	Sample the tail
+아기 별 깨우기	Wake the baby stars
+착륙 지점을 다 골랐어요!	The landing site is clear!
+흙을 다 걷어 로버를 구했어요!	You dug away the dust and rescued the rover!
+대적점의 폭풍이 잠잠해졌어요!	The Great Red Spot's storm has calmed down!
+고리 조각을 다 모았어요!	You collected all the ring pieces!
+혜성 꼬리 샘플을 다 담았어요!	You sampled the whole comet tail!
+아기 별들이 깨어났어요!	The baby stars are awake!
+착륙 지점: 표시된 칸 위의 보석을 터뜨려 착륙 자리를 깨끗하게 만드세요.	Landing site: pop the gems on the marked squares to clear a place to land.
+로버 구출: 붉은 흙 위의 보석을 터뜨려 흙을 걷으면, 맨 아래 묻힌 로버가 드러나요.	Rover rescue: pop the gems on the red dust to clear it away and uncover the rover buried at the bottom.
+대적점: 소용돌이 둘레의 폭풍 칸 위에서 터뜨려 폭풍을 약하게 만드세요.	Great Red Spot: pop gems on the storm squares around the vortex to weaken the storm.
+고리 조각: 판을 두른 고리 칸 위의 보석을 터뜨려 조각을 모으세요.	Ring pieces: pop the gems on the ring around the board to collect the pieces.
+꼬리 샘플: 판을 가로지르는 혜성 꼬리 위에서 터뜨려 샘플을 담으세요.	Tail samples: pop gems on the comet tail crossing the board to collect samples.
+아기 별: 성운 가스 덩어리 위에서 터뜨려 아기 별을 깨우세요.	Baby stars: pop gems on the clumps of nebula gas to wake the baby stars.
+반물질 결정	Antimatter crystal
+퀘이사	Quasar
+선장의 금장	Captain's gold
+선장	Captain
+하트 1개	1 heart
+바로 하트 1개를 채워요.	Refill one heart right away.
+하트 가득 채우기	Refill all hearts
+하트를 최대까지 채워요.	Refill your hearts to the maximum.
+시작 부스터 · 레이저 2개	Starting booster · 2 lasers
+레벨을 레이저 2개와 함께 시작해요.	Start a level with 2 lasers.
+시작 부스터 · 이동 +3	Starting booster · +3 moves
+레벨을 이동 3회 더 많이 시작해요.	Start a level with 3 extra moves.
+시작 부스터 · 웜홀	Starting booster · wormhole
+레벨을 웜홀 블록과 함께 시작해요.	Start a level with a wormhole block.
+스캐너 펄스	Scanner pulse
+지금 있는 천체의 이름 붙은 천체 3개를 바로 찾아요.	Instantly find 3 named features of the world you're at.
+{0}에서 {1}개를 새로 찾았어요	Found {1} new names at {0}
+탐사 포인트 교환	Exploration point exchange
+반물질 1,000을 탐사 포인트 200으로 바꿔 엔진 강화를 앞당겨요.	Trade 1,000 antimatter for 200 exploration points to upgrade your engine sooner.
+항해 가속 24시간	Voyage boost · 24 hours
+24시간 동안 탐사 포인트를 2배로 받아요. 사면 이어서 늘어나요.	Earn double exploration points for 24 hours. Buying again extends it.
+선장 면허	Captain's licence
+광고 없이 보상을 바로 받아요	Get rewards straight away, no ads
+하트 최대 8개, 다시 차는 속도 2배	Up to 8 hearts, refilling twice as fast
+반물질 3,000 + 매일 보급 때 100	3,000 antimatter + 100 with every daily supply
+항법 칩 20% 더	20% more nav chips
+선장 전용 도장과 칭호 '선장'	A captain-only paint job and the title 'Captain'
+항해 가속	Voyage boost
+탐사 포인트를 영원히 2배로 받아요	Earn double exploration points forever
+엔진이 빨리 올라가 다음 목적지에 빨리 닿아요	Your engine levels up faster, so you reach the next destination sooner
+선장 면허 + 항해 가속	Captain's licence + Voyage boost
+두 상품을 함께, 따로 살 때보다 1,900원 싸게	Both together, ₩1,900 cheaper than buying them separately
+첫 구매 특가	First-purchase offer
+반물질 3,000 + 반물질 결정 도장	3,000 antimatter + the Antimatter crystal paint job
+반물질 작은 병	Small vial of antimatter
+반물질 1,000	1,000 antimatter
+반물질 중간 통	Medium canister of antimatter
+반물질 5,500 (10% 더)	5,500 antimatter (10% extra)
+반물질 큰 통	Large canister of antimatter
+반물질 12,000 (20% 더)	12,000 antimatter (20% extra)
+결제는 출시할 때 연결돼요. 지금은 살 수 없어요.	Payments will be connected at release. You can't buy yet.
+구매했어요 (테스트용: 실제 결제 없음)	Purchased (test build: no real payment)
+가진 반물질 {0} · 판을 깨면 20~40개, 어려운 판은 100개	Antimatter: {0} · 20–40 per level cleared, 100 for hard levels
+ · 항해 가속 {0}시간 남음	 · voyage boost: {0} h left
+테스트용: 누르면 결제 없이 바로 받아요.	Test build: tap to get it right away with no payment.
+결제는 출시할 곳(앱인토스 등)이 정해지면 연결돼요. 지금은 둘러보기만 할 수 있어요.	Payments will be connected once the release platform is decided. For now you can only browse.
+첫 구매 때만	First purchase only
+가진 상품과 겹쳐요	Overlaps with what you own
+구매	Buy
+선장 면허 전용 도장	Captain's licence paint job
+반물질로만 살 수 있는 도장	Can only be bought with antimatter
+선장 면허 · 반물질 100	Captain's licence · 100 antimatter
+반물질	Antimatter
+상점	Store
+탐사 포인트로 우주선을 강화하고, 별빛 에너지와 반물질로 보급품과 도장을 삽니다.	Upgrade your ship with exploration points, and buy supplies and paint jobs with starlight energy and antimatter.
+천체 키우기	Grow a world
+같은 천체끼리 밀어 합쳐 먼지를 별로 키워요.	Slide matching bodies together to grow dust into a star.
+반물질 포획	Antimatter capture
+자기장 관을 돌려 반물질이 덫까지 흘러가게 이어요.	Turn the magnetic pipes so the antimatter flows into the trap.
+블록 맞추기	Block fit
+도형 조각으로 줄을 채워 지워요.	Fill lines with shape pieces to clear them.
+별자리 잇기	Connect the stars
+흩어진 별을 실제 별자리 모양대로 이어요.	Join scattered stars into the real constellation shapes.
+스펙트럼 판독	Read the spectrum
+별빛의 선을 보고 어떤 원소인지 맞혀요.	Read the lines in starlight and name the element.
+중력 새총	Gravity slingshot
+행성 중력을 빌려 탐사선을 목표까지 날려요.	Use a planet's gravity to fling a probe to its target.
+반물질 400 · 별빛 에너지 300	400 antimatter · 300 starlight energy
+반물질 200 · 웜홀 부스터	200 antimatter · wormhole booster
+반물질 100 · 레이저 부스터	100 antimatter · laser booster
+별빛 에너지 30	30 starlight energy
+이동 +3 부스터	+3 moves booster
+레이저 부스터	Laser booster
+반물질 {0} · {1}	{0} antimatter · {1}
+이번 주 {0}/{1}단계	This week: stage {0}/{1}
+이 서브 퍼즐은 아직 만들고 있어요. 다음 업데이트에서 열려요.	This sub-puzzle is still being made. It opens in the next update.
+준비 중	Coming soon
+이번 주 30단계를 모두 마쳤어요! 다음 주 월요일에 새 서브 퍼즐이 열려요.	You finished all 30 stages this week! New sub-puzzles open next Monday.
+완주	Complete
+{0}단계 · 선물: {1}	Stage {0} · gift: {1}
+{0}단계 이어서 하기	Continue stage {0}
+항법 칩 {0}개 더 필요 · 메인 퍼즐을 깨면 모여요	{0} more nav chips needed · clear main levels to collect them
+{0}단계 시작 · 항법 칩 {1}	Start stage {0} · {1} nav chips
+{0} {1}단계 완료 · {2}	{0} stage {1} complete · {2}
+{0}단계	Stage {0}
+성공!	Success!
+더 움직일 수 없어요. 칩은 이미 냈으니 다시 해도 돼요.	No moves left. You've already paid the chips, so you can try again.
+먼지	Dust
+자갈	Pebble
+거대 행성	Giant planet
+갈색 왜성	Brown dwarf
+별	Star
+거성	Giant star
+초신성	Supernova
+목표: {0} 만들기	Goal: make a {0}
+목표: 왼쪽의 반물질을 오른쪽 자기장 덫까지 이어요	Goal: connect the antimatter on the left to the magnetic trap on the right
+칩 {0}	Chips {0}
+이번 주 서브 퍼즐	This week's sub-puzzles
+서브 퍼즐	Sub-puzzles
+메인 퍼즐을 깨면 항법 칩이 모여요. 칩으로 단계를 열고, 깰 때마다 선물을 받아요. 매주 월요일에 두 가지가 새로 열려요.	Clearing main levels earns nav chips. Spend them to open stages and get a gift for each one you clear. Two new sub-puzzles open every Monday.
+다시 하기	Try again
+시작	Start
+더 움직일 수 없어요.	No moves left.
+칩은 이미 냈으니 다시 해도 돼요.	You've already paid the chips, so you can try again.
+목표: 줄 {0}개 지우기	Goal: clear {0} lines
+더 놓을 자리가 없어요.	There's no room left to place a piece.
+지운 줄 {0}/{1}	Lines cleared {0}/{1}
+판에서 놓을 칸(조각의 왼쪽 위)을 누르세요	Tap the square on the board for the piece's top-left corner
+목표: 별자리 선 {0}개 잇기 · 틀려도 되는 횟수 3번	Goal: draw {0} constellation lines · 3 mistakes allowed
+세 번 틀렸어요.	Three mistakes.
+{0} 완성!	{0} complete!
+이은 선 {0}/{1} · 틀린 횟수 {2}/3	Lines {0}/{1} · mistakes {2}/3
+수소	Hydrogen
+헬륨	Helium
+나트륨	Sodium
+칼슘	Calcium
+마그네슘	Magnesium
+철	Iron
+목표: 별빛 {0}개 판독 · 틀려도 되는 횟수 1번	Goal: read {0} spectra · 1 mistake allowed
+두 번 틀렸어요.	Two mistakes.
+이 별의 빛 ({0}/{1})	This star's light ({0}/{1})
+같은 위치에 검은 선이 있는 원소를 고르세요	Pick the element with dark lines in the same places
+틀린 횟수 {0}/1	Mistakes {0}/1
+목표: 탐사선을 고리 안으로 · 남은 발사 {0}번	Goal: get the probe into the ring · {0} launches left
+발사 기회를 모두 썼어요.	You've used all your launches.
+화면을 누른 채 뒤로 당겼다가 놓으면 발사돼요	Press, pull back and let go to launch
+남은 이동 → 불꽃놀이! 화면을 누르면 한 번에 터져요	Moves left → fireworks! Tap the screen to set them all off
+1944년 처음으로 고도 100km 우주 경계를 넘은 로켓입니다. 무기로 만들어졌지만, 이후 여러 나라 우주 로켓의 출발점이 되었습니다.	In 1944 this became the first rocket to cross the 100 km edge of space. It was built as a weapon, but it became the starting point for many countries' space rockets.
+이동식 발사 테이블과 화염 분산 원뿔	Mobile launch table with a flame-deflector cone
+R-7 (스푸트니크)	R-7 (Sputnik)
+1957년 첫 인공위성 스푸트니크 1호를 올린 로켓입니다. 원뿔 모양 부스터 4개가 가운데 몸체를 감쌉니다.	The rocket that put up the first satellite, Sputnik 1, in 1957. Four cone-shaped boosters wrap around the central core.
+바이코누르 튤립형 발사대 (점화하면 지지대가 꽃잎처럼 벌어짐)	Baikonur "tulip" pad (the support arms open like petals at lift-off)
+주노 I	Juno I
+1958년 미국의 첫 인공위성 익스플로러 1호를 올렸습니다. 위쪽에 작은 고체 로켓 묶음이 들어 있습니다.	Launched Explorer 1, the first US satellite, in 1958. Its top holds clusters of small solid rockets.
+케이프커내버럴 철골 서비스 타워	Cape Canaveral steel service tower
+보스토크-K	Vostok-K
+1961년 유리 가가린을 태우고 사람의 첫 우주 비행을 한 로켓입니다. R-7에 위 단을 더했습니다.	The rocket that carried Yuri Gagarin on the first human spaceflight in 1961. It is an R-7 with an upper stage added.
+바이코누르 가가린 발사대 (튤립형)	Baikonur Gagarin's Start (tulip pad)
+머큐리-레드스톤	Mercury-Redstone
+1961년 앨런 셰퍼드를 태우고 미국의 첫 유인 우주 비행(탄도 비행)을 했습니다. 맨 위 빨간 탑은 비상 탈출 로켓입니다.	Carried Alan Shepard on the first US crewed spaceflight (a suborbital hop) in 1961. The red tower on top is the escape rocket.
+LC-5 철골 발사대	LC-5 steel launch stand
+아틀라스	Atlas
+얇은 스테인리스 '풍선 탱크'로 만든 로켓입니다. 아래쪽 엔진 치마만 떨어지는 1.5단 구조로, 존 글렌의 궤도 비행과 초기 매리너 탐사선들을 쏘았습니다.	Built from thin stainless-steel "balloon tanks". Only the lower engine skirt drops away (a stage and a half). It flew John Glenn into orbit and launched the early Mariner probes.
+LC-14 홀드다운 발사대	LC-14 hold-down pad
+타이탄 II (제미니)	Titan II (Gemini)
+2인승 제미니 우주선을 올린 2단 로켓입니다. 섞기만 하면 불이 붙는 연료를 써서 불꽃이 거의 투명합니다.	A two-stage rocket that launched the two-seat Gemini spacecraft. Its fuels ignite on contact, so its flame is almost see-through.
+LC-19 흰색 엄빌리컬 타워	LC-19 white umbilical tower
+새턴 IB	Saturn IB
+아폴로 우주선을 지구 궤도에서 시험한 로켓입니다. 1단은 탱크 9개를 묶은 다발 모양입니다.	Tested the Apollo spacecraft in Earth orbit. Its first stage is a bundle of nine tanks.
+밀크스툴(우유 의자) 받침대 — 새턴 V용 발사대 높이에 맞춘 철제 다리	"Milkstool" pedestal: steel legs that raise it to the height of the Saturn V pad
+새턴 V	Saturn V
+사람을 달에 보낸 3단 로켓입니다. 1단의 F-1 엔진 5개가 내는 힘은 지금도 손꼽힙니다.	The three-stage rocket that sent people to the Moon. The thrust of its five F-1 engines is still among the greatest ever.
+LC-39A 이동식 발사대(LUT)와 빨간 타워	LC-39A mobile launcher (LUT) and its red tower
+소련의 달 로켓입니다. 1단에 엔진 30개를 달았지만 네 번의 시험 발사가 모두 실패했습니다.	The Soviet Moon rocket. Its first stage had 30 engines, but all four test launches failed.
+바이코누르 110번 쌍둥이 회전 타워	Baikonur Site 110 twin rotating towers
+소유즈	Soyuz
+가장 많이 발사된 로켓 가족입니다. R-7에서 이어진 모양 그대로 지금도 사람을 우주정거장에 보냅니다.	The most-launched rocket family. Still shaped like the R-7, it still carries people to the space station.
+튤립형 트러스 발사대	Tulip truss pad
+프로톤	Proton
+가운데 탱크 둘레에 연료 탱크 6개가 붙은 러시아의 대형 로켓입니다. 우주정거장 모듈들을 올렸습니다.	A large Russian rocket with six fuel tanks around a central tank. It launched space-station modules.
+바이코누르 200번 발사대	Baikonur Site 200 pad
+우주왕복선	Space Shuttle
+날개 달린 궤도선, 주황색 외부 탱크, 흰색 고체 부스터 2개로 이뤄졌습니다. 부스터는 낙하산으로 바다에 내려 다시 썼습니다. 허블과 갈릴레오도 이것으로 올라갔습니다.	A winged orbiter, an orange external tank and two white solid boosters. The boosters came down into the sea by parachute and were reused. Hubble and Galileo went up on it.
+LC-39A 고정 타워와 이동식 발사 플랫폼	LC-39A fixed tower and mobile launch platform
+아리안 4	Ariane 4
+유럽의 상업 위성 발사를 이끈 로켓입니다. 부스터를 0~4개까지 골라 달 수 있었습니다.	Led Europe's commercial satellite launches. It could fly with zero to four boosters.
+기아나 ELA-2 발사대	Guiana ELA-2 pad
+델타 II	Delta II
+하늘색 몸체 아래에 작은 고체 부스터 9개가 둘러 붙은 로켓입니다. 화성 탐사 로버와 여러 행성 탐사선을 보냈습니다.	A sky-blue rocket ringed with nine small solid boosters. It sent Mars rovers and many planetary probes.
+SLC-17 철골 갠트리 발사대	SLC-17 steel gantry pad
+타이탄 IV	Titan IV
+양옆에 거대한 고체 부스터 2개를 단 미국의 대형 로켓입니다. 토성 탐사선 카시니를 이것으로 보냈습니다.	A large US rocket with two huge solid boosters on its sides. It sent Cassini to Saturn.
+SLC-40 대형 부스터용 타워	SLC-40 tower for big boosters
+아틀라스 V	Atlas V
+구릿빛 단열재를 입힌 1단에 고체 부스터를 0~5개 붙이는 로켓입니다. 뉴호라이즌스, 루시 등을 보냈습니다.	A copper-coloured insulated first stage with zero to five solid boosters. It sent New Horizons, Lucy and others.
+SLC-41 이동식 발사 플랫폼	SLC-41 mobile launch platform
+아리안 5	Ariane 5
+유럽의 대형 로켓입니다. 굵은 가운데 탱크와 고체 부스터 2개로, 로제타와 제임스 웹 우주망원경을 올렸습니다.	Europe's large rocket: a thick central tank and two solid boosters. It launched Rosetta and the James Webb Space Telescope.
+기아나 ELA-3 발사대	Guiana ELA-3 pad
+델타 IV 헤비	Delta IV Heavy
+주황색 단열재를 입힌 같은 크기의 1단 3개를 나란히 묶은 로켓입니다. 점화 때 몸체가 불길에 그을리는 모습이 유명합니다.	Three identical orange-insulated first stages side by side. It is famous for scorching itself in its own fireball at ignition.
+SLC-37B 발사대	SLC-37B pad
+일본의 주력 로켓입니다. 하야부사2를 소행성 류구로 보냈습니다.	Japan's main rocket. It sent Hayabusa2 to the asteroid Ryugu.
+다네가시마 요시노부 발사장	Tanegashima Yoshinobu launch complex
+창정 5호	Long March 5
+중국의 대형 로켓입니다. 굵은 5m 1단과 액체 부스터 4개로 달 샘플 귀환선과 우주정거장 모듈을 올렸습니다.	China's large rocket: a thick 5 m first stage and four liquid boosters. It launched a lunar sample-return mission and space-station modules.
+원창 우주발사장 타워	Wenchang launch tower
+인도의 4단 로켓입니다. 고체·액체 단을 번갈아 쓰며, 화성 궤도선 망갈리안을 보냈습니다.	India's four-stage rocket, alternating solid and liquid stages. It sent the Mangalyaan Mars orbiter.
+사티시 다완 우주센터 발사대	Satish Dhawan Space Centre pad
+아르테미스 달 탐사를 위한 미국의 초대형 로켓입니다. 주황색 1단과 5분절 고체 부스터 2개로 오리온 우주선을 올립니다.	NASA's super-heavy rocket for the Artemis Moon missions. An orange core and two five-segment solid boosters launch the Orion spacecraft.
+이동식 발사대 ML-1	Mobile Launcher 1
+아리안 6	Ariane 6
+아리안 5의 뒤를 이은 유럽 로켓입니다. 고체 부스터 4개와 다시 켤 수 있는 위 단을 씁니다.	Ariane 5's successor. It uses four solid boosters and a restartable upper stage.
+기아나 ELA-4 발사대	Guiana ELA-4 pad
+일렉트론	Electron
+탄소 복합재로 만든 검은색 소형 로켓입니다. 1단을 낙하산으로 바다에 내려 건져 올리는 회수를 시험했습니다.	A small black carbon-composite rocket. It has tested bringing its first stage down by parachute into the sea and fishing it out.
+마히아 반도 스트롱백 발사대	Mahia Peninsula strongback pad
+뉴 글렌	New Glenn
+7m 페어링을 가진 대형 로켓입니다. 1단이 바다 위 배에 내려앉아 다시 쓰이도록 만들었습니다.	A large rocket with a 7 m fairing. Its first stage is built to land on a ship at sea and fly again.
+LC-36 발사대	LC-36 pad
+팰컨 9	Falcon 9
+궤도 로켓 1단을 처음으로 다시 쓰기 시작한 로켓입니다. 그리드 핀으로 방향을 잡고 다리를 펴서 배나 땅에 내려앉습니다. 다트(DART)를 쏘았습니다.	The first orbital rocket to reuse its first stage. Grid fins steer it and legs unfold to land on a ship or on land. It launched DART.
+유압식 스트롱백 발사대	Hydraulic strongback pad
+팰컨 9 1단 회수	Falcon 9 first-stage landing
+2016년 처음으로 바다 위 무인 배(드론십)에 1단이 내려앉았습니다. 다시 쓴 1단은 재진입 그을음이 남아 있습니다.	In 2016 a first stage landed on an uncrewed ship at sea (a drone ship) for the first time. Reused stages keep the soot of re-entry.
+바다 위 드론십	Drone ship at sea
+팰컨 헤비	Falcon Heavy
+팰컨 9 1단 3개를 나란히 묶은 로켓입니다. 양옆 부스터 2개가 발사장으로 돌아와 나란히 동시에 내려앉습니다.	Three Falcon 9 first stages side by side. The two side boosters fly back to the launch site and land side by side at the same moment.
+LC-39A 3중 코어 발사대	LC-39A triple-core pad
+스타십	Starship
+가장 크고 힘센 완전 재사용 로켓입니다. 돌아오는 1단(슈퍼 헤비)을 발사 타워의 두 팔이 공중에서 붙잡습니다. 2024년 처음 성공했습니다.	The biggest, most powerful fully reusable rocket. The tower's two arms catch the returning first stage (Super Heavy) in mid-air, first done in 2024.
+스타베이스 발사·회수 타워 (젓가락 팔)	Starbase launch-and-catch tower ("chopstick" arms)
+아틀라스-아제나 B	Atlas-Agena B
+아틀라스-아제나 D	Atlas-Agena D
+아틀라스-센타우르	Atlas-Centaur
+타이탄 IIIE-센타우르	Titan IIIE-Centaur
+아리안 1	Ariane 1
+우주왕복선 아틀란티스	Space Shuttle Atlantis
+델타 5920	Delta 5920
+우주왕복선 디스커버리	Space Shuttle Discovery
+타이탄 IVB-센타우르	Titan IVB-Centaur
+우주왕복선 컬럼비아	Space Shuttle Columbia
+델타 II 헤비	Delta II Heavy
+아리안 5 G+	Ariane 5 G+
+아틀라스 V 551	Atlas V 551
+아틀라스 V 411	Atlas V 411
+아틀라스 V 401	Atlas V 401
+아리안 5 ECA	Ariane 5 ECA
+스타십 · 우리 우주선	Starship · our ship
+고체 부스터 분리	Solid booster separation
+부스터 분리	Booster separation
+엔진 치마 분리	Engine skirt separation
+핫 스테이징 · 1단 분리	Hot staging · first stage separation
+비상 탈출탑 분리	Escape tower jettison
+페어링 분리	Fairing separation
+2단 분리	Second stage separation
+3단 분리	Third stage separation
+외부 탱크 분리	External tank separation
+궤도 진입 · 출발	In orbit · departing
+낙하산으로 바다에 내려와요	Coming down into the sea by parachute
+1단이 발사 타워로 돌아와요	The first stage is flying back to the tower
+양쪽 부스터가 발사장으로 돌아와요	Both side boosters are flying back to the launch site
+1단이 바다 위 배로 돌아와요	The first stage is flying back to the ship at sea
+바다에 내려앉았어요 · 배가 건져 올려요	Splashdown · a ship will fish it out
+타워 팔이 1단을 붙잡았어요	The tower's arms caught the first stage
+착륙 성공 · 다시 쓸 수 있어요	Landed · ready to fly again
+{0} + 부스터 {1}개	{0} + {1} boosters
+{0}단	{0} stages
+1단을 바다 위 배에서 회수	First stage lands on a ship at sea
+부스터를 발사장에서 회수	Boosters land back at the launch site
+1단을 발사 타워 팔로 붙잡아 회수	First stage caught by the tower's arms
+낙하산으로 바다에서 회수	Recovered from the sea after parachuting down
+탐사의 역사가 그 해에 닿으면 열려요.	Unlocks when the story reaches that year.
+아직 발사하지 않은 탐사선이에요.	This probe hasn't launched yet.
+발사한 탐사선 {0} / {1} · 눌러서 실제 모양과 궤도를 보세요	Probes launched {0} / {1} · tap one to see its real shape and path
+만난 로켓 {0} / {1} · 1944년 V-2부터 다시 쓰는 로켓까지	Rockets met {0} / {1} · from the 1944 V-2 to reusable rockets
+이 기기에서는 3D 모형을 볼 수 없어요.	3D models can't be shown on this device.
+우주망원경 · 위성	Space telescope · satellite
+지구 궤도	Earth orbit
+발사	Launch
+로켓	Rocket
+만난 곳	Visited
+지도에서는 이 탐사선을 누를 때만 궤도가 밝게 그려져요.	On the map, its path is drawn only when you tap this probe.
+지구 가까이 도는 위성이라 태양계 지도에는 따로 그리지 않아요.	It circles close to Earth, so it isn't drawn separately on the Solar System map.
+초창기 로켓	Early rocket
+재사용 로켓	Reusable rocket
+현대 로켓	Modern rocket
+첫 발사	First launch
+높이	Height
+구조	Layout
+발사대	Launch pad
+회수	Recovery
+다시 쓰지 않음	Not reused
+이 로켓 계열로 보낸 탐사선	Probes sent by this rocket family
+모양은 실제 로켓을 단순하게 다시 만든 것이에요.	The shape is a simplified rebuild of the real rocket.
+탐사선	Probes
+끌어서 돌려 보기	Drag to turn
+지도에서 궤도 보기	See its path on the map
+발사 장면 보기	Watch the launch
+1단	single stage
+궤도선 + 외부 탱크	orbiter + external tank
+행성 탐사선	Planetary probe
+도형 조각을 끌어다 놓아 줄을 채워 지워요.	Drag shape pieces onto the board to fill and clear lines.
+별빛을 무지개로 나눈 띠를 보고 원소·온도·속도를 알아내요.	Read starlight split into a rainbow to find its elements, temperature and speed.
+움직이는 행성의 중력을 빌려 탐사선을 목표까지 날려요.	Borrow the gravity of moving planets to fly the probe to its target.
+이번 주 {0}/{1}단계 · 별 {2}/{3}	This week {0}/{1} stages · stars {2}/{3}
+시험	test
+앞 단계를 먼저 깨면 열려요.	Clear the stage before it first.
+이번 주 30단계를 모두 마쳤어요! 깬 단계를 다시 해서 별을 채울 수 있어요.	All 30 stages done this week! Replay cleared stages to collect more stars.
+테스트용: 아무 단계나 눌러 바로 해 볼 수 있어요 (칩 안 씀).	Test build: tap any stage to play it now (no chips used).
+{0}단계 · 선물: {1} · 깬 단계는 눌러서 다시 하기	Stage {0} · gift: {1} · tap a cleared stage to replay it
+{0}단계 시작	Start stage {0}
+테스트	test
+완벽해요!	Perfect!
+잘했어요!	Well done!
+테스트용이라 선물은 받지 않아요 · 원래 선물: {0}	No gifts in the test build · the gift would be: {0}
+선물: {0}	Gift: {0}
+새로 얻은 별 · 반물질 +{0}	New stars · antimatter +{0}
+이전 기록과 같거나 낮아요.	Not better than your best.
+{0}단계 · 칩 {1}	Stage {0} · {1} chips
+블랙홀 칸은 지나갈 수 없어요	Nothing can pass a black-hole cell
+이동 {0} · 가장 큰 천체 {1}	Moves {0} · biggest body {1}
+되돌리기 {0}	Undo {0}
+밀어서 같은 천체를 합쳐요	Swipe to merge matching bodies
+별 3개: 되돌리기 없이, 판의 절반 이상을 비운 채로 목표 천체를 만들어요.	3 stars: make the target without undo while keeping half the board empty.
+목표: 두 반물질을 각자 오른쪽 덫까지 이어요	Goal: connect both antimatter sources to their traps on the right
+돌린 횟수 {0} · 최소 {1}번	Turns {0} · fewest {1}
+연결 {0}/{1}	Connected {0}/{1}
+관을 눌러 돌려요	Tap a conduit to turn it
+별 3개: 최소 횟수({0}번)에 가깝게 돌려서 이어요.	3 stars: connect it in close to the fewest turns ({0}).
+콤보 ×{0}	Combo ×{0}
+연속 {0}	Streak {0}
+소행성 조각도 줄과 함께 지워져요	asteroid rubble clears with its line
+지운 줄 {0}/{1} · 쓴 조각 {2}	Lines {0}/{1} · pieces used {2}
+조각을 판으로 끌어다 놓아요	Drag a piece onto the board
+별 3개: 조각 {0}개 이내로 줄을 모두 지워요 (여러 줄을 한 번에 지우면 유리해요).	3 stars: clear all lines using {0} pieces or fewer (clearing several lines at once helps).
+힌트 {0}	Hints {0}
+별에서 별로 그어서 이어요	Draw from star to star
+별 3개: 틀리지 않고 힌트 없이 모두 이어요.	3 stars: join them all with no mistakes and no hints.
+우주에서 가장 흔한 원소예요. 붉은 656nm 선이 가장 뚜렷해요.	The most common element in the universe. Its red 656 nm line is the strongest.
+태양 빛에서 처음 발견돼 '태양(헬리오스)'에서 이름을 땄어요.	First found in sunlight, so it is named after the Sun (Helios).
+노란 589nm 부근의 두 줄(D선)이 특징이에요.	Known for its pair of yellow lines near 589 nm (the D lines).
+보라색 끝의 393·397nm 두 줄(H·K선)이 아주 진해요.	Its two violet lines at 393 and 397 nm (H and K) are very strong.
+초록 517nm 부근에 세 줄이 모여 있어요.	Three lines bunch together in the green near 517 nm.
+여러 곳에 흩어진 가는 선이 많아요.	Many thin lines scattered everywhere.
+약 20,000K · 푸른 별	about 20,000 K · blue star
+스피카	Spica
+리겔	Rigel
+약 9,500K · 흰 별	about 9,500 K · white star
+약 5,800K · 노란 별	about 5,800 K · yellow star
+알파 센타우리 A	Alpha Centauri A
+약 4,300K · 주황 별	about 4,300 K · orange star
+아크투루스	Arcturus
+알데바란	Aldebaran
+약 3,500K · 붉은 별	about 3,500 K · red star
+안타레스	Antares
+안드로메다 은하	Andromeda Galaxy
+M87 은하	M87
+퀘이사 3C 273	Quasar 3C 273
+머리털자리 은하단	Coma Cluster
+다가오고 있어요 (청색 이동)	Coming closer (blueshift)
+천천히 멀어지고 있어요	Moving away slowly
+아주 빠르게 멀어지고 있어요 (빛의 10% 넘게)	Moving away very fast (over 10% of light speed)
+{0} — {1}형, 표면 약 {2}K. 뜨거울수록 파란 쪽이 밝아요.	{0} — class {1}, surface about {2} K. The hotter the star, the brighter its blue end.
+다가와요	coming closer
+멀어져요	moving away
+{0} — 초속 {1}km로 {2}.	{0} — {2} at {1} km/s.
+(그림은 차이를 {0}배로 늘렸어요)	(the shift is drawn {0}× larger)
+목표: 별빛 {0}개 판독 · 틀려도 되는 횟수 2번	Goal: read {0} spectra · 2 mistakes allowed
+문제 {0}/{1} · 틀린 횟수 {2}/2	Question {0}/{1} · mistakes {2}/2
+위의 띠와 같은 위치에 검은 선이 있는 것을 골라요	Pick the one with dark lines in the same places as the top strip
+별 3개: 하나도 틀리지 않고 모두 맞혀요.	3 stars: answer them all without a mistake.
+이 별의 빛 · 밝기 곡선과 흡수선	This star's light · brightness curve and dark lines
+위: 실험실의 수소 · 아래: 이 천체의 수소	Top: hydrogen in the lab · bottom: hydrogen in this object
+이 별의 표면 온도는?	How hot is this star's surface?
+이 천체는 어떻게 움직이고 있을까요?	How is this object moving?
+정답!	Correct!
+아쉬워요	Not quite
+눌러서 다음	Tap for next
+목표: 탐사선을 고리 안으로	Goal: get the probe into the ring
+번호 고리를 차례로 지나서	pass the numbered rings in order
+날아가는 중에 누르면 가속	tap in flight to boost
+남은 발사 {0}번	Launches left {0}
+가속 {0}/{1}	Boost {0}/{1}
+가속 {0}번	{0} boosts
+누른 채 뒤로 당겼다 놓아요	Press, pull back and let go
+별 3개: 한 번에 성공해요. 행성 뒤쪽을 스치면 속도를 얻어요.	3 stars: make it in one shot. Skimming behind a planet gives you speed.
+번호 고리를 먼저!	Numbered rings first!
+항법 칩 {0}개가 더 필요해요.	You need {0} more nav chips.
+테스트용 · 서브 퍼즐 6종 모두 열림	Test build · all 6 sub-puzzles open
+단계 길	Stage path
+{0}분	{0} min
+∞ 처음 {0}판	∞ first {0} levels
+항해사 {0}	Pilot {0}
+칭호 · {0}	Title · {0}
+판을 깨고 탐사하면 칭호가 생겨요	Clear levels and explore to earn titles
+레벨	Level
+다녀온 곳	Places visited
+모은 별	Stars
+랭킹 점수	Ranking score
+항해를 시작한 날	Voyage began
+은하수 항해선 버전 {0}	Starlight Odyssey version {0}
+푸른	Blue
+고요한	Quiet
+빛나는	Shining
+작은	Little
+용감한	Brave
+머나먼	Faraway
+붉은	Red
+은빛	Silver
+새벽	Dawn
+별빛	Starlit
+조용한	Calm
+날쌘	Swift
+반짝이는	Twinkling
+한밤의	Midnight
+따뜻한	Warm
+항해사	Pilot
+탐험가	Explorer
+유성	Meteor
+나침반	Compass
+고래	Whale
+여우	Fox
+등대	Lighthouse
+돛단배	Sailboat
+망원경	Telescope
+궤도	Orbit
+달토끼	Moon Rabbit
+나	me
+레벨 {0} · 다녀온 곳 {1}	Level {0} · places {1}
+가상	virtual
+'가상' 표시는 실제 사람이 아닌 연습 상대예요. 게임을 정식으로 올리면 다른 항해사들의 실제 순위로 바뀌어요.	"Virtual" pilots are practice rivals, not real people. When the game is published, this becomes a real ranking of other pilots.
+1940~50년대 · 우주로 가는 길	1940s–50s · The road to space
+1960년대 · 사람이 우주로, 그리고 달로	1960s · People in space, then on the Moon
+1970~80년대 · 행성을 지나가는 탐사선	1970s–80s · Probes past the planets
+1990~2000년대 · 우주 망원경의 시대	1990s–2000s · The age of space telescopes
+2010~2020년대 · 다시 쓰는 로켓	2010s–2020s · Reusable rockets
+2026년 · 우리 우주선	2026 · Our ship
+팰컨 9 1단, 처음으로 바다 위 배에 착륙	Falcon 9 first stage lands on a ship at sea for the first time
+{0} 첫 발사	{0} first launch
+우리 우주선 발사	Our ship launches
+탐사선들이 본 곳으로 사람이 탄 우주선이 떠나요.	A crewed ship sets off for the places the probes saw.
+이야기는 지금 {0}년이에요. 판을 깰 때마다 다음 사건이 열려요.	The story is now in {0}. Each level you clear opens the next event.
+탐사의 역사를 모두 지나 우리 우주선의 항해가 시작됐어요.	The whole history of exploration is behind us, and our ship's voyage has begun.
+▲ 여기까지 왔어요 · 판을 깨면 다음 사건이 열려요	▲ You are here · clear levels to open the next event
+이야기가 이 해에 닿으면 열려요	Opens when the story reaches this year
+보기 ›	View ›
+아직 열리지 않은 사건이에요.	This event hasn't opened yet.
+반물질 {0}	Antimatter {0}
+별빛 에너지 {0}	Starlight energy {0}
+레이저 부스터 {0}	Laser booster {0}
+이동 +3 부스터 {0}	+3 moves booster {0}
+웜홀 부스터 {0}	Wormhole booster {0}
+하트 {0}	Hearts {0}
+무제한 하트 {0}시간	Unlimited hearts {0} h
+무제한 하트 {0}분	Unlimited hearts {0} min
+항법 칩 {0}	Nav chips {0}
+받았어요 · {0}	Received · {0}
+{0}일 {1}시간	{0}d {1}h
+{0}시간 {1}분	{0}h {1}m
+시즌 {0} · 남은 기간 {1} · 판을 깰 때마다 {2}점	Season {0} · {1} left · {2} points per level cleared
+{0}점 · {1}/{2}단계	{0} pts · tier {1}/{2}
+다음 단계까지 {0}점	{0} pts to the next tier
+모든 단계를 열었어요!	All tiers unlocked!
+항해 패스 사용 중 · 3배	Voyage Pass active · 3×
+{0}원 · 오른쪽 3배 열기	₩{0} · unlock the 3× column
+받음 ✓	Claimed ✓
+받기	Claim
+항해 패스를 열었어요 (테스트용: 실제 결제 없음) · 지난 단계 보상도 받을 수 있어요	Voyage Pass unlocked (test build: no real payment) · past tiers can be claimed too
+항해 패스	Voyage Pass
+패스 {0}단계 열림!	Pass tier {0} unlocked!
+패스 +{0}점	Pass +{0} pts
+랭킹	Ranking
+역사	History
+홈	Home
+기록	Records
+무료	Free
+연표	Timeline
+다음 단계	Next stage
+내 항해사	My pilot
+12자까지	Up to 12 characters
+아이콘 · 다녀온 천체에서 골라요	Icon · pick from places you've visited
+레벨과 다녀온 곳으로 순위를 매겨요. 지금은 가상 항해사와 겨루고, 게임을 정식으로 올리면 다른 사람들과 겨뤄요.	Ranked by places visited and level. For now you race virtual pilots; once the game is published you'll race real people.
+우주 탐험 역사	Space exploration history
+4,900원 · 3배 열기	₩4,900 · unlock 3×
+항해 패스 · 3배	Voyage Pass · 3×
+탐사 포인트 · 우주선 강화	Exploration points · ship upgrades
+별빛 에너지 · 도구와 보급품	Starlight energy · tools and supplies
+반물질 · 하트·이어하기·특별 상품	Antimatter · hearts, continues, specials
+항법 칩 · 서브 퍼즐	Nav chips · sub-puzzles
+내 정보와 설정	My info and settings
+재화 모두 보기	Show all currencies
+이곳의 카드 보기	See this place's card
+유성우	Meteor shower
+이번 단계	Up next
+열림	Open
+큰 선물 · {0}	Big gift · {0}
+선물 · {0}	Gift · {0}
+테스트용: 아무 단계나 골라 바로 해 볼 수 있어요 (칩 안 씀).	Test build: pick any stage to play right away (no chips used).
+깬 단계예요 · 다시 해서 별을 채울 수 있어요 (칩 안 씀)	Cleared · replay it to fill in stars (no chips used)
+{0}단계 다시 하기	Replay stage {0}
+깨면 선물: {0}	Clear it for: {0}
+{0}단계부터 깨요	Clear stage {0} first
+남은 회전 {0}번 · 최소 {1}번	Turns left {0} · fewest {1}
+회전 횟수를 다 썼어요.	You ran out of turns.
+정해진 횟수 안에 이어야 해요. 별 3개: 최소 횟수({0}번)에 가깝게.	Connect it within the turn limit. 3 stars: close to the fewest turns ({0}).
+나가기	Exit
+그만하고 나가기	Stop and exit
+유성우 보너스 판이에요. 판을 하는 동안 특수 블록이 쏟아져요!	Meteor shower bonus level. Special blocks rain down while you play!
+{0}연승 · 이동 +{1}	{0} wins in a row · +{1} moves
+ · {0}연승! 다음 판은 이동 +{1}	 · {0} wins in a row! +{1} moves next level
+레벨 시작 때 6% 확률로 탐사선 블록 1개	6% chance of 1 probe block at the start of a level
+탐사선 2개로 출발	Start with 2 probes
+레벨 시작 때 탐사선 블록 2개가 놓입니다.	2 probe blocks are placed when the level starts.
+초신성으로 출발	Start with a supernova
+레벨 시작 때 초신성 블록 1개가 놓입니다.	1 supernova block is placed when the level starts.
+탐사선 출발 1	Probe start ×1
+초신성 출발 1 + 탐사 포인트 200	Supernova start ×1 + 200 exploration points
+착륙선: 보드 맨 아래까지 내려보내면 착륙합니다. 아래 블록을 없애 길을 터 주세요.	Lander: bring it to the bottom of the board to land. Clear the blocks below to open the way.
+착륙선 착륙	Land the landers
+착륙!	Landed!
+초신성 두 개가 겹쳐 극초신성이 됩니다. 판 전체를 두 번 휩쓸어요.	Two supernovas merge into a hypernova. It sweeps the whole board twice.
+극초신성!	Hypernova!
+초신성이 블랙홀과 만나 감마선 폭발이 일어납니다. 판 전체를 휩쓸어요.	A supernova meets a black hole: a gamma-ray burst sweeps the whole board.
+감마선 폭발!	Gamma-ray burst!
+별의 재: 흩어진 원소가 {0} {1}개를 모두 특수 블록으로 바꿉니다.	Stardust: the scattered elements turn all {1} {0} into special blocks.
+별의 재!	Stardust!
+초신성 폭발: {0}이(가) 모두 부서집니다.	Supernova: every {0} shatters.
+블랙홀 두 개가 합쳐지며 중력파가 퍼집니다. 거대한 중력으로 두 번 빨아들여요.	Two black holes merge and gravitational waves spread. Their huge gravity pulls in twice.
+특수 블록이 블랙홀에 휘말려 중력 붕괴가 일어납니다. 더 넓게 빨아들여요.	A special block is caught by the black hole and collapses. It pulls in a wider area.
+블랙홀 병합!	Black hole merger!
+인공위성 세 대가 편대를 이뤄 궤도에 오릅니다.	Three satellites go into orbit in formation.
+위성 편대!	Satellite fleet!
+인공위성이 유성을 싣고 궤도에 투입됩니다.	A satellite carries a meteor into orbit.
+인공위성이 탐사선을 싣고 궤도에 투입됩니다.	A satellite carries a probe into orbit.
+궤도 투입!	Orbit insertion!
+쌍둥이 탐사선이 가로와 세로로 동시에 날아갑니다.	Twin probes fly across and down at the same time.
+쌍둥이 보이저!	Twin Voyagers!
+탐사선 여섯 대가 편대를 이뤄 세 줄씩 가로세로로 날아갑니다.	Six probes fly in formation, three rows across and three columns down.
+탐사선 편대!	Probe fleet!
+유성 다섯 개가 유성우로 쏟아져 5×5를 부숩니다.	Five meteors rain down and smash a 5×5 area.
+유성우!	Meteor shower!
+가로 탐사선 발사. 끝에서 스윙바이로 꺾여 최대 3칸을 더 부숩니다.	Probe launched across. At the end it swings by and breaks up to 3 more cells.
+세로 탐사선 발사. 끝에서 스윙바이로 꺾여 최대 3칸을 더 부숩니다.	Probe launched down. At the end it swings by and breaks up to 3 more cells.
+인공위성이 목표로 날아가 궤도를 돌며 십자 5칸을 부숩니다.	The satellite flies to a target and orbits it, breaking 5 cells in a cross.
+유성이 떨어져 주변 9칸을 부숩니다.	A meteor falls and smashes the 9 cells around it.
+초신성은 옆 칸과 바꿔야 터져요. 바꾼 보석과 같은 색을 모두 부숩니다.	Swap a supernova with a neighbour to set it off. It shatters every gem of that colour.
+탐사선 · 스윙바이	Probe · gravity assist
+보이저 2호는 1977년에 발사되어 목성·토성·천왕성·해왕성의 중력을 차례로 빌려 네 행성을 모두 지나간 유일한 탐사선입니다.	Voyager 2, launched in 1977, borrowed the gravity of Jupiter, Saturn, Uranus and Neptune in turn. It is the only spacecraft to have flown past all four.
+인공위성	Satellite
+1957년 10월 4일, 소련의 스푸트니크 1호가 인류 최초의 인공위성으로 지구 궤도에 올랐습니다.	On 4 October 1957 the Soviet Sputnik 1 became the first artificial satellite to orbit Earth.
+유성 충돌	Meteor impact
+약 6,600만 년 전 지름 약 10km의 소행성이 지금의 멕시코 유카탄반도에 떨어져 칙술루브 충돌구를 남겼습니다.	About 66 million years ago an asteroid some 10 km across struck what is now Mexico's Yucatán Peninsula, leaving the Chicxulub crater.
+1054년 중국 송나라 천문학자들은 낮에도 보이는 '손님별'을 기록했습니다. 그 초신성의 잔해가 지금의 게 성운입니다.	In 1054 astronomers of China's Song dynasty recorded a 'guest star' bright enough to see by day. The remains of that supernova are the Crab Nebula.
+2019년 사건지평선망원경(EHT) 연구진은 M87 은하 중심에 있는 블랙홀의 그림자를 처음으로 촬영해 공개했습니다.	In 2019 the Event Horizon Telescope team released the first image of a black hole's shadow, at the centre of the galaxy M87.
+쌍둥이 보이저	Twin Voyagers
+보이저 2호와 1호는 1977년 16일 간격으로 발사되었고, 지금은 둘 다 태양권을 벗어나 성간 공간을 날고 있습니다.	Voyager 2 and Voyager 1 were launched 16 days apart in 1977. Both have now left the heliosphere and fly through interstellar space.
+탐사선 편대	Probe fleet
+2004년 발사된 로제타는 10년을 날아가 2014년 혜성 67P의 궤도에 들어갔고, 착륙선 필레를 혜성 표면에 내려보냈습니다.	Rosetta, launched in 2004, flew for ten years to reach orbit around comet 67P in 2014 and sent its lander Philae down to the surface.
+위성 편대	Satellite fleet
+GPS는 적어도 24대의 위성이 여러 궤도에 나뉘어 지구를 돌기 때문에 지구 어디서나 위치를 알 수 있습니다.	GPS works anywhere on Earth because at least 24 satellites circle the planet, spread across several orbits.
+궤도 투입	Orbit insertion
+탐사선은 목적지에서 엔진을 반대로 분사해 속도를 줄여야 궤도에 들어갑니다. 주노는 2016년 7월 이렇게 목성 궤도에 들어갔습니다.	To enter orbit, a spacecraft fires its engine against its motion to slow down at its destination. Juno entered orbit around Jupiter this way in July 2016.
+12월 중순의 쌍둥이자리 유성우는 하늘이 어둡고 맑으면 한 시간에 100개가 넘는 별똥별을 보여 주기도 합니다.	Under dark, clear skies, the Geminid meteor shower in mid-December can show more than 100 meteors an hour.
+극초신성	Hypernova
+극초신성은 보통 초신성보다 훨씬 강한 폭발입니다. 1998년 초신성 SN 1998bw가 감마선 폭발과 함께 관측되며 둘의 관계가 처음 드러났습니다.	A hypernova is far more powerful than an ordinary supernova. In 1998 the supernova SN 1998bw was seen together with a gamma-ray burst, the first sign that the two are linked.
+감마선 폭발	Gamma-ray burst
+감마선 폭발은 우주에서 가장 밝은 폭발입니다. 1967년 핵실험을 감시하던 미국의 벨라 위성이 우연히 처음 잡아냈습니다.	Gamma-ray bursts are the brightest explosions in the universe. The first was caught by chance in 1967 by the US Vela satellites, which were watching for nuclear tests.
+별의 재	Stardust
+초신성 폭발로 흩어진 원소는 새 별과 행성의 재료가 됩니다. 우리 몸의 칼슘과 철 가운데 많은 부분도 그렇게 만들어졌습니다.	Elements scattered by supernovas become the material of new stars and planets. Much of the calcium and iron in our bodies was made that way.
+블랙홀 병합	Black hole merger
+2015년 9월 LIGO는 약 13억 광년 떨어진 곳에서 두 블랙홀이 합쳐지며 생긴 중력파를 처음으로 직접 관측했습니다.	In September 2015 LIGO made the first direct detection of gravitational waves, from two black holes merging about 1.3 billion light-years away.
+중력 붕괴	Gravitational collapse
+무거운 별의 중심이 자기 무게를 더는 버티지 못하면 순식간에 무너지며 중성자별이나 블랙홀이 됩니다.	When the core of a massive star can no longer bear its own weight, it collapses in an instant into a neutron star or a black hole.
+새 우주 현상 발견	New phenomenon found
+출처: {0}	Source: {0}
+지금은 움직이는 중이에요. 잠시 뒤에 눌러 주세요.	Something is still moving. Try again in a moment.
+이 판에서는 실험할 칸이 없어요.	There is no room to test on this board.
+연출 실험실	Effects lab
+누르면 판 가운데에 놓고 바로 터뜨려요	Tap to place it in the middle of the board and set it off
+처음 보는 연출로 되돌리기	Reset to first-time effects
+연출과 우주 현상 카드를 처음 상태로 되돌렸어요.	Effects and phenomenon cards are back to their first-time state.
+탐사선 {0}번 발사	Launch {0} probes
+인공위성 {0}번 발사	Launch {0} satellites
+유성 {0}번 떨어뜨리기	Drop {0} meteors
+시작 부스터 · 탐사선 2개	Start booster · 2 probes
+레벨을 탐사선 2개와 함께 시작해요.	Start a level with 2 probes.
+시작 부스터 · 초신성	Start booster · supernova
+레벨을 초신성 블록과 함께 시작해요.	Start a level with a supernova block.
+반물질 200 · 초신성 부스터	200 antimatter · supernova booster
+반물질 100 · 탐사선 부스터	100 antimatter · probe booster
+탐사선 부스터	Probe booster
+특수 블록으로 만난 우주 현상 {0} / {1}	Phenomena met through special blocks {0} / {1}
+이 특수 블록이나 조합을 처음 터뜨리면 열려요	Unlocks the first time you set off this special block or combination
+탐사선 부스터 {0}	Probe booster {0}
+초신성 부스터 {0}	Supernova booster {0}
+프레임 표시를 켰어요	Frame meter on
+프레임 표시를 껐어요	Frame meter off
+탐사선 2개	2 probes
+보석을 옆 칸으로 밀어 같은 색 3개를 맞추세요. 4개는 탐사선, 2×2는 인공위성이 됩니다.	Slide a gem to the next cell to line up 3 of the same colour. 4 in a row makes a probe, a 2×2 makes a satellite.
+지금 탑승한 {0}의 효과: 이동 +{1} · 워프 충전 +{2}% · 탐사선 시작 {3}% · 카드 추가 발견 +{4}% · 탐사 포인트 +{5}%. 모듈 효과는 탑승한 우주선에만 적용돼요.	Effects of your current ship, {0}: moves +{1} · warp charge +{2}% · probe start {3}% · extra card finds +{4}% · exploration points +{5}%. Module effects apply only to the ship you are aboard.
+보석 4개를 한 줄로 맞추면 생겨요. 한 줄을 날아가며 부수고, 끝에서 스윙바이로 꺾여 최대 3칸을 더 부숩니다. 누르고 있으면 날아갈 길이 보여요.	Made by lining up 4 gems. It flies along the line breaking everything, then swings by at the end to break up to 3 more cells. Hold a finger on it to see its path.
+2×2로 맞추면 생겨요. 목표 칸으로 날아가 그 주위를 돌며 십자 5칸을 부숩니다.	Made by a 2×2 match. It flies to a target and orbits it, breaking 5 cells in a cross.
+ㄱ자나 ㅜ자로 맞추면 생겨요. 하늘에서 떨어져 주변 9칸을 부숩니다.	Made by an L or T shape. It falls from the sky and smashes the 9 cells around it.
+5개를 한 줄로 맞추면 생겨요. 옆 보석과 바꾸면 폭발해서 그 색 보석을 모두 부숩니다.	Made by lining up 5 gems. Swap it with a neighbour and it explodes, shattering every gem of that colour.
+착륙선	Lander
+우주 현상	Phenomena
+연출 짧게	Short effects
+특수 블록 연출을 핵심만 빠르게	Play special-block scenes quickly, core only
+{0} fps · 가장 긴 프레임 {1}ms	{0} fps · longest frame {1}ms

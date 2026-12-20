@@ -1,0 +1,474 @@
+<body>
+  <canvas id="space-bg"></canvas>
+  <div class="sky-wash" id="sky-wash" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="warp" class="warp" aria-hidden="true">
+    <div class="warp-veil"></div>
+    <div id="warp-caption" class="warp-caption"></div>
+  </div>
+
+  <div class="app">
+    <!-- ================= LOBBY ================= -->
+    <main id="lobby-screen" class="screen active lobby6" aria-label="항해선 로비">
+      <div id="observatory" class="lobby-bg" aria-hidden="true"><canvas id="obs-canvas"></canvas></div>
+      <header class="topbar lb-top">
+        <button id="profile-btn" class="pf-btn" type="button" aria-label="내 정보와 설정"><canvas id="pf-avatar" aria-hidden="true"></canvas><span class="pf-tx"><b id="pf-name"></b><small id="brand-title" hidden></small></span></button>
+        <div class="lb-res">
+          <button id="hearts-top" class="res-pill hearts tnum" type="button" aria-label="하트"><span data-icon="heart"></span><span id="hearts-pill"></span></button>
+          <button id="wallet-top" class="res-pill tnum" type="button" aria-label="재화 모두 보기"><span class="am-ic" data-icon="anti"></span><b id="am-lobby">0</b><span class="en-ic" data-icon="energy"></span><b id="wallet-lobby">0</b></button>
+        </div>
+        <div id="wallet-pop" class="wallet-pop" hidden>
+          <div class="wp-row tp"><span data-icon="compass"></span><b id="tp-lobby" class="tnum">0</b><small>탐사 포인트 · 우주선 강화</small></div>
+          <div class="wp-row en"><span data-icon="energy"></span><b id="wallet-lobby2" class="tnum">0</b><small>별빛 에너지 · 도구와 보급품</small></div>
+          <div class="wp-row am"><span data-icon="anti"></span><b id="am-lobby2" class="tnum">0</b><small>반물질 · 하트·이어하기·특별 상품</small></div>
+          <div class="wp-row ch"><span data-icon="chip"></span><b id="chips-lobby" class="tnum">0</b><small>항법 칩 · 서브 퍼즐</small></div>
+        </div>
+      </header>
+      <div id="sky-strip" class="sky-strip"></div>
+      <div class="lb-mid">
+        <div class="side side-l">
+          <button id="open-map" class="side-btn big" style="--ac:#8FB8FF" type="button"><canvas id="map-thumb" aria-hidden="true"></canvas><i id="map-badge" class="sb-dot" hidden></i><small>우주 지도</small></button>
+          <button id="sub-1" class="side-btn" style="--ac:#F2CC7A" type="button"><canvas aria-hidden="true"></canvas><small class="sb-t tnum"></small></button>
+          <button id="sub-2" class="side-btn" style="--ac:#F2CC7A" type="button"><canvas aria-hidden="true"></canvas><small class="sb-t tnum"></small></button>
+        </div>
+        <div class="side side-r">
+          <button id="open-pass" class="side-btn" style="--ac:#C3A6FF" type="button"><span class="sb-ic" data-icon="pass2"></span><i id="pass-badge" class="sb-num" hidden></i><small id="pass-t" class="sb-t tnum"></small></button>
+          <button id="open-daily" class="side-btn" style="--ac:#7FE3D6" type="button"><span class="sb-ic" data-icon="gift2"></span><i id="daily-badge" class="sb-dot" hidden></i><small>보급·임무</small></button>
+          <button id="open-store" class="side-btn" style="--ac:#FFA48C" type="button"><span class="sb-ic" data-icon="bag2"></span><small>상점</small></button>
+        </div>
+      </div>
+      <section class="lb-bottom">
+        <button id="obs-chip" class="obs-chip" type="button" aria-label="이곳의 카드 보기">
+          <span id="obs-kicker" class="obs-kicker">태양계의 행성</span>
+          <span id="obs-name" class="obs-name">지구<small>Earth</small></span>
+          <span class="oc-go" aria-hidden="true">›</span>
+        </button>
+        <div hidden><p id="obs-fact"></p><span id="exp-zone"></span><b id="exp-found"></b><span id="exp-total"></span><div id="exp-fill"></div><div id="exp-recent"></div></div>
+        <button id="launch-btn" class="launch" type="button">
+          <span class="lb-tx"><strong id="launch-label" class="tnum">Level 1</strong><span id="launch-sub" hidden></span></span>
+        </button>
+      </section>
+      <nav class="dock dock5" aria-label="메뉴">
+        <button class="dock-btn" id="open-rank" type="button"><span data-icon="trophy"></span>랭킹</button>
+        <button class="dock-btn" id="open-atlas" type="button"><span data-icon="atlas"></span><span id="atlas-count">도감</span></button>
+        <button class="dock-btn home active" id="go-home" type="button"><span data-icon="home"></span>홈</button>
+        <button class="dock-btn" id="open-shop" type="button"><span data-icon="ship"></span>정비소</button>
+        <button class="dock-btn" id="open-history" type="button"><span data-icon="history"></span>역사</button>
+      </nav>
+    </main>
+
+    <!-- ================= MAP ================= -->
+    <main id="map-screen" class="screen" aria-label="우주 지도">
+      <header class="topbar">
+        <button id="map-back" class="icon-btn" type="button" aria-label="로비로" data-icon="back"></button>
+        <div class="map-titlebar">
+          <strong id="map-title">태양계</strong>
+          <small id="map-sub">가 본 곳만 지도에 그려집니다</small>
+        </div>
+        <div class="wallet tp tnum"><span data-icon="compass"></span><span id="tp-map">0</span></div>
+      </header>
+      <div id="scale-tabs" class="scale-tabs" role="tablist"></div>
+      <div id="map-body" class="map-body">
+        <canvas id="map-gl" hidden></canvas>
+        <canvas id="map-canvas"></canvas>
+        <div id="map-time" class="map-time" hidden>
+          <div class="mt-row">
+            <span id="mt-date" class="mt-date tnum"></span>
+            <button id="mt-now" class="mt-now" type="button">오늘로</button>
+          </div>
+          <div class="mt-row mt-ctl">
+            <button id="mt-slow" class="mt-btn" type="button" data-icon="rew" aria-label="시간 느리게 · 되감기"></button>
+            <button id="mt-play" class="mt-btn mt-play" type="button" data-icon="pause" aria-label="멈추기"></button>
+            <button id="mt-fast" class="mt-btn" type="button" data-icon="ff" aria-label="시간 빠르게"></button>
+            <button id="mt-speed" class="mt-speed" type="button" aria-haspopup="true" aria-expanded="false"></button>
+          </div>
+          <div id="mt-list" class="mt-list" hidden></div>
+        </div>
+        <div id="map-hint" class="map-hint gone">두 손가락으로 벌려 확대 · 돌려 회전 · 위아래로 밀어 기울이기</div>
+        <div class="map-zoom">
+          <button id="map-zoom-in" class="icon-btn" type="button" aria-label="확대" data-icon="zin"></button>
+          <button id="map-zoom-out" class="icon-btn" type="button" aria-label="축소" data-icon="zout"></button>
+          <button id="map-real" class="icon-btn" type="button" aria-label="실제 크기 비율로 보기" aria-pressed="false" data-icon="ruler" hidden></button>
+          <button id="map-3d" class="icon-btn" type="button" aria-label="평면으로 보기" aria-pressed="true" data-icon="cube"></button>
+          <button id="map-here" class="icon-btn" type="button" aria-label="현재 위치로" data-icon="rocket"></button>
+          <button id="map-ground" class="icon-btn" type="button" aria-label="지상에서 보기" data-icon="compass" hidden></button>
+        </div>
+      </div>
+      <div id="map-info" class="map-info" hidden></div>
+    </main>
+
+    <!-- ================= GAME ================= -->
+    <main id="game-screen" class="screen" aria-label="퍼즐">
+      <canvas id="game-sky" class="game-sky" aria-hidden="true"></canvas>
+      <header class="game-top">
+        <button id="game-back" class="icon-btn" type="button" aria-label="항해 중단" data-icon="back"></button>
+        <div class="game-title">
+          <strong id="game-level" class="tnum">레벨 1</strong>
+          <small id="game-sector">지구</small>
+        </div>
+        <button id="game-settings" class="icon-btn" type="button" aria-label="설정" data-icon="gear"></button>
+      </header>
+
+      <section class="hud">
+        <div id="goal-board" class="goal-board" aria-label="목표"></div>
+        <div id="moves-box" class="moves-box">
+          <small>남은 이동</small>
+          <strong id="moves-left" class="tnum">18</strong>
+        </div>
+      </section>
+      <div class="warp-row">
+        <span>워프 게이지</span>
+        <div class="warp-track"><div id="warp-fill" class="warp-fill"></div></div>
+        <span class="score-tag tnum" id="score-tag">0점</span>
+      </div>
+
+      <section class="board-stage">
+        <div id="tool-tip" class="tutorial-tip"></div>
+        <canvas id="board-canvas"></canvas>
+      </section>
+      <div id="status-line" class="status-line" aria-live="polite"></div>
+
+      <div class="tool-row">
+        <button id="tool-hammer" class="tool-btn" type="button"><span data-icon="hammer"></span>망치<span class="count tnum" id="cnt-hammer">0</span></button>
+        <button id="tool-shuffle" class="tool-btn" type="button"><span data-icon="shuffle"></span>재배열<span class="count tnum" id="cnt-shuffle">0</span></button>
+        <button id="tool-hint" class="tool-btn" type="button"><span data-icon="hint"></span>힌트</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+  <div id="pre-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pre-title">
+    <div class="sheet pre-level">
+      <div class="sheet-head">
+        <div>
+          <div id="pre-sector" class="pre-sector"></div>
+          <h2 id="pre-title" class="tnum">레벨 1</h2>
+        </div>
+        <button class="icon-btn" data-close="pre-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div id="pre-goals" class="pre-goals"></div>
+      <div id="pre-best" class="section-label" style="margin-top:8px;"></div>
+      <div class="section-label">출발 전 장착할 부스터</div>
+      <div id="booster-grid" class="booster-grid"></div>
+      <div id="pre-hearts" class="pre-hearts"></div>
+      <div class="btn-row"><button id="pre-start" class="btn primary" type="button">출발</button></div>
+    </div>
+  </div>
+
+  <div id="result-modal" class="modal center" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="sheet result">
+      <div id="result-stars" class="stars"></div>
+      <h2 id="result-title">레벨 클리어</h2>
+      <p id="result-copy"></p>
+      <div id="result-reward"></div>
+      <div id="result-cards" class="result-cards"></div>
+      <div class="btn-row">
+        <button id="result-secondary" class="btn" type="button">지도</button>
+        <button id="result-primary" class="btn primary" type="button">다음 레벨</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="atlas-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="atlas-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <h2 id="atlas-title">탐사 도감</h2>
+          <p id="atlas-summary"></p>
+        </div>
+        <button class="icon-btn" data-close="atlas-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <label class="atlas-search"><span data-icon="scan"></span><input id="atlas-search" type="search" placeholder="발견한 이름 찾기 · 예: 세종, Tycho" autocomplete="off" enterkeyhint="search" aria-label="발견한 이름 찾기"></label>
+      <div class="tabs" id="atlas-tabs">
+        <button class="tab active" data-cat="all" type="button">전체</button>
+        <button class="tab" data-cat="solar" type="button">태양계</button>
+        <button class="tab" data-cat="stars" type="button">별과 외계 행성</button>
+        <button class="tab" data-cat="con" type="button">별자리</button>
+        <button class="tab" data-cat="deep" type="button">성운과 은하</button>
+        <button class="tab" data-cat="sets" type="button">컬렉션</button>
+        <button class="tab" data-cat="korea" type="button">한국 이름</button>
+      </div>
+      <div id="atlas-list" class="atlas-list"></div>
+    </div>
+  </div>
+
+  <div id="detail-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-name">
+    <div class="sheet detail">
+      <div class="sheet-head" style="margin-bottom:0;">
+        <span id="detail-kicker" class="pre-sector"></span>
+        <button class="icon-btn" data-close="detail-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <canvas id="detail-canvas"></canvas>
+      <h3 id="detail-name"></h3>
+      <div id="detail-en" class="en"></div>
+      <dl id="detail-facts" class="facts"></dl>
+      <p id="detail-fact"></p>
+      <p id="detail-more" class="note"></p>
+      <div class="section-label" id="detail-hist-label">발견과 역사</div>
+      <div id="detail-hist" class="hist"></div>
+      <button id="detail-sky" class="btn ghost detail-sky" type="button" hidden>실제 하늘에서 찾기</button>
+      <div id="detail-hubble" class="detail-hubble" role="button" tabindex="0" hidden></div>
+      <div class="section-label" id="detail-cards-label">발견한 이름</div>
+      <div id="detail-cards" class="card-list"></div>
+      <div class="btn-row"><button id="detail-go" class="btn primary" type="button">이곳으로 출발</button></div>
+    </div>
+  </div>
+
+  <div id="profile-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pf-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div><h2 id="pf-title">내 항해사</h2><p id="pf-sub"></p></div>
+        <button class="icon-btn" data-close="profile-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div class="pf-top"><canvas id="pf-big" aria-hidden="true"></canvas><div class="pf-namebox"><label for="pf-input">이름</label><input id="pf-input" maxlength="12" autocomplete="off"><small>12자까지</small></div></div>
+      <div class="section-label">아이콘 · 다녀온 천체에서 골라요</div>
+      <div id="pf-icons" class="pf-icons"></div>
+      <div class="section-label">기록</div>
+      <dl id="pf-stats" class="facts"></dl>
+      <div class="btn-row"><button id="settings-btn" class="btn ghost" type="button"><span data-icon="gear"></span> 설정</button></div>
+      <p id="pf-ver" class="note"></p>
+    </div>
+  </div>
+
+  <div id="rank-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="rank-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div><h2 id="rank-title">랭킹</h2><p>레벨과 다녀온 곳으로 순위를 매겨요. 지금은 가상 항해사와 겨루고, 게임을 정식으로 올리면 다른 사람들과 겨뤄요.</p></div>
+        <button class="icon-btn" data-close="rank-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div id="rank-me" class="rank-me"></div>
+      <div id="rank-list" class="rank-list"></div>
+    </div>
+  </div>
+
+  <div id="history-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="hist-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div><h2 id="hist-title">우주 탐험 역사</h2><p id="hist-sub"></p></div>
+        <button class="icon-btn" data-close="history-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div id="next-dest" class="next-dest"></div>
+      <div class="seg" id="hist-tabs" style="margin:10px 0;"><button type="button" data-h="time" class="active">연표</button><button type="button" data-h="probes">탐사선</button><button type="button" data-h="rockets">로켓</button><button type="button" data-h="phen">우주 현상</button></div>
+      <div id="hist-list" class="hist-list"></div>
+    </div>
+  </div>
+
+  <div id="pass-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pass-title">
+    <div class="sheet pass-sheet">
+      <div class="sheet-head">
+        <div><h2 id="pass-title">항해 패스</h2><p id="pass-sub"></p></div>
+        <button class="icon-btn" data-close="pass-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div class="pass-hero"><div class="ph-pts"><b id="pass-pts" class="tnum">0</b><small id="pass-next"></small><div class="ph-track"><div id="pass-fill"></div></div></div><button id="pass-buy" class="btn primary" type="button">4,900원 · 3배 열기</button></div>
+      <div class="pass-cols"><span>무료</span><span></span><span>항해 패스 · 3배</span></div>
+      <div id="pass-list" class="pass-list"></div>
+    </div>
+  </div>
+
+  <div id="vehicle-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="vh-name">
+    <div class="sheet vehicle">
+      <div class="sheet-head" style="margin-bottom:0;">
+        <span id="vh-kicker" class="pre-sector"></span>
+        <button class="icon-btn" data-close="vehicle-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div class="vh-stage"><canvas id="vh-canvas" aria-hidden="true"></canvas><small class="vh-hint">끌어서 돌려 보기</small></div>
+      <h3 id="vh-name"></h3>
+      <div id="vh-en" class="en"></div>
+      <dl id="vh-facts" class="facts"></dl>
+      <p id="vh-desc"></p>
+      <p id="vh-note" class="note"></p>
+      <div class="btn-row vh-btns"><button id="vh-map" class="btn ghost" type="button">지도에서 궤도 보기</button><button id="vh-play" class="btn primary" type="button">발사 장면 보기</button></div>
+    </div>
+  </div>
+
+  <div id="card-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="cm-name">
+    <div class="sheet card-sheet">
+      <div class="sheet-head" style="margin-bottom:0;">
+        <span id="cm-where" class="pre-sector"></span>
+        <button class="icon-btn" data-close="card-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div id="cm-pic" class="cm-pic" hidden></div>
+      <div class="cm-tags"><span id="cm-rarity" class="cm-rarity"></span><span id="cm-kind" class="cm-kind"></span></div>
+      <h3 id="cm-name"></h3>
+      <div id="cm-alt" class="en"></div>
+      <dl id="cm-facts" class="facts"></dl>
+      <div class="section-label" id="cm-origin-label">이름의 유래</div>
+      <p id="cm-origin" class="cm-text"></p>
+      <div class="section-label" id="cm-kind-label"></div>
+      <p id="cm-kindtext" class="cm-text"></p>
+      <p id="cm-term" class="note"></p>
+      <div class="btn-row cm-nav"><button id="cm-prev" class="btn ghost" type="button">‹ 이전 카드</button><button id="cm-next" class="btn ghost" type="button">다음 카드 ›</button></div>
+    </div>
+  </div>
+
+  <div id="shop-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <h2 id="shop-title">정비소</h2>
+          <p>탐사 포인트로 우주선을 강화하고, 별빛 에너지와 반물질로 보급품과 도장을 삽니다.</p>
+        </div>
+        <button class="icon-btn" data-close="shop-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div class="seg" id="shop-tabs" style="margin-bottom:12px;">
+        <button class="active" data-shop="upgrade" type="button">정비</button>
+        <button data-shop="hangar" type="button">격납고</button>
+        <button data-shop="supply" type="button">보급품</button>
+        <button data-shop="skin" type="button">도장</button>
+        <button data-shop="am" type="button">반물질</button>
+        <button data-shop="store" type="button">상점</button>
+      </div>
+      <div class="shop-wallets">
+        <div class="wallet tp tnum"><span data-icon="compass"></span><span id="tp-shop">0</span></div>
+        <div class="wallet tnum"><span data-icon="energy"></span><span id="wallet-shop">0</span></div>
+        <div class="wallet am tnum"><span data-icon="anti"></span><span id="am-shop">0</span></div>
+      </div>
+      <div id="shop-list" class="shop-list"></div>
+    </div>
+  </div>
+
+  <div id="daily-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="daily-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <h2 id="daily-title">보급과 임무</h2>
+          <p id="daily-copy">하루에 한 번 보급품을 받습니다. 일곱 번째 받는 날 큰 보급이 도착해요. 하루 놓쳐도 이어집니다.</p>
+        </div>
+        <button class="icon-btn" data-close="daily-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div id="daily-grid" class="daily-grid"></div>
+      <div class="btn-row"><button id="daily-claim" class="btn primary" type="button">오늘 보급 받기</button></div>
+      <div id="mission-box" class="mission-box"></div>
+    </div>
+  </div>
+
+  <div id="legend-overlay" class="legend-overlay" aria-live="polite">
+    <div class="lg-card"><i class="lg-tag">전설 카드</i><b class="lg-name"></b><small class="lg-kind"></small><p class="lg-desc"></p></div>
+    <small class="lg-hint">눌러서 계속</small>
+  </div>
+
+  <div id="launch-ov" class="launch-ov" aria-live="polite">
+    <canvas aria-hidden="true"></canvas>
+    <div class="lx-bars"></div>
+    <div class="lx-cap"><small></small><b></b></div>
+    <div class="lx-count"></div>
+    <div class="lx-sub"></div>
+    <button type="button" class="lx-skip">건너뛰기</button>
+  </div>
+
+  <div id="sub-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="sub-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div><h2 id="sub-title">서브 퍼즐</h2><p>메인 퍼즐을 깨면 항법 칩이 모여요. 칩으로 단계를 열고, 깰 때마다 선물을 받아요. 매주 월요일에 두 가지가 새로 열려요.</p></div>
+        <button class="icon-btn" data-close="sub-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div class="seg" id="sub-tabs" style="margin-bottom:10px;"></div>
+      <div class="shop-wallets"><div class="wallet tnum"><span data-icon="chip"></span><span id="sub-chips">0</span></div></div>
+      <p id="sub-desc" class="shop-zone"></p>
+      <div id="sub-path" class="sub-path"></div>
+      <p id="sub-next" class="sub-next"></p>
+      <div class="btn-row"><button id="sub-go" class="btn primary" type="button">시작</button></div>
+    </div>
+  </div>
+
+  <div id="sub-game" class="sub-game">
+    <div class="sg-head"><button id="sg-close" class="sg-back" type="button" aria-label="그만하고 나가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>나가기</span></button><div><b id="sg-title"></b><small id="sg-stage"></small></div></div>
+    <p id="sg-goal" class="sg-goal"></p>
+    <div class="sg-bar"><span id="sg-hud" class="tnum"></span><button id="sg-act" class="btn ghost sg-act" type="button" hidden></button></div>
+    <canvas id="sg-canvas"></canvas>
+    <p id="sg-msg" class="sg-msg"></p>
+    <button id="sg-retry" class="btn primary" type="button" hidden>다시 하기</button>
+    <div id="sg-result" class="sg-result" hidden>
+      <div class="sgr-card">
+        <div class="sgr-stars"></div>
+        <b class="sgr-title"></b>
+        <p class="sgr-rew"></p>
+        <div class="sgr-btns"><button id="sgr-path" class="btn ghost" type="button">단계 길</button><button id="sgr-again" class="btn ghost" type="button">다시 하기</button><button id="sgr-next" class="btn primary" type="button">다음 단계</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="story-overlay" class="story-ov" role="dialog" aria-modal="true" aria-live="polite">
+    <div class="st-card">
+      <canvas class="st-art" aria-hidden="true"></canvas>
+      <small class="st-year"></small>
+      <b class="st-title"></b>
+      <ol class="st-list" hidden></ol>
+      <p class="st-text"></p>
+      <p class="st-extra" hidden></p>
+      <button type="button" class="btn st-btn"></button>
+    </div>
+  </div>
+
+  <div id="settings-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="settings-title">설정</h2>
+        <button class="icon-btn" data-close="settings-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div class="set-row"><span>배경 음악</span><button id="set-music" class="switch" type="button" aria-label="배경 음악"></button></div>
+      <div class="set-row"><span>효과음</span><button id="set-sound" class="switch" type="button" aria-label="효과음"></button></div>
+      <div class="set-row"><span>연출 짧게<small style="display:block;color:#D8D0BC;font-size:0.75rem;margin-top:2px;">특수 블록 연출을 핵심만 빠르게</small></span><button id="set-fxshort" class="switch" type="button" aria-label="연출 짧게"></button></div>
+      <div class="set-row"><span>진동<small style="display:block;color:var(--mist);font-size:0.75rem;margin-top:2px;">블록이 부서질 때 울림. 아이폰은 일부만 지원</small></span><button id="set-vibrate" class="switch" type="button" aria-label="진동"></button></div>
+      <div class="set-row"><span>연출 속도</span>
+        <div class="seg" id="set-speed">
+          <button data-speed="cozy" type="button">느긋하게</button>
+          <button data-speed="normal" type="button">보통</button>
+          <button data-speed="fast" type="button">빠르게</button>
+        </div>
+      </div>
+      <div class="set-row"><span>언어 · Language</span>
+        <div class="seg" id="set-lang">
+          <button data-lang="ko" type="button">한국어</button>
+          <button data-lang="en" type="button">English</button>
+        </div>
+      </div>
+      <div class="set-row"><span>도움말</span><button id="set-help" class="btn" type="button" style="height:38px;font-size:0.8125rem;">특수 블록 보기</button></div>
+    </div>
+  </div>
+
+  <div id="help-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="help-title">특수 블록과 장애물</h2>
+        <button class="icon-btn" data-close="help-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div id="help-list" class="shop-list"></div>
+    </div>
+  </div>
+
+  <div id="travel" class="travel" aria-hidden="true">
+    <canvas id="travel-canvas"></canvas>
+    <div class="travel-hud">
+      <small id="travel-engine">화학 로켓</small>
+      <b id="travel-dist" class="tnum">0 km</b>
+      <span id="travel-to"></span>
+    </div>
+    <button id="travel-skip" class="travel-skip" type="button">건너뛰기</button>
+  </div>
+
+  <div id="arrival" class="arrival" role="dialog" aria-modal="true" aria-labelledby="arrival-name">
+    <canvas id="arrival-canvas"></canvas>
+    <div class="arrival-text">
+      <small id="arrival-kicker">새 천체 도착</small>
+      <h2 id="arrival-name"></h2>
+      <div id="arrival-en" class="en"></div>
+      <p id="arrival-fact"></p>
+      <button id="arrival-go" class="btn primary" type="button">도감에 기록하고 계속</button>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="data/universe.js"></script>
+  <script src="data/orbits.js"></script>
+  <script src="data/destinfo.js"></script>
+  <script src="data/i18n_en.js"></script>
+  <script src="data/carddesc_ko.js"></script>
+  <script src="data/kindinfo.js"></script>
+  <script src="data/sky_stars.js"></script>
+  <script src="data/craftpaths.js"></script>
+  <script src="data/craftmodels.js"></script>
+  <script src="data/shapes.js"></script>
+
+  <div id="phen-card" class="phen-card" hidden role="status"><span class="pc-k"></span><b class="pc-t"></b><p class="pc-f"></p><small class="pc-s"></small></div>

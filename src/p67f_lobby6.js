@@ -1,0 +1,252 @@
+    // =====================================================
+    // 12f. v6 HOME — profile, ranking (virtual pilots for now), space-history timeline, the 30-tier voyage pass, side icons
+    // =====================================================
+    // ---- profile ----
+    function pfState() {
+      if (!save.profile || typeof save.profile !== "object") save.profile = {};
+      const P = save.profile;
+      if (!P.name) P.name = L`항해사 ${1000 + Math.floor(Math.random() * 9000)}`;
+      if (!P.since) P.since = Date.now();
+      if (!P.seed) P.seed = 1 + Math.floor(Math.random() * 2147483000);
+      return P;
+    }
+    const pfIcon = () => { const P = pfState(), id = P.icon; return id && DEST_MAP[id] && isVisited(DEST_MAP[id]) ? id : (DEST_MAP[save.loc] ? save.loc : "earth"); };
+    // paint a body's picture into a small round canvas
+    function paintBodyIcon(cv, id, zoom = 1.25) {
+      const px = Math.max(16, Math.round((cv.clientWidth || 40) * Math.min(2, devicePixelRatio || 1)));
+      if (cv.width !== px) { cv.width = cv.height = px; }
+      const x = cv.getContext("2d"); x.clearRect(0, 0, px, px);
+      const spr = bodySprite(id, 160), s = px * zoom; x.drawImage(spr, (px - s) / 2, (px - s) / 2, s, s);
+    }
+    function openProfile() {
+      const P = pfState();
+      openModal("profile-modal");
+      $("pf-input").value = P.name;
+      requestAnimationFrame(() => paintBodyIcon($("pf-big"), pfIcon()));
+      $("pf-sub").textContent = save.title ? L`칭호 · ${save.title}` : L("판을 깨고 탐사하면 칭호가 생겨요");
+      const box = $("pf-icons"); box.replaceChildren();
+      const ids = DESTS.filter(d => isVisited(d) && d.zi <= 7).map(d => d.id).slice(0, 36);
+      for (const id of ids) {
+        const b = document.createElement("button"); b.type = "button"; b.className = id === pfIcon() ? "on" : ""; b.title = DEST_MAP[id].name;
+        const c = document.createElement("canvas"); b.appendChild(c); box.appendChild(b);
+        requestAnimationFrame(() => paintBodyIcon(c, id));
+        b.addEventListener("click", () => { sfx.click(); P.icon = id; persistSave(); box.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); paintBodyIcon($("pf-big"), id); syncProfileChip(); });
+      }
+      const dl = $("pf-stats"); dl.replaceChildren();
+      const fact = (k, v) => { const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); dd.textContent = v; dl.append(dt, dd); };
+      const stars = Object.values(save.stars || {}).reduce((a, b) => a + b, 0), found = DESTS.reduce((n, d) => n + foundCount(d), 0);
+      fact(L("레벨"), save.level.toLocaleString()); fact(L("다녀온 곳"), `${save.visited.length} / ${DESTS.length}`); fact(L("모은 별"), stars.toLocaleString());
+      fact(L("발견한 이름"), found.toLocaleString()); fact(L("랭킹 점수"), rankScore(save.level, save.visited.length).toLocaleString());
+      fact(L("항해를 시작한 날"), new Date(P.since).toLocaleDateString(LANG === "en" ? "en-US" : "ko-KR"));
+      $("pf-ver").textContent = L`은하수 항해선 버전 ${GAME_VERSION}`;
+    }
+    function syncProfileChip() {
+      const P = pfState(); $("pf-name").textContent = P.name;
+      paintBodyIcon($("pf-avatar"), pfIcon());
+    }
+
+    // ---- ranking: level and places visited; virtual pilots until the game is published with a real leaderboard ----
+    const rankScore = (lv, places) => places * 10000 + lv;
+    const RK_A = [L("푸른"), L("고요한"), L("빛나는"), L("작은"), L("용감한"), L("머나먼"), L("붉은"), L("은빛"), L("새벽"), L("별빛"), L("조용한"), L("날쌘"), L("반짝이는"), L("한밤의"), L("따뜻한")];
+    const RK_B = [L("혜성"), L("항해사"), L("탐험가"), L("유성"), L("나침반"), L("고래"), L("여우"), L("등대"), L("돛단배"), L("망원경"), L("궤도"), L("오로라"), L("행성"), L("성운"), L("달토끼")];
+    const RK_ICONS = ["moon", "mars", "jupiter", "saturn", "venus", "neptune", "uranus", "mercury", "ceres", "pluto", "europa", "titan", "io", "earth", "sirius", "vega"];
+    const placesForLevel = (lv) => lv < 20 ? 1 : lv < 100 ? 2 : Math.min(DESTS.length, 2 + Math.floor((lv - 100) / 11));
+    function rankBots() {
+      const P = pfState(), rng = mulberry32(P.seed), days = Math.max(0, (Date.now() - P.since) / 86400000);
+      if (!P.rankBase) { P.rankBase = Math.max(5, save.level); persistSave(); }
+      const used = new Set(), out = [];
+      for (let i = 0; i < 99; i++) {
+        let nm; do { nm = RK_A[Math.floor(rng() * RK_A.length)] + " " + RK_B[Math.floor(rng() * RK_B.length)]; } while (used.has(nm) && used.size < RK_A.length * RK_B.length); used.add(nm);
+        const start = Math.round(P.rankBase * (0.2 + rng() * 1.9)), rate = 1.5 + rng() * rng() * 26;
+        const lv = Math.max(1, Math.round(start + rate * days)), pl = Math.max(1, Math.min(DESTS.length, placesForLevel(lv) + Math.floor((rng() - 0.5) * 3)));
+        out.push({ name: nm, lv, pl, icon: RK_ICONS[Math.floor(rng() * RK_ICONS.length)], bot: 1 });
+      }
+      return out;
+    }
+    function openRank() {
+      openModal("rank-modal");
+      const me = { name: pfState().name, lv: save.level, pl: save.visited.length, icon: pfIcon(), me: 1 };
+      const all = rankBots().concat(me).map(r => ({ ...r, sc: rankScore(r.lv, r.pl) })).sort((a, b) => b.sc - a.sc);
+      const myRank = all.findIndex(r => r.me) + 1;
+      const row = (r, i) => {
+        const el = document.createElement("div"); el.className = "rank-row" + (r.me ? " me" : "");
+        el.innerHTML = `<span class="rk tnum ${i < 3 ? "t" + (i + 1) : ""}"></span><canvas></canvas><span><b></b><small></small></span><span class="sc tnum"></span>`;
+        el.querySelector(".rk").textContent = i + 1; el.querySelector("b").textContent = r.name + (r.me ? " · " + L("나") : "");
+        el.querySelector("small").textContent = L`레벨 ${r.lv.toLocaleString()} · 다녀온 곳 ${r.pl}`;
+        el.querySelector(".sc").textContent = r.bot ? L("가상") : "";
+        requestAnimationFrame(() => paintBodyIcon(el.querySelector("canvas"), r.icon));
+        return el;
+      };
+      const meBox = $("rank-me"); meBox.replaceChildren(row(me, myRank - 1));
+      const list = $("rank-list"); list.replaceChildren();
+      all.forEach((r, i) => list.appendChild(row(r, i)));
+      const note = document.createElement("p"); note.className = "rank-note"; note.textContent = L("'가상' 표시는 실제 사람이 아닌 연습 상대예요. 게임을 정식으로 올리면 다른 항해사들의 실제 순위로 바뀌어요.");
+      list.appendChild(note);
+      setTimeout(() => { const m = list.querySelector(".rank-row.me"); if (m) m.scrollIntoView({ block: "center" }); }, 60);
+    }
+
+    // ---- space-exploration history: a timeline that opens as the story reaches each date ----
+    const ERAS = [[1940, L("1940~50년대 · 우주로 가는 길")], [1960, L("1960년대 · 사람이 우주로, 그리고 달로")], [1970, L("1970~80년대 · 행성을 지나가는 탐사선")], [1990, L("1990~2000년대 · 우주 망원경의 시대")], [2010, L("2010~2020년대 · 다시 쓰는 로켓")], [2026, L("2026년 · 우리 우주선")]];
+    function histEvents() {
+      const ev = [];
+      for (const r of ROCKET_DB) ev.push({ y: r.year, d: [r.year, 1, 1], k: "rocket", title: r.key === "f9land" ? L("팰컨 9 1단, 처음으로 바다 위 배에 착륙") : L`${r.name} 첫 발사`, sub: r.desc, go: () => openVehicle("rocket", r) });
+      for (const e of VOY_HIST) {
+        const p = e.p;
+        if (e.kind === "L") ev.push({ y: e.date[0], d: e.date, k: p.key === "vostok1" ? "human" : "probe", title: L`${p.name} 발사`, sub: (rocketFor(p.key) ? rocketFor(p.key).name + " · " : "") + (p.desc || ""), go: () => openVehicle("probe", p), at: e.at });
+        else ev.push({ y: e.date[0], d: e.date, k: p.key === "apollo11" ? "human" : "probe", title: (e.to || []).map(t => DEST_MAP[t] ? DEST_MAP[t].name : t).slice(0, 3).join(" · ") + " · " + p.name, sub: e.note || "", go: () => openVehicle("probe", p), at: e.at });
+      }
+      ev.push({ y: 2026, d: [2026, 12, 1], k: "ours", title: L("우리 우주선 발사"), sub: L("탐사선들이 본 곳으로 사람이 탄 우주선이 떠나요."), ours: 1, go: () => playLaunch({ name: L("우리 우주선"), date: L("2026년"), ours: 1 }) });
+      return ev.sort((a, b) => (a.d[0] - b.d[0]) || (a.d[1] - b.d[1]) || (a.d[2] - b.d[2]));
+    }
+    let histTab = "time";
+    function openHistory(tab) {
+      histTab = tab || histTab; openModal("history-modal");
+      document.querySelectorAll("#hist-tabs button").forEach(b => b.classList.toggle("active", b.dataset.h === histTab));
+      $("hist-sub").textContent = save.voy.act === 1 ? L`이야기는 지금 ${storyYear()}년이에요. 판을 깰 때마다 다음 사건이 열려요.` : L("탐사의 역사를 모두 지나 우리 우주선의 항해가 시작됐어요.");
+      const list = $("hist-list"); list.replaceChildren(); list.className = "hist-list";
+      if (histTab === "probes") { renderProbes(list); return; }
+      if (histTab === "rockets") { renderRockets(list); return; }
+      if (histTab === "phen") {   // phenomena met through special blocks and their combinations
+        const got = save.phen || {}, n = PHENOMENA.filter(p => got[p.id]).length;
+        const h = document.createElement("div"); h.className = "hist-era"; h.textContent = L`특수 블록으로 만난 우주 현상 ${n} / ${PHENOMENA.length}`; list.appendChild(h);
+        for (const p of PHENOMENA) {
+          const ok = !!got[p.id], b = document.createElement("div"); b.className = "hist-ev phen-ev" + (ok ? "" : " locked");
+          b.innerHTML = `<span><b></b><small></small><em></em></span>`;
+          b.querySelector("b").textContent = ok ? p.title : "???";
+          b.querySelector("small").textContent = ok ? p.fact : L("이 특수 블록이나 조합을 처음 터뜨리면 열려요");
+          b.querySelector("em").textContent = ok ? L`출처: ${p.src}` : "";
+          list.appendChild(b);
+        }
+        return;
+      }
+      const reached = (e) => e.ours ? !!save.voy.seen.shipdone : save.voy.act >= 2 || (e.at != null ? e.at <= save.voy.hi : e.y <= storyYear());
+      let era = -1, shownNow = false;
+      for (const e of histEvents()) {
+        const ei = ERAS.reduce((k, x, i) => e.y >= x[0] ? i : k, 0);
+        if (ei !== era) { era = ei; const h = document.createElement("div"); h.className = "hist-era"; h.textContent = ERAS[ei][1]; list.appendChild(h); }
+        const ok = reached(e);
+        if (!ok && !shownNow) { shownNow = true; const n = document.createElement("div"); n.className = "hist-now"; n.textContent = L("▲ 여기까지 왔어요 · 판을 깨면 다음 사건이 열려요"); list.appendChild(n); }
+        const b = document.createElement("button"); b.type = "button"; b.className = `hist-ev k-${e.k}` + (ok ? "" : " locked");
+        b.innerHTML = `<span class="hy tnum"></span><span><b></b><small></small></span><span class="hgo"></span>`;
+        b.querySelector(".hy").textContent = e.y; b.querySelector("b").textContent = ok ? e.title : "???";
+        b.querySelector("small").textContent = ok ? (e.sub.length > 90 ? e.sub.slice(0, 88) + "…" : e.sub) : L("이야기가 이 해에 닿으면 열려요");
+        b.querySelector(".hgo").textContent = ok ? (e.k === "rocket" || e.ours ? L("보기 ›") : L("보기 ›")) : "";
+        b.addEventListener("click", () => { if (!ok) { toast(L("아직 열리지 않은 사건이에요.")); return; } sfx.click(); e.go(); });
+        list.appendChild(b);
+      }
+    }
+
+    // ---- the voyage pass: four weeks, 30 tiers; points from clearing levels; buying it opens the right column at 3× ----
+    const PASS_PRICE = 4900, PASS_TIERS = 30, PASS_WEEKS = 4, PASS_PT = 10;
+    const passSeason = () => Math.floor(subWeekId() / PASS_WEEKS);
+    const passEndsAt = () => { const s = passSeason(); return new Date(2026, 11, 14 + (s + 1) * PASS_WEEKS * 7).getTime(); };
+    const passCost = (n) => 30 + 2 * n;                       // points for tier n; all 30 = 1,830 points ≈ 183 levels in four weeks
+    const passNeed = (n) => { let t = 0; for (let i = 1; i <= n; i++) t += passCost(i); return t; };
+    const PASS_FREE = [
+      ["am", 30], ["energy", 50], ["laser", 1], ["heart", 1], ["inf", 30], ["chips", 15], ["am", 40], ["plusMoves", 1], ["tp", 60], ["blackhole", 1],
+      ["am", 50], ["energy", 80], ["heart", 2], ["chips", 20], ["inf", 60], ["laser", 2], ["am", 60], ["tp", 100], ["plusMoves", 2], ["am", 150],
+      ["energy", 120], ["chips", 25], ["heart", 3], ["blackhole", 1], ["inf", 120], ["am", 80], ["tp", 150], ["laser", 3], ["chips", 30], ["am", 300]];
+    const PASS_ICON = { am: "anti", energy: "energy", laser: "laser", plusMoves: "plus", blackhole: "hole", heart: "heart", inf: "heart", chips: "chip", tp: "compass" };
+    const PASS_COL = { am: "#C8B8FF", energy: "#F0D394", laser: "#7FD4D8", plusMoves: "#9FD08A", blackhole: "#A88BE8", heart: "#EE8A7A", inf: "#FF9AA0", chips: "#7FD4D8", tp: "#7FD4D8" };
+    function passLabel(k, v) {
+      return k === "am" ? L`반물질 ${v}` : k === "energy" ? L`별빛 에너지 ${v}` : k === "laser" ? L`탐사선 부스터 ${v}` : k === "plusMoves" ? L`이동 +3 부스터 ${v}` : k === "blackhole" ? L`초신성 부스터 ${v}`
+        : k === "heart" ? L`하트 ${v}` : k === "inf" ? (v >= 60 ? L`무제한 하트 ${v / 60}시간` : L`무제한 하트 ${v}분`) : k === "chips" ? L`항법 칩 ${v}` : L`탐사 포인트 ${v}`;
+    }
+    function passState() {
+      const s = passSeason();
+      if (!save.pass || save.pass.season !== s) save.pass = { season: s, pts: 0, free: {}, prem: {}, bought: false };
+      return save.pass;
+    }
+    const passTier = (pts) => { let n = 0; while (n < PASS_TIERS && pts >= passNeed(n + 1)) n++; return n; };
+    function passAdd(pts) { const P = passState(), before = passTier(P.pts); P.pts += pts; persistSave(); const after = passTier(P.pts); return { pts, before, after }; }
+    function passClaimable() { const P = passState(), t = passTier(P.pts); let n = 0; for (let i = 1; i <= t; i++) { if (!P.free[i]) n++; if (P.bought && !P.prem[i]) n++; } return n; }
+    function passGrant(k, v) {
+      if (k === "am") save.am += v; else if (k === "energy") save.wallet += v; else if (k === "tp") save.tp += v; else if (k === "chips") save.chips += v;
+      else if (k === "heart") { heartsTick(); save.hearts.n = Math.min(heartMax() + 10, save.hearts.n + v); }
+      else if (k === "inf") { const H = save.hearts; H.inf = Math.max(Date.now(), H.inf || 0) + v * 60000; }
+      else save.boosters[k] = (save.boosters[k] || 0) + v;
+    }
+    function passClaim(i, prem) {
+      const P = passState(); if (passTier(P.pts) < i) return; if (prem && !P.bought) return;
+      const box = prem ? P.prem : P.free; if (box[i]) return;
+      const [k, v0] = PASS_FREE[i - 1], v = prem ? v0 * 3 : v0;
+      passGrant(k, v); box[i] = 1; persistSave(); sfx.coin(); haptic(20, 1); toast(L`받았어요 · ${passLabel(k, v)}`);
+      syncWallet(); updateLobby(); renderPass();
+    }
+    const fmtLeft = (ms) => { const h = Math.max(0, Math.floor(ms / 3600000)), d = Math.floor(h / 24); return d ? L`${d}일 ${h % 24}시간` : L`${h}시간 ${Math.max(0, Math.floor(ms / 60000) % 60)}분`; };
+    function openPass() { openModal("pass-modal"); renderPass(); }
+    function renderPass() {
+      const P = passState(), t = passTier(P.pts);
+      $("pass-sub").textContent = L`시즌 ${P.season + 1} · 남은 기간 ${fmtLeft(passEndsAt() - Date.now())} · 판을 깰 때마다 ${PASS_PT}점`;
+      $("pass-pts").textContent = L`${P.pts.toLocaleString()}점 · ${t}/${PASS_TIERS}단계`;
+      const nextNeed = t < PASS_TIERS ? passNeed(t + 1) : passNeed(PASS_TIERS), prevNeed = passNeed(t);
+      $("pass-next").textContent = t < PASS_TIERS ? L`다음 단계까지 ${(nextNeed - P.pts).toLocaleString()}점` : L("모든 단계를 열었어요!");
+      $("pass-fill").style.width = (t >= PASS_TIERS ? 100 : (P.pts - prevNeed) / Math.max(1, nextNeed - prevNeed) * 100) + "%";
+      const buy = $("pass-buy"); buy.classList.toggle("owned", P.bought); buy.textContent = P.bought ? L("항해 패스 사용 중 · 3배") : L`${PASS_PRICE.toLocaleString()}원 · 오른쪽 3배 열기`;
+      const list = $("pass-list"); list.replaceChildren();
+      for (let i = 1; i <= PASS_TIERS; i++) {
+        const [k, v] = PASS_FREE[i - 1], open = t >= i, row = document.createElement("div"); row.className = "pass-row";
+        const cell = (prem) => {
+          const c = document.createElement("div"), got = prem ? P.prem[i] : P.free[i], lock = prem && !P.bought;
+          c.className = "pass-cell " + (prem ? "prem" : "free") + (got ? " got" : "") + (lock ? " lock" : "");
+          const ic = document.createElement("span"); ic.className = "pc-ic"; ic.innerHTML = ICONS[PASS_ICON[k]] || ""; ic.style.color = PASS_COL[k]; c.appendChild(ic);
+          const b = document.createElement("b"); b.textContent = passLabel(k, prem ? v * 3 : v); c.appendChild(b);
+          if (got) { const s = document.createElement("span"); s.className = "pc-st"; s.textContent = L("받음 ✓"); c.appendChild(s); }
+          else if (lock) { const s = document.createElement("span"); s.className = "pc-st"; s.innerHTML = ICONS.lock; s.querySelector("svg") && (s.querySelector("svg").style.cssText = "width:14px;height:14px"); c.appendChild(s); }
+          else if (open) { const bt = document.createElement("button"); bt.type = "button"; bt.textContent = L("받기"); bt.addEventListener("click", () => passClaim(i, prem)); c.appendChild(bt); }
+          else { const s = document.createElement("span"); s.className = "pc-st tnum"; s.textContent = L`${passNeed(i).toLocaleString()}점`; c.appendChild(s); }
+          return c;
+        };
+        const mid = document.createElement("div"); mid.className = "pass-mid";
+        mid.innerHTML = `<i class="${t >= i ? "on" : ""}"></i><b class="tnum ${open ? "on" : ""}">${i}</b><i class="${t > i ? "on" : ""}"></i>`;
+        row.append(cell(false), mid, cell(true)); list.appendChild(row);
+      }
+      syncSideIcons();
+    }
+    function passBuy() {
+      const P = passState(); if (P.bought) return;
+      if (!TEST_BUILD) { toast(L("결제는 출시할 때 연결돼요. 지금은 살 수 없어요.")); return; }
+      P.bought = true; persistSave(); sfx.win(); toast(L("항해 패스를 열었어요 (테스트용: 실제 결제 없음) · 지난 단계 보상도 받을 수 있어요")); renderPass();
+    }
+
+    // ---- side icons around the background ----
+    function paintSubIcon(cv, id) {
+      const px = Math.round((cv.clientWidth || 54) * Math.min(2, devicePixelRatio || 1)); if (cv.width !== px) cv.width = cv.height = px;
+      const x = cv.getContext("2d"), c = px / 2, r = px * 0.3; x.clearRect(0, 0, px, px);
+      if (id === "merge") { x.drawImage(mergeSprite(6, 160), c - r * 1.5, c - r * 1.5, r * 3, r * 3); }
+      else if (id === "capture") { const g = x.createRadialGradient(c, c, 1, c, c, r * 1.2); g.addColorStop(0, "#fff"); g.addColorStop(0.35, "#C890FF"); g.addColorStop(1, "rgba(120,60,200,0)"); x.fillStyle = g; x.beginPath(); x.arc(c, c, r * 1.2, 0, TAU); x.fill(); x.strokeStyle = "#7FD4D8"; x.lineWidth = px * 0.04; x.beginPath(); x.ellipse(c, c, r * 1.3, r * 0.45, -0.4, 0, TAU); x.stroke(); }
+      else if (id === "blocks") { const s = r * 0.62; [[0, 0, 0], [1, 0, 1], [0, 1, 2], [1, 1, 3]].forEach(([a, b2, k]) => blockCell(x, c - s + a * s, c - s + b2 * s, s, PIECE_COL[k])); }
+      else if (id === "cons") { const pts = [[-0.9, 0.5], [-0.3, -0.2], [0.35, 0.1], [0.9, -0.6], [0.4, 0.8]]; x.strokeStyle = "#7FD4D8"; x.lineWidth = px * 0.03; x.beginPath(); pts.slice(0, 4).forEach(([a, b2], i) => i ? x.lineTo(c + a * r, c + b2 * r) : x.moveTo(c + a * r, c + b2 * r)); x.moveTo(c + 0.35 * r, c + 0.1 * r); x.lineTo(c + 0.4 * r, c + 0.8 * r); x.stroke(); x.fillStyle = "#FFF6E0"; pts.forEach(([a, b2]) => { x.beginPath(); x.arc(c + a * r, c + b2 * r, px * 0.045, 0, TAU); x.fill(); }); }
+      else if (id === "spectrum") { const w = r * 2.4, h = r * 0.9; for (let i = 0; i < w; i++) { x.fillStyle = wlColor(380 + i / w * 370); x.fillRect(c - w / 2 + i, c - h / 2, 1, h); } x.fillStyle = "rgba(0,0,0,0.85)"; for (const nm of [434, 486, 656]) x.fillRect(c - w / 2 + (nm - 380) / 370 * w - 1, c - h / 2, 2, h); }
+      else if (id === "sling") { x.drawImage(bodySprite("jupiter", 160), c - r * 0.2, c - r * 0.6, r * 1.6, r * 1.6); x.strokeStyle = "#F0D394"; x.setLineDash([px * 0.04, px * 0.04]); x.lineWidth = px * 0.025; x.beginPath(); x.moveTo(c - r * 1.2, c + r * 1.0); x.quadraticCurveTo(c - r * 0.3, c - r * 0.2, c + r * 1.2, c - r * 1.1); x.stroke(); x.setLineDash([]); }
+    }
+    function syncSideIcons() {
+      const st = subState(), pr = SUB_WEEKS[((subWeekId() % 3) + 3) % 3];
+      ["sub-1", "sub-2"].forEach((bid, i) => { const b = $(bid), id = pr[i]; if (!b) return; b.dataset.sub = id; b.title = SUB_DEFS[id].name; paintSubIcon(b.querySelector("canvas"), id); b.querySelector(".sb-t").textContent = `${st.done[id] || 0}/${SUB_STAGES}`; });
+      const P = passState(), n = passClaimable(), pb = $("pass-badge");
+      if (pb) { pb.hidden = !n; pb.textContent = n; }
+      if ($("pass-t")) $("pass-t").textContent = fmtLeft(passEndsAt() - Date.now()).replace(/\s?\d+(시간|분|h|m)$/, "") || L("항해 패스");
+      const d = curDest(); if ($("map-thumb")) paintBodyIcon($("map-thumb"), d.id, 0.95);
+      void P;
+    }
+    function lobby6Init() {
+      pfState();
+      $("profile-btn").addEventListener("click", () => { sfx.click(); openProfile(); });
+      // five taps on the version line turn the frame meter on or off (for checking smoothness on a phone)
+      { let n = 0, t = 0; $("pf-ver").addEventListener("click", () => { const now = Date.now(); n = now - t < 900 ? n + 1 : 1; t = now; if (n >= 5) { n = 0; save.fpsMeter = !save.fpsMeter; persistSave(); fpsShow(save.fpsMeter); toast(save.fpsMeter ? L("프레임 표시를 켰어요") : L("프레임 표시를 껐어요")); } }); }
+      $("obs-chip").addEventListener("click", () => { sfx.click(); openDetail(curDest()); });
+      $("pf-input").addEventListener("change", () => { const v = $("pf-input").value.trim().slice(0, 12); if (v) { pfState().name = v; persistSave(); syncProfileChip(); } });
+      $("pf-input").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
+      $("wallet-top").addEventListener("click", (e) => { e.stopPropagation(); sfx.click(); $("wallet-pop").hidden = !$("wallet-pop").hidden; });
+      document.addEventListener("click", (e) => { const p = $("wallet-pop"); if (p && !p.hidden && !p.contains(e.target)) p.hidden = true; });
+      $("hearts-top").addEventListener("click", () => { sfx.click(); openShop("am"); });
+      ["sub-1", "sub-2"].forEach(bid => $(bid).addEventListener("click", () => { sfx.click(); openSub($(bid).dataset.sub); }));
+      $("open-pass").addEventListener("click", () => { sfx.click(); openPass(); });
+      $("pass-buy").addEventListener("click", () => { sfx.click(); passBuy(); });
+      $("open-store").addEventListener("click", () => { sfx.click(); openShop("store"); });
+      $("open-rank").addEventListener("click", () => { sfx.click(); openRank(); });
+      $("open-history").addEventListener("click", () => { sfx.click(); openHistory(); });
+      $("go-home").addEventListener("click", () => { sfx.click(); document.querySelectorAll(".modal.show").forEach(m => m.classList.remove("show")); });
+      document.querySelectorAll("#hist-tabs button").forEach(b => b.addEventListener("click", () => { sfx.click(); openHistory(b.dataset.h); }));
+      syncProfileChip();
+    }

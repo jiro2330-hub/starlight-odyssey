@@ -1,0 +1,322 @@
+0	Start with a wormhole + 200 exploration points
+1	120 energy
+2	Start with 1 laser
+3	1 shuffle
+4	60 exploration points
+5	1 hammer
+6	40 energy
+7	Nocturne
+8	Red Giant
+9	Aurora
+10	Brass Galleon
+11	White Probe
+12	A wormhole block is placed when the level starts.
+13	Start with a wormhole
+14	You get 3 extra moves when the level starts.
+15	+3 moves
+16	Two laser blocks are placed when the level starts.
+17	Start with 2 lasers
+18	Reshuffles the gems on the board without using a move.
+19	Shuffle
+20	Breaks one block or one layer of an obstacle without using a move.
+21	Hammer
+22	+3% chance to discover an extra name card
+23	6% chance of a laser block at the start of a level
+24	+1 move for every 2 hull or defense modules
+25	+4% warp gauge charge
+26	+{0}% exploration points earned
+27	Large Cargo Bay
+28	+{0} moves every level
+29	Reinforced Hull
+30	Not installed yet: only places you can reach appear on the map
+31	Clears the map fog by {0} step(s) and gives a {1}% chance per level to discover one more name card
+32	Scanner
+33	to the end of the zone
+34	to middle distances
+35	only nearby
+36	Can travel {0} within a zone
+37	Fuel Tank
+38	{0} ({1}) is a {3} in {2}.
+39	{0} ({1}) is one of the 88 constellations defined by the International Astronomical Union. Find all of its named stars and the constellation lines join up.
+40	Penzias and Wilson found it by accident in 1965 while trying to get rid of noise in their antenna, and both received the Nobel Prize.
+41	The first light that spread out about 380,000 years after the universe was born — the edge of the universe we can see.
+42	Light from about 13.8 billion years ago
+43	Observable universe
+44	Edge of the universe
+45	Cosmic Microwave Background
+46	It was photographed by the Event Horizon Telescope, which links radio telescopes around the world into one virtual telescope the size of Earth.
+47	In 2019 it became the first black hole ever photographed. It is about 6.5 billion times the mass of the Sun.
+48	About 55 million ly
+49	Virgo Cluster
+50	Black hole
+51	M87 Black Hole
+52	The collision is squeezing the gas, and new stars are being born in bursts.
+53	Two colliding galaxies have flung out long tails of stars that look like an insect's antennae.
+54	About 45 million ly
+55	Corvus
+56	Colliding galaxies
+57	Antennae Galaxies
+58	Its center is thought to hold a giant black hole hundreds of millions of times the mass of the Sun.
+59	A brilliant core and a dark dust lane give this galaxy the silhouette of a wide-brimmed hat.
+60	About 29.3 million ly
+61	Virgo
+62	Galaxy
+63	Sombrero Galaxy
+64	In 1845 Lord Rosse sketched its spiral structure for the first time with a giant telescope.
+65	The most famous spiral galaxy, dancing as its crisp spiral arm pulls on a companion galaxy.
+66	About 31 million ly
+67	Canes Venatici
+68	Whirlpool Galaxy
+69	Under very dark, clear skies it can be seen with the naked eye — one of the most distant objects you can see that way.
+70	The third-largest galaxy in the Local Group, with star-forming regions scattered along loose spiral arms.
+71	About 2.73 million ly
+72	Local Group
+73	Triangulum Galaxy
+74	Andromeda is moving toward the Milky Way, and the two may merge billions of years from now.
+75	The nearest large spiral galaxy to ours, a whirlpool of about a trillion stars.
+76	About 2.5 million ly
+77	Andromeda Galaxy
+78	Supernova SN 1987A, which exploded here in 1987, was the closest supernova seen since the telescope was invented.
+79	A satellite galaxy circling the Milky Way, visible to the naked eye from the Southern Hemisphere.
+80	About 160,000 ly
+81	Large Magellanic Cloud
+82	In 2022 the Event Horizon Telescope team released the first image of this black hole's shadow.
+83	The supermassive black hole at the heart of the Milky Way, about 4 million times the mass of the Sun.
+84	About 26,670 ly
+85	Galactic Center
+86	Sagittarius A*
+87	Stephen Hawking bet that it was not a black hole, and admitted defeat in 1990.
+88	The first widely accepted black hole, pulling gas from a blue supergiant and blazing in X-rays.
+89	About 7,200 ly
+90	Cygnus
+91	Cygnus X-1
+92	It is so large and its stars so varied that it is thought to be the core of a small galaxy swallowed by the Milky Way.
+93	The largest globular cluster in the Milky Way, a tight ball of about 10 million stars.
+94	About 17,000 ly
+95	Galactic halo
+96	Globular cluster
+97	Omega Centauri
+98	Made famous by a 1995 Hubble Space Telescope photo, and photographed again by the James Webb Space Telescope in 2022.
+99	Golden pillars of gas and dust rising several light-years high inside the Eagle Nebula.
+100	About 6,500 ly
+101	Serpens
+102	Nebula
+103	Pillars of Creation
+104	A pulsar — a neutron star spinning about 30 times a second — hides at its center.
+105	The remains of a supernova recorded by East Asian astronomers in 1054.
+106	Taurus
+107	Supernova remnant
+108	Crab Nebula
+109	In about 5 billion years the Sun will leave a planetary nebula like this and become a white dwarf.
+110	A nebula where the gas shell cast off by a dying Sun-like star glows like a round ring.
+111	About 2,500 ly
+112	Lyra
+113	Planetary nebula
+114	Ring Nebula
+115	It does not shine — we see it because it blocks the light behind it — and new stars are growing in its thick dust.
+116	A dark nebula: a black cloud of dust shaped like a horse's head against glowing red gas.
+117	About 1,375 ly
+118	Orion
+119	Horsehead Nebula
+120	It sits in Orion's sword, and from a dark site it is visible to the naked eye as a hazy smudge.
+121	The nearest large star-forming region, where thousands of baby stars and new planetary systems are being born.
+122	About 1,344 ly
+123	Milky Way
+124	Orion Nebula
+125	Put in the Sun's place it would swallow everything out to near Jupiter's orbit. It made news when it suddenly dimmed in 2019–2020.
+126	A red supergiant shining on Orion's shoulder that will one day explode as a supernova.
+127	About 550 ly
+128	Star
+129	Betelgeuse
+130	Six or seven stars are visible to the naked eye, so many cultures called it the "Seven Sisters", but it actually holds more than 1,000 stars.
+131	A young open cluster of blue stars, called Jomsaengi-byeol in old Korean.
+132	About 444 ly
+133	Star cluster
+134	Pleiades
+135	A "hot Jupiter" hugging its star and orbiting every 4 days. Its discoverers won the 2019 Nobel Prize in Physics.
+136	Discovered in 1995, the first exoplanet found orbiting a Sun-like star.
+137	About 50 ly
+138	Pegasus
+139	Exoplanet
+140	51 Pegasi b
+141	The planets are packed so close that from one planet, a neighbor could look bigger than our Moon.
+142	A planetary system where seven Earth-sized planets circle a small red dwarf in tight orbits.
+143	About 40 ly
+144	Aquarius
+145	Planetary system
+146	TRAPPIST-1
+147	Because Earth's axis slowly wobbles, Vega will take the place of the North Star in about 12,000 years.
+148	Jiknyeo, the Weaver star shining overhead on summer nights, long used as the standard for star brightness.
+149	25 ly
+150	Vega
+151	In ancient Egypt, Sirius reappearing at dawn signaled the coming flood of the Nile.
+152	The brightest star in the night sky, with a small white dwarf companion.
+153	8.6 ly
+154	Canis Major
+155	Sirius
+156	It orbits so close that it goes around its star in just over 11 days.
+157	An exoplanet around the nearest star, orbiting at a distance where water could be liquid.
+158	4.24 ly
+159	Proxima Centauri
+160	Proxima b
+161	It is the closest star, but too faint to see with the naked eye.
+162	Our nearest stellar neighbor: a small red dwarf glowing with reddish light.
+163	Centaurus
+164	Its name is Hawaiian for "a messenger from afar arriving first", and it is thought to be elongated.
+165	Found in 2017, the first interstellar object: a visitor from another star that swept through the solar system.
+166	Passing through the solar system
+167	A visitor from beyond the solar system
+168	Interstellar object
+169	ʻOumuamua
+170	ESA's Rosetta arrived in 2014, and its lander Philae was the first to touch down on a comet.
+171	A comet shaped like a rubber duck with two lobes, and the first comet a spacecraft ever orbited.
+172	6.4-year orbit
+173	Jupiter-family comet
+174	Comet
+175	Churyumov–Gerasimenko
+176	It last came near Earth in 1986 and will be back in 2061.
+177	The most famous comet, returning to the inner solar system about every 76 years with a blue ion tail.
+178	76-year orbit
+179	Solar System
+180	Halley's Comet
+181	At its farthest it is more than 900 AU from the Sun, where the Sun looks like just one bright star.
+182	A red body on a stretched-out orbit that takes more than 10,000 years to go around the Sun.
+183	About 84 AU
+184	Outer solar system
+185	Minor body
+186	Sedna
+187	Its discovery led to a new definition of "planet" in 2006, and Pluto became a dwarf planet.
+188	A dwarf planet almost the same size as Pluto, slowly circling the far edge of the solar system.
+189	About 96 AU
+190	Scattered disc
+191	Dwarf planet
+192	Eris
+193	Found around Easter 2005, it was named after the creator god of Rapa Nui (Easter Island).
+194	Covered in reddish methane ice, one of the brightest dwarf planets in the Kuiper Belt.
+195	About 53 AU
+196	Kuiper Belt
+197	Makemake
+198	Observations in 2017 revealed a ring around Haumea.
+199	A dwarf planet stretched into a rugby-ball shape because it spins like a top about every 4 hours.
+200	About 50 AU
+201	Haumea
+202	In 2015 the New Horizons probe, after more than 9 years of flight, took the first close-up pictures of Pluto.
+203	A dwarf planet with a heart-shaped nitrogen glacier, circling with its moon Charon like a double planet.
+204	5.9 billion km
+205	Pluto and Charon
+206	It orbits backward, so it is thought to be a Kuiper Belt object captured by Neptune.
+207	A moon orbiting backward around Neptune and spouting nitrogen geysers at -235°C.
+208	354,800 km from Neptune
+209	Neptune
+210	Moon
+211	Triton
+212	A planet found by mathematics: its position was predicted from wobbles in Uranus's orbit before anyone saw it in a telescope.
+213	A deep cobalt-blue ice giant swept by storms faster than 2,000 km/h.
+214	4.35 billion km
+215	Planet
+216	Uranus's moons are named after characters in Shakespeare and Pope; Titania is the fairy queen of A Midsummer Night's Dream.
+217	Uranus's largest moon, with huge canyons cutting across its icy surface.
+218	435,910 km from Uranus
+219	Uranus
+220	Titania
+221	Its surface looks like a patchwork of different terrains, leading to the idea that it once shattered and came back together.
+222	A dramatic moon with Verona Rupes, a 20 km cliff — the tallest in the solar system.
+223	129,900 km from Uranus
+224	Miranda
+225	Because it rolls on its side, each pole gets about 42 years of day and 42 years of night.
+226	A blue-green ice giant that orbits lying on its side, its axis tilted 98 degrees.
+227	2.72 billion km
+228	A mountain ridge up to 20 km high runs along its equator, making it look like a walnut.
+229	A two-faced moon: one hemisphere is snow-white and the other is charcoal-black.
+230	3,560,820 km from Saturn
+231	Saturn
+232	Iapetus
+233	In 2005 the Huygens probe landed and sent back the first photos from the surface of a body in the outer solar system.
+234	A mysterious moon where rivers and lakes of liquid methane lie under a thick orange nitrogen atmosphere.
+235	1,221,870 km from Saturn
+236	Titan
+237	The Cassini probe flew right through these plumes and detected salt and organic molecules.
+238	A pure-white moon that sprays geysers of water vapor into space from cracks at its south pole.
+239	237,948 km from Saturn
+240	Enceladus
+241	Herschel Crater is about 130 km wide; a slightly bigger impact would have shattered Mimas.
+242	A small icy moon with the giant Herschel Crater, a third as wide as the moon itself.
+243	185,520 km from Saturn
+244	Mimas
+245	Saturn is less dense than water — it would float in a big enough bathtub.
+246	The jewel of the solar system: a gas planet with dazzling icy rings 280,000 km across.
+247	1.275 billion km
+248	Its surface has barely changed, making it one of the most heavily cratered bodies in the solar system.
+249	An ancient icy moon on Jupiter's outskirts, covered with four billion years of impact craters.
+250	1,882,700 km from Jupiter
+251	Jupiter
+252	Callisto
+253	ESA's JUICE probe is due to arrive in the early 2030s and orbit Ganymede.
+254	The largest moon in the solar system, bigger than Mercury, and the only moon with its own magnetic field and auroras.
+255	1,070,000 km from Jupiter
+256	Ganymede
+257	NASA's Europa Clipper launched in 2024 and is on its way to study the ocean under the ice.
+258	A leading candidate for alien life, with more liquid ocean under its icy shell than all of Earth's.
+259	671,100 km from Jupiter
+260	Europa
+261	The pull of Jupiter and the neighboring moons constantly kneads Io, and the friction heat melts its interior.
+262	The most volcanically active body in the solar system, with more than 400 active volcanoes spewing sulfur.
+263	421,700 km from Jupiter
+264	Io
+265	Jupiter has more than 2.5 times the mass of all the other planets combined, and more than 90 known moons.
+266	The largest gas giant in the solar system. The Great Red Spot, a storm bigger than Earth, has swirled for centuries.
+267	628 million km
+268	The bright white spots in Occator Crater are carbonate salts left by brine rising from underground.
+269	The largest body in the asteroid belt between Mars and Jupiter, a dwarf planet hiding water ice.
+270	Asteroid belt
+271	Ceres
+272	NASA's Dawn probe orbited Vesta for about a year starting in 2011 and mapped it.
+273	The second-largest body in the asteroid belt, with a giant 500 km impact basin at its south pole.
+274	Asteroid
+275	Vesta
+276	Japan's Hayabusa2 fired an impactor at the surface, collected samples near the crater it made, and brought them back to Earth in 2020.
+277	A dark asteroid with a bulging equator like an abacus bead, holding traces of water and organic matter.
+278	Near-Earth orbit
+279	Near-Earth asteroid
+280	Ryugu
+281	NASA's OSIRIS-REx collected a sample and brought it back to Earth in 2023.
+282	A "rubble pile" asteroid of loosely packed gravel and boulders that preserves material from the early solar system.
+283	Bennu
+284	It is only about 12 km across, so on Deimos even a light jump could send you into space.
+285	Mars's small outer moon, its surface smoothly blanketed in fine space dust.
+286	23,460 km from Mars
+287	Mars
+288	Deimos
+289	Phobos is slowly getting closer to Mars; in tens of millions of years it will break up into a ring or crash into Mars.
+290	Mars's lumpy inner moon, racing across the Martian sky twice a day.
+291	9,376 km from Mars
+292	Phobos
+293	Olympus Mons is about 22 km high, the tallest volcano in the solar system, and several rovers are still driving across the surface.
+294	A planet of red deserts stained by iron oxide, blue sunsets and the towering Olympus Mons.
+295	78 million km
+296	The greenhouse effect makes its surface about 465°C — hotter than Mercury — and it spins in the opposite direction to the other planets.
+297	The brilliant morning star, wrapped entirely in thick golden clouds of carbon dioxide.
+298	41 million km
+299	Venus
+300	With almost no atmosphere, it reaches about 430°C by day and drops to about -180°C at night.
+301	The rocky planet closest to the Sun, with extreme differences between day and night.
+302	77 million km
+303	Mercury
+304	The Sun holds about 99.86% of the solar system's mass, and its light takes about 8 minutes 20 seconds to reach Earth.
+305	Our star, the Sun, whose gravity holds every planet and comet in the solar system.
+306	150 million km
+307	Center of the solar system
+308	Sun
+309	Apollo 11 landed first in 1969, and the Moon is drifting about 3.8 cm farther from Earth every year.
+310	Earth's only natural satellite, with silvery craters and the Sea of Tranquility.
+311	Earth
+312	Moon
+313	About 71% of Earth's surface is ocean, and it is the only planet in the solar system with stable liquid water on its surface.
+314	Blue oceans, white clouds and life — the great voyage begins from humanity's home.
+315	Starting point
+316	Crescent Silver
+317	Aurora Shard
+318	Nebula Crystal
+319	Red Planet
+320	Ice Crystal
+321	Sunstone

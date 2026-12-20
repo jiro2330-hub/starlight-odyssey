@@ -1,0 +1,5 @@
+{
+  "name": "starlight-i18n",
+  "private": true,
+  "dependencies": { "acorn": "^8.19.2", "acorn-walk": "^8.3.5" }
+}

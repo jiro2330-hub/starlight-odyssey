@@ -1,0 +1,35 @@
+1초에 1분	A minute per second
+실제 속도를 볼 수 있게 시간을 1초에 1분으로 바꿨어요	Time now runs at a minute per second so you can see the real pace
+실제 시간	Real time
+1초에 1시간	An hour per second
+1초에 하루 되감기	Rewind a day per second
+시간 느리게 · 되감기	Slower · rewind
+시간 빠르게	Faster
+다시 흐르게	Resume
+멈추기	Pause
+멈춤 ({0})	Paused ({0})
+{0}에서 찾은 이름	Name found at {0}
+소행성 번호 {0}. 발견자가 제안해 국제천문연맹이 승인한 이름입니다. 이름에 얽힌 사연은 아직 게임에 들어 있지 않아요.	Asteroid number {0}. Its discoverer proposed the name and the International Astronomical Union approved it. The story behind the name isn't in the game yet.
+발견자가 제안해 국제천문연맹이 승인한 이름입니다.	Its discoverer proposed the name and the International Astronomical Union approved it.
+이 이름의 유래는 아직 게임에 들어 있지 않아요.	The origin of this name isn't in the game yet.
+{0}이란?	{0}: what is it?
+국제천문연맹 지명 용어: {0}	IAU naming term: {0}
+크기	Size
+지름 약 {0} km	About {0} km across
+위치	Location
+북	N
+남	S
+동	E
+서	W
+이름 승인	Name approved
+발견	Discovered
+축소	Zoom out
+확대	Zoom in
+두 손가락으로 확대 · 끌어서 이동 · 두 번 눌러 확대	Pinch to zoom · drag to move · double-tap to zoom
+천체	Body
+{0} 지도에서 · 점선 원 = 지형 크기	From the {0} map · dashed circle = feature size
+{0} · {1} 지도	{0} · {1} map
+<br>우리은하 지도: NASA/JPL-Caltech/R. Hurt(SSC/Caltech) · 은하 사진: 안드로메다·삼각형자리 은하 NASA/JPL-Caltech(GALEX), 대마젤란은하 NASA/JPL-Caltech/STScI(Spitzer), 소용돌이·솜브레로·더듬이 은하 NASA/ESA 허블 · M87은 빛 분포로 그린 그림 · 우주 배경 복사는 실제 측정과 같은 통계로 만든 지도(실제 하늘 지도 아님) · 은하단 위치: 실제 방향과 거리	<br>Milky Way map: NASA/JPL-Caltech/R. Hurt (SSC/Caltech) · Galaxy photos: Andromeda and Triangulum NASA/JPL-Caltech (GALEX), Large Magellanic Cloud NASA/JPL-Caltech/STScI (Spitzer), Whirlpool, Sombrero and Antennae NASA/ESA Hubble · M87 drawn from its light profile · the cosmic microwave background is a map made with the same statistics as the real measurements (not the real sky map) · cluster positions: real directions and distances
+우주 배경 복사: 실제 측정과 같은 통계로 만든 지도	Cosmic microwave background: a map with the same statistics as the real measurements
+그림: 실제 사진이 아닌 상상도	Illustration: an artist's impression, not a photograph
+사진: 	Photo: 

@@ -1,0 +1,373 @@
+
+    // =====================================================
+    // META: rarity & lucky finds, collection sets & titles, missions, sky events, tonight's sky, next goal
+    // =====================================================
+    // ---- lucky finds reorder cards; the swaps are saved and replayed so the "found = first N" model still holds ----
+    (function applySwaps() {
+      for (const id in save.swaps) {
+        const d = DEST_MAP[id]; if (!d) continue;
+        for (const [a, b] of save.swaps[id]) if (d.cards[a] && d.cards[b]) { const t = d.cards[a]; d.cards[a] = d.cards[b]; d.cards[b] = t; }
+      }
+    })();
+    const RARITY_NAME = [L("보통"), L("유명"), L("전설")];
+    function luckyChance(stars, ev) {
+      return Math.min(0.3, 0.12 + (stars === 3 ? 0.08 : 0) + 0.04 * save.ship.scanner) + (ev ? 0.1 : 0);
+    }
+    function luckyPick(d, from) {
+      const pool = [];
+      for (let j = from; j < d.cards.length; j++) if (d.cards[j].r >= 1) pool.push(j);
+      if (!pool.length) return -1;
+      const legends = pool.filter(j => d.cards[j].r === 2);
+      const src = legends.length && Math.random() < 0.35 ? legends : pool;
+      return src[Math.floor(Math.random() * src.length)];
+    }
+    function moveCard(d, from, to) {
+      if (from === to) return;
+      const t = d.cards[to]; d.cards[to] = d.cards[from]; d.cards[from] = t;
+      (save.swaps[d.id] || (save.swaps[d.id] = [])).push([to, from]);
+    }
+    function markNew(d, from, to) {
+      const a = save.newCards[d.id] || (save.newCards[d.id] = []);
+      for (let i = from; i < to; i++) a.push(i);
+      if (a.length > 400) a.splice(0, a.length - 400);
+    }
+
+    // ---- collection sets ----
+    const SET_TOTAL = {};
+    for (const sd of SET_DEFS) {
+      if (sd.dests) SET_TOTAL[sd.id] = sd.dests.length;
+      else { let n = 0; for (const d of DESTS) for (const c of d.cards) if (c.s && c.s.includes(sd.id)) n++; SET_TOTAL[sd.id] = n; }
+    }
+    let setFoundCache = null;
+    function setFound() {
+      if (setFoundCache) return setFoundCache;
+      const out = {};
+      for (const sd of SET_DEFS) out[sd.id] = 0;
+      for (const d of DESTS) { const f = foundCount(d); for (let i = 0; i < f; i++) { const s = d.cards[i].s; if (s) for (const id of s) out[id]++; } }
+      for (const sd of SET_DEFS) if (sd.dests) out[sd.id] = sd.dests.filter(id => sd.mode === "visit" ? save.visited.includes(id) : (DEST_MAP[id] && foundCount(DEST_MAP[id]) >= DEST_MAP[id].cards.length)).length;
+      return (setFoundCache = out);
+    }
+    const setStages = (sd) => SET_TOTAL[sd.id] >= 50 ? [0.25, 0.5, 0.75, 1] : [1];
+    function setWhere(sd) {
+      // the first destination that still holds a missing card of this set
+      if (sd.dests) { const id = sd.dests.find(x => sd.mode === "visit" ? !save.visited.includes(x) : !(DEST_MAP[x] && foundCount(DEST_MAP[x]) >= DEST_MAP[x].cards.length)); return id ? DEST_MAP[id] : null; }
+      for (const d of DESTS) { const f = foundCount(d); for (let i = f; i < d.cards.length; i++) if (d.cards[i].s && d.cards[i].s.includes(sd.id)) return d; }
+      return null;
+    }
+    // grant any newly reached stages; returns the messages to show
+    function checkSets() {
+      setFoundCache = null;
+      const F = setFound(), msgs = [];
+      for (const sd of SET_DEFS) {
+        const st = setStages(sd), have = save.sets[sd.id] || 0, tot = SET_TOTAL[sd.id];
+        let k = have;
+        while (k < st.length && F[sd.id] >= Math.ceil(tot * st[k])) {
+          const last = k === st.length - 1, rw = sd.reward;
+          const tp = last ? rw.tp : Math.round(rw.tp * 0.2);
+          save.tp += tp; save.lifetimeTp += tp;
+          const parts = [L`탐사 포인트 +${tp}`];
+          if (last && rw.skin && !save.skinsOwned.includes(rw.skin)) { save.skinsOwned.push(rw.skin); parts.push(L`도장 '${(SKINS.find(s => s.key === rw.skin) || {}).name}'`); }
+          if (last && rw.title) parts.push(L`칭호 '${rw.title}'`);
+          if (last && rw.perk === "warp3") { save.perks.warp3 = 1; parts.push(L("워프 충전 +3% (영구)")); }
+          msgs.push({ set: sd, last, pct: Math.round(st[k] * 100), text: parts.join(" · ") });
+          k++;
+        }
+        save.sets[sd.id] = k;
+      }
+      return msgs;
+    }
+    const earnedTitles = () => [...(save.perks && save.perks.captain ? [L("선장")] : []), ...SET_DEFS.filter(sd => sd.reward.title && (save.sets[sd.id] || 0) >= setStages(sd).length).map(sd => sd.reward.title)];
+
+    // ---- missions ----
+    const DAILY_TPL = [
+      { k: "laser", n: 10, t: (n) => L`탐사선 ${n}번 발사` }, { k: "star3", n: 3, t: (n) => L`별 3개로 ${n}판 깨기` },
+      { k: "chain5", n: 2, t: (n) => L`5연쇄 이상 ${n}번` }, { k: "hole", n: 3, t: (n) => L`블랙홀 ${n}번 터뜨리기` },
+      { k: "rock", n: 15, t: (n) => L`운석 ${n}개 부수기` }, { k: "clear", n: 5, t: (n) => L`레벨 ${n}판 깨기` },
+      { k: "plane", n: 6, t: (n) => L`인공위성 ${n}번 발사` }, { k: "bomb", n: 5, t: (n) => L`유성 ${n}번 떨어뜨리기` }
+    ];
+    const WEEKLY_TPL = [
+      { k: "clear", n: 30, t: (n) => L`레벨 ${n}판 깨기` }, { k: "setcard", n: 15, t: (n) => L`컬렉션 카드 ${n}장 찾기` },
+      { k: "newdest", n: 2, t: (n) => L`새 목적지 ${n}곳 방문` }, { k: "star3", n: 15, t: (n) => L`별 3개로 ${n}판 깨기` }, { k: "rare", n: 3, t: (n) => L`유명·전설 카드 ${n}장 찾기` }
+    ];
+    function seeded(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1e6) / 1e6; }; }
+    function weekKey() { const d = new Date(); const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+    function ensureMissions() {
+      const today = todayStr(), wk = weekKey();
+      let m = save.missions;
+      if (!m || m.day !== today) {
+        const rnd = seeded("d" + today), pool = DAILY_TPL.slice(), list = [];
+        while (list.length < 3) list.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+        m = { day: today, daily: list.map(t => ({ k: t.k, n: t.n, p: 0, c: 0 })), box: 0, week: m && m.week === wk ? m.week : wk, weekly: m && m.week === wk ? m.weekly : null };
+      }
+      if (!m.weekly || m.week !== wk) { const t = WEEKLY_TPL[Math.floor(seeded("w" + wk)() * WEEKLY_TPL.length)]; m.week = wk; m.weekly = { k: t.k, n: t.n, p: 0, c: 0 }; }
+      save.missions = m; return m;
+    }
+    function track(k, n = 1) {
+      const m = ensureMissions();
+      for (const x of [...m.daily, m.weekly]) if (x.k === k && x.p < x.n) x.p = Math.min(x.n, x.p + n);
+      save.stats[k] = (save.stats[k] || 0) + n;
+    }
+    const missionLabel = (x, weekly) => ((weekly ? WEEKLY_TPL : DAILY_TPL).find(t => t.k === x.k) || { t: () => x.k }).t(x.n);
+    const missionsClaimable = () => { const m = ensureMissions(); return m.daily.some(x => x.p >= x.n && !x.c) || (m.daily.every(x => x.c) && !m.box) || (m.weekly.p >= m.weekly.n && !m.weekly.c); };
+
+    // ---- sky events (dates checked against NASA eclipse tables, NAOJ / EarthSky opposition lists, ESA / NASA mission pages) ----
+    const EVENTS = [
+      { id: "qua", kind: "meteor", annual: ["01-01", "01-05"], dest: "con-Boo", name: L("사분의자리 유성우"), dir: L("새벽 북동쪽 하늘") },
+      { id: "lyr", kind: "meteor", annual: ["04-20", "04-24"], dest: "con-Lyr", name: L("거문고자리 유성우"), dir: L("자정 넘어 동쪽 하늘") },
+      { id: "eta", kind: "meteor", annual: ["05-03", "05-08"], dest: "con-Aqr", name: L("물병자리 에타 유성우"), dir: L("새벽 동쪽 하늘") },
+      { id: "per", kind: "meteor", annual: ["08-10", "08-15"], dest: "con-Per", name: L("페르세우스자리 유성우"), dir: L("밤 북동쪽 하늘") },
+      { id: "ori", kind: "meteor", annual: ["10-19", "10-23"], dest: "con-Ori", name: L("오리온자리 유성우"), dir: L("자정 넘어 동쪽 하늘") },
+      { id: "leo", kind: "meteor", annual: ["11-15", "11-19"], dest: "con-Leo", name: L("사자자리 유성우"), dir: L("새벽 동쪽 하늘") },
+      { id: "gem", kind: "meteor", annual: ["12-11", "12-16"], dest: "con-Gem", name: L("쌍둥이자리 유성우"), dir: L("밤 동쪽 하늘") },
+      { id: "sol2702", kind: "eclipse", from: "2027-02-05", to: "2027-02-07", dest: "sun", name: L("금환일식 (남아메리카·아프리카)") },
+      { id: "lun2702", kind: "eclipse", from: "2027-02-19", to: "2027-02-21", dest: "moon", name: L("반영월식") },
+      { id: "lun2707", kind: "eclipse", from: "2027-07-17", to: "2027-07-19", dest: "moon", name: L("반영월식") },
+      { id: "sol2708", kind: "eclipse", from: "2027-08-01", to: "2027-08-03", dest: "sun", name: L("개기일식 (스페인·북아프리카·아라비아)") },
+      { id: "lun2708", kind: "eclipse", from: "2027-08-16", to: "2027-08-18", dest: "moon", name: L("반영월식") },
+      { id: "lun2801", kind: "eclipse", from: "2028-01-11", to: "2028-01-13", dest: "moon", name: L("부분월식") },
+      { id: "sol2801", kind: "eclipse", from: "2028-01-25", to: "2028-01-27", dest: "sun", name: L("금환일식 (남아메리카·유럽)") },
+      { id: "lun2807", kind: "eclipse", from: "2028-07-05", to: "2028-07-07", dest: "moon", name: L("부분월식") },
+      { id: "sol2807", kind: "eclipse", from: "2028-07-21", to: "2028-07-23", dest: "sun", name: L("개기일식 (오스트레일리아·뉴질랜드)") },
+      { id: "lun2812", kind: "eclipse", from: "2028-12-30", to: "2029-01-01", dest: "moon", name: L("개기월식") },
+      { id: "jup27", kind: "opposition", from: "2027-02-06", to: "2027-02-16", dest: "jupiter", name: L("목성 충 (가장 잘 보이는 때)") },
+      { id: "mar27", kind: "opposition", from: "2027-02-14", to: "2027-02-24", dest: "mars", name: L("화성 충 (가장 잘 보이는 때)") },
+      { id: "sat27", kind: "opposition", from: "2027-10-13", to: "2027-10-23", dest: "saturn", name: L("토성 충 (가장 잘 보이는 때)") },
+      { id: "hera", kind: "mission", from: "2026-11-15", to: "2027-01-31", dest: "didymos", name: L("헤라 탐사선, 디디모스 도착") },
+      { id: "lucy27", kind: "mission", from: "2027-08-09", to: "2027-08-15", dest: "trojans", name: L("루시 탐사선, 트로이 소행성 에우리바테스 통과 (예정)") }
+    ];
+    function ymd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+    function activeEvents(date = new Date()) {
+      const s = ymd(date), md = s.slice(5), y = date.getFullYear();
+      return EVENTS.filter(e => e.annual ? md >= e.annual[0] && md <= e.annual[1] : s >= e.from && s <= e.to).map(e => ({ ...e, key: e.annual ? `${e.id}-${y}` : e.id }));
+    }
+    const eventFor = (d) => d && activeEvents().find(e => e.dest === d.id);
+
+    // ---- tonight's sky over Seoul at 21:00 ----
+    function tonightSky() {
+      const now = new Date(), t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 21, 0, 0);
+      const jd = t.getTime() / 86400000 + 2440587.5, T = (jd - 2451545) / 36525;
+      const gmst = (280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T) % 360;
+      const lo = skyLoc(), lst = (gmst + lo.lon + 720) % 360, lat = lo.lat * Math.PI / 180;
+      const list = [];
+      for (const d of DESTS) {
+        if (d.cat !== "constellation" || d.ra == null) continue;
+        const H = (lst - d.ra) * Math.PI / 180, dec = d.dec * Math.PI / 180;
+        const alt = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)) * 180 / Math.PI;
+        if (alt > 25) list.push({ d, alt });
+      }
+      return list.sort((a, b) => b.alt - a.alt).slice(0, 3).map(x => x.d);
+    }
+    function observe(d) {
+      if (save.observed === todayStr()) return;
+      save.observed = todayStr();
+      if (!save.obsCons || typeof save.obsCons !== "object") save.obsCons = {};
+      save.obsCons[d.id] = 1;
+      if (isVisited(d) && foundCount(d) < d.cards.length) {
+        const f = foundCount(d); save.foundN[d.id] = f + 1; markNew(d, f, f + 1);
+        if (d.cards[f].s) track("setcard"); if (d.cards[f].r) track("rare");
+        const msgs = checkSets(); persistSave();
+        toast(L`${d.name} 관측: '${cardName(d.cards[f])}'을(를) 발견했어요.`);
+        msgs.forEach((m, i) => setTimeout(() => toast(L`컬렉션 '${m.set.name}' ${m.last ? L("완성") : m.pct + "%"} · ${m.text}`), 1600 * (i + 1)));
+      } else {
+        save.wallet += 10; persistSave();
+        toast(isVisited(d) ? L`${d.name}의 이름은 모두 찾았어요. 별빛 에너지 +10` : L`${d.name}은(는) '${zoneOf(d).name}' 구간에 있어요. 별빛 에너지 +10`);
+      }
+      updateLobby();
+    }
+
+    // ---- the one "next goal" for the lobby ----
+    function nextGoal() {
+      // 0) the voyage: history, building the ship, or this place's levels / the next place to fly to
+      const vg = voyGoal();
+      if (!vg.done) {
+        const nd = vg.nextDest;
+        if (!nd) return { icon: save.voy.act === 3 ? "compass" : save.voy.act === 2 ? "engine" : "map", label: vg.label, text: vg.text, btn: L("출발"), act: () => openPreLevel() };
+        if (canReach(nd)) return { icon: "map", label: vg.label, text: vg.text, btn: L("출발"), act: () => startTravel(nd), hot: true };
+        if (nd.zi > save.ship.engine) return { icon: "engine", label: L`${nd.name}에 가려면`, text: L`엔진 ${nd.zi}단계 · ${ZONES[nd.zi].engine}`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
+        return { icon: "engine", label: L`${nd.name}에 가려면`, text: L`연료 탱크 ${nd.range}단계`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
+      }
+      const F = setFound();
+      // 1) a set that is almost done
+      for (const sd of SET_DEFS) {
+        const st = setStages(sd), have = save.sets[sd.id] || 0; if (have >= st.length) continue;
+        const need = Math.ceil(SET_TOTAL[sd.id] * st[have]) - F[sd.id];
+        if (need > 0 && need <= 2) { const w = setWhere(sd); return { icon: "atlas", label: L("곧 완성되는 컬렉션"), text: L`${sd.name} · ${need}개 남음${w ? L` · ${w.name}에 있어요` : ""}`, btn: L("도감"), act: () => openAtlasTab("sets") }; }
+      }
+      // 2) engine upgrade within reach (about 3 levels)
+      const nx = save.ship.engine + 1;
+      if (nx < ZONES.length) {
+        const gap = ENGINE_COST[nx] - save.tp;
+        if (gap <= 0) return { icon: "engine", label: L("엔진 강화 가능"), text: L`${ZONES[nx].engine} → '${ZONES[nx].name}' 구간 개방`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
+        if (gap <= 75) return { icon: "engine", label: L("엔진 강화까지"), text: L`탐사 포인트 ${gap} · 약 ${Math.max(1, Math.ceil(gap / 25))}판`, btn: L("출발"), act: () => openPreLevel() };
+      }
+      // 3) names left here
+      const d = curDest(), left = d.cards.length - foundCount(d);
+      if (left > 0 && left <= 60) return { icon: "compass", label: L("이곳의 남은 이름"), text: L`${d.name} · ${left.toLocaleString()}개`, btn: L("출발"), act: () => openPreLevel() };
+      // 4) the old recommendation / blocker
+      const rec = recommendDest(), blk = nextBlocker();
+      if (rec) return { icon: "map", label: L`추천 목적지 · ${zoneOf(rec).name}`, text: isVisited(rec) ? rec.name : L("미확인 천체"), btn: L("출발"), act: () => startTravel(rec) };
+      if (blk) return { icon: "engine", label: L("다음 목적지로 가려면"), text: blk.part === "engine" ? L`엔진 ${blk.need}단계 · ${ZONES[blk.need].engine}` : L`연료 탱크 ${blk.need}단계`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
+      if (left > 0) return { icon: "compass", label: L("이곳의 남은 이름"), text: L`${d.name} · ${left.toLocaleString()}개`, btn: L("출발"), act: () => openPreLevel() };
+      return { icon: "map", label: L("대항해 완료"), text: L("모든 목적지를 다녀왔어요"), btn: L("지도"), act: () => openMap() };
+    }
+    function renderLobbyMeta() {
+      // title under the brand
+      const sub = $("brand-title"); if (sub) { sub.textContent = save.title || ""; sub.hidden = !save.title; }
+      // event banner or tonight's sky
+      const box = $("sky-strip"); if (!box) return;
+      box.replaceChildren();
+      const evs = activeEvents();
+      if (evs.length) {
+        const e = evs[0], d = DEST_MAP[e.dest];
+        const b = document.createElement("button"); b.type = "button"; b.className = "event-banner";
+        b.innerHTML = `<span class="ev-dot"></span><span class="ev-text"><b></b><small></small></span>`;
+        b.querySelector("b").textContent = e.name;
+        b.querySelector("small").textContent = (e.dir ? e.dir + " · " : "") + (d ? L`${d.name}에서 발견 2배` : "");
+        b.addEventListener("click", () => { sfx.click(); if (d) { openMap(); setTimeout(() => showMapInfo(d), 300); } });
+        box.appendChild(b);
+      }
+      const sky = tonightSky();
+      if (sky.length) {
+        const row = document.createElement("div"); row.className = "sky-row";
+        const lab = document.createElement("button"); lab.type = "button"; lab.className = "sky-label"; lab.textContent = L("오늘 밤 하늘") + " ›"; row.appendChild(lab);
+        lab.addEventListener("click", () => { sfx.click(); openSkyView({}); });
+        const done = save.observed === todayStr();
+        for (const d of sky) {
+          const c = document.createElement("button"); c.type = "button"; c.className = "sky-chip" + (done ? " done" : "");
+          c.textContent = d.name; c.title = L("눌러서 실제 하늘에서 찾기");
+          c.addEventListener("click", () => { sfx.click(); openSkyView({ focus: d }); });
+          row.appendChild(c);
+        }
+        box.appendChild(row);
+      }
+    }
+
+    // ---- card reveal after a level ----
+    function revealCards(got, lucky) {
+      const wrap = document.createElement("div"); wrap.className = "flip-row";
+      const sorted = got.slice().sort((a, b) => (b.r || 0) - (a.r || 0)).slice(0, 5);
+      sorted.forEach((c, i) => {
+        const el = document.createElement("div"); el.className = `flip-card r${c.r || 0}` + (c === lucky ? " lucky" : "");
+        el.style.animationDelay = `${0.25 + i * 0.22}s`;
+        el.innerHTML = `<div class="fc-in"><div class="fc-back"></div><div class="fc-front"><i></i><b></b><small></small></div></div>`;
+        el.querySelector("i").textContent = c === lucky ? L("행운 발견") : (c.r ? RARITY_NAME[c.r] : "");
+        el.querySelector("b").textContent = cardName(c);
+        el.querySelector("small").textContent = kindL(c[2]);
+        setTimeout(() => { if (c.r === 2) { sfx.warp(); haptic(40, 2); } else if (c.r === 1) sfx.star(2); }, 450 + i * 220);
+        wrap.appendChild(el);
+      });
+      return wrap;
+    }
+    function showLegend(c) {
+      return new Promise((res) => {
+        const ov = $("legend-overlay");
+        ov.querySelector(".lg-name").textContent = cardName(c);
+        ov.querySelector(".lg-kind").textContent = kindL(c[2]);
+        ov.querySelector(".lg-desc").textContent = cardSub(c) || "";
+        ov.classList.remove("go"); void ov.offsetWidth; ov.classList.add("show", "go");
+        sfx.warp(); haptic(60, 3);
+        const done = () => { ov.classList.remove("show", "go"); ov.removeEventListener("click", done); res(); };
+        setTimeout(() => ov.addEventListener("click", done), 500);
+        setTimeout(done, 4200);
+      });
+    }
+
+    // ---- collection tab ----
+    function renderSets() {
+      const list = $("atlas-list"); list.replaceChildren(); list.className = "set-list";
+      const F = setFound(), titles = earnedTitles();
+      const head = document.createElement("div"); head.className = "set-head";
+      head.innerHTML = `<b></b><small></small>`;
+      head.querySelector("b").textContent = L`완성한 컬렉션 ${SET_DEFS.filter(sd => (save.sets[sd.id] || 0) >= setStages(sd).length).length} / ${SET_DEFS.length}`;
+      head.querySelector("small").textContent = titles.length ? L`칭호를 눌러 메인 화면에 달 수 있어요` : L`컬렉션을 완성하면 칭호와 도장을 받아요`;
+      list.appendChild(head);
+      if (titles.length) {
+        const tr = document.createElement("div"); tr.className = "title-row";
+        for (const t of ["", ...titles]) {
+          const b = document.createElement("button"); b.type = "button"; b.className = "title-chip" + (save.title === t ? " on" : "");
+          b.textContent = t || L("칭호 없음");
+          b.addEventListener("click", () => { sfx.click(); save.title = t; persistSave(); renderSets(); updateLobby(); });
+          tr.appendChild(b);
+        }
+        list.appendChild(tr);
+      }
+      const order = SET_DEFS.slice().sort((a, b) => (F[b.id] / SET_TOTAL[b.id]) - (F[a.id] / SET_TOTAL[a.id]));
+      for (const sd of order) {
+        const tot = SET_TOTAL[sd.id], got = F[sd.id], st = setStages(sd), have = save.sets[sd.id] || 0, done = have >= st.length;
+        const it = document.createElement("div"); it.className = "set-item" + (done ? " done" : "");
+        const w = done ? null : setWhere(sd);
+        const rw = sd.reward, rws = [L`탐사 포인트 ${rw.tp}`];
+        if (rw.title) rws.push(L`칭호 '${rw.title}'`);
+        if (rw.skin) rws.push(L`도장 '${(SKINS.find(s => s.key === rw.skin) || {}).name}'`);
+        if (rw.perk === "warp3") rws.push(L("워프 충전 +3%"));
+        it.innerHTML = `<div class="si-top"><b></b><span class="tnum"></span></div><div class="si-bar"><i></i></div><small class="si-sub"></small><small class="si-rw"></small>`;
+        it.querySelector("b").textContent = sd.name;
+        it.querySelector(".tnum").textContent = `${got.toLocaleString()} / ${tot.toLocaleString()}`;
+        it.querySelector(".si-bar i").style.width = (tot ? got / tot * 100 : 0) + "%";
+        for (const p of st.slice(0, -1)) { const m = document.createElement("u"); m.style.left = p * 100 + "%"; it.querySelector(".si-bar").appendChild(m); }
+        it.querySelector(".si-sub").textContent = done ? L("완성") : sd.dests ? (sd.mode === "visit" ? (() => { const left = sd.dests.map(id => DEST_MAP[id]).filter(x => x && !save.visited.includes(x.id)); const known = left.filter(x => isDetected(x)).map(x => x.name); const unk = left.length - known.length; return L`방문할 곳: ${[...known, ...(unk ? [L`미확인 ${unk}곳`] : [])].join(", ")}`; })() : L`탐사를 끝낼 곳: ${sd.dests.map(id => DEST_MAP[id]).filter(x => x && foundCount(x) < x.cards.length).map(x => x.name).join(", ")}`) : (w ? L`다음 카드가 있는 곳: ${isVisited(w) ? w.name : L("미확인 천체")}` : "");
+        it.querySelector(".si-rw").textContent = L`보상: ${rws.join(" · ")}`;
+        list.appendChild(it);
+      }
+    }
+    function openAtlasTab(cat) {
+      openModal("atlas-modal");
+      atlasCat = cat;
+      document.querySelectorAll("#atlas-tabs .tab").forEach(t => t.classList.toggle("active", t.dataset.cat === cat));
+      renderAtlas();
+    }
+
+    // ---- daily modal: supplies + missions ----
+    function renderMissions() {
+      const box = $("mission-box"); if (!box) return;
+      const m = ensureMissions(); box.replaceChildren();
+      const mk = (x, weekly) => {
+        const it = document.createElement("div"); it.className = "mission" + (x.c ? " claimed" : x.p >= x.n ? " ready" : "");
+        it.innerHTML = `<div class="ms-text"><b></b><div class="ms-bar"><i></i></div></div>`;
+        it.querySelector("b").textContent = missionLabel(x, weekly);
+        it.querySelector(".ms-bar i").style.width = (x.p / x.n * 100) + "%";
+        const b = document.createElement("button"); b.type = "button"; b.className = "ms-btn";
+        const reward = weekly ? L("탐사 포인트 300 · 에너지 100") : L("에너지 25");
+        if (x.c) { b.textContent = L("받음"); b.disabled = true; }
+        else if (x.p >= x.n) { b.textContent = L`받기 · ${reward}`; b.addEventListener("click", () => {
+          x.c = 1; if (weekly) { save.tp += 300; save.lifetimeTp += 300; save.wallet += 100; } else save.wallet += 25;
+          persistSave(); sfx.coin(); haptic(25); renderMissions(); syncWallet(); updateLobby(); }); }
+        else { b.textContent = `${x.p} / ${x.n}`; b.disabled = true; b.classList.add("prog"); }
+        it.appendChild(b); return it;
+      };
+      const h1 = document.createElement("div"); h1.className = "section-label"; h1.textContent = L("오늘의 임무"); box.appendChild(h1);
+      m.daily.forEach(x => box.appendChild(mk(x, false)));
+      const all = m.daily.every(x => x.c);
+      const bx = document.createElement("button"); bx.type = "button"; bx.className = "btn" + (all && !m.box ? " primary" : ""); bx.style.cssText = "width:100%;margin-top:8px;";
+      bx.textContent = m.box ? L("보급 상자를 받았어요") : all ? L("보급 상자 열기 · 탐사 포인트 50 + 도구") : L("임무 3개를 모두 하면 보급 상자");
+      bx.disabled = !all || !!m.box;
+      bx.addEventListener("click", () => {
+        if (!all || m.box) return; m.box = 1;
+        const tool = Math.random() < 0.5 ? "hammer" : "shuffle"; save.tools[tool] = (save.tools[tool] || 0) + 1;
+        save.tp += 50; save.lifetimeTp += 50; persistSave(); sfx.coin(); syncTools && syncTools();
+        toast(L`보급 상자: 탐사 포인트 +50 · ${tool === "hammer" ? L("망치") : L("재배열")} +1`); renderMissions(); updateLobby();
+      });
+      box.appendChild(bx);
+      const h2 = document.createElement("div"); h2.className = "section-label"; h2.textContent = L("이번 주 임무"); box.appendChild(h2);
+      box.appendChild(mk(m.weekly, true));
+    }
+
+    // ---- puzzle backdrop: the current world hangs over the board ----
+    function drawGameSky(d, ev) {
+      const cv = $("game-sky"); if (!cv) return;
+      $("game-screen").classList.toggle("meteors", !!(ev && ev.kind === "meteor"));
+      requestAnimationFrame(() => {
+        const s = sizeCanvas(cv); if (!s) return;
+        const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h);
+        const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0A1230"); g.addColorStop(0.55, "#0B1638"); g.addColorStop(1, "#070C22");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        const rnd = seeded("sky" + d.id);
+        for (let i = 0; i < 140; i++) { const x = rnd() * w, y = rnd() * h, r = rnd() * 1.1 + 0.2; ctx.globalAlpha = 0.25 + rnd() * 0.6; ctx.fillStyle = "#EAF0FF"; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+        ctx.globalAlpha = 1;
+        const R = Math.min(w * 0.62, h * 0.42);
+        ctx.save(); ctx.globalAlpha = 0.92; drawCelestial(ctx, w * 0.5, -R * 0.28, R, d, 1000); ctx.restore();
+        const fade = ctx.createLinearGradient(0, R * 0.2, 0, R * 0.95);
+        fade.addColorStop(0, "rgba(10,18,48,0)"); fade.addColorStop(1, "rgba(10,18,48,0.85)");
+        ctx.fillStyle = fade; ctx.fillRect(0, 0, w, R * 0.95);
+      });
+    }

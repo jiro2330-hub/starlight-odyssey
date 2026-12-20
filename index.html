@@ -896,6 +896,31 @@
     html.fullh .hubble-gal, html.fullh .pv { bottom: auto; height: var(--app-h); }
     html.fullh, html.fullh body { height: var(--app-h); }
 
+    /* first-time science card for a special block or combination: slides down over the top of the game without pausing it;
+       sits under dialogs (z 50) so the result card always covers it, and a tap closes it */
+    .phen-card { position: fixed; z-index: 45; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); width: min(92vw, 420px); transform: translate(-50%, -140%);
+      padding: 12px 16px 12px; border-radius: 18px; background: rgba(12,18,44,0.96); border: 1px solid rgba(217,178,106,0.7);
+      box-shadow: 0 14px 40px -10px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.12); color: #F6F0E0; transition: transform .45s cubic-bezier(.2,.9,.25,1.15); }
+    .phen-card.show { transform: translate(-50%, 0); }
+    .phen-card .pc-k { display: block; font-size: 0.75rem; font-weight: 700; color: #F2CC7A; }
+    .phen-card .pc-t { display: block; font-family: var(--serif); font-size: 1.125rem; margin: 2px 0 4px; color: #FFFFFF; }
+    .phen-card .pc-f { margin: 0; font-size: 0.875rem; line-height: 1.5; color: #F0EADB; }
+    .phen-card .pc-s { display: block; margin-top: 6px; font-size: 0.75rem; color: #D8D0BC; }
+    .hist-ev.phen-ev { display: block; text-align: left; }
+    .hist-ev.phen-ev small { display: block; white-space: normal; line-height: 1.5; color: #EEE6D2; }
+    .hist-ev.phen-ev.locked { opacity: 1; }
+    .hist-ev.phen-ev.locked b, .hist-ev.phen-ev.locked small { color: #E2DACA; }
+    .hist-ev.phen-ev em { display: block; font-style: normal; font-size: 0.75rem; margin-top: 4px; color: #D8D0BC; }
+    /* effects lab (test build) */
+    #lab-btn { position: fixed; z-index: 9997; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); height: 36px; padding: 0 14px; border-radius: 999px; background: #C0392B; color: #fff; font-size: 0.8125rem; font-weight: 700; border: 0; }
+    #lab-panel { position: fixed; z-index: 9997; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); width: min(86vw, 330px); display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; border-radius: 16px; background: rgba(10,14,34,0.97); border: 1px solid rgba(255,255,255,0.2); }
+    #lab-panel[hidden], #lab-btn[hidden] { display: none; }
+    #lab-panel .lab-h { grid-column: 1 / -1; font-size: 0.75rem; color: #F0EADB; }
+    #lab-panel button { height: 36px; border-radius: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); color: #fff; font-size: 0.8125rem; font-weight: 600; }
+    #lab-panel .lab-reset { grid-column: 1 / -1; background: rgba(192,57,43,0.35); }
+    /* debug frame meter (?debug) */
+    #fps-meter { position: fixed; z-index: 9998; left: 6px; top: calc(env(safe-area-inset-top, 0px) + 4px); padding: 2px 8px; border-radius: 8px; background: rgba(0,0,0,0.72); color: #9FF0B0; font: 700 11px ui-monospace, monospace; pointer-events: none; white-space: pre; }
+
     /* ================= v6 lobby: the current place fills the screen, everything floats on it ================= */
     .lobby6 { padding-left: 12px; padding-right: 12px; padding-bottom: 0; }
     .lobby6 > *:not(.lobby-bg) { position: relative; z-index: 1; }
@@ -1274,7 +1299,7 @@
         <button class="icon-btn" data-close="history-modal" type="button" aria-label="닫기" data-icon="close"></button>
       </div>
       <div id="next-dest" class="next-dest"></div>
-      <div class="seg" id="hist-tabs" style="margin:10px 0;"><button type="button" data-h="time" class="active">연표</button><button type="button" data-h="probes">탐사선</button><button type="button" data-h="rockets">로켓</button></div>
+      <div class="seg" id="hist-tabs" style="margin:10px 0;"><button type="button" data-h="time" class="active">연표</button><button type="button" data-h="probes">탐사선</button><button type="button" data-h="rockets">로켓</button><button type="button" data-h="phen">우주 현상</button></div>
       <div id="hist-list" class="hist-list"></div>
     </div>
   </div>
@@ -1434,6 +1459,7 @@
       </div>
       <div class="set-row"><span>배경 음악</span><button id="set-music" class="switch" type="button" aria-label="배경 음악"></button></div>
       <div class="set-row"><span>효과음</span><button id="set-sound" class="switch" type="button" aria-label="효과음"></button></div>
+      <div class="set-row"><span>연출 짧게<small style="display:block;color:#D8D0BC;font-size:0.75rem;margin-top:2px;">특수 블록 연출을 핵심만 빠르게</small></span><button id="set-fxshort" class="switch" type="button" aria-label="연출 짧게"></button></div>
       <div class="set-row"><span>진동<small style="display:block;color:var(--mist);font-size:0.75rem;margin-top:2px;">블록이 부서질 때 울림. 아이폰은 일부만 지원</small></span><button id="set-vibrate" class="switch" type="button" aria-label="진동"></button></div>
       <div class="set-row"><span>연출 속도</span>
         <div class="seg" id="set-speed">
@@ -1494,6 +1520,8 @@
   <script src="data/craftpaths.js"></script>
   <script src="data/craftmodels.js"></script>
   <script src="data/shapes.js"></script>
+
+  <div id="phen-card" class="phen-card" hidden role="status"><span class="pc-k"></span><b class="pc-t"></b><p class="pc-f"></p><small class="pc-s"></small></div>
   <script>
   (() => {
     "use strict";
@@ -1994,7 +2022,7 @@
       "추진": { key: "warp", text: L("워프 게이지 충전 +4%") },
       "선체": { key: "moves", text: L("선체·방어 모듈 2개마다 이동 +1") },
       "방어": { key: "moves", text: L("선체·방어 모듈 2개마다 이동 +1") },
-      "화력": { key: "laser", text: L("레벨 시작 때 6% 확률로 레이저 블록 1개") },
+      "화력": { key: "laser", text: L("레벨 시작 때 6% 확률로 탐사선 블록 1개") },
       "특수": { key: "scan", text: L("이름 카드 추가 발견 확률 +3%") }
     };
     function fleetBonus() {
@@ -2008,9 +2036,9 @@
     const SUPPLIES = [
       { key: "hammer", kind: "tools", name: L("망치"), icon: "hammer", cost: 60, desc: L("블록 하나나 장애물 한 겹을 이동 없이 부숩니다.") },
       { key: "shuffle", kind: "tools", name: L("재배열"), icon: "shuffle", cost: 45, desc: L("보드의 보석을 이동 없이 다시 섞습니다.") },
-      { key: "laser", kind: "boosters", name: L("레이저 2개로 출발"), icon: "laser", cost: 70, desc: L("레벨 시작 때 레이저 블록 2개가 놓입니다.") },
+      { key: "laser", kind: "boosters", name: L("탐사선 2개로 출발"), icon: "laser", cost: 70, desc: L("레벨 시작 때 탐사선 블록 2개가 놓입니다.") },
       { key: "plusMoves", kind: "boosters", name: L("이동 +3"), icon: "plus", cost: 80, desc: L("레벨 시작 때 이동 횟수가 3회 늘어납니다.") },
-      { key: "blackhole", kind: "boosters", name: L("웜홀로 출발"), icon: "hole", cost: 120, desc: L("레벨 시작 때 웜홀 블록 1개가 놓입니다.") }
+      { key: "blackhole", kind: "boosters", name: L("초신성으로 출발"), icon: "hole", cost: 120, desc: L("레벨 시작 때 초신성 블록 1개가 놓입니다.") }
     ];
     const SKINS = [
       { key: "classic", name: L("백색 탐사선"), hull: "#F2EAD6", trim: "#7FD4D8", flame: "#7FD4D8", cost: 0 },
@@ -2034,9 +2062,9 @@
       { label: L("망치 1"), give: { tools: { hammer: 1 } }, icon: "hammer" },
       { label: L("탐사 포인트 60"), give: { tp: 60 }, icon: "compass" },
       { label: L("재배열 1"), give: { tools: { shuffle: 1 } }, icon: "shuffle" },
-      { label: L("레이저 출발 1"), give: { boosters: { laser: 1 } }, icon: "laser" },
+      { label: L("탐사선 출발 1"), give: { boosters: { laser: 1 } }, icon: "laser" },
       { label: L("에너지 120"), give: { wallet: 120 }, icon: "energy" },
-      { label: L("웜홀 출발 1 + 탐사 포인트 200"), give: { boosters: { blackhole: 1 }, tp: 200 }, icon: "hole", big: true }
+      { label: L("초신성 출발 1 + 탐사 포인트 200"), give: { boosters: { blackhole: 1 }, tp: 200 }, icon: "hole", big: true }
     ];
 
     // =====================================================
@@ -5096,7 +5124,7 @@ const ShipLab = (() => {
     const MECH_TIPS = {
       ice: L("성간 얼음: 얼음에 덮인 보석으로 매치하면 얼음이 한 겹씩 깨집니다."),
       rock: L("운석: 바로 옆에서 매치하거나 특수 블록으로 맞히면 부서집니다. 운석은 움직일 수 없어요."),
-      probe: L("탐사선: 보드 맨 아래까지 내려보내면 귀환합니다. 아래 블록을 없애 길을 터 주세요."),
+      probe: L("착륙선: 보드 맨 아래까지 내려보내면 착륙합니다. 아래 블록을 없애 길을 터 주세요."),
       lock: L("중력 사슬: 묶인 보석은 옮길 수 없어요. 그 보석으로 매치하면 사슬이 풀립니다."),
       shape: L("보드 모양이 바뀌었어요. 빈 칸 너머로도 블록이 떨어집니다.")
     };
@@ -5309,7 +5337,7 @@ const ShipLab = (() => {
       ice: () => L("성간 얼음"),
       rock: () => L("운석"),
       lock: () => L("중력 사슬"),
-      probe: () => L("탐사선 귀환"),
+      probe: () => L("착륙선 착륙"),
       cloud: () => L("산성 구름"),
       fog: () => L("성운 안개"),
       boss: () => cfg && cfg.boss && cfg.boss.kind === "blackhole" ? L("블랙홀 체력") : L("혜성 체력"),
@@ -5356,6 +5384,21 @@ const ShipLab = (() => {
         osc.connect(g); g.connect(ctx.destination);
         osc.start(t); osc.stop(t + length + 0.03);
       }
+      // filtered noise: rumbles, whooshes and impacts for the special-block scenes
+      noise(length = 0.3, vol = 0.08, freq = 800, delay = 0, sweep = 0) {
+        if (!save.sound) return;
+        const ctx = getAudio(); if (!ctx) return;
+        const t = ctx.currentTime + delay, n = Math.ceil(ctx.sampleRate * length);
+        if (!this._nb || this._nb.length < n) { this._nb = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 1.2), ctx.sampleRate); const d = this._nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+        const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        src.buffer = this._nb; f.type = "lowpass"; f.frequency.setValueAtTime(freq, t); if (sweep) f.frequency.exponentialRampToValueAtTime(Math.max(60, freq * sweep), t + length);
+        g.gain.setValueAtTime(0.0008, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.05, length * 0.3)); g.gain.exponentialRampToValueAtTime(0.0008, t + length);
+        src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(t, Math.random() * 0.3, length + 0.05);
+      }
+      ignite() { this.noise(0.45, 0.07, 1800, 0, 0.35); this.tone(220, 0.3, "sawtooth", 0.02); this.tone(660, 0.25, "sine", 0.03, 0.1); }
+      whoosh() { this.noise(0.4, 0.06, 500, 0, 4); }
+      impact() { this.noise(0.6, 0.16, 1200, 0, 0.12); this.tone(70, 0.5, "sine", 0.14); this.tone(48, 0.6, "triangle", 0.1, 0.03); }
+      nova() { this.tone(180, 0.45, "sine", 0.05); this.tone(360, 0.4, "triangle", 0.03, 0.05); this.noise(0.42, 0.05, 300, 0, 6); }
       click() { this.tone(660, 0.05, "sine", 0.04); }
       swap() { this.tone(440, 0.07, "triangle", 0.045); this.tone(560, 0.07, "sine", 0.03, 0.03); }
       invalid() { this.tone(230, 0.1, "sine", 0.05); this.tone(185, 0.12, "sine", 0.045, 0.07); }
@@ -6162,38 +6205,42 @@ const ShipLab = (() => {
       ctx.save(); ctx.scale(pulse, pulse);
       const tint = gemId >= 0 && GEMS[gemId] ? GEMS[gemId].color : "#7FD4D8";
       if (special === "row" || special === "column") {
+        // probe, pointing along the line it will fly
         ctx.shadowColor = "#7FD4D8"; ctx.shadowBlur = 10; plateCircle(ctx, rad, tint); ctx.shadowBlur = 0;
         if (special === "column") ctx.rotate(Math.PI / 2);
-        ctx.fillStyle = "#E8FBFC";
-        ctx.beginPath();
-        ctx.moveTo(-rad * 0.78, 0); ctx.lineTo(-rad * 0.3, -rad * 0.34); ctx.lineTo(-rad * 0.3, -rad * 0.11); ctx.lineTo(rad * 0.3, -rad * 0.11); ctx.lineTo(rad * 0.3, -rad * 0.34);
-        ctx.lineTo(rad * 0.78, 0); ctx.lineTo(rad * 0.3, rad * 0.34); ctx.lineTo(rad * 0.3, rad * 0.11); ctx.lineTo(-rad * 0.3, rad * 0.11); ctx.lineTo(-rad * 0.3, rad * 0.34); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "rgba(232,251,252,0.9)";
+        for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * rad * 0.98, 0); ctx.lineTo(sx * rad * 0.72, -rad * 0.2); ctx.lineTo(sx * rad * 0.72, rad * 0.2); ctx.closePath(); ctx.fill(); }
+        drawProbeCraft(ctx, -rad * 0.05, 0, 0, rad * 0.5, now);
       } else if (special === "plane") {
-        ctx.shadowColor = "#4FCB9C"; ctx.shadowBlur = 10; plateCircle(ctx, rad, tint); ctx.shadowBlur = 0;
-        ctx.rotate(-0.7); drawShip(ctx, 0, 0, 0, rad / 22, { hull: "#F2EAD6", trim: "#2F6B5A", flame: "#4FCB9C" }, now);
+        // satellite with its panels out
+        ctx.shadowColor = "#BFD6FF"; ctx.shadowBlur = 10; plateCircle(ctx, rad, tint); ctx.shadowBlur = 0;
+        ctx.rotate(-0.5); drawSatellite(ctx, 0, 0, 0, rad * 0.4, now);
       } else if (special === "bomb") {
-        ctx.shadowColor = "#F0D394"; ctx.shadowBlur = 12;
-        const bg = ctx.createRadialGradient(-rad * 0.25, -rad * 0.25, 1, 0, 0, rad * 0.9);
-        bg.addColorStop(0, "#FFF6DC"); bg.addColorStop(0.45, "#D9B26A"); bg.addColorStop(1, "#6E4E1C");
-        ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, rad * 0.86, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
-        ctx.strokeStyle = tint; ctx.lineWidth = 2; ctx.stroke();
-        ctx.rotate(now * 0.002); ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1.6;
-        for (let i = 0; i < 3; i++) { ctx.rotate(TAU / 3); ctx.beginPath(); ctx.ellipse(0, 0, rad * 0.55, rad * 0.2, 0, 0, TAU); ctx.stroke(); }
-        ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(0, 0, rad * 0.14, 0, TAU); ctx.fill();
+        // meteor: a dark rock with glowing cracks and a short fiery tail
+        ctx.save(); ctx.rotate(-0.8);
+        const tg = ctx.createLinearGradient(0, 0, rad * 1.25, 0); tg.addColorStop(0, "rgba(255,190,100,0.85)"); tg.addColorStop(1, "rgba(255,110,40,0)");
+        ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(0, -rad * 0.55); ctx.quadraticCurveTo(rad * 0.9, -rad * 0.2 + Math.sin(now * 0.02) * rad * 0.06, rad * 1.25, 0); ctx.quadraticCurveTo(rad * 0.9, rad * 0.2, 0, rad * 0.55); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        ctx.shadowColor = "#FFB45A"; ctx.shadowBlur = 12;
+        const bg = ctx.createRadialGradient(-rad * 0.25, -rad * 0.25, 1, 0, 0, rad * 0.8);
+        bg.addColorStop(0, "#9A8270"); bg.addColorStop(0.6, "#5A4636"); bg.addColorStop(1, "#2A1E18");
+        ctx.fillStyle = bg; ctx.beginPath();
+        for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, rr = rad * (0.68 + 0.08 * Math.sin(i * 2.7)); i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+        ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+        ctx.strokeStyle = `rgba(255,${180 + Math.round(40 * Math.sin(now * 0.008))},90,0.95)`; ctx.lineWidth = Math.max(1.2, rad * 0.07); ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-rad * 0.35, -rad * 0.2); ctx.lineTo(-rad * 0.05, rad * 0.02); ctx.lineTo(rad * 0.28, -rad * 0.12); ctx.moveTo(-rad * 0.05, rad * 0.02); ctx.lineTo(rad * 0.02, rad * 0.38); ctx.stroke();
+        ctx.strokeStyle = tint; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, rad * 0.86, 0, TAU); ctx.stroke();
       } else if (special === "rainbow") {
-        // wormhole: twisting portal
-        ctx.shadowColor = "#A88BE8"; ctx.shadowBlur = 14;
-        const cols = ["#7FD4D8", "#A88BE8", "#5CB8E8", "#F0D394"];
-        for (let i = 0; i < 4; i++) {
-          ctx.save(); ctx.rotate(now * 0.003 * (i % 2 ? -1 : 1) + i);
-          ctx.strokeStyle = cols[i]; ctx.lineWidth = rad * 0.11;
-          ctx.beginPath(); ctx.ellipse(0, 0, rad * (0.86 - i * 0.15), rad * (0.55 - i * 0.08), 0, 0, TAU); ctx.stroke();
-          ctx.restore();
-        }
-        ctx.shadowBlur = 0;
-        const wg = ctx.createRadialGradient(0, 0, 0, 0, 0, rad * 0.32);
-        wg.addColorStop(0, "#FFFFFF"); wg.addColorStop(1, "rgba(168,139,232,0)");
-        ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(0, 0, rad * 0.32, 0, TAU); ctx.fill();
+        // supernova-to-be: a swollen star, breathing, with a violet halo
+        const br = 1 + 0.08 * Math.sin(now * 0.006);
+        const hg = ctx.createRadialGradient(0, 0, rad * 0.2, 0, 0, rad * 1.05);
+        hg.addColorStop(0, "rgba(255,250,235,0.95)"); hg.addColorStop(0.45, "rgba(255,206,120,0.7)"); hg.addColorStop(0.75, "rgba(168,139,232,0.35)"); hg.addColorStop(1, "rgba(168,139,232,0)");
+        ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, rad * 1.05 * br, 0, TAU); ctx.fill();
+        ctx.save(); ctx.rotate(now * 0.0008); ctx.fillStyle = "rgba(255,255,255,0.95)";
+        for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.moveTo(0, -rad * 0.95 * br); ctx.lineTo(rad * 0.09, 0); ctx.lineTo(0, rad * 0.95 * br); ctx.lineTo(-rad * 0.09, 0); ctx.closePath(); ctx.fill(); }
+        ctx.restore();
+        ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(0, 0, rad * 0.3, 0, TAU); ctx.fill();
+        ctx.strokeStyle = tint; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, rad * 0.86, 0, TAU); ctx.stroke();
       } else if (special === "blackhole" || special === "nuke") {
         // black hole with accretion disk
         ctx.save(); ctx.rotate(-0.35);
@@ -6414,7 +6461,10 @@ const ShipLab = (() => {
       return out;
     }
 
-    const wait = (ms) => new Promise(r => setTimeout(r, ms));
+    // game clock: runs at double speed while the player fast-forwards a scene (tap during a special)
+    let vT = 0, vLast = performance.now(), vRate = 1;
+    function vnow() { const r = performance.now(); vT += (r - vLast) * vRate; vLast = r; return vT; }
+    const wait = (ms) => tween(ms, () => {});
     const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
     const easeInOutQuad = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -6436,8 +6486,8 @@ const ShipLab = (() => {
     const nearBoss = (r, c) => boss && boss.hp > 0 && r >= boss.r - 1 && r <= boss.r + 2 && c >= boss.c - 1 && c <= boss.c + 2;
     function tween(ms, step) {
       return new Promise(res => {
-        const s = performance.now();
-        const tick = (now) => { const k = Math.min(1, (now - s) / Math.max(1, ms)); step(k); k < 1 ? requestAnimationFrame(tick) : res(); };
+        const s = vnow();
+        const tick = () => { const k = Math.min(1, (vnow() - s) / Math.max(1, ms)); step(k); k < 1 ? requestAnimationFrame(tick) : res(); };
         requestAnimationFrame(tick);
       });
     }
@@ -6489,7 +6539,9 @@ const ShipLab = (() => {
       grid = Array.from({ length: GRID }, () => Array(GRID).fill(null));
       ice = Array.from({ length: GRID }, () => Array(GRID).fill(0));
       fog = Array.from({ length: GRID }, () => Array(GRID).fill(0));
-      particles = []; beams = []; rings = []; planes = []; floatTexts = []; banners = [];
+      particles = []; beams = []; rings = []; planes = []; floatTexts = []; banners = []; shards = []; cine = []; decals = []; cineDelay.clear(); cineHold = 0; probePreview = null; fxTimers.length = 0;
+      if (fastFwd) setFast(false);
+      fxSeenFlush();
       spawnedProbes = 0; binaryActive = 0; bossBonus = 0; flashT = 0;
       boss = cfg.boss ? { ...cfg.boss, max: cfg.boss.hp, turn: 0, flash: 0, alive: 1 } : null;
       cfg._turnMark = movesLeft; cfg._cloudHit = 0;
@@ -6552,6 +6604,7 @@ const ShipLab = (() => {
 
     function updatePhysics(dt) {
       if (!grid.length) return;
+      dt *= vRate;
       const sp = Math.max(0.55, speedScale), low = cfg && cfg.lowgrav;
       const gAcc = (low ? 15 : 44) / sp, vMax = (low ? 7.5 : 21) / sp;
       const vert = !cfg || !cfg.gravity || cfg.gravity === "down";
@@ -6585,6 +6638,7 @@ const ShipLab = (() => {
       flashT = Math.max(0, flashT - dt * 2.2);
       for (let i = banners.length - 1; i >= 0; i--) { banners[i].life -= dt * 0.75; if (banners[i].life <= 0) banners.splice(i, 1); }
       if (boss) { boss.flash = Math.max(0, boss.flash - dt * 3); if (boss.hp <= 0) boss.alive = Math.max(0, boss.alive - dt * 1.2); }
+      fxUpdate(dt);
     }
 
     function renderBoard(now) {
@@ -6593,6 +6647,7 @@ const ShipLab = (() => {
       bCtx.clearRect(0, 0, size, size);
       bCtx.save();
       if (shakeT > 0) bCtx.translate((Math.random() - 0.5) * shakeT * 14, (Math.random() - 0.5) * shakeT * 14);
+      fxCamera(bCtx);
       const body = lobbyBody;
 
       // tray (union of playable cells)
@@ -6645,6 +6700,7 @@ const ShipLab = (() => {
         }
       }
 
+      try { fxDrawUnder(bCtx, now); } catch (err) { decals = []; }
       // place mission marks, under the gems
       if (cfg && cfg.mission) {
         let low = null;
@@ -6661,9 +6717,10 @@ const ShipLab = (() => {
       for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
         const t = grid[r][c]; if (!t || t.alpha <= 0.02) continue;
         const hp = t.hopT > 0 ? t.hop * Math.sin(Math.PI * (1 - t.hopT)) : 0;
-        const px = pad + (t.x + 0.5 - hgc * hp) * cell, py = pad + (t.y + 0.5 - hgr * hp) * cell;
+        const kn = t.kt > 0 ? Math.sin(t.kt * Math.PI) * t.kt : 0;
+        const px = pad + (t.x + 0.5 - hgc * hp + (t.kx || 0) * kn) * cell, py = pad + (t.y + 0.5 - hgr * hp + (t.ky || 0) * kn) * cell;
         if (py < pad - cell * 0.6 || px < pad - cell * 0.6 || px > pad + cell * (GRID + 0.6)) continue;
-        bCtx.save(); bCtx.globalAlpha = t.alpha; bCtx.translate(px, py);
+        bCtx.save(); bCtx.globalAlpha = t.alpha; bCtx.translate(px, py); if (t.rot) bCtx.rotate(t.rot);
         const hl = 1 + t.highlight * 0.14; bCtx.scale(t.scaleX * hl, t.scaleY * hl);
         if (t.highlight > 0) { bCtx.shadowColor = "#FFFFFF"; bCtx.shadowBlur = 14 * t.highlight; }
         if (t.kind === "rock") drawRock(bCtx, rad * 1.1, t.hp, t.seed);
@@ -6722,12 +6779,13 @@ const ShipLab = (() => {
         bCtx.save(); bCtx.globalAlpha = Math.max(0, g.life * 0.8); bCtx.strokeStyle = g.color; bCtx.lineWidth = 3 * g.life;
         bCtx.beginPath(); bCtx.arc(pad + g.x * cell, pad + g.y * cell, g.r * cell, 0, TAU); bCtx.stroke(); bCtx.restore();
       }
-      for (const pl of planes) drawShip(bCtx, pad + pl.x * cell, pad + pl.y * cell, pl.angle, cell / 34, { hull: "#F2EAD6", trim: "#2F6B5A", flame: "#4FCB9C" }, now);
+      for (const pl of planes) { bCtx.save(); bCtx.shadowColor = "#BFD6FF"; bCtx.shadowBlur = 12; drawSatellite(bCtx, pad + pl.x * cell, pad + pl.y * cell, pl.angle, cell * 0.32 * (pl.s || 1), now); bCtx.restore(); }
       for (const p of particles) {
         bCtx.globalAlpha = Math.max(0, p.life); bCtx.fillStyle = p.color;
         bCtx.beginPath(); bCtx.arc(pad + p.x * cell, pad + p.y * cell, p.size * p.life, 0, TAU); bCtx.fill();
       }
       bCtx.globalAlpha = 1;
+      try { fxDrawOver(bCtx, now); } catch (err) { cine = []; shards = []; console.warn(err); }   // one bad frame must never stop the game
       if (flashT > 0) { bCtx.fillStyle = `rgba(255,248,230,${(flashT * 0.45).toFixed(3)})`; bCtx.fillRect(0, 0, size, size); }
       for (const bn of banners) {
         const k = 1 - bn.life, pop = k < 0.15 ? easeOutBack(k / 0.15, 2) : 1;
@@ -6854,28 +6912,45 @@ const ShipLab = (() => {
       const impacted = new Set();
       if (!launches.length) return impacted;
       const reserved = new Set(launches.map(l => K(l.fromR, l.fromC)));
-      await Promise.all(launches.map((L, idx) => (async () => {
+      await Promise.all(launches.map((ln, idx) => (async () => {
         await wait(idx * dur(110));
         const tg = pickPlaneTarget(reserved); if (!tg) return;
         reserved.add(K(tg.r, tg.c));
-        sfx.plane();
-        const sx = L.fromC + 0.5, sy = L.fromR + 0.5, ex = tg.c + 0.5, ey = tg.r + 0.5, cv = idx % 2 ? -1 : 1;
+        sfx.plane(); fxSeenMark("sat");
+        const k = fxK("sat");
+        const sx = ln.fromC + 0.5, sy = ln.fromR + 0.5, ex = tg.c + 0.5, ey = tg.r + 0.5, cv = idx % 2 ? -1 : 1;
         const qx = (sx + ex) / 2 + (ey - sy) * 0.42 * cv, qy = (sy + ey) / 2 - (ex - sx) * 0.42 * cv;
-        const pl = { x: sx, y: sy, angle: 0 }; planes.push(pl);
-        spawnRing(L.fromC, L.fromR, "#4FCB9C", 1.1);
+        const pl = { x: sx, y: sy, angle: 0, s: 1 }; planes.push(pl);
+        spawnRing(ln.fromC, ln.fromR, "#BFD6FF", 1.1);
         let px = sx, py = sy;
-        await tween(dur(480), raw => {
+        // lift off toward the viewer (it grows), then dive to its target
+        await tween(dur(480 * k), raw => {
           const t = easeInOutQuad(raw), o = 1 - t;
           const nx = o * o * sx + 2 * o * t * qx + t * t * ex, ny = o * o * sy + 2 * o * t * qy + t * t * ey;
-          pl.angle = Math.atan2(ny - py, nx - px); pl.x = nx; pl.y = ny; px = nx; py = ny;
-          if (Math.random() < 0.6) particles.push({ x: nx, y: ny, vx: 0, vy: 0, size: 2, color: "#4FCB9C", life: 0.6 });
+          pl.angle = Math.atan2(ny - py, nx - px); pl.x = nx; pl.y = ny; px = nx; py = ny; pl.s = 1 + 0.7 * Math.sin(raw * Math.PI);
+          if (Math.random() < 0.6) particles.push({ x: nx, y: ny, vx: 0, vy: 0, size: 2, color: "#BFD6FF", life: 0.6 });
+        });
+        // one and a quarter turns around the target: the ring it traces is what breaks
+        const orbit = ln.payload ? [] : [[-1, 0], [0, 1], [1, 0], [0, -1]].map(([dr, dc]) => [tg.r + dr, tg.c + dc]).filter(([rr, cc]) => inBoard(rr, cc));
+        const hitDone = new Set();
+        await tween(dur(360 * k), raw => {
+          const a = -Math.PI / 2 + raw * TAU * 1.25, rr = 1 - 0.15 * raw;
+          pl.x = ex + Math.cos(a) * rr; pl.y = ey + Math.sin(a) * rr * 0.92; pl.angle = a + Math.PI / 2; pl.s = 1;
+          if (Math.random() < 0.8) particles.push({ x: pl.x, y: pl.y, vx: 0, vy: 0, size: 2.2, color: "#E3F0FF", life: 0.5 });
+          for (const [orr, occ] of orbit) {
+            const key = K(orr, occ); if (hitDone.has(key)) continue;
+            if (Math.hypot(pl.x - (occ + 0.5), pl.y - (orr + 0.5)) < 0.55) { hitDone.add(key); const t2 = grid[orr][occ];
+              // only a tile this hit really removes fades out (ice and chains take the hit and the gem stays)
+              if (t2 && t2.kind === "gem" && !t2.special && !t2.locked && !ice[orr][occ]) { spawnShards(t2, orr, occ, tg.c, tg.r, 1.1); t2.alpha = 0.2; } }
+          }
         });
         planes.splice(planes.indexOf(pl), 1);
-        sfx.boom(); haptic(30); spawnRing(tg.c, tg.r, "#4FCB9C", 1.5); spawnParticles(tg.c, tg.r, "#4FCB9C", 12);
+        sfx.boom(); haptic(30); spawnRing(tg.c, tg.r, "#BFD6FF", 1.6); spawnParticles(tg.c, tg.r, "#BFD6FF", 12);
         impacted.add(K(tg.r, tg.c));
-        if (L.payload === "row") { spawnBeam(tg.r, tg.c, "row"); for (let c = 0; c < GRID; c++) if (inBoard(tg.r, c)) impacted.add(K(tg.r, c)); }
-        else if (L.payload === "column") { spawnBeam(tg.r, tg.c, "column"); for (let r = 0; r < GRID; r++) if (inBoard(r, tg.c)) impacted.add(K(r, tg.c)); }
-        else if (L.payload === "bomb") { spawnRing(tg.c, tg.r, "#F0D394", 2); for (let r = tg.r - 1; r <= tg.r + 1; r++) for (let c = tg.c - 1; c <= tg.c + 1; c++) if (inBoard(r, c)) impacted.add(K(r, c)); }
+        for (const [orr, occ] of orbit) impacted.add(K(orr, occ));
+        if (ln.payload === "row") { spawnBeam(tg.r, tg.c, "row"); for (let c = 0; c < GRID; c++) if (inBoard(tg.r, c)) impacted.add(K(tg.r, c)); }
+        else if (ln.payload === "column") { spawnBeam(tg.r, tg.c, "column"); for (let r = 0; r < GRID; r++) if (inBoard(r, tg.c)) impacted.add(K(r, tg.c)); }
+        else if (ln.payload === "bomb") { spawnRing(tg.c, tg.r, "#F0D394", 2); for (let r = tg.r - 1; r <= tg.r + 1; r++) for (let c = tg.c - 1; c <= tg.c + 1; c++) if (inBoard(r, c)) impacted.add(K(r, c)); }
       })()));
       return impacted;
     }
@@ -6936,6 +7011,7 @@ const ShipLab = (() => {
           if (!twoStep) continue;
         }
         spawnParticles(c, r, t.special ? "#F0D394" : GEMS[t.gemId].color, 7);
+        if (t.alpha > 0.5) spawnShards(t, r, c, c, r - 0.6, 1.1);
         if (!t.special) progress.gems[t.gemId] = (progress.gems[t.gemId] || 0) + 1;
         grid[r][c] = null; cleared++;
         clearedCells.push([r, c, key]);
@@ -6980,22 +7056,27 @@ const ShipLab = (() => {
         const add = (rr, cc) => { if (inBoard(rr, cc)) { const nk = K(rr, cc); if (!expanded.has(nk)) { expanded.add(nk); q.push(nk); } } };
         const sp = t.special;
         track(sp === "row" || sp === "column" ? "laser" : sp === "blackhole" || sp === "nuke" ? "hole" : sp);
-        if (sp === "row") { sfx.laser(); spawnBeam(r, c, "row"); for (let cc = 0; cc < GRID; cc++) add(r, cc); if (boss && boss.hp > 0 && (r === boss.r || r === boss.r + 1)) bossBonus += 3; }
-        else if (sp === "column") { sfx.laser(); spawnBeam(r, c, "column"); for (let rr = 0; rr < GRID; rr++) add(rr, c); if (boss && boss.hp > 0 && (c === boss.c || c === boss.c + 1)) bossBonus += 3; }
-        else if (sp === "bomb") { sfx.boom(); haptic(45, 2); shakeT = 0.2; spawnRing(c, r, "#F0D394", 2); for (let rr = r - 1; rr <= r + 1; rr++) for (let cc = c - 1; cc <= c + 1; cc++) add(rr, cc); }
+        if (sp === "row" || sp === "column") {
+          // probe: flies to the edge, exhaust burns the cells behind, then a gravity-assist swing of up to 3 cells
+          const pr = probePath(r, c, sp); startProbe(pr); phenSeen("probe");
+          for (const [rr, cc] of pr.cells) add(rr, cc);
+          if (boss && boss.hp > 0 && pr.cells.some(([rr, cc]) => bossCell(rr, cc))) bossBonus += 3;
+        }
+        else if (sp === "bomb") { startMeteor(r, c); phenSeen("meteor"); for (let rr = r - 1; rr <= r + 1; rr++) for (let cc = c - 1; cc <= c + 1; cc++) add(rr, cc); }
         else if (sp === "plane") {
-          sfx.boom(); spawnRing(c, r, "#4FCB9C", 1.4);
-          for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) add(r + dr, c + dc);
+          // satellite: lifts off from its cell, then orbits its target (see launchPlanes)
+          spawnRing(c, r, "#BFD6FF", 1.2); phenSeen("sat");
           planeLaunches.push({ fromR: r, fromC: c, payload: null });
         }
         else if (sp === "rainbow") {
-          sfx.laser(); const col = mostCommonColor();
-          for (let rr = 0; rr < GRID; rr++) for (let cc = 0; cc < GRID; cc++) if (inBoard(rr, cc) && isMatchable(grid[rr][cc]) && grid[rr][cc].gemId === col) { spawnBeam(r, c, "ray", rr, cc, GEMS[col].color); add(rr, cc); }
+          const col = mostCommonColor(), keys = [];
+          for (let rr = 0; rr < GRID; rr++) for (let cc = 0; cc < GRID; cc++) if (inBoard(rr, cc) && isMatchable(grid[rr][cc]) && grid[rr][cc].gemId === col) { keys.push(K(rr, cc)); add(rr, cc); }
+          startNova(r, c, keys); phenSeen("nova");
         } else if (sp === "blackhole" || sp === "nuke") {
-          sfx.nuke(); haptic(70, 3); shakeT = 0.3; spawnRing(c, r, "#F0A040", 2.6);
+          sfx.nuke(); shakeT = 0.3;
           const keys = diamondKeys(r, c, 2);
           keys.forEach(k2 => { const [rr, cc] = parseK(k2); add(rr, cc); });
-          absorbFx.push({ r, c, keys: new Set(keys) });
+          absorbFx.push({ r, c, keys: new Set(keys) }); startHole(r, c, 2); phenSeen("hole");
         }
       }
       return { expanded, planeLaunches };
@@ -7009,7 +7090,7 @@ const ShipLab = (() => {
         const t = grid[r][c];
         if (t && t.kind === "probe" && !t.falling) {
           grid[r][c] = null; progress.probe++; n++; score += 150;
-          sfx.probe(); haptic(25, 2); spawnRing(c, r, "#F0D394", 1.8); spawnParticles(c, r, "#F0D394", 14); spawnFloat(c, r, L("귀환!"), "#F0D394");
+          sfx.probe(); haptic(25, 2); spawnRing(c, r, "#F0D394", 1.8); spawnParticles(c, r, "#F0D394", 14); spawnFloat(c, r, L("착륙!"), "#F0D394");
         }
       }
       return n;
@@ -7045,6 +7126,7 @@ const ShipLab = (() => {
       return true;
     }
     async function collapseAndRefill() {
+      for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) { const t = grid[r][c]; if (t && t.alpha < 1) { t.alpha = 1; t.scaleX = t.scaleY = 1; t.rot = 0; } }
       for (let guard = 0; guard < 6; guard++) {
         collapseLines();
         if (!(await settle(true))) return;
@@ -7097,6 +7179,7 @@ const ShipLab = (() => {
           protectedKeys.add(K(ns.anchor.r, ns.anchor.c));
           if (t) { if (t.locked) { progress.lock++; sfx.unlock(); } t.special = ns.type; t.locked = false; t.highlight = 0; t.scaleX = t.scaleY = 1.38; spawnRing(ns.anchor.c, ns.anchor.r, "#FFFFFF", 1.3); }
         }
+        fxChain = combo > 1;
         const { expanded, planeLaunches } = expandWave(matches, protectedKeys);
         const allPlanes = [...pending, ...planeLaunches]; pending = [];
         const fxNow = absorbFx.splice(0);
@@ -7116,27 +7199,44 @@ const ShipLab = (() => {
           pops.push({ t, r, c, d, fx: fxNow.find(f => f.keys.has(key)) });
         }
         const span = Math.min(0.55, maxD * 0.07);
-        await tween(dur(fxNow.length ? 420 : 160 + Math.min(200, maxD * 26)), k => {
+        // tiles reached by a scene (probe, meteor, supernova) break exactly when it gets to them
+        for (const p of pops) { const d = cineDelay.get(K(p.r, p.c)); if (d != null) p.delay = d; }
+        const baseMs = dur(fxNow.length ? 420 : 160 + Math.min(200, maxD * 26)), popMs = dur(save.fxShort ? 140 : 230);
+        const D = Math.max(baseMs, cineHold, ...pops.map(p => p.delay != null ? p.delay + popMs : 0));
+        await tween(D, k => {
+          const ms = k * D;
           for (const p of pops) {
             const t = p.t;
             if (p.fx) {
-              const e = k * k, dx = p.c - p.fx.c, dy = p.r - p.fx.r, ang = e * 2.2;
+              const kk = Math.min(1, ms / Math.max(1, Math.max(baseMs, cineHold) * 0.92)), e = kk * kk, dx = p.c - p.fx.c, dy = p.r - p.fx.r, ang = e * 2.2;
               t.x = p.fx.c + (dx * Math.cos(ang) - dy * Math.sin(ang)) * (1 - e);
               t.y = p.fx.r + (dx * Math.sin(ang) + dy * Math.cos(ang)) * (1 - e);
-              t.scaleX = t.scaleY = 1 - e * 0.9; t.alpha = 1 - e * 0.95;
+              // stretched toward the hole as it falls in
+              t.rot = Math.atan2(p.fx.r - t.y, p.fx.c - t.x); t.scaleX = (1 - e * 0.9) * (1 + e * 1.3); t.scaleY = (1 - e * 0.9) * (1 - e * 0.45); t.alpha = 1 - e * 0.95;
             } else {
-              const s0 = maxD ? (p.d / maxD) * span : 0, lk = Math.max(0, Math.min(1, (k - s0) / Math.max(0.01, 1 - span)));
+              let lk;
+              if (p.delay != null) lk = Math.max(0, Math.min(1, (ms - p.delay) / popMs));
+              else { const s0 = maxD ? (p.d / maxD) * span : 0; lk = Math.max(0, Math.min(1, (k * D / baseMs - s0) / Math.max(0.01, 1 - span))); }
               const sc = lk < 0.35 ? 1 + (lk / 0.35) * 0.2 : 1.2 * (1 - (lk - 0.35) / 0.65);
-              t.scaleX = t.scaleY = Math.max(0.05, sc); t.alpha = lk < 0.35 ? 1 : 1 - (lk - 0.35) / 0.65;
-              if (lk > 0.35 && !p.burst) { p.burst = 1; t.highlight = 0; }
+              t.scaleX = t.scaleY = Math.max(0.05, sc); t.alpha = lk < 0.35 ? 1 : Math.max(0, 1 - (lk - 0.35) / 0.3);
+              if (lk > 0.35 && !p.burst) { p.burst = 1; t.highlight = 0; spawnShards(t, p.r, p.c, p.delay != null ? p.c : ox, p.delay != null ? p.r - 0.6 : oy, p.delay != null ? 1.25 : 0.9); }
             }
           }
         });
+        cineDelay.clear(); cineHold = 0;
         let cleared = applyDamage(expanded, protectedKeys, first && twoStep, natural ? matches : null);
         if (allPlanes.length) {
           const hits = await launchPlanes(allPlanes);
           if (hits.size) {
             const sub = expandWave(hits, new Set());
+            // a special set off by a satellite plays its scene, and its tiles break as it reaches them
+            if (cineHold) {
+              const subPops = [];
+              for (const key of sub.expanded) { const [r, c] = parseK(key); const t = inBoard(r, c) && grid[r][c]; const d = cineDelay.get(key); if (t && t.kind === "gem" && !t.locked && !ice[r][c] && d != null) subPops.push({ t, r, c, d }); }
+              const pm = dur(save.fxShort ? 140 : 230), SD = Math.max(cineHold, ...subPops.map(p => p.d + pm));
+              await tween(SD, k => { const ms = k * SD; for (const p of subPops) { const lk = Math.max(0, Math.min(1, (ms - p.d) / pm)); if (lk <= 0) continue; const t = p.t; t.scaleX = t.scaleY = Math.max(0.05, lk < 0.35 ? 1 + lk / 0.35 * 0.2 : 1.2 * (1 - (lk - 0.35) / 0.65)); t.alpha = lk < 0.35 ? 1 : Math.max(0, 1 - (lk - 0.35) / 0.3); if (lk > 0.35 && !p.burst) { p.burst = 1; spawnShards(t, p.r, p.c, p.c, p.r - 0.6, 1.2); } } });
+            }
+            cineDelay.clear(); cineHold = 0; absorbFx.length = 0;
             cleared += applyDamage(sub.expanded, new Set(), false, null);
             if (sub.planeLaunches.length) pending.push(...sub.planeLaunches);
           }
@@ -7166,6 +7266,8 @@ const ShipLab = (() => {
       }
       if (movesLeft <= 0) { onLevelFail(); return; }
       ensurePlayable();
+      if (fastFwd) setFast(false);
+      lastSwipe = null; fxSeenFlush();
       busy = false;
       resetHintTimer();
     }
@@ -7283,17 +7385,18 @@ const ShipLab = (() => {
         const ot = grid[other.r][other.c], osp = ot ? ot.special : null;
         grid[bh.r][bh.c] = null;
         if (osp === "rainbow" || osp === "blackhole" || osp === "nuke") {
-          grid[other.r][other.c] = null; sfx.nuke(); haptic(90, 3); shakeT = 0.5; spawnRing(bh.c, bh.r, "#A88BE8", 7);
-          setStatus(osp === "rainbow" ? L("웜홀 두 개가 이어져 보드 전체를 두 번 휩쓸어요.") : L("웜홀이 블랙홀을 삼켜 보드 전체를 휩쓸어요."));
-          banner(L("우주 대청소!"), "#C9B6FF"); flashT = 1;
-          await resolveCascade(allCellsSet(), [], [], osp === "rainbow"); return;
+          grid[other.r][other.c] = null; sfx.nuke(); haptic(90, 3); shakeT = 0.5;
+          const all = allCellsSet();
+          if (osp === "rainbow") { startNova(bh.r, bh.c, all, "hyper", 1.7); phenSeen("hyper"); setStatus(L("초신성 두 개가 겹쳐 극초신성이 됩니다. 판 전체를 두 번 휩쓸어요.")); banner(L("극초신성!"), "#FFE8A8"); }
+          else { startNova(bh.r, bh.c, all, "grb", 1.4); startHole(other.r, other.c, 3, "grb"); phenSeen("grb"); setStatus(L("초신성이 블랙홀과 만나 감마선 폭발이 일어납니다. 판 전체를 휩쓸어요.")); banner(L("감마선 폭발!"), "#C9B6FF"); }
+          await resolveCascade(all, [], [], osp === "rainbow"); return;
         }
         if (osp) {
           const col = mostCommonColor(), targets = [];
           for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (inBoard(r, c) && isMatchable(grid[r][c]) && grid[r][c].gemId === col) targets.push({ r, c });
           grid[other.r][other.c] = null;
-          setStatus(L`웜홀 공명: ${GEMS[col].name} ${targets.length}개가 모두 특수 블록으로 바뀝니다.`);
-          banner(L("웜홀 공명!"), "#C9B6FF"); flashT = 0.6;
+          setStatus(L`별의 재: 흩어진 원소가 ${GEMS[col].name} ${targets.length}개를 모두 특수 블록으로 바꿉니다.`);
+          banner(L("별의 재!"), "#FFE8A8"); flashT = 0.6; phenSeen("resonance");
           const trig = new Set();
           for (let i = 0; i < targets.length; i++) {
             const tg = targets[i]; sfx.laser(); spawnBeam(bh.r, bh.c, "ray", tg.r, tg.c, GEMS[col].color);
@@ -7306,23 +7409,24 @@ const ShipLab = (() => {
         }
         const col = ot && ot.kind === "gem" ? ot.gemId : mostCommonColor();
         const hits = new Set([K(other.r, other.c)]);
-        setStatus(L`웜홀이 ${GEMS[col].name}을(를) 모두 다른 우주로 보냅니다.`);
+        setStatus(L`초신성 폭발: ${GEMS[col].name}이(가) 모두 부서집니다.`);
         for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
           const t = inBoard(r, c) ? grid[r][c] : null;
-          if (isMatchable(t) && t.gemId === col) { sfx.laser(); spawnBeam(bh.r, bh.c, "ray", r, c, GEMS[col].color); hits.add(K(r, c)); }
+          if (isMatchable(t) && t.gemId === col) hits.add(K(r, c));
         }
-        await wait(dur(220));
+        startNova(bh.r, bh.c, hits); phenSeen("nova");
         await resolveCascade(hits, [], [], false); return;
       }
       const isBH = (x) => x === "blackhole" || x === "nuke";
       if (isBH(sa) || isBH(sb)) {
         const dbl = isBH(sa) && isBH(sb);
         for (const ps of [posA, posB]) { const tt = grid[ps.r][ps.c]; if (tt && tt.special) grid[ps.r][ps.c] = null; }
-        sfx.nuke(); haptic(90, 3); shakeT = 0.5; spawnRing(posA.c, posA.r, "#F0A040", dbl ? 5 : 3.6);
+        sfx.nuke(); haptic(90, 3); shakeT = 0.5;
         const keys = diamondKeys(posA.r, posA.c, dbl ? 4 : 3);
         absorbFx.push({ r: posA.r, c: posA.c, keys: new Set(keys) });
-        setStatus(dbl ? L("블랙홀 두 개가 합쳐져 거대한 중력으로 두 번 빨아들입니다.") : L("특수 블록이 블랙홀에 휘말려 더 넓게 빨아들입니다."));
-        banner(dbl ? L("블랙홀 합체!") : L("중력 붕괴!"), "#F0A040"); flashT = 0.8;
+        startHole(posA.r, posA.c, dbl ? 4 : 3, dbl ? "merger" : "collapse", dbl); phenSeen(dbl ? "merger" : "collapse");
+        setStatus(dbl ? L("블랙홀 두 개가 합쳐지며 중력파가 퍼집니다. 거대한 중력으로 두 번 빨아들여요.") : L("특수 블록이 블랙홀에 휘말려 중력 붕괴가 일어납니다. 더 넓게 빨아들여요."));
+        banner(dbl ? L("블랙홀 병합!") : L("중력 붕괴!"), "#F0A040");
         await resolveCascade(new Set(keys), [], [], dbl); return;
       }
       if (sa === "plane" || sb === "plane") {
@@ -7330,37 +7434,40 @@ const ShipLab = (() => {
         if (osp) {
           grid[posA.r][posA.c] = null; grid[posB.r][posB.c] = null;
           if (osp === "plane") {
-            setStatus(L("유도 비행선 편대 세 대가 출격합니다.")); banner(L("비행선 편대!"), "#4FCB9C");
-            await resolveCascade(new Set(), [], [{ fromR: posA.r, fromC: posA.c, payload: null }, { fromR: posB.r, fromC: posB.c, payload: null }, { fromR: posA.r, fromC: posA.c, payload: null }], false); return;
+            setStatus(L("인공위성 세 대가 편대를 이뤄 궤도에 오릅니다.")); banner(L("위성 편대!"), "#BFD6FF"); phenSeen("satFleet");
+            // three satellites, each hitting just its target (as the old fleet did), so the combo stays as strong as before
+            await resolveCascade(new Set(), [], [{ fromR: posA.r, fromC: posA.c, payload: "pin" }, { fromR: posB.r, fromC: posB.c, payload: "pin" }, { fromR: posA.r, fromC: posA.c, payload: "pin" }], false); return;
           }
-          setStatus(osp === "bomb" ? L("비행선이 중력 폭탄을 싣고 출격합니다.") : L("비행선이 레이저를 싣고 출격합니다.")); banner(L("특수 화물 투하!"), "#4FCB9C");
+          setStatus(osp === "bomb" ? L("인공위성이 유성을 싣고 궤도에 투입됩니다.") : L("인공위성이 탐사선을 싣고 궤도에 투입됩니다.")); banner(L("궤도 투입!"), "#BFD6FF"); phenSeen("orbitIns");
           await resolveCascade(new Set(), [], [{ fromR: posA.r, fromC: posA.c, payload: osp }], false); return;
         }
       }
       const hits = new Set([K(posA.r, posA.c), K(posB.r, posB.c)]);
       const lA = sa === "row" || sa === "column", lB = sb === "row" || sb === "column";
       if (lA && lB) {
-        grid[posA.r][posA.c] = null; grid[posB.r][posB.c] = null; sfx.laser();
-        spawnBeam(posA.r, posA.c, "row"); spawnBeam(posA.r, posA.c, "column");
+        grid[posA.r][posA.c] = null; grid[posB.r][posB.c] = null;
+        for (const ax of ["row", "column"]) { const pr = probePath(posA.r, posA.c, ax, false); startProbe(pr, "twinProbe"); }
         for (let i = 0; i < GRID; i++) { hits.add(K(posA.r, i)); hits.add(K(i, posA.c)); }
-        setStatus(L("십자 레이저 발사.")); banner(L("십자 레이저!"), "#7FD4D8"); flashT = 0.5; shakeT = 0.2;
+        setStatus(L("쌍둥이 탐사선이 가로와 세로로 동시에 날아갑니다.")); banner(L("쌍둥이 보이저!"), "#7FD4D8"); phenSeen("twinProbe");
         await resolveCascade(hits, [], [], false); return;
       }
       if ((lA && sb === "bomb") || (lB && sa === "bomb")) {
-        grid[posA.r][posA.c] = null; grid[posB.r][posB.c] = null; sfx.boom(); sfx.laser(); shakeT = 0.3;
+        grid[posA.r][posA.c] = null; grid[posB.r][posB.c] = null; shakeT = 0.3;
         for (let d = -1; d <= 1; d++) {
           const rr = posA.r + d, cc = posA.c + d;
-          if (rr >= 0 && rr < GRID) { spawnBeam(rr, posA.c, "row"); for (let i = 0; i < GRID; i++) hits.add(K(rr, i)); }
-          if (cc >= 0 && cc < GRID) { spawnBeam(posA.r, cc, "column"); for (let i = 0; i < GRID; i++) hits.add(K(i, cc)); }
+          if (rr >= 0 && rr < GRID) { startProbe(probePath(rr, posA.c, "row", false), "probeFleet"); for (let i = 0; i < GRID; i++) hits.add(K(rr, i)); }
+          if (cc >= 0 && cc < GRID) { startProbe(probePath(posA.r, cc, "column", false), "probeFleet"); for (let i = 0; i < GRID; i++) hits.add(K(i, cc)); }
         }
-        setStatus(L("세 줄 십자 레이저 폭발.")); banner(L("삼중 레이저!"), "#7FD4D8"); flashT = 0.7;
+        setStatus(L("탐사선 여섯 대가 편대를 이뤄 세 줄씩 가로세로로 날아갑니다.")); banner(L("탐사선 편대!"), "#7FD4D8"); phenSeen("probeFleet");
         await resolveCascade(hits, [], [], false); return;
       }
       if (sa === "bomb" && sb === "bomb") {
-        grid[posA.r][posA.c] = null; grid[posB.r][posB.c] = null; sfx.boom(); shakeT = 0.4;
-        spawnRing(posA.c, posA.r, "#F0D394", 3.3);
+        grid[posA.r][posA.c] = null; grid[posB.r][posB.c] = null;
         for (let r = posA.r - 2; r <= posA.r + 2; r++) for (let c = posA.c - 2; c <= posA.c + 2; c++) if (r >= 0 && r < GRID && c >= 0 && c < GRID) hits.add(K(r, c));
-        setStatus(L("5×5 중력 대폭발.")); banner(L("대폭발!"), "#F0D394"); flashT = 0.8;
+        // five meteors: the middle and the four corners of the 5x5, one after another
+        [[0, 0], [-1, -1], [1, 1], [-1, 1], [1, -1]].forEach(([dr, dc], i) => startMeteor(posA.r + dr, posA.c + dc, "shower", i * dur(95 * fxK("shower")), i ? 0.8 : 1.1));
+        sfx.whoosh(); fxSeenMark("shower");
+        setStatus(L("유성 다섯 개가 유성우로 쏟아져 5×5를 부숩니다.")); banner(L("유성우!"), "#FFB45A"); phenSeen("shower");
         await resolveCascade(hits, [], [], false); return;
       }
       const trig = new Set();
@@ -7369,12 +7476,12 @@ const ShipLab = (() => {
       await resolveCascade(trig, [], [], false);
     }
 
-    const SPECIAL_NAMES = { row: L("가로 레이저 발사."), column: L("세로 레이저 발사."), plane: L("유도 비행선이 주변 십자 5칸을 부수고 목표로 날아갑니다."), bomb: L("중력 폭탄이 주변 9칸을 터뜨립니다."), blackhole: L("블랙홀이 주변 12칸을 빨아들입니다."), nuke: L("블랙홀이 주변 12칸을 빨아들입니다.") };
+    const SPECIAL_NAMES = { row: L("가로 탐사선 발사. 끝에서 스윙바이로 꺾여 최대 3칸을 더 부숩니다."), column: L("세로 탐사선 발사. 끝에서 스윙바이로 꺾여 최대 3칸을 더 부숩니다."), plane: L("인공위성이 목표로 날아가 궤도를 돌며 십자 5칸을 부숩니다."), bomb: L("유성이 떨어져 주변 9칸을 부숩니다."), blackhole: L("블랙홀이 주변 12칸을 빨아들입니다."), nuke: L("블랙홀이 주변 12칸을 빨아들입니다.") };
     async function tapSpecial(r, c) {
       const t = grid[r][c];
       if (!t || !t.special || t.special === "rainbow") return;
       if (!litCell(r, c)) { sfx.invalid(); setStatus(L("지금은 빛을 받는 쪽 절반에서만 옮길 수 있어요.")); return; }
-      busy = true; selected = null; clearHint();
+      busy = true; selected = null; clearHint(); lastSwipe = null;
       movesLeft--; updateHUD();
       setStatus(SPECIAL_NAMES[t.special] || "");
       await resolveCascade(new Set([K(r, c)]), [], [], false);
@@ -7382,6 +7489,7 @@ const ShipLab = (() => {
 
     async function trySwap(a, b) {
       if (busy || roundEnded) return;
+      lastSwipe = { a, b };
       if (Math.abs(a.r - b.r) + Math.abs(a.c - b.c) !== 1 || !inBoard(a.r, a.c) || !inBoard(b.r, b.c)) return;
       const ta = grid[a.r][a.c], tb = grid[b.r][b.c];
       if (!ta || !tb) { restTile(a.r, a.c); restTile(b.r, b.c); return; }
@@ -7491,12 +7599,17 @@ const ShipLab = (() => {
       return inBoard(r, c) ? { r, c } : null;
     }
     boardCanvas.addEventListener("pointerdown", e => {
+      // a tap while a scene plays: the rest of this move runs at double speed
+      if (busy && !roundEnded && !fastFwd) { setFast(true); return; }
       if (busy || roundEnded) return;
       const cell = pointerCell(e.clientX, e.clientY); if (!cell) return;
       if (armedTool === "hammer") { useHammer(cell.r, cell.c); return; }
       if (!litCell(cell.r, cell.c)) { sfx.invalid(); setStatus(L("지금은 빛을 받는 쪽 절반에서만 옮길 수 있어요.")); return; }
       boardCanvas.setPointerCapture(e.pointerId);
       drag = { r: cell.r, c: cell.c, sx: e.clientX, sy: e.clientY, swapped: false };
+      // resting a finger on a probe shows where it will fly
+      const pt = grid[cell.r][cell.c];
+      probePreview = pt && (pt.special === "row" || pt.special === "column") ? (lastSwipe = null, probePath(cell.r, cell.c, pt.special)) : null;
     });
     // dragging pulls the gem and pushes its neighbour the other way, so the swap starts under the finger
     const restTile = (r, c) => { const t = inBoard(r, c) ? grid[r][c] : null; if (t && !t.falling) { t.x = c; t.y = r; } };
@@ -7514,7 +7627,7 @@ const ShipLab = (() => {
       if (canMove) { t.x = drag.c + (horiz ? sgn * m : 0); t.y = drag.r + (horiz ? 0 : sgn * m); }
       if (canO) { const mo = m * 0.85; o.x = nb.c - (horiz ? sgn * mo : 0); o.y = nb.r - (horiz ? 0 : sgn * mo); }
       if (dist >= Math.max(14, metrics.cell * 0.36)) {
-        drag.swapped = true;
+        drag.swapped = true; probePreview = null;
         const from = { r: drag.r, c: drag.c }; drag = null;
         if (!inBoard(nb.r, nb.c)) { restTile(from.r, from.c); return; }
         trySwap(from, nb);
@@ -7526,6 +7639,7 @@ const ShipLab = (() => {
       tween(dur(150), k => { if (t.falling) return; const e = easeOutBack(k, 2); t.x = fx + (c - fx) * e; t.y = fy + (r - fy) * e; });
     }
     function finishPointer() {
+      probePreview = null;
       if (!drag) return;
       const { r, c, swapped, nb } = drag; drag = null;
       const t = grid[r] && grid[r][c];
@@ -7538,10 +7652,428 @@ const ShipLab = (() => {
       if (t && t.special && t.special !== "rainbow" && isMovable(t)) { tapSpecial(r, c); return; }
       sfx.click();
       selected = { r, c };
-      if (t && t.special === "rainbow") setStatus(L("웜홀은 옆 칸과 바꿔야 발동해요. 바꾼 보석과 같은 색을 모두 지웁니다."));
+      if (t && t.special === "rainbow") setStatus(L("초신성은 옆 칸과 바꿔야 터져요. 바꾼 보석과 같은 색을 모두 부숩니다."));
     }
     boardCanvas.addEventListener("pointerup", finishPointer);
-    boardCanvas.addEventListener("pointercancel", () => { if (drag) { restTile(drag.r, drag.c); if (drag.nb) restTile(drag.nb.r, drag.nb.c); } drag = null; });
+    boardCanvas.addEventListener("pointercancel", () => { probePreview = null; if (drag) { restTile(drag.r, drag.c); if (drag.nb) restTile(drag.nb.r, drag.nb.c); } drag = null; });
+
+    // =====================================================
+    // 13b. CINEMATIC SPECIALS
+    //   every cleared tile breaks into shards; the five specials play short scenes:
+    //   probe (row/column, bends once like a gravity assist), satellite (2x2, orbits its target),
+    //   meteor (T/L, falls in from off the board), supernova (5 in a row), black hole.
+    //   Scenes are timed so tiles break exactly when the effect reaches them (cineDelay).
+    // =====================================================
+    let shards = [], cine = [], decals = [];
+    let lastSwipe = null;              // {dr, dc} of the player's last swap: aims a probe along its axis
+    let probePreview = null;           // path shown while a finger rests on a probe
+    let fastFwd = false;               // tap during a scene: the rest of the move runs at double speed
+    const cineDelay = new Map();       // tile key -> ms after the move starts when it breaks
+    let cineHold = 0;                  // the clearing beat must last at least this long (ms)
+    const SHARD_MAX = 260;
+    const cam = { x: 0, y: 0, z: 1 };
+
+    // how long scenes run: the first time each kind plays it gets the full scene, afterwards a little shorter,
+    // and the "short effects" setting cuts them to the core
+    let fxChain = false;               // a special set off later in a chain plays a shorter scene
+    const fxPending = new Set();       // kinds seen during this move: marked "seen" once the move is over,
+                                       // so every part of a combination plays at the same length
+    function fxK(kind) {
+      if (save.fxShort) return 0.55;
+      const seen = (save.fxSeen && save.fxSeen[kind]) || 0;
+      return (seen ? 0.85 : 1.15) * (fxChain ? 0.7 : 1);
+    }
+    function fxSeenMark(kind) { fxPending.add(kind); }
+    function fxSeenFlush() { if (!fxPending.size) return; if (!save.fxSeen) save.fxSeen = {}; for (const k of fxPending) save.fxSeen[k] = (save.fxSeen[k] || 0) + 1; fxPending.clear(); }
+    function setFast(on) { vnow(); vRate = on ? 2 : 1; fastFwd = on; }
+    const fxTimers = [];               // like setTimeout, but on the game clock (so fast-forward speeds them up too)
+    const fxAt = (ms, fn) => fxTimers.push({ at: vnow() + ms, fn });
+    let lastIgnite = 0;
+    const fxMs = (ms, kind) => dur(ms * fxK(kind));
+    function setDelay(key, ms) { const o = cineDelay.get(key); if (o == null || ms < o) cineDelay.set(key, ms); cineHold = Math.max(cineHold, ms + 240); }
+
+    // ---------- shards ----------
+    const gemSprites = {};
+    function gemSprite(id) {
+      const cell = metrics.cell, dpr = Math.min(devicePixelRatio || 1, 2), key = id + ":" + Math.round(cell * dpr);
+      if (gemSprites[key]) return gemSprites[key];
+      const s = Math.ceil(cell * dpr), cv = document.createElement("canvas"); cv.width = cv.height = s;
+      const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, cell / 2 * dpr, cell / 2 * dpr);
+      drawGem(g, id, cell * 0.36);
+      return (gemSprites[key] = cv);
+    }
+    // break a tile into four or five shards that fly away from (ox, oy) and tumble down
+    function spawnShards(t, r, c, ox, oy, power = 1) {
+      if (!t || shards.length > SHARD_MAX) return;
+      const gem = t.kind === "gem" && !t.special && GEMS[t.gemId];
+      const color = gem ? gem.color : t.special ? "#F0D394" : t.kind === "rock" ? "#9C8E80" : "#D9DEEA";
+      const n = 4 + (Math.random() < 0.5 ? 1 : 0), R = 0.36, jx = (Math.random() - 0.5) * 0.12, jy = (Math.random() - 0.5) * 0.12;
+      const corners = []; for (let i = 0; i < n; i++) { const a = (i / n) * TAU + Math.random() * 0.5; corners.push([Math.cos(a) * R * 1.25, Math.sin(a) * R * 1.25]); }
+      let dx = c - ox, dy = r - oy; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+      for (let i = 0; i < n; i++) {
+        const a = corners[i], b = corners[(i + 1) % n], mx = (a[0] + b[0] + jx) / 3, my = (a[1] + b[1] + jy) / 3;
+        const sp = (1.6 + Math.random() * 2.2) * power;
+        shards.push({ x: c + 0.5 + mx, y: r + 0.5 + my, poly: [[jx - mx, jy - my], [a[0] - mx, a[1] - my], [b[0] - mx, b[1] - my]],
+          vx: (dx * 0.8 + mx * 3) * sp, vy: (dy * 0.8 + my * 3) * sp - 1.6 * power, rot: 0, vr: (Math.random() - 0.5) * 12, life: 1,
+          sprite: gem ? gemSprite(t.gemId) : null, color, ox: -mx, oy: -my });
+      }
+    }
+
+    // ---------- small helpers ----------
+    function goalValue(r, c) {
+      if (!inBoard(r, c) || !cfg) return 0;
+      const t = grid[r][c]; let v = 0;
+      if (ice[r][c]) v += 2; if (fog[r] && fog[r][c]) v += 2;
+      if (t && (t.kind === "rock" || t.kind === "cloud" || t.locked)) v += 2;
+      if (t && t.kind === "gem" && !t.special && cfg.goals.some(g => g.type === "gem" && g.gemId === t.gemId && goalCurrent(g) < g.target)) v += 1;
+      return v;
+    }
+    const boardPx = (x, y) => [metrics.pad + x * metrics.cell, metrics.pad + y * metrics.cell];
+
+    // ---------- probe: row / column ----------
+    // flies from its cell to the edge (exhaust burns the cells behind), then swings 90 degrees for up to 3 cells
+    function probePath(r, c, axis, bend = true) {
+      const [ar, ac] = axis === "row" ? [0, 1] : [1, 0];
+      // cells along one direction that are really on the board (holes in shaped boards are skipped)
+      const line = (s) => { const out = []; for (let i = 1; i < GRID; i++) { const rr = r + ar * s * i, cc = c + ac * s * i; if (rr < 0 || rr >= GRID || cc < 0 || cc >= GRID) break; if (inBoard(rr, cc)) out.push([rr, cc]); } return out; };
+      let sgn = 0;
+      // aimed by the swap: it flies the way the probe itself was pushed
+      if (lastSwipe) {
+        const { a, b } = lastSwipe, dr = b.r - a.r, dc = b.c - a.c;
+        const d = r === b.r && c === b.c ? 1 : r === a.r && c === a.c ? -1 : 0;
+        if (d && (axis === "row" ? dc : dr)) sgn = (axis === "row" ? dc : dr) * d;
+      }
+      if (!sgn) {
+        let fw = 0, bw = 0;
+        for (const [rr, cc] of line(1)) fw += goalValue(rr, cc); for (const [rr, cc] of line(-1)) bw += goalValue(rr, cc);
+        sgn = fw >= bw ? 1 : -1;
+      }
+      if (!line(sgn).length && line(-sgn).length) sgn = -sgn;   // at the edge, facing out: launch the other way
+      const ahead = line(sgn), behind = line(-sgn);
+      const end = ahead.length ? ahead[ahead.length - 1] : [r, c];
+      let turn = [];
+      if (bend) {
+        const [pr, pc] = [ac, ar];   // perpendicular
+        const arm = (s) => { const out = []; for (let j = 1; j < GRID && out.length < 3; j++) { const rr = end[0] + pr * s * j, cc = end[1] + pc * s * j; if (rr < 0 || rr >= GRID || cc < 0 || cc >= GRID) break; if (inBoard(rr, cc)) out.push([rr, cc]); } return out; };
+        const A = arm(1), B = arm(-1), val = (l) => l.reduce((s, [rr, cc]) => s + goalValue(rr, cc), 0) + l.length * 0.01;
+        turn = val(A) >= val(B) ? A : B;
+      }
+      return { r, c, axis, sgn, ahead, behind, turn, cells: [[r, c], ...ahead, ...behind, ...turn] };
+    }
+    function startProbe(p, kind = "probe") {
+      const k = fxK(kind), ign = dur(130 * k), step = dur(52 * k), slow = save.fxShort ? 0 : dur(190 * k), tstep = dur(78 * k);
+      const times = [];
+      setDelay(K(p.r, p.c), 0);
+      p.ahead.forEach(([rr, cc], i) => { const t = ign + (i + 1) * step; times.push([cc + 0.5, rr + 0.5, t]); setDelay(K(rr, cc), t); });
+      const tEnd = ign + p.ahead.length * step;
+      p.behind.forEach(([rr, cc], i) => setDelay(K(rr, cc), ign * 0.5 + (i + 1) * dur(30 * k)));
+      p.turn.forEach(([rr, cc], i) => { const t = tEnd + slow + (i + 1) * tstep; times.push([cc + 0.5, rr + 0.5, t]); setDelay(K(rr, cc), t); });
+      const D = (times.length ? times[times.length - 1][2] : ign) + dur(220 * k);
+      const pts = [[p.c + 0.5, p.r + 0.5, 0], [p.c + 0.5, p.r + 0.5, ign], ...times];
+      // the probe leaves the board past the last cell
+      const last = pts[pts.length - 1], prev = pts[pts.length - 2] || last, ex = last[0] + (last[0] - prev[0]) * 1.6, ey = last[1] + (last[1] - prev[1]) * 1.6;
+      pts.push([ex, ey, last[2] + dur(160 * k)]);
+      const bendAt = p.turn.length && p.ahead.length ? { x: p.ahead[p.ahead.length - 1][1] + 0.5, y: p.ahead[p.ahead.length - 1][0] + 0.5, t0: tEnd, t1: tEnd + slow } : null;
+      cine.push({ kind: "probe", t0: vnow(), D, pts, bendAt, axis: p.axis, sgn: p.sgn, ox: p.c + 0.5, oy: p.r + 0.5, behindN: p.behind.length });
+      if (bendAt) fxAt(bendAt.t0, () => { sfx.plane(); haptic(18); });
+      if (performance.now() - lastIgnite > 140) { lastIgnite = performance.now(); sfx.ignite(); }
+      fxSeenMark(kind);
+    }
+    function probeAt(e, ms) {
+      const P = e.pts;
+      if (ms <= P[0][2]) return [P[0][0], P[0][1], 0];
+      for (let i = 1; i < P.length; i++) {
+        if (ms <= P[i][2]) {
+          const a = P[i - 1], b = P[i], k = (ms - a[2]) / Math.max(1, b[2] - a[2]);
+          return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[1] - a[1], b[0] - a[0]), i];
+        }
+      }
+      const a = P[P.length - 2], b = P[P.length - 1]; return [b[0], b[1], Math.atan2(b[1] - a[1], b[0] - a[0]), P.length];
+    }
+    function drawProbeCraft(ctx, x, y, ang, s, now) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+      // engine flame
+      const fl = 0.75 + 0.25 * Math.sin(now * 0.05);
+      const fg = ctx.createLinearGradient(-s * 2.6, 0, -s * 0.5, 0); fg.addColorStop(0, "rgba(127,212,216,0)"); fg.addColorStop(1, "rgba(220,250,255,0.95)");
+      ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(-s * 0.5, -s * 0.28); ctx.lineTo(-s * 2.6 * fl, 0); ctx.lineTo(-s * 0.5, s * 0.28); ctx.closePath(); ctx.fill();
+      // body, boom and dish
+      ctx.fillStyle = "#E8E2D0"; ctx.strokeStyle = "#5A4A2A"; ctx.lineWidth = Math.max(1, s * 0.08);
+      ctx.beginPath(); ctx.roundRect(-s * 0.55, -s * 0.32, s * 0.9, s * 0.64, s * 0.12); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#D9B26A"; ctx.lineWidth = Math.max(1, s * 0.09);
+      ctx.beginPath(); ctx.moveTo(-s * 0.2, -s * 0.32); ctx.lineTo(-s * 0.6, -s * 1.05); ctx.moveTo(-s * 0.2, s * 0.32); ctx.lineTo(-s * 0.7, s * 0.9); ctx.stroke();
+      ctx.fillStyle = "#F6F1E4"; ctx.beginPath(); ctx.ellipse(s * 0.55, 0, s * 0.28, s * 0.82, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "#8A7A58"; ctx.lineWidth = Math.max(1, s * 0.06); ctx.stroke();
+      ctx.fillStyle = "#5A4A2A"; ctx.beginPath(); ctx.arc(s * 0.6, 0, s * 0.09, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+
+    // ---------- satellite: 2x2 ----------
+    function drawSatellite(ctx, x, y, ang, s, now) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang * 0.25 + Math.sin(now * 0.004) * 0.15);
+      ctx.fillStyle = "#2B4C8C"; ctx.strokeStyle = "#BFD6FF"; ctx.lineWidth = Math.max(1, s * 0.06);
+      for (const sx of [-1, 1]) {
+        ctx.beginPath(); ctx.rect(sx > 0 ? s * 0.42 : -s * 1.62, -s * 0.36, s * 1.2, s * 0.72); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); for (let i = 1; i < 4; i++) { const xx = (sx > 0 ? s * 0.42 : -s * 1.62) + i * s * 0.3; ctx.moveTo(xx, -s * 0.36); ctx.lineTo(xx, s * 0.36); } ctx.stroke();
+      }
+      ctx.strokeStyle = "#D9B26A"; ctx.beginPath(); ctx.moveTo(-s * 0.42, 0); ctx.lineTo(s * 0.42, 0); ctx.stroke();
+      const bg = ctx.createLinearGradient(0, -s * 0.45, 0, s * 0.45); bg.addColorStop(0, "#FFE8A8"); bg.addColorStop(1, "#B8862E");
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(-s * 0.4, -s * 0.45, s * 0.8, s * 0.9, s * 0.12); ctx.fill();
+      ctx.fillStyle = "#F6F1E4"; ctx.beginPath(); ctx.arc(0, -s * 0.62, s * 0.2, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+
+    // ---------- meteor: T / L ----------
+    function startMeteor(r, c, kind = "meteor", delay = 0, big = 1) {
+      const k = fxK(kind), T = delay + dur(320 * k);
+      for (let rr = r - 1; rr <= r + 1; rr++) for (let cc = c - 1; cc <= c + 1; cc++) if (inBoard(rr, cc)) setDelay(K(rr, cc), T + Math.hypot(rr - r, cc - c) * dur(28));
+      const side = c < GRID / 2 ? 1 : -1;
+      cine.push({ kind: "meteor", t0: vnow(), D: T + dur(700 * k), T, delay, x: c + 0.5, y: r + 0.5, fx: c + 0.5 + side * 3.2, fy: r + 0.5 - 5.5, big, seed: Math.random() * 99 });
+      fxAt(T, () => {
+        sfx.impact(); haptic(60, 2); shakeT = Math.max(shakeT, 0.38 * big); flashT = Math.max(flashT, 0.85);
+        decals.push({ x: c + 0.5, y: r + 0.5, life: 1, big, seed: Math.random() * 99 });
+        // the shock wave nudges the ring of tiles outside the crater
+        for (let rr = r - 2; rr <= r + 2; rr++) for (let cc = c - 2; cc <= c + 2; cc++) {
+          if (Math.max(Math.abs(rr - r), Math.abs(cc - c)) !== 2 || !inBoard(rr, cc)) continue;
+          const t = grid[rr][cc]; if (!t) continue;
+          const dx = cc - c, dy = rr - r, d = Math.hypot(dx, dy); t.kx = dx / d * 0.2; t.ky = dy / d * 0.2; t.kt = 1;
+        }
+        for (let i = 0; i < 16; i++) { const a = Math.random() * TAU, sp = 0.05 + Math.random() * 0.12; particles.push({ x: c + 0.5, y: r + 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, size: 2 + Math.random() * 3, color: i % 3 ? "#FFB45A" : "#FFF1C8", life: 1 }); }
+      });
+      if (!delay) { sfx.whoosh(); fxSeenMark(kind); }
+    }
+
+    // ---------- supernova: 5 in a row ----------
+    function startNova(r, c, keys, kind = "nova", scale = 1) {
+      const k = fxK(kind), T = dur(430 * k), v = dur(72 * k);
+      let far = 0;
+      for (const key of keys) { const [rr, cc] = parseK(key); const d = Math.hypot(rr - r, cc - c); far = Math.max(far, d); setDelay(key, T + d * v); }
+      cine.push({ kind: "nova", t0: vnow(), D: T + far * v + dur(520 * k), T, v, x: c + 0.5, y: r + 0.5, scale });
+      sfx.nova(); fxAt(T, () => { sfx.boom(); haptic(55, 2); flashT = Math.max(flashT, 0.65); shakeT = Math.max(shakeT, 0.25); });
+      fxSeenMark(kind);
+    }
+
+    // ---------- black hole ----------
+    function startHole(r, c, rad, kind = "hole", twin = false) {
+      const k = fxK(kind), D = dur((twin ? 900 : 560) * k);
+      cineHold = Math.max(cineHold, D);
+      cine.push({ kind: "hole", t0: vnow(), D, x: c + 0.5, y: r + 0.5, rad, twin });
+      fxAt(D * 0.86, () => { flashT = Math.max(flashT, twin ? 1 : 0.7); haptic(70, 3); });
+      fxSeenMark(kind);
+    }
+
+    // ---------- per-frame update and drawing ----------
+    function fxUpdate(dt) {
+      for (let i = shards.length - 1; i >= 0; i--) {
+        const s = shards[i]; s.vy += 14 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 0.985; s.rot += s.vr * dt; s.life -= dt * 1.35;
+        if (s.life <= 0) shards.splice(i, 1);
+      }
+      for (let i = decals.length - 1; i >= 0; i--) { decals[i].life -= dt * 0.6; if (decals[i].life <= 0) decals.splice(i, 1); }
+      const now = vnow();
+      for (let i = cine.length - 1; i >= 0; i--) if (now - cine[i].t0 > cine[i].D) cine.splice(i, 1);
+      for (let i = fxTimers.length - 1; i >= 0; i--) if (now >= fxTimers[i].at) { const f = fxTimers[i].fn; fxTimers.splice(i, 1); f(); }
+      for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) { const t = grid[r] && grid[r][c]; if (t && t.kt > 0) t.kt = Math.max(0, t.kt - dt * 3.2); }
+      // camera: a gentle push-in on a probe's swing and on a supernova's flash, never while short effects are on
+      let tz = 1, tx = cam.x, ty = cam.y;
+      if (!save.fxShort) for (const e of cine) {
+        const ms = now - e.t0;
+        if (e.kind === "probe" && e.bendAt && ms > e.bendAt.t0 - dur(80) && ms < e.bendAt.t1 + dur(120)) { tz = 1.07; tx = e.bendAt.x; ty = e.bendAt.y; }
+        if (e.kind === "nova" && ms > e.T - dur(120) && ms < e.T + dur(160)) { tz = 1.05; tx = e.x; ty = e.y; }
+      }
+      const a = Math.min(1, dt * 9); cam.z += (tz - cam.z) * a; cam.x += (tx - cam.x) * a; cam.y += (ty - cam.y) * a;
+    }
+    function fxCamera(ctx) {
+      if (Math.abs(cam.z - 1) < 0.002) return;
+      const [px, py] = boardPx(cam.x, cam.y);
+      ctx.translate(px, py); ctx.scale(cam.z, cam.z); ctx.translate(-px, -py);
+    }
+    function fxDrawUnder(ctx, now) {
+      const cell = metrics.cell;
+      for (const d of decals) {
+        const [x, y] = boardPx(d.x, d.y), R = cell * 1.45 * d.big;
+        ctx.save(); ctx.globalAlpha = Math.min(1, d.life * 1.4) * 0.75;
+        const g = ctx.createRadialGradient(x, y, R * 0.1, x, y, R);
+        g.addColorStop(0, "rgba(255,150,60,0.55)"); g.addColorStop(0.35, "rgba(70,40,24,0.6)"); g.addColorStop(1, "rgba(20,14,12,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill(); ctx.restore();
+      }
+    }
+    function fxDrawOver(ctx, now) {
+      const cell = metrics.cell, size = metrics.size;
+      if (probePreview) {
+        ctx.save(); ctx.setLineDash([4, 5]); ctx.lineDashOffset = -now * 0.03; ctx.strokeStyle = "rgba(127,212,216,0.9)"; ctx.lineWidth = 2.5; ctx.lineCap = "round";
+        const P = probePreview; ctx.beginPath();
+        const [sx, sy] = boardPx(P.c + 0.5, P.r + 0.5); ctx.moveTo(sx, sy);
+        for (const [rr, cc] of [...P.ahead, ...P.turn]) { const [x, y] = boardPx(cc + 0.5, rr + 0.5); ctx.lineTo(x, y); }
+        ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+      }
+      for (const e of cine) {
+        const ms = vnow() - e.t0, life = 1 - ms / e.D;
+        if (e.kind === "probe") {
+          const [x, y, ang, seg] = probeAt(e, ms), [px, py] = boardPx(x, y);
+          // trail through every point already passed
+          ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+          ctx.beginPath(); const [ox, oy] = boardPx(e.pts[0][0], e.pts[0][1]); ctx.moveTo(ox, oy);
+          for (let i = 1; i < (seg || 1); i++) { const [qx, qy] = boardPx(e.pts[i][0], e.pts[i][1]); ctx.lineTo(qx, qy); }
+          ctx.lineTo(px, py);
+          ctx.globalAlpha = Math.max(0, Math.min(1, life * 2.2)); ctx.strokeStyle = "rgba(127,212,216,0.45)"; ctx.lineWidth = cell * 0.42; ctx.stroke();
+          ctx.strokeStyle = "rgba(235,252,255,0.95)"; ctx.lineWidth = cell * 0.1; ctx.stroke();
+          // exhaust blast on the far side at ignition
+          if (ms < e.pts[1][2] + dur(260) && e.behindN) {
+            const k2 = Math.min(1, ms / (e.pts[1][2] + dur(260))), len = e.behindN * cell * Math.min(1, k2 * 1.6);
+            const bx = e.axis === "row" ? -e.sgn : 0, by = e.axis === "row" ? 0 : -e.sgn;
+            const g = ctx.createLinearGradient(ox, oy, ox + bx * len, oy + by * len); g.addColorStop(0, "rgba(255,240,200,0.9)"); g.addColorStop(1, "rgba(255,150,70,0)");
+            ctx.globalAlpha = 1 - k2; ctx.strokeStyle = g; ctx.lineWidth = cell * 0.55 * (1 - k2 * 0.5); ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + bx * len, oy + by * len); ctx.stroke();
+          }
+          ctx.restore();
+          if (ms < e.pts[e.pts.length - 1][2]) {
+            ctx.save(); ctx.shadowColor = "#BFF4F7"; ctx.shadowBlur = 16; drawProbeCraft(ctx, px, py, ang || 0, cell * 0.3, now); ctx.restore();
+          }
+          if (ms < e.pts[1][2]) { // ignition glow
+            ctx.save(); const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, cell * 0.9); g.addColorStop(0, "rgba(255,250,230,0.95)"); g.addColorStop(1, "rgba(127,212,216,0)");
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, oy, cell * 0.9, 0, TAU); ctx.fill(); ctx.restore();
+          }
+        } else if (e.kind === "meteor") {
+          const tl = ms - e.delay, T = e.T - e.delay;
+          if (tl > 0 && tl < T) {
+            const k = tl / T, e2 = k * k, x = e.fx + (e.x - e.fx) * e2, y = e.fy + (e.y - e.fy) * e2, [px, py] = boardPx(x, y);
+            const [tx2, ty2] = boardPx(e.fx + (e.x - e.fx) * Math.max(0, e2 - 0.35), e.fy + (e.y - e.fy) * Math.max(0, e2 - 0.35));
+            ctx.save();
+            const g = ctx.createLinearGradient(tx2, ty2, px, py); g.addColorStop(0, "rgba(255,120,40,0)"); g.addColorStop(0.7, "rgba(255,170,80,0.75)"); g.addColorStop(1, "rgba(255,245,215,0.95)");
+            ctx.strokeStyle = g; ctx.lineCap = "round"; ctx.lineWidth = cell * 0.5 * e.big; ctx.beginPath(); ctx.moveTo(tx2, ty2); ctx.lineTo(px, py); ctx.stroke();
+            ctx.shadowColor = "#FFB45A"; ctx.shadowBlur = 20; ctx.fillStyle = "#6B5444"; ctx.beginPath(); ctx.arc(px, py, cell * 0.27 * e.big, 0, TAU); ctx.fill();
+            ctx.shadowBlur = 0; ctx.fillStyle = "rgba(255,220,160,0.9)"; ctx.beginPath(); ctx.arc(px - cell * 0.05, py + cell * 0.05, cell * 0.12 * e.big, 0, TAU); ctx.fill();
+            ctx.restore();
+          } else if (tl >= T) {
+            const k = Math.min(1, (tl - T) / (e.D - e.T)), [px, py] = boardPx(e.x, e.y);
+            ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = "rgba(255,226,170,0.95)"; ctx.lineWidth = cell * 0.22 * (1 - k);
+            ctx.beginPath(); ctx.arc(px, py, cell * (0.6 + k * 2.6) * e.big, 0, TAU); ctx.stroke();
+            ctx.fillStyle = `rgba(255,245,220,${(0.8 * (1 - k) * (1 - k)).toFixed(3)})`; ctx.beginPath(); ctx.arc(px, py, cell * (0.5 + k * 1.2) * e.big, 0, TAU); ctx.fill();
+            ctx.restore();
+          }
+        } else if (e.kind === "nova") {
+          const [px, py] = boardPx(e.x, e.y);
+          ctx.save();
+          if (ms < e.T) {
+            // the star swells while the board around it dims, then shrinks for an instant
+            const k = ms / e.T, sw = k < 0.82 ? 1 + k * 1.6 : 2.3 * (1 - (k - 0.82) / 0.18 * 0.85);
+            ctx.fillStyle = `rgba(3,5,16,${(0.45 * k).toFixed(3)})`; ctx.fillRect(0, 0, size, size);
+            const R = cell * 0.42 * sw * e.scale, g = ctx.createRadialGradient(px, py, 0, px, py, R * 1.8);
+            g.addColorStop(0, "#FFFFFF"); g.addColorStop(0.3, "#FFE8A8"); g.addColorStop(0.6, "rgba(255,150,90,0.6)"); g.addColorStop(1, "rgba(255,120,80,0)");
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, R * 1.8, 0, TAU); ctx.fill();
+          } else {
+            const rr = (ms - e.T) / e.v, k = Math.min(1, (ms - e.T) / (e.D - e.T));
+            ctx.globalAlpha = 1 - k;
+            ctx.strokeStyle = "rgba(255,236,190,0.95)"; ctx.lineWidth = cell * 0.3 * (1 - k * 0.7);
+            ctx.beginPath(); ctx.arc(px, py, rr * cell, 0, TAU); ctx.stroke();
+            ctx.strokeStyle = "rgba(168,139,232,0.6)"; ctx.lineWidth = cell * 0.12; ctx.beginPath(); ctx.arc(px, py, Math.max(0, rr - 0.6) * cell, 0, TAU); ctx.stroke();
+            const g = ctx.createRadialGradient(px, py, 0, px, py, cell * 1.4); g.addColorStop(0, "rgba(255,255,255,0.9)"); g.addColorStop(1, "rgba(255,200,150,0)");
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, cell * 1.4 * (1 - k * 0.5), 0, TAU); ctx.fill();
+          }
+          ctx.restore();
+        } else if (e.kind === "hole") {
+          const [px, py] = boardPx(e.x, e.y), k = Math.min(1, ms / e.D), grow = Math.max(0, k < 0.8 ? Math.min(1, k * 3) : 1 - (k - 0.8) / 0.2);
+          const R = cell * (0.55 + e.rad * 0.32) * grow;
+          ctx.save(); ctx.translate(px, py);
+          // lensing ring and a turning accretion disk
+          ctx.globalAlpha = 0.6 * grow; ctx.strokeStyle = "rgba(255,226,170,0.7)"; ctx.lineWidth = cell * 0.06;
+          ctx.beginPath(); ctx.arc(0, 0, R * 1.9, 0, TAU); ctx.stroke();
+          ctx.globalAlpha = grow; ctx.save(); ctx.rotate(-0.35); ctx.scale(1, 0.36); ctx.rotate(ms * 0.006);
+          const dg = ctx.createRadialGradient(0, 0, R * 0.35, 0, 0, R * 1.6); dg.addColorStop(0, "rgba(255,242,200,0.95)"); dg.addColorStop(0.45, "rgba(240,160,64,0.8)"); dg.addColorStop(1, "rgba(200,70,40,0)");
+          ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(0, 0, R * 1.6, 0, TAU); ctx.fill(); ctx.restore();
+          ctx.fillStyle = "#010205"; ctx.beginPath(); ctx.arc(0, 0, R * 0.5, 0, TAU); ctx.fill();
+          ctx.strokeStyle = "rgba(255,236,190,0.95)"; ctx.lineWidth = cell * 0.04; ctx.beginPath(); ctx.arc(0, 0, R * 0.53, 0, TAU); ctx.stroke();
+          if (e.twin && k > 0.6) { // gravitational waves ripple out as the two merge
+            const w = (k - 0.6) / 0.4;
+            for (let i = 0; i < 3; i++) { const rr = (w * 1.4 - i * 0.18) * size; if (rr <= 0) continue; ctx.globalAlpha = Math.max(0, (1 - w) * 0.55); ctx.strokeStyle = "#CDB8FF"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, rr, 0, TAU); ctx.stroke(); }
+          }
+          ctx.restore();
+        }
+      }
+      // shards last, above everything on the board
+      for (const s of shards) {
+        const [x, y] = boardPx(s.x, s.y);
+        ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, s.life * 1.6)); ctx.translate(x, y); ctx.rotate(s.rot);
+        ctx.beginPath(); ctx.moveTo(s.poly[0][0] * cell, s.poly[0][1] * cell); ctx.lineTo(s.poly[1][0] * cell, s.poly[1][1] * cell); ctx.lineTo(s.poly[2][0] * cell, s.poly[2][1] * cell); ctx.closePath();
+        if (s.sprite) { ctx.clip(); ctx.drawImage(s.sprite, (s.ox - 0.5) * cell, (s.oy - 0.5) * cell, cell, cell); }
+        else { ctx.fillStyle = s.color; ctx.fill(); }
+        ctx.restore();
+      }
+    }
+
+    // ---------- first-time science cards and the phenomena collection ----------
+    // each card names the source its fact comes from (checked by the team's fact checker and red team)
+    const PHENOMENA = [
+      { id: "probe", title: L("탐사선 · 스윙바이"), fact: L("보이저 2호는 1977년에 발사되어 목성·토성·천왕성·해왕성의 중력을 차례로 빌려 네 행성을 모두 지나간 유일한 탐사선입니다."), src: "NASA JPL · Voyager" },
+      { id: "sat", title: L("인공위성"), fact: L("1957년 10월 4일, 소련의 스푸트니크 1호가 인류 최초의 인공위성으로 지구 궤도에 올랐습니다."), src: "NASA · Sputnik" },
+      { id: "meteor", title: L("유성 충돌"), fact: L("약 6,600만 년 전 지름 약 10km의 소행성이 지금의 멕시코 유카탄반도에 떨어져 칙술루브 충돌구를 남겼습니다."), src: "NASA Science" },
+      { id: "nova", title: L("초신성"), fact: L("1054년 중국 송나라 천문학자들은 낮에도 보이는 '손님별'을 기록했습니다. 그 초신성의 잔해가 지금의 게 성운입니다."), src: "NASA · Crab Nebula" },
+      { id: "hole", title: L("블랙홀"), fact: L("2019년 사건지평선망원경(EHT) 연구진은 M87 은하 중심에 있는 블랙홀의 그림자를 처음으로 촬영해 공개했습니다."), src: "EHT Collaboration (2019)" },
+      { id: "twinProbe", title: L("쌍둥이 보이저"), fact: L("보이저 2호와 1호는 1977년 16일 간격으로 발사되었고, 지금은 둘 다 태양권을 벗어나 성간 공간을 날고 있습니다."), src: "NASA JPL · Voyager" },
+      { id: "probeFleet", title: L("탐사선 편대"), fact: L("2004년 발사된 로제타는 10년을 날아가 2014년 혜성 67P의 궤도에 들어갔고, 착륙선 필레를 혜성 표면에 내려보냈습니다."), src: "ESA · Rosetta" },
+      { id: "satFleet", title: L("위성 편대"), fact: L("GPS는 적어도 24대의 위성이 여러 궤도에 나뉘어 지구를 돌기 때문에 지구 어디서나 위치를 알 수 있습니다."), src: "GPS.gov" },
+      { id: "orbitIns", title: L("궤도 투입"), fact: L("탐사선은 목적지에서 엔진을 반대로 분사해 속도를 줄여야 궤도에 들어갑니다. 주노는 2016년 7월 이렇게 목성 궤도에 들어갔습니다."), src: "NASA · Juno" },
+      { id: "shower", title: L("유성우"), fact: L("12월 중순의 쌍둥이자리 유성우는 하늘이 어둡고 맑으면 한 시간에 100개가 넘는 별똥별을 보여 주기도 합니다."), src: "NASA Science · Geminids" },
+      { id: "hyper", title: L("극초신성"), fact: L("극초신성은 보통 초신성보다 훨씬 강한 폭발입니다. 1998년 초신성 SN 1998bw가 감마선 폭발과 함께 관측되며 둘의 관계가 처음 드러났습니다."), src: "Galama et al., Nature (1998)" },
+      { id: "grb", title: L("감마선 폭발"), fact: L("감마선 폭발은 우주에서 가장 밝은 폭발입니다. 1967년 핵실험을 감시하던 미국의 벨라 위성이 우연히 처음 잡아냈습니다."), src: "NASA · Swift" },
+      { id: "resonance", title: L("별의 재"), fact: L("초신성 폭발로 흩어진 원소는 새 별과 행성의 재료가 됩니다. 우리 몸의 칼슘과 철 가운데 많은 부분도 그렇게 만들어졌습니다."), src: "NASA Science" },
+      { id: "merger", title: L("블랙홀 병합"), fact: L("2015년 9월 LIGO는 약 13억 광년 떨어진 곳에서 두 블랙홀이 합쳐지며 생긴 중력파를 처음으로 직접 관측했습니다."), src: "LIGO · GW150914" },
+      { id: "collapse", title: L("중력 붕괴"), fact: L("무거운 별의 중심이 자기 무게를 더는 버티지 못하면 순식간에 무너지며 중성자별이나 블랙홀이 됩니다."), src: "NASA Science" },
+    ];
+    const PHEN_MAP = Object.fromEntries(PHENOMENA.map(p => [p.id, p]));
+    function phenSeen(id) {
+      if (!PHEN_MAP[id]) return;
+      if (!save.phen) save.phen = {};
+      if (save.phen[id]) return;
+      save.phen[id] = Date.now(); persistSave();
+      const p = PHEN_MAP[id], el = $("phen-card"); if (!el) return;
+      el.querySelector(".pc-k").textContent = L("새 우주 현상 발견");
+      el.querySelector(".pc-t").textContent = p.title;
+      el.querySelector(".pc-f").textContent = p.fact;
+      el.querySelector(".pc-s").textContent = L`출처: ${p.src}`;
+      el.hidden = false; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 5500);
+    }
+
+    // ---------- effects lab (test build only): set off any special or combination on the board, again and again ----------
+    const LAB = [
+      ["probe", L("탐사선"), ["row"]], ["sat", L("인공위성"), ["plane"]], ["meteor", L("유성"), ["bomb"]], ["nova", L("초신성"), ["rainbow", "gem"]], ["hole", L("블랙홀"), ["blackhole"]],
+      ["twinProbe", L("쌍둥이 보이저"), ["row", "column"]], ["probeFleet", L("탐사선 편대"), ["row", "bomb"]], ["satFleet", L("위성 편대"), ["plane", "plane"]], ["orbitIns", L("궤도 투입"), ["plane", "bomb"]],
+      ["shower", L("유성우"), ["bomb", "bomb"]], ["hyper", L("극초신성"), ["rainbow", "rainbow"]], ["grb", L("감마선 폭발"), ["rainbow", "blackhole"]], ["resonance", L("별의 재"), ["rainbow", "row"]],
+      ["merger", L("블랙홀 병합"), ["blackhole", "blackhole"]], ["collapse", L("중력 붕괴"), ["blackhole", "row"]],
+    ];
+    function labFire(spec) {
+      if (busy || roundEnded || !grid.length) { toast(L("지금은 움직이는 중이에요. 잠시 뒤에 눌러 주세요.")); return; }
+      let a = null;
+      for (const [r, c] of [[3, 3], [4, 3], [3, 2], [4, 4], [2, 3]]) if (inBoard(r, c) && inBoard(r, c + 1) && grid[r][c] && grid[r][c + 1]) { a = { r, c }; break; }
+      if (!a) { toast(L("이 판에서는 실험할 칸이 없어요.")); return; }
+      const b = { r: a.r, c: a.c + 1 };
+      movesLeft = Math.max(movesLeft, 30);
+      if (!cfg._lab) { cfg._lab = 1; for (const g of cfg.goals) g.target += 999; }   // the lab never ends the level
+      updateHUD();
+      const put = (p, sp) => { const t = grid[p.r][p.c]; t.kind = "gem"; t.locked = false; t.special = sp === "gem" ? null : sp; ice[p.r][p.c] = 0; t.scaleX = t.scaleY = 1.3; };
+      put(a, spec[0]);
+      if (spec.length === 1) { setTimeout(() => tapSpecial(a.r, a.c), 250); return; }
+      put(b, spec[1]);
+      setTimeout(() => trySwap(a, b), 250);
+    }
+    function labInit() {
+      if (!TEST_BUILD) return;
+      const btn = document.createElement("button"); btn.type = "button"; btn.id = "lab-btn"; btn.textContent = L("연출 실험실");
+      const pan = document.createElement("div"); pan.id = "lab-panel"; pan.hidden = true;
+      const head = document.createElement("div"); head.className = "lab-h"; head.textContent = L("누르면 판 가운데에 놓고 바로 터뜨려요");
+      pan.appendChild(head);
+      for (const [id, name, spec] of LAB) {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = name;
+        b.addEventListener("click", () => { pan.hidden = true; labFire(spec); });
+        pan.appendChild(b);
+      }
+      const reset = document.createElement("button"); reset.type = "button"; reset.className = "lab-reset"; reset.textContent = L("처음 보는 연출로 되돌리기");
+      reset.addEventListener("click", () => { save.fxSeen = {}; save.phen = {}; persistSave(); toast(L("연출과 우주 현상 카드를 처음 상태로 되돌렸어요.")); });
+      pan.appendChild(reset);
+      btn.addEventListener("click", () => { pan.hidden = !pan.hidden; });
+      document.body.append(btn, pan);
+      const sync = () => { const on = $("game-screen").classList.contains("active"); btn.hidden = !on; if (!on) pan.hidden = true; };
+      new MutationObserver(sync).observe($("game-screen"), { attributes: true, attributeFilter: ["class"] }); sync();
+    }
 
     // =====================================================
     // META: rarity & lucky finds, collection sets & titles, missions, sky events, tonight's sky, next goal
@@ -7624,10 +8156,10 @@ const ShipLab = (() => {
 
     // ---- missions ----
     const DAILY_TPL = [
-      { k: "laser", n: 10, t: (n) => L`레이저 ${n}번 발동` }, { k: "star3", n: 3, t: (n) => L`별 3개로 ${n}판 깨기` },
+      { k: "laser", n: 10, t: (n) => L`탐사선 ${n}번 발사` }, { k: "star3", n: 3, t: (n) => L`별 3개로 ${n}판 깨기` },
       { k: "chain5", n: 2, t: (n) => L`5연쇄 이상 ${n}번` }, { k: "hole", n: 3, t: (n) => L`블랙홀 ${n}번 터뜨리기` },
       { k: "rock", n: 15, t: (n) => L`운석 ${n}개 부수기` }, { k: "clear", n: 5, t: (n) => L`레벨 ${n}판 깨기` },
-      { k: "plane", n: 6, t: (n) => L`유도 비행선 ${n}번 출격` }, { k: "bomb", n: 5, t: (n) => L`중력 폭탄 ${n}번 터뜨리기` }
+      { k: "plane", n: 6, t: (n) => L`인공위성 ${n}번 발사` }, { k: "bomb", n: 5, t: (n) => L`유성 ${n}번 떨어뜨리기` }
     ];
     const WEEKLY_TPL = [
       { k: "clear", n: 30, t: (n) => L`레벨 ${n}판 깨기` }, { k: "setcard", n: 15, t: (n) => L`컬렉션 카드 ${n}장 찾기` },
@@ -9800,9 +10332,9 @@ const ShipLab = (() => {
     const AM_ITEMS = [
       { id: "heart1", icon: "heart", name: L("하트 1개"), desc: L("바로 하트 1개를 채워요."), cost: 300, ok: () => save.hearts.n < heartMax(), give: () => { save.hearts.n++; if (save.hearts.n >= heartMax()) save.hearts.t = 0; } },
       { id: "heartfull", icon: "heart", name: L("하트 가득 채우기"), desc: L("하트를 최대까지 채워요."), cost: 1200, ok: () => save.hearts.n < heartMax(), give: () => { save.hearts.n = heartMax(); save.hearts.t = 0; } },
-      { id: "b_laser", icon: "laser", name: L("시작 부스터 · 레이저 2개"), desc: L("레벨을 레이저 2개와 함께 시작해요."), cost: 200, give: () => { save.boosters.laser = (save.boosters.laser || 0) + 1; } },
+      { id: "b_laser", icon: "laser", name: L("시작 부스터 · 탐사선 2개"), desc: L("레벨을 탐사선 2개와 함께 시작해요."), cost: 200, give: () => { save.boosters.laser = (save.boosters.laser || 0) + 1; } },
       { id: "b_moves", icon: "plus", name: L("시작 부스터 · 이동 +3"), desc: L("레벨을 이동 3회 더 많이 시작해요."), cost: 200, give: () => { save.boosters.plusMoves = (save.boosters.plusMoves || 0) + 1; } },
-      { id: "b_hole", icon: "hole", name: L("시작 부스터 · 웜홀"), desc: L("레벨을 웜홀 블록과 함께 시작해요."), cost: 500, give: () => { save.boosters.blackhole = (save.boosters.blackhole || 0) + 1; } },
+      { id: "b_hole", icon: "hole", name: L("시작 부스터 · 초신성"), desc: L("레벨을 초신성 블록과 함께 시작해요."), cost: 500, give: () => { save.boosters.blackhole = (save.boosters.blackhole || 0) + 1; } },
       { id: "pulse", icon: "compass", name: L("스캐너 펄스"), desc: L("지금 있는 천체의 이름 붙은 천체 3개를 바로 찾아요."), cost: 400, ok: () => foundCount(curDest()) < curDest().cards.length, give: () => { const n = scannerPulse(); toast(L`${curDest().name}에서 ${n}개를 새로 찾았어요`); } },
       { id: "tp", icon: "compass", name: L("탐사 포인트 교환"), desc: L("반물질 1,000을 탐사 포인트 200으로 바꿔 엔진 강화를 앞당겨요."), cost: 1000, give: () => { save.tp += 200; save.lifetimeTp += 200; } },
       { id: "boost24", icon: "engine", name: L("항해 가속 24시간"), desc: L("24시간 동안 탐사 포인트를 2배로 받아요. 사면 이어서 늘어나요."), cost: 1500, ok: () => !(save.perks && save.perks.accel), give: () => { save.boostUntil = Math.max(Date.now(), save.boostUntil || 0) + 24 * 3600 * 1000; } }
@@ -9863,10 +10395,10 @@ const ShipLab = (() => {
     const subCost = (n) => 2 * n - 1;
     function subReward(n) {
       if (n === 30) return { am: 400, energy: 300, txt: L("반물질 400 · 별빛 에너지 300") };
-      if (n === 10 || n === 20) return { am: 200, boost: "blackhole", txt: L("반물질 200 · 웜홀 부스터") };
-      if (n % 10 === 5) return { am: 100, boost: "laser", txt: L("반물질 100 · 레이저 부스터") };
+      if (n === 10 || n === 20) return { am: 200, boost: "blackhole", txt: L("반물질 200 · 초신성 부스터") };
+      if (n % 10 === 5) return { am: 100, boost: "laser", txt: L("반물질 100 · 탐사선 부스터") };
       const am = n < 10 ? 15 + (n % 3) * 5 : n < 20 ? 30 + (n % 3) * 10 : 60 + (n % 3) * 10;
-      const extra = n < 10 ? (n % 2 ? { energy: 30, t: L("별빛 에너지 30") } : { heart: 1, t: L("하트 1개") }) : n < 20 ? { boost: "plusMoves", t: L("이동 +3 부스터") } : { boost: n % 2 ? "laser" : "plusMoves", t: n % 2 ? L("레이저 부스터") : L("이동 +3 부스터") };
+      const extra = n < 10 ? (n % 2 ? { energy: 30, t: L("별빛 에너지 30") } : { heart: 1, t: L("하트 1개") }) : n < 20 ? { boost: "plusMoves", t: L("이동 +3 부스터") } : { boost: n % 2 ? "laser" : "plusMoves", t: n % 2 ? L("탐사선 부스터") : L("이동 +3 부스터") };
       return { am, ...extra, txt: L`반물질 ${am} · ${extra.t}` };
     }
     function giveSubReward(n) {
@@ -10910,6 +11442,19 @@ const ShipLab = (() => {
       const list = $("hist-list"); list.replaceChildren(); list.className = "hist-list";
       if (histTab === "probes") { renderProbes(list); return; }
       if (histTab === "rockets") { renderRockets(list); return; }
+      if (histTab === "phen") {   // phenomena met through special blocks and their combinations
+        const got = save.phen || {}, n = PHENOMENA.filter(p => got[p.id]).length;
+        const h = document.createElement("div"); h.className = "hist-era"; h.textContent = L`특수 블록으로 만난 우주 현상 ${n} / ${PHENOMENA.length}`; list.appendChild(h);
+        for (const p of PHENOMENA) {
+          const ok = !!got[p.id], b = document.createElement("div"); b.className = "hist-ev phen-ev" + (ok ? "" : " locked");
+          b.innerHTML = `<span><b></b><small></small><em></em></span>`;
+          b.querySelector("b").textContent = ok ? p.title : "???";
+          b.querySelector("small").textContent = ok ? p.fact : L("이 특수 블록이나 조합을 처음 터뜨리면 열려요");
+          b.querySelector("em").textContent = ok ? L`출처: ${p.src}` : "";
+          list.appendChild(b);
+        }
+        return;
+      }
       const reached = (e) => e.ours ? !!save.voy.seen.shipdone : save.voy.act >= 2 || (e.at != null ? e.at <= save.voy.hi : e.y <= storyYear());
       let era = -1, shownNow = false;
       for (const e of histEvents()) {
@@ -10940,7 +11485,7 @@ const ShipLab = (() => {
     const PASS_ICON = { am: "anti", energy: "energy", laser: "laser", plusMoves: "plus", blackhole: "hole", heart: "heart", inf: "heart", chips: "chip", tp: "compass" };
     const PASS_COL = { am: "#C8B8FF", energy: "#F0D394", laser: "#7FD4D8", plusMoves: "#9FD08A", blackhole: "#A88BE8", heart: "#EE8A7A", inf: "#FF9AA0", chips: "#7FD4D8", tp: "#7FD4D8" };
     function passLabel(k, v) {
-      return k === "am" ? L`반물질 ${v}` : k === "energy" ? L`별빛 에너지 ${v}` : k === "laser" ? L`레이저 부스터 ${v}` : k === "plusMoves" ? L`이동 +3 부스터 ${v}` : k === "blackhole" ? L`웜홀 부스터 ${v}`
+      return k === "am" ? L`반물질 ${v}` : k === "energy" ? L`별빛 에너지 ${v}` : k === "laser" ? L`탐사선 부스터 ${v}` : k === "plusMoves" ? L`이동 +3 부스터 ${v}` : k === "blackhole" ? L`초신성 부스터 ${v}`
         : k === "heart" ? L`하트 ${v}` : k === "inf" ? (v >= 60 ? L`무제한 하트 ${v / 60}시간` : L`무제한 하트 ${v}분`) : k === "chips" ? L`항법 칩 ${v}` : L`탐사 포인트 ${v}`;
     }
     function passState() {
@@ -11023,6 +11568,8 @@ const ShipLab = (() => {
     function lobby6Init() {
       pfState();
       $("profile-btn").addEventListener("click", () => { sfx.click(); openProfile(); });
+      // five taps on the version line turn the frame meter on or off (for checking smoothness on a phone)
+      { let n = 0, t = 0; $("pf-ver").addEventListener("click", () => { const now = Date.now(); n = now - t < 900 ? n + 1 : 1; t = now; if (n >= 5) { n = 0; save.fpsMeter = !save.fpsMeter; persistSave(); fpsShow(save.fpsMeter); toast(save.fpsMeter ? L("프레임 표시를 켰어요") : L("프레임 표시를 껐어요")); } }); }
       $("obs-chip").addEventListener("click", () => { sfx.click(); openDetail(curDest()); });
       $("pf-input").addEventListener("change", () => { const v = $("pf-input").value.trim().slice(0, 12); if (v) { pfState().name = v; persistSave(); syncProfileChip(); } });
       $("pf-input").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
@@ -12602,7 +13149,7 @@ const ShipLab = (() => {
       const mv = document.createElement("span"); mv.className = "goal-chip moves tnum"; mv.textContent = L`이동 ${c.moves + save.ship.hull + fleetBonus().moves}회`; pg.appendChild(mv);
       $("pre-best").textContent = c.intro ? MECH_TIPS[c.intro] : (foundCount(d) < d.cards.length ? L`깨면 ${d.name}의 이름 붙은 천체를 ${perLevel(d) > 1 ? L`약 ${perLevel(d).toLocaleString()}개` : L("하나")} 발견해요.` : L("이곳의 이름은 모두 찾았어요. 탐사 포인트를 모아 다음 목적지로 가 보세요."));
       const g = $("booster-grid"); g.replaceChildren();
-      for (const [key, label, icon] of [["laser", L("레이저 2개"), "laser"], ["plusMoves", L("이동 +3"), "plus"], ["blackhole", L("웜홀"), "hole"]]) {
+      for (const [key, label, icon] of [["laser", L("탐사선 2개"), "laser"], ["plusMoves", L("이동 +3"), "plus"], ["blackhole", L("초신성"), "hole"]]) {
         const n = save.boosters[key] || 0;
         if (preSel[key] && n <= 0) preSel[key] = false;
         const b = document.createElement("button"); b.type = "button";
@@ -12666,7 +13213,7 @@ const ShipLab = (() => {
       drawGameSky(d, ev);
       updateHUD(); syncTools();
       let tip = L`${d.name} 궤도에서 탐사 중이에요. 같은 색 3개를 맞추세요.`;
-      if (cfg.level === 1) tip = L("보석을 옆 칸으로 밀어 같은 색 3개를 맞추세요. 4개는 레이저, 2×2는 비행선이 됩니다.");
+      if (cfg.level === 1) tip = L("보석을 옆 칸으로 밀어 같은 색 3개를 맞추세요. 4개는 탐사선, 2×2는 인공위성이 됩니다.");
       else if (cfg.intro) tip = MECH_TIPS[cfg.intro];
       else if (cfg.level === 6) tip = MECH_TIPS.shape;
       else if (cfg.isBoss) tip = L("보스 레벨이에요. 특수 블록을 서로 바꾸면 훨씬 강해집니다.");
@@ -12715,6 +13262,7 @@ const ShipLab = (() => {
     async function onLevelClear() {
       if (finaleOn) return;
       if (cfg && cfg._slow) { speedScale = SPEED_MAP[save.speed] || 1; }
+      if (fastFwd) setFast(false);
       busy = true; clearHint();
       const bonusMoves = movesLeft;
       await finaleFireworks();
@@ -12786,6 +13334,7 @@ const ShipLab = (() => {
 
     function onLevelFail() {
       if (cfg && cfg._slow) { speedScale = SPEED_MAP[save.speed] || 1; }
+      if (fastFwd) setFast(false);
       if (finaleOn) return;
       roundEnded = true; clearHint(); busy = false; sfx.invalid();
       save.lastRes = "fail"; persistSave();
@@ -13182,7 +13731,7 @@ const ShipLab = (() => {
         }
       });
       const fb = fleetBonus(), note = document.createElement("p"); note.className = "shop-zone";
-      note.textContent = L`지금 탑승한 ${TI[F.tier - 1].name}의 효과: 이동 +${fb.moves} · 워프 충전 +${fb.warp * 4}% · 레이저 시작 ${Math.round(fb.laserP * 100)}% · 카드 추가 발견 +${Math.round(fb.scanP * 100)}% · 탐사 포인트 +${Math.round(fb.tp * 100)}%. 모듈 효과는 탑승한 우주선에만 적용돼요.`;
+      note.textContent = L`지금 탑승한 ${TI[F.tier - 1].name}의 효과: 이동 +${fb.moves} · 워프 충전 +${fb.warp * 4}% · 탐사선 시작 ${Math.round(fb.laserP * 100)}% · 카드 추가 발견 +${Math.round(fb.scanP * 100)}% · 탐사 포인트 +${Math.round(fb.tp * 100)}%. 모듈 효과는 탑승한 우주선에만 적용돼요.`;
       list.appendChild(note);
       const showMods = hangarPreview >= 0 ? [...mods, hangarPreview] : mods;
       if (hg) hangarShow(t, showMods);
@@ -13364,6 +13913,7 @@ const ShipLab = (() => {
       $("set-music").classList.toggle("on", !!save.music); $("set-music").setAttribute("aria-pressed", String(!!save.music));
       $("set-sound").classList.toggle("on", !!save.sound); $("set-sound").setAttribute("aria-pressed", String(!!save.sound));
       $("set-vibrate").classList.toggle("on", !!save.vibrate); $("set-vibrate").setAttribute("aria-pressed", String(!!save.vibrate));
+      $("set-fxshort").classList.toggle("on", !!save.fxShort); $("set-fxshort").setAttribute("aria-pressed", String(!!save.fxShort));
       document.querySelectorAll("#set-speed button").forEach(b => b.classList.toggle("active", b.dataset.speed === save.speed));
       document.querySelectorAll("#set-lang button").forEach(b => b.classList.toggle("active", b.dataset.lang === LANG));
     }
@@ -13372,6 +13922,8 @@ const ShipLab = (() => {
     $("game-settings").addEventListener("click", openSettings);
     $("set-music").addEventListener("click", () => { save.music = !save.music; persistSave(); save.music ? music.start() : music.stop(); syncSettings(); });
     $("set-sound").addEventListener("click", () => { save.sound = !save.sound; persistSave(); sfx.click(); syncSettings(); });
+    $("set-fxshort").addEventListener("click", () => { save.fxShort = !save.fxShort; persistSave(); sfx.click(); syncSettings(); });
+    $("phen-card").addEventListener("click", () => $("phen-card").classList.remove("show"));
     $("set-vibrate").addEventListener("click", () => { save.vibrate = !save.vibrate; persistSave(); syncSettings(); if (save.vibrate) haptic(40); });
     document.querySelectorAll("#set-lang button").forEach(b => b.addEventListener("click", () => {
       if (b.dataset.lang === LANG) return;
@@ -13381,15 +13933,15 @@ const ShipLab = (() => {
     }));
     document.querySelectorAll("#set-speed button").forEach(b => b.addEventListener("click", () => { save.speed = b.dataset.speed; speedScale = SPEED_MAP[save.speed] || 1; persistSave(); sfx.click(); syncSettings(); }));
     const HELP = [
-      ["row", L("레이저"), L("보석 4개를 한 줄로 맞추면 생겨요. 한 줄을 통째로 지웁니다.")],
-      ["plane", L("유도 비행선"), L("2×2로 맞추면 생겨요. 출발하면서 주변 십자 5칸을 부수고, 목표 칸을 찾아 날아가 한 칸 더 부숩니다.")],
-      ["bomb", L("중력 폭탄"), L("ㄱ자나 ㅜ자로 맞추면 생겨요. 주변 9칸을 터뜨립니다.")],
-      ["rainbow", L("웜홀"), L("5개를 한 줄로 맞추면 생겨요. 옆 보석과 바꾸면 그 색 보석을 모두 다른 우주로 보냅니다.")],
+      ["row", L("탐사선"), L("보석 4개를 한 줄로 맞추면 생겨요. 한 줄을 날아가며 부수고, 끝에서 스윙바이로 꺾여 최대 3칸을 더 부숩니다. 누르고 있으면 날아갈 길이 보여요.")],
+      ["plane", L("인공위성"), L("2×2로 맞추면 생겨요. 목표 칸으로 날아가 그 주위를 돌며 십자 5칸을 부숩니다.")],
+      ["bomb", L("유성"), L("ㄱ자나 ㅜ자로 맞추면 생겨요. 하늘에서 떨어져 주변 9칸을 부숩니다.")],
+      ["rainbow", L("초신성"), L("5개를 한 줄로 맞추면 생겨요. 옆 보석과 바꾸면 폭발해서 그 색 보석을 모두 부숩니다.")],
       ["blackhole", L("블랙홀"), L("6개 이상 이어 맞추거나 워프 게이지를 채우면 생겨요. 주변 12칸(마름모 모양)을 빨아들입니다.")],
       ["ice", L("성간 얼음"), MECH_TIPS.ice.split(": ")[1]],
       ["rock", L("운석"), MECH_TIPS.rock.split(": ")[1]],
       ["lock", L("중력 사슬"), MECH_TIPS.lock.split(": ")[1]],
-      ["probe", L("탐사선"), MECH_TIPS.probe.split(": ")[1]]
+      ["probe", L("착륙선"), MECH_TIPS.probe.split(": ")[1]]
     ];
     $("set-help").addEventListener("click", () => {
       sfx.click(); closeModal("settings-modal");
@@ -13448,8 +14000,16 @@ const ShipLab = (() => {
     }
     // a full-screen layer or a dialog covers the screens below: nothing underneath needs drawing
     const covered = () => SV.open || $("sub-game").classList.contains("show") || $("story-overlay").classList.contains("show") || $("launch-ov").classList.contains("show") || !!document.querySelector(".modal.show");
+    // frame meter: shown with ?debug or ?fps, or after tapping the version line in the profile five times
+    let fpsEl = null; const fpsS = { n: 0, worst: 0, t: 0 };
+    function fpsShow(on) { if (on && !fpsEl) { fpsEl = document.createElement("div"); fpsEl.id = "fps-meter"; document.body.appendChild(fpsEl); } else if (!on && fpsEl) { fpsEl.remove(); fpsEl = null; } }
+    function fpsTick(ms, now) {
+      fpsS.n++; if (ms < 1000) fpsS.worst = Math.max(fpsS.worst, ms);
+      if (now - fpsS.t >= 1000) { fpsEl.textContent = L`${Math.round(1000 * fpsS.n / (now - fpsS.t))} fps · 가장 긴 프레임 ${Math.round(fpsS.worst)}ms`; fpsS.n = 0; fpsS.worst = 0; fpsS.t = now; }
+    }
     function loop(now) {
       const ms = now - last, dt = Math.min(0.05, ms / 1000); last = now;
+      if (fpsEl) fpsTick(ms, now);
       if (!travel && covered()) {
         if ($("detail-modal").classList.contains("show") && detailBody) {
           const s = sizeCanvas($("detail-canvas"));
@@ -13479,7 +14039,7 @@ const ShipLab = (() => {
 
     if (/[?&]debug/.test(location.search)) {
       window.__so = {
-        subState,         get state() { return { busy, roundEnded, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
+        subState, probePath, gameWait: wait, setFast, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
         craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, voyClock, spineOK, showStory, voyStoryFor, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
@@ -13489,11 +14049,13 @@ const ShipLab = (() => {
     subInput();
     catalogInit();
     lobby6Init();
+    labInit();
     initSpaceBg();
     updateLobby();
     syncTools();
     setTimeout(voyBoot, 700);
     if (migratedFromOld) setTimeout(() => toast(L("새 항해가 시작됐어요. 모아 둔 에너지와 도구는 그대로 옮겼어요.")), 800);
+    fpsShow(/[?&](debug|fps)/.test(location.search) || !!save.fpsMeter);
     requestAnimationFrame(loop);
   })();
   </script>

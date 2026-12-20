@@ -1,0 +1,329 @@
+322	Transcendent Awakening
+323	Subspace Energy Bridge
+324	Solar Focus Beam Battery
+325	Gravitational Lens Distortion Field
+326	Sacred Geometry Armor Inlay
+327	Artificial Star Corona Amplifier
+328	Dimensional Resonance Pylons
+329	Interstellar Guardian Drone Swarm
+330	Golden Halo Ring
+331	Outer Floating Obelisks
+332	Dimensional Jump Singularity Core
+333	Antimatter Energy Conduits
+334	Graviton Shield Generator
+335	Escort Interceptor Wing
+336	Side Missile Silos
+337	Tactical Command Spire
+338	Anti-Ship Beam Turret Array
+339	Super-Heavy Reactive Armor
+340	Bow Railgun Accelerator Rails
+341	Twin Warp Ring Amplifier
+342	Star-System Jump Capacitor
+343	Layered Energy Shield
+344	Reinforced Bow Ram Armor
+345	Electronic Warfare Jamming Antenna
+346	Auxiliary Plasma Thrusters
+347	Side Hangar Drone Bay
+348	Rotating Long-Range Radar
+349	Bridge Armor Extension
+350	Broadside Gun Battery
+351	Medium Plasma Turret
+352	Overdrive Core
+353	Thrust-Vectoring Nozzles
+354	High-Output Ion Conduits
+355	Tactical Targeting Pod
+356	Energy Deflector Shield
+357	Stealth Composite Armor
+358	Ventral Missile Launcher
+359	Wingtip Pulse Cannons
+360	Twin Ion Boosters
+361	Forward Canard Wings
+362	Overpowered Thrust Nozzles
+363	Survey Scanner Pod
+364	Point-Defense Debris Laser
+365	RCS Attitude Thrusters
+366	Deep-Space Antenna
+367	Orbital Docking Adapter
+368	External Auxiliary Fuel Tanks
+369	Reinforced Ceramic Heat Shield
+370	Extended Solar Wings
+371	Solid Rocket Boosters
+372	The final flagship: pearly ceramic and champagne-gold giant wings, floating harmonic obelisks, and an artificial star core swirling at its heart.
+373	Artificial star singularity · anti-gravity
+374	Dimensional Ark
+375	The main battleship: heavy obsidian and brushed dark-bronze armor, twin railgun trenches, and a huge spinning warp ring around the hull.
+376	Alcubierre rotating warp ring
+377	Interstellar Dreadnought
+378	A classic space-navy cruiser with layered armored superstructure, a rotating radar, lit hangars and rows of glowing crew windows.
+379	Six-barrel armored plasma drive
+380	Stellar Cruiser
+381	A fast interceptor with a faceted brushed-titanium stealth delta wing, a tinted canopy, side intake nacelles and ice-blue ion thrusters.
+382	Twin gimballed ion thrusters
+383	Orbital Interceptor
+384	An early crewed pioneer ship with a white ceramic upper hull, black heat tiles, gold-foil insulated fuel tanks and truss-mounted solar panels.
+385	Chemical rockets · solar array
+386	Pioneer Shuttle
+387	Return the probes
+388	Gravity chains
+389	Meteors
+390	Interstellar ice
+391	Collect starlight
+392	The board has a new shape. Blocks can fall past the empty cells.
+393	Gravity chains: chained gems can't be moved. Make a match with that gem to break the chain.
+394	Probe: bring it all the way to the bottom of the board to return it. Clear the blocks below to open the way.
+395	Meteor: match right next to it or hit it with a special block to break it. Meteors can't be moved.
+396	Interstellar ice: match with an ice-covered gem to crack the ice one layer at a time.
+397	Swap the wormhole with a neighbor to set it off. It clears every gem of the color you swapped.
+398	Gems reshuffled. Your moves stay the same.
+399	No shuffles left. You can buy them at the shipyard.
+400	Hammer used on one cell. Your moves stay the same.
+401	The hammer can't break a probe.
+402	No matches left, so the gems were reshuffled.
+403	Line up 3 of the same gem, or make a 2×2 square.
+404	Chained gems can't be moved. Match with that gem to free it.
+405	Meteors can't be moved. Match right next to one to break it.
+406	The black hole swallows the 12 cells around it.
+407	The gravity bomb blows up the 9 cells around it.
+408	The guided airship breaks a 5-cell cross around it and flies to its target.
+409	Vertical laser fired.
+410	Horizontal laser fired.
+411	5×5 gravity blast.
+412	Triple-line cross laser blast.
+413	Cross laser fired.
+414	The airship takes off carrying a laser.
+415	The airship takes off carrying a gravity bomb.
+416	A squadron of three guided airships takes off.
+417	The special block is caught in the black hole and it swallows a wider area.
+418	Two black holes merge and swallow twice with immense gravity.
+419	The wormhole sends every {0} to another universe.
+420	Wormhole resonance: all {1} {0} turn into special blocks.
+421	The wormhole swallows the black hole and sweeps the whole board.
+422	Two wormholes link up and sweep the whole board twice.
+423	{0} chain
+424	The warp gauge is full and a black hole has formed. Tap it to swallow the 12 cells around it.
+425	Black hole formed
+426	Returned!
+427	A new voyage has begun. Your saved energy and tools have come along.
+428	Swap the two sparkling cells.
+429	Tap a glowing special block to set it off.
+430	Tap the cell to break. Tap again to cancel.
+431	No hammers left. You can buy them at the shipyard.
+432	Hammer put away.
+433	You stopped the level and returned to the ship.
+434	<br>3D engine: three.js (MIT) · Celestial names: International Astronomical Union, USGS Gazetteer of Planetary Nomenclature, Minor Planet Center
+435	<br>Spacecraft paths: NASA JPL Horizons · Spacecraft 3D models: NASA 3D Resources (Voyager, Pioneer, Juno, Cassini, James Webb, Dawn, Rosetta, Parker, New Horizons, Europa Clipper, OSIRIS-REx). Spacecraft without a model use simple shapes
+436	<br>Orbits: planets from NASA JPL Horizons, asteroids and comets from the IAU Minor Planet Center (MPC) · Sizes, rotation, spectral types: NASA JPL Small-Body Database
+437	<br>Moon maps (Celestia project): Io CC BY 4.0 (ItzImcool, AstroChara, NASA/JPL-Caltech/ASI/USGS and others) · Ganymede, Titan, Triton CC BY 3.0 (Askaniy Anpilogov and others, NASA/JPL-Caltech/ASI/USGS) · Phobos CC BY 3.0 (Askaniy Anpilogov, Phil Stooke) · Deimos CC0 (Phil Stooke) · Miranda, Ariel, Umbriel, Titania, Oberon CC BY-SA 4.0 (ItzImcool, Paul Schenk, NASA/JPL/Ted Stryk and others)
+438	<b>Sources</b><br>Sun, planet and Moon maps, Saturn's rings, Milky Way background: Solar System Scope (CC BY 4.0, based on NASA data)
+439	Spacecraft
+440	Made by matching 6 or more, or by filling the warp gauge. Swallows the 12 cells around it (a diamond shape).
+441	Made by matching 5 in a row. Swap it with a neighbor to send every gem of that color to another universe.
+442	Wormhole
+443	Made by an L- or T-shaped match. Blows up the 9 cells around it.
+444	Gravity bomb
+445	Made by a 2×2 match. On launch it breaks a 5-cell cross around it, then flies to a target cell and breaks one more.
+446	Guided airship
+447	Made by matching 4 gems in a row. Clears a whole line.
+448	Laser
+449	You received {0}.
+450	Come back tomorrow
+451	Collect today's supplies
+452	Received
+453	Day {0}{1}<b>{2}</b>
+454	Your ship is now painted {0}.
+455	Use
+456	In use
+457	Changes the color of the ship in the lobby, map and travel scenes.
+458	Owned
+459	Current paint
+460	You bought {0}.
+461	{0} <span class="tnum" style="color:var(--mist);font-weight:500;">Owned {1}</span>
+462	You earn exploration points every time you clear a level. More stars and finished explorations earn more.
+463	{0} upgraded to level {1}.
+464	Max
+465	{0} installed. The '{1}' zone is now open.
+466	Engine <span class="tnum" style="color:var(--mist);font-weight:500;">Level {0}</span>
+467	{0} · all zones open
+468	Now: {0} · Next: {1} → opens the '{2}' zone
+469	Effects of your current ship, the {0}: +{1} moves · +{2}% warp charge · {3}% laser at start · +{4}% extra card discovery · +{5}% exploration points. Module effects apply only to the ship you are flying.
+470	{0} installed
+471	Buy this ship first
+472	Installed
+473	 · tap to preview
+474	Flying
+475	You are now flying the {0}.
+476	Fly this ship
+477	The {0} is yours. From now on you'll sail in this ship.
+478	You need the {0} first
+479	Buying it puts you in this ship right away
+480	<h3>{0}<small>{1}</small></h3><p>{2}</p><p>{3}</p><p class="perk">Base ability: {4}</p>
+481	Owned
+482	<span class="on">Flying</span>
+483	<span class="hv-tag">{0}</span><span class="hv-hint">Drag to rotate</span>
+484	The 3D hangar can't open on this device.
+485	Basic ship
+486	+{0} moves
+487	+{0}% exploration points
+488	Engine too weak
+489	Travel here
+490	You are here
+491	{0} names still to find · about {1} found per level
+492	{0} more names found
+493	Named objects {0} / {1}
+494	Discovered
+495	Origin
+496	Distance
+497	Location
+498	Type
+499	This place hasn't appeared on the map yet.
+500	Go there to find out what it is.
+501	Unknown
+502	Places visited {0} / {1} · Names found {2} / {3}
+503	You've found {1} of the {0} Korean names in space. For names you haven't found, it shows which zone they are in.
+504	No matching names.
+505	{0} names you haven't found yet match. Keep exploring and they will appear.
+506	 · {0} names not yet found also match
+507	, showing only the first {0}
+508	{0} names found
+509	Go there to discover it.
+510	Retry
+511	Ship
+512	5 moves added.
+513	5 more moves · {0} starlight energy
+514	Goals left: {0}. Swapping special blocks with each other clears a lot at once.
+515	{1} {0}
+516	Out of moves
+517	Level {0} ready
+518	You can upgrade your engine to {0}
+519	 · the constellation lines are joined
+520	{0} exploration complete bonus +{1}{2}
+521	and {0} more
+522	<b></b><small>See them all in the atlas</small>
+523	{1} new discoveries at {0}
+524	<span class="reward-line" style="color:var(--teal);background:rgba(127,212,216,0.1);">{0}<span class="tnum">Exploration points +{1}</span></span> <span class="reward-line">{2}<span class="tnum">+{3}</span></span>
+525	Your {0} leftover moves became bonus points. Total {1} points.
+526	Level {0} cleared
+527	{0} · Level {1}
+528	Boss level. Special blocks swapped with each other are much stronger.
+529	Slide a gem to a neighboring cell to line up 3 of the same color. 4 in a row makes a laser, a 2×2 makes an airship.
+530	Exploring in orbit around {0}. Match 3 of the same color.
+531	You can buy it among the shipyard supplies.
+532	2 lasers
+533	You've found every name here. Collect exploration points and head for the next destination.
+534	one
+535	about {0}
+536	Clear it to discover {1} of the named objects at {0}.
+537	{0} moves
+538	 · Boss
+539	Level {0}{1}
+540	Orbiting {0} · {1}
+541	Start exploring
+542	Start exploring · {0} names
+543	{0} · new world reached
+544	Unknown object
+545	You arrived at {0}.
+546	Engine too weak.
+547	You can't go there yet. Upgrade your ship at the shipyard.
+548	Back to today's date
+549	Time flow: {0}
+550	Orbits paused
+551	Back to the easy-to-see scale
+552	True size and distance scale. Even planets are smaller than dots — tap an object to fly closer.
+553	3D view
+554	Flat view
+555	To the shipyard
+556	Go
+557	View record
+558	Fly closer
+559	Discovered:
+560	Origin:
+561	Needs fuel tank level {0}
+562	Needs engine level {0} ({1})
+563	{0} · go there to find out what it is
+564	{0} · {1} · {2}/{3} names found
+565	Replaying {0}'s journey from {1} (one month per second)
+566	Replay from launch
+567	 · No path data for this date
+568	 · Not launched yet
+569	 · {0} km/s relative to the Sun
+570	 · {0} AU from the Sun · {1} from Earth
+571	{0}0,000 km
+572	{0}00 million km
+573	{0} · launched {1}-{2}-{3}
+574	{0} ly
+575	1 billion
+576	100 million
+577	10 million
+578	1 million
+579	{0} ly
+580	Visited {0} / {1}
+581	Drag with one finger to rotate · pinch to zoom · tap an object to fly closer
+582	Korea's first lunar probe. It entered lunar orbit in December 2022 and is observing the Moon's surface. On the map its distance from the Moon is shrunk.
+583	Danuri
+584	It circles the L2 Lagrange point about 1.5 million km from Earth, observing the universe in infrared. On the map its distance from Earth is shrunk.
+585	James Webb Space Telescope
+586	It collected a sample of asteroid Bennu and dropped it to Earth in 2023. Renamed OSIRIS-APEX, it is now headed for asteroid Apophis.
+587	OSIRIS-REx
+588	A probe that orbited asteroid Vesta and then dwarf planet Ceres. It ran out of fuel in 2018 and remains in orbit around Ceres.
+589	Dawn
+590	It followed comet 67P for two years, sent down the lander Philae, and ended its mission in 2016 by settling onto the comet.
+591	Rosetta
+592	It orbited Saturn for 13 years from 2004, studying the rings and moons, and ended its mission by diving into Saturn's atmosphere in September 2017.
+593	Cassini
+594	An ESA probe heading to Didymos to study Dimorphos, whose orbit was changed by the DART impact.
+595	Hera
+596	A Mercury probe sent jointly by Europe and Japan. It slowed down by passing Earth, Venus and Mercury several times.
+597	BepiColombo
+598	A probe heading to 16 Psyche, an asteroid that may be made of metal. The later part of the path is a prediction.
+599	Psyche
+600	The first probe to visit Jupiter's Trojan asteroids. On the way it passed Dinkinesh and Donaldjohanson.
+601	Lucy
+602	ESA's probe to Jupiter's icy moons. It is planned to enter orbit around Ganymede; the later part of the path is a prediction.
+603	JUICE
+604	A probe on its way to study the ocean of the icy moon Europa. The later part of the path is a planned prediction.
+605	Europa Clipper
+606	Since 2016 it has orbited over Jupiter's poles, studying its interior and atmosphere.
+607	Juno
+608	A probe that borrows Venus's gravity again and again to get ever closer to the Sun — the closest any human-made object has come.
+609	Parker Solar Probe
+610	It flew past Pluto in 2015 and the Kuiper Belt object Arrokoth in 2019.
+611	New Horizons
+612	After Jupiter it became the first to fly close past Saturn. Contact was lost in 1995, so its later position is a calculated estimate.
+613	Pioneer 11
+614	The first to cross the asteroid belt and fly close past Jupiter. Contact was lost in 2003, so its later position is a calculated estimate.
+615	Pioneer 10
+616	The only probe to fly close past Jupiter, Saturn, Uranus and Neptune. It entered interstellar space in 2018.
+617	Voyager 2
+618	It passed Jupiter and Saturn and crossed the edge of the Sun's bubble (the heliopause) in 2012 — the farthest human-made object.
+619	Voyager 1
+620	{1}/{2}/{0}
+621	Rewind a month per second
+622	Rewind a year per second
+623	A year per second
+624	A month per second
+625	5 days per second
+626	A day per second
+627	Paused
+628	Deep space
+629	Night sky
+630	Nearby stars
+631	Atlas {0}/{1}
+632	Boss level
+633	Level {0} start
+634	Map
+635	<small>Grand voyage complete</small><b>You've visited every destination</b>
+636	Shipyard
+637	<small>To reach the next destination</small><b></b>
+638	Fuel tank level {0}
+639	Engine level {0} · {1}
+640	<small>Suggested destination · {0}</small><b></b>
+641	Exploration complete
+642	There are no more names to find here.
+643	Clear levels to discover the named objects here one by one.
+644	Explore {0}
+645	{0}° across the sky
+646	{0}00 million ly
+647	{0}0,000 ly
+648	Asteroid number {0}
+649	{0} pts
+650	Done

@@ -13,3 +13,9 @@ desktop.ini
 
 # GitHub Desktop이 만든 중복 복사본
 starlight-odyssey/
+
+# 개발 도구가 만드는 것
+tools/tests/_shots/
+tools/i18n/node_modules/
+tools/i18n/missing.txt
+__pycache__/

@@ -1,0 +1,86 @@
+은하수 항해선	Starlight Odyssey
+이름 붙은 우주를 퍼즐로 탐험하는 우주 여행 퍼즐 게임	A space-travel puzzle game where you explore the named universe through puzzles
+은하수 항해선 · Starlight Odyssey	Starlight Odyssey
+항해선 로비	Ship lobby
+탐사 포인트: 우주선 강화에 씀	Exploration points: used to upgrade your ship
+별빛 에너지: 도구와 부스터 구매에 씀	Starlight energy: used to buy tools and boosters
+설정	Settings
+우주 지도 열기	Open the space map
+태양계의 행성	A planet of the solar system
+지구	Earth
+탐사 현황	Exploration
+지구와 달	Earth and the Moon
+이름 발견	Names found
+레벨 1 출발	Start level 1
+이동 18회	18 moves
+메뉴	Menu
+우주 지도	Space map
+도감	Atlas
+정비소	Shipyard
+매일 보급	Daily supplies
+로비로	To the lobby
+태양계	Solar System
+가 본 곳만 지도에 그려집니다	Only places you've visited are drawn on the map
+공전 속도 바꾸기	Change orbit speed
+두 손가락으로 벌려 확대 · 돌려 회전 · 위아래로 밀어 기울이기	Pinch to zoom · twist to rotate · slide up or down to tilt
+확대	Zoom in
+축소	Zoom out
+실제 크기 비율로 보기	Show true scale
+평면으로 보기	Flat view
+현재 위치로	Back to my location
+퍼즐	Puzzle
+항해 중단	Stop the voyage
+레벨 1	Level 1
+목표	Goals
+남은 이동	Moves left
+워프 게이지	Warp gauge
+0점	0 pts
+망치	Hammer
+재배열	Shuffle
+힌트	Hint
+닫기	Close
+출발 전 장착할 부스터	Boosters to take along
+출발	Go
+레벨 클리어	Level cleared
+지도	Map
+다음 레벨	Next level
+탐사 도감	Exploration atlas
+발견한 이름 찾기 · 예: 세종, Tycho	Search found names · e.g. Sejong, Tycho
+발견한 이름 찾기	Search found names
+전체	All
+별과 외계 행성	Stars and exoplanets
+별자리	Constellations
+성운과 은하	Nebulae and galaxies
+한국 이름	Korean names
+발견과 역사	Discovery and history
+발견한 이름	Names found
+이곳으로 출발	Travel here
+탐사 포인트로 우주선을 강화하고, 별빛 에너지로 보급품과 도장을 삽니다.	Upgrade your ship with exploration points, and buy supplies and paint with starlight energy.
+정비	Upgrades
+격납고	Hangar
+보급품	Supplies
+도장	Paint
+하루에 한 번 보급품을 받습니다. 7일 연속으로 받으면 큰 보급이 도착해요.	Collect supplies once a day. Collect 7 days in a row and a big delivery arrives.
+오늘 보급 받기	Collect today's supplies
+배경 음악	Music
+효과음	Sound effects
+진동	Vibration
+블록이 부서질 때 울림. 아이폰은 일부만 지원	Buzzes when blocks break. Only partly supported on iPhone
+연출 속도	Animation speed
+느긋하게	Relaxed
+보통	Normal
+빠르게	Fast
+도움말	Help
+특수 블록 보기	See special blocks
+특수 블록과 장애물	Special blocks and obstacles
+화학 로켓	Chemical rocket
+건너뛰기	Skip
+새 천체 도착	New world reached
+도감에 기록하고 계속	Record in the atlas and continue
+오늘로	Today
+시간 느리게 · 되감기	Slower · rewind
+멈추기	Pause
+시간 빠르게	Faster
+이름의 유래	Name origin
+‹ 이전 카드	‹ Previous card
+다음 카드 ›	Next card ›
