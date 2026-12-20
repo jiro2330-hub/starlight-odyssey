@@ -796,3 +796,25 @@ GPS는 적어도 24대의 위성이 여러 궤도에 나뉘어 지구를 돌기 
 연출 짧게	Short effects
 특수 블록 연출을 핵심만 빠르게	Play special-block scenes quickly, core only
 {0} fps · 가장 긴 프레임 {1}ms	{0} fps · longest frame {1}ms
+헤라, 디디모스 탐사 중	Hera exploring Didymos
+{0} · 이곳 발견 2배	{0} · finds here ×2
+오늘 밤 {0} 외 {1}	Tonight: {0} + {1} more
+오늘 밤 {0}	Tonight: {0}
+보상 받기	Claim reward
+다음 보상 {0}판	Reward in {0}
+우주 탐사의 역사	History of space exploration
+우리 우주선 개발로 넘어가요	On to building our ship
+다음: {0}까지 {1}판	Next: {0} in {1}
+{0} 발사 장면	{0} launch scene
+{0} 소식	{0} news
+부품 {0}/{1}	Part {0}/{1}
+{0} 완성까지 {1}판	{0} done in {1}
+{0} 완성	{0} complete
+{0} 탐사 완료까지 {1}판	{0} explored in {1}
+출항 준비	Ready to sail
+이름 {0}개	{0} names
+이름 1개	1 name
+패스 +{0}	Pass +{0}
+깨면 {0}	Clear for {0}
+보스	Boss
+서브 퍼즐	Sub-puzzles

@@ -132,7 +132,7 @@
       { id: "jup27", kind: "opposition", from: "2027-02-06", to: "2027-02-16", dest: "jupiter", name: L("목성 충 (가장 잘 보이는 때)") },
       { id: "mar27", kind: "opposition", from: "2027-02-14", to: "2027-02-24", dest: "mars", name: L("화성 충 (가장 잘 보이는 때)") },
       { id: "sat27", kind: "opposition", from: "2027-10-13", to: "2027-10-23", dest: "saturn", name: L("토성 충 (가장 잘 보이는 때)") },
-      { id: "hera", kind: "mission", from: "2026-11-15", to: "2027-01-31", dest: "didymos", name: L("헤라 탐사선, 디디모스 도착") },
+      { id: "hera", kind: "mission", from: "2026-11-15", to: "2027-01-31", dest: "didymos", name: L("헤라, 디디모스 탐사 중") },
       { id: "lucy27", kind: "mission", from: "2027-08-09", to: "2027-08-15", dest: "trojans", name: L("루시 탐사선, 트로이 소행성 에우리바테스 통과 (예정)") }
     ];
     function ymd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
@@ -216,30 +216,18 @@
       // event banner or tonight's sky
       const box = $("sky-strip"); if (!box) return;
       box.replaceChildren();
-      const evs = activeEvents();
-      if (evs.length) {
-        const e = evs[0], d = DEST_MAP[e.dest];
-        const b = document.createElement("button"); b.type = "button"; b.className = "event-banner";
-        b.innerHTML = `<span class="ev-dot"></span><span class="ev-text"><b></b><small></small></span>`;
-        b.querySelector("b").textContent = e.name;
-        b.querySelector("small").textContent = (e.dir ? e.dir + " · " : "") + (d ? L`${d.name}에서 발견 2배` : "");
-        b.addEventListener("click", () => { sfx.click(); if (d) { openMap(); setTimeout(() => showMapInfo(d), 300); } });
-        box.appendChild(b);
-      }
-      const sky = tonightSky();
-      if (sky.length) {
-        const row = document.createElement("div"); row.className = "sky-row";
-        const lab = document.createElement("button"); lab.type = "button"; lab.className = "sky-label"; lab.textContent = L("오늘 밤 하늘") + " ›"; row.appendChild(lab);
-        lab.addEventListener("click", () => { sfx.click(); openSkyView({}); });
-        const done = save.observed === todayStr();
-        for (const d of sky) {
-          const c = document.createElement("button"); c.type = "button"; c.className = "sky-chip" + (done ? " done" : "");
-          c.textContent = d.name; c.title = L("눌러서 실제 하늘에서 찾기");
-          c.addEventListener("click", () => { sfx.click(); openSkyView({ focus: d }); });
-          row.appendChild(c);
-        }
-        box.appendChild(row);
-      }
+      // one line: today's real event (its bonus only when it applies where we are) and tonight's constellations
+      const evs = activeEvents(), sky = tonightSky(), here = curDest();
+      if (!evs.length && !sky.length) return;
+      const e = evs[0], ed = e && DEST_MAP[e.dest];
+      const b = document.createElement("button"); b.type = "button"; b.className = "sky-line";
+      b.innerHTML = `<span class="ev-dot"></span><span class="sl-t"></span><span class="sl-go" aria-hidden="true">›</span>`;
+      const parts = [];
+      if (e) parts.push(ed && ed === here ? L`${e.name} · 이곳 발견 2배` : e.name);
+      if (sky.length) parts.push(sky.length > 1 ? L`오늘 밤 ${sky[0].name} 외 ${sky.length - 1}` : L`오늘 밤 ${sky[0].name}`);
+      b.querySelector(".sl-t").textContent = parts.join(" · ");
+      b.addEventListener("click", () => { sfx.click(); if (e && ed && !sky.length) { openMap(); setTimeout(() => showMapInfo(ed), 300); } else openSkyView({}); });
+      box.appendChild(b);
     }
 
     // ---- card reveal after a level ----

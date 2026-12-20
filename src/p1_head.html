@@ -981,6 +981,12 @@
       background: linear-gradient(180deg, #F4DFA8 0%, #E2BE72 48%, #C99B4E 100%); color: #1E1608; border: 0;
       box-shadow: 0 0 0 1px rgba(255,240,200,0.55) inset, 0 -2px 0 rgba(120,80,20,0.25) inset, 0 10px 30px rgba(217,178,106,0.35), 0 2px 8px rgba(0,0,0,0.4); text-shadow: none; }
     .lobby6 .launch .lb-tx { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+    .lobby6 .launch span { opacity: 1; }
+    .lobby6 > .lb-top > .pf-btn { max-width: 100%; min-width: 0; justify-self: start; }
+    .lobby6 > .lb-top > .pf-btn .pf-tx { min-width: 0; overflow: hidden; }
+    .lobby6 .launch::after { --lb-a: 0deg; }
+    .lobby6 .sky-strip { max-width: calc(100% - 24px); min-width: 0; margin-left: auto; margin-right: auto; }
+    .sky-line { min-width: 0; }
     .lobby6 .launch strong { font-family: var(--serif); font-size: 1.3125rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
     .lobby6 .launch #launch-sub { font-size: 0.75rem; font-weight: 600; opacity: 0.7; color: #3A2A10; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .lobby6 .launch:active { transform: translateY(1px) scale(0.99); }
@@ -1046,5 +1052,69 @@
     .pass-mid i.on { background: linear-gradient(180deg, #FFE6A0, #D9B26A); }
     .pass-mid b { width: 30px; height: 22px; border-radius: 8px; display: grid; place-items: center; font-size: 0.75rem; font-weight: 900; background: #2a3570; color: var(--ivory); border: 1px solid rgba(217,178,106,0.5); }
     .pass-mid b.on { background: linear-gradient(180deg, #FFE6A0, #D9B26A); color: #3A2A08; }
+
+    /* ================= home v6.2 (overrides the v6 lobby rules above) =================
+       the real planet is the hero; one line of sky; two side icons each way; story progress; a cosmic launch button */
+    .lobby6 > .lb-top { min-height: 34px; }
+    .lobby6 .pf-btn { height: 34px; padding: 0 11px 0 3px; background: rgba(8,12,30,0.78); }
+    .lobby6 .pf-btn canvas { width: 28px; height: 28px; }
+    .lobby6 .res-pill { height: 34px; padding: 0 11px; background: rgba(8,12,30,0.78); }
+    .lobby6 .sky-strip { margin: 8px auto 0; padding: 0; background: none; display: flex; justify-content: center; }
+    .sky-line { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 32px; padding: 0 12px 0 11px; border-radius: 999px;
+      background: rgba(8,12,30,0.78); border: 1px solid rgba(217,178,106,0.38); color: #F6F0E0; font-size: 0.8125rem; font-weight: 600; }
+    .sky-line .ev-dot { width: 7px; height: 7px; border-radius: 50%; background: #FFD98A; box-shadow: 0 0 8px #FFD98A; flex: none; }
+    .sky-line .sl-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .sky-line .sl-go { color: #F2CC7A; font-size: 1rem; line-height: 1; }
+    @keyframes slPulse { 50% { transform: scale(0.6); } }
+    /* side icons: no blur (it cost a lot over the 3D sky and barely showed) */
+    .lobby6 .side-btn > canvas, .lobby6 .side-btn > .sb-ic { backdrop-filter: none; -webkit-backdrop-filter: none; width: 48px; height: 48px; border-radius: 15px;
+      background: linear-gradient(155deg, color-mix(in srgb, var(--ac) 26%, #121A3C) 0%, #0B1028 75%); }
+    .lobby6 .side-btn.big > canvas { width: 54px; height: 54px; border-radius: 17px; }
+    .lobby6 .side-btn small { font-size: 0.6875rem; color: #F6F0E0; }
+    .lobby6 .side-btn[hidden] { display: none; }
+    .lobby6 .obs-chip { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(8,12,30,0.8); margin-bottom: 8px; }
+    .lobby6 .obs-chip .obs-name small { color: #E6DFCB; }
+    /* the story line above the launch button */
+    .home-prog { display: flex; align-items: baseline; justify-content: center; gap: 10px; max-width: 92%; margin: 0 auto 10px; padding: 2px 6px; background: none; border: 0; color: #F6F0E0; }
+    .home-prog #hp-big { font-family: var(--serif); font-size: 1.375rem; font-weight: 700; color: #FFE3A0; letter-spacing: -0.01em; white-space: nowrap; text-shadow: 0 0 14px rgba(255,210,122,0.45); }
+    .home-prog #hp-line { font-size: 0.8125rem; font-weight: 600; color: #F6F0E0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .home-prog .hp-go { color: #F2CC7A; }
+    /* launch button: a slice of deep space with a nebula glow, starlight drifting through it and a light circling its rim */
+    @property --lb-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+    .lobby6 .launch { position: relative; isolation: isolate; overflow: visible; width: 74%; max-width: 310px; height: 62px; border: 0; padding: 0 22px; border-radius: 999px; color: #FFFFFF;
+      background: radial-gradient(90% 140% at 18% 0%, rgba(150,128,255,0.95) 0%, rgba(150,128,255,0) 60%), radial-gradient(90% 150% at 92% 110%, rgba(40,226,230,0.9) 0%, rgba(40,226,230,0) 55%), linear-gradient(100deg, #24166A 0%, #3A2AA6 48%, #0E5F78 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -8px 18px rgba(4,6,30,0.45), 0 12px 30px -8px rgba(118,92,255,0.75), 0 0 30px rgba(40,226,230,0.32); }
+    .lobby6 .launch::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
+      background-image: radial-gradient(1.2px 1.2px at 8% 30%, #fff 60%, transparent 62%), radial-gradient(1px 1px at 22% 72%, #fff 60%, transparent 62%), radial-gradient(1.6px 1.6px at 38% 22%, #fff 60%, transparent 62%),
+        radial-gradient(1px 1px at 55% 66%, #fff 60%, transparent 62%), radial-gradient(1.3px 1.3px at 71% 28%, #fff 60%, transparent 62%), radial-gradient(1px 1px at 86% 62%, #fff 60%, transparent 62%), radial-gradient(1.2px 1.2px at 95% 25%, #fff 60%, transparent 62%);
+      background-size: 50% 100%; background-repeat: repeat-x; animation: lbDrift 14s linear infinite; }
+    .lobby6 .launch::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; z-index: -1; pointer-events: none; padding: 2px;
+      background: conic-gradient(from var(--lb-a), rgba(255,255,255,0) 0deg, rgba(255,255,255,0) 250deg, rgba(190,245,255,0.95) 300deg, rgba(255,255,255,1) 318deg, rgba(255,255,255,0) 340deg);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: lbRim 4.2s linear infinite; }
+    @keyframes lbDrift { to { background-position: -100% 0; } }
+    @keyframes lbRim { to { --lb-a: 360deg; } }
+    .lobby6 .launch strong { font-family: var(--serif); font-size: 1.375rem; font-weight: 700; color: #FFFFFF; text-shadow: 0 0 16px rgba(190,230,255,0.8); }
+    .lobby6 .launch #launch-sub { opacity: 1; color: #E8F6FF; font-size: 0.75rem; font-weight: 600; }
+    .lobby6 .launch .lb-tag { position: absolute; top: -9px; right: 18px; height: 20px; padding: 0 9px; border-radius: 10px; background: #FFD98A; color: #2A1D06; font-size: 0.6875rem; font-weight: 800; line-height: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+    .lobby6 .launch .lb-tag[hidden] { display: none; }
+    .lobby6 .launch:active { transform: scale(0.97); }
+    /* tab bar: flat, all five tabs the same, the open one in brass */
+    .lobby6 .dock5 { background: rgba(7,10,26,0.94); border-top: 1px solid rgba(217,178,106,0.32); box-shadow: none; }
+    .lobby6 .dock5 .dock-btn { color: #E6DFCB; }
+    .lobby6 .dock5 .dock-btn svg { color: #E6DFCB; }
+    .lobby6 .dock5 .dock-btn.home { height: 56px; margin-top: 0; border-radius: 12px; background: none; box-shadow: none; border: 0; }
+    .lobby6 .dock5 .dock-btn.home svg { width: 24px; height: 24px; }
+    .lobby6 .dock5 .dock-btn.active, .lobby6 .dock5 .dock-btn.active svg { color: #F2CC7A; }
+    .lobby6 .dock5 .dock-btn.active::after { content: ""; position: absolute; top: 4px; left: 50%; width: 18px; height: 2px; margin-left: -9px; border-radius: 1px; background: #F2CC7A; }
+    .lobby6 .dock5 .dock-btn { position: relative; }
+    /* the home sky can be turned by hand */
+    .lobby6 .lobby-bg { pointer-events: auto; touch-action: none; }
+    .lobby6 .lb-mid { pointer-events: none; }
+    .lobby6 .lb-mid .side { pointer-events: auto; }
+    @media (max-height: 700px) {
+      .lobby6 .launch { height: 54px; } .home-prog { margin-bottom: 6px; } .home-prog #hp-big { font-size: 1.125rem; } .lobby6 .obs-chip { margin-bottom: 6px; padding-top: 6px; padding-bottom: 6px; }
+      .lobby6 .side-btn > canvas, .lobby6 .side-btn > .sb-ic { width: 42px; height: 42px; } .lobby6 .side-btn.big > canvas { width: 46px; height: 46px; } .lobby6 .side { gap: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .lobby6 .launch::before, .lobby6 .launch::after, .sky-line .ev-dot { animation: none; } }
   </style>
 </head>

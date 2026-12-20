@@ -196,15 +196,14 @@
       nd.append(ic, txt, btn);
       renderLobbyMeta();
 
-      const c = getLevelConfig(save.level, d);
-      $("launch-label").textContent = `Level ${save.level.toLocaleString()}`;
-      { const tag = c.isBoss ? L("보스 레벨") : c.shower ? L("유성우") : c.hard ? L("어려운 판") : "", ls = $("launch-sub"); ls.textContent = tag; ls.hidden = !tag; }
+      $("launch-label").textContent = L`Level ${save.level.toLocaleString()}`;
+      renderHomeHero(d);
       $("atlas-count").textContent = L`도감 ${save.visited.length}/${DESTS.length}`;
       $("daily-badge").hidden = !(canClaimDaily() || missionsClaimable());
       syncSideIcons(); syncProfileChip();
       syncWallet();
     }
-    function openLobby() { clearHint(); armedTool = null; showScreen("lobby-screen"); updateLobby(); }
+    function openLobby() { clearHint(); armedTool = null; showScreen("lobby-screen"); updateLobby(); homeIntroMaybe(); }
 
     // =====================================================
     // 13. SPACE MAP
@@ -1029,6 +1028,7 @@
       const host = where === "lobby" ? $("observatory") : $("map-body");
       if (mapGL.parentNode !== host) host.insertBefore(mapGL, host.firstChild);
       if (where === "lobby") { mapGL.hidden = false; mapGL.style.visibility = ""; }
+      else if (sim.homeReal) { sim.homeReal = false; sim.idx = sim.mapIdx; sim.days = sim.mapDays; sim.moonA = sim.mapMoonA; }   // the map gets its own (fast) clock back
     }
     lobbyHook = (ctx, w, h, now, cx, cy, pr, avail) => {
       const d = lobbyBody;
@@ -1049,16 +1049,24 @@
       if (Space3D.ok && Space3D.real) setRealScale(false);
       if (!d || d.zi > 6 || !Space3D.ok || Space3D.mapFailed || !Space3D.mapReady(mapGL)) return false;
       if (Space3D.textured(d.id) && !Space3D.has(d.id)) { Space3D.preload([d.id, "milkyway"]); return false; }
+      // the home shows this very moment: its own real-time clock (the map keeps its fast one), so day and night on Earth are true
+      if (!sim.homeReal) { sim.mapIdx = sim.idx; sim.mapDays = sim.days; sim.mapMoonA = sim.moonA; sim.homeReal = true; }
+      sim.idx = 4; sim.days = (Date.now() - Date.UTC(2000, 0, 1, 12)) / 86400000; sim.moonA = null;
       tickSim(now);
+      homeTick(Math.min(0.1, (now - (lobbyHook.last || now)) / 1000)); lobbyHook.last = now;
       const p = worldPos(d), r = Space3D.r3(d.id), tanH = Math.tan(21 * Math.PI / 180);
       const prT = pr * (d.id === "saturn" ? 0.5 : 0.92);
       const dist = r * h / (2 * prT * tanH);
-      Object.assign(lobbyCam, { target: [p[0], p[1]], targetH: p[2] || 0, zoom: D0 / dist, yaw: 0.5 + now * 0.00003, pitch: 1.18, offY: h / 2 - cy, follow: d, ship: orbitShip3D(d, now) });
+      // opening approach: falls in from far away, turning, then settles
+      let zk = 1, yk = 0;
+      if (homeView.introT) { const k = Math.min(1, (now - homeView.introT) / 850), e = 1 - Math.pow(1 - k, 3); zk = 0.22 + 0.78 * e; yk = (1 - e) * 1.1; if (k >= 1) homeView.introT = 0; }
+      Object.assign(lobbyCam, { target: [p[0], p[1]], targetH: p[2] || 0, zoom: D0 / dist * zk, yaw: 0.5 + now * 0.00003 + homeView.yaw + yk, pitch: 1.18 + homeView.pitch, offY: h / 2 - cy, follow: d, ship: orbitShip3D(d, now) });
       const { cam, meshed } = draw3DScene(now, d, lobbyCam, w, h);
       if (!meshed.has(d.id)) return false;
       glHome("lobby"); lobbyGL = true;
       // names of nearby bodies already visited
       const sc0 = cam.proj(p), bodyPx = cam.pxR(r, sc0);
+      if (sc0[2]) drawHomeRing(ctx, sc0[0], sc0[1], bodyPx, now);
       ctx.font = "600 11px Pretendard Variable, sans-serif"; ctx.textAlign = "center";
       for (const o of DESTS) {
         if (o === d || o.zi > 6 || !meshed.has(o.id)) continue;
@@ -2429,10 +2437,11 @@
         }
         requestAnimationFrame(loop); return;
       }
-      renderSpaceBg(now);
+      // the home's 3D sky covers the star backdrop: skip drawing it there
+      if (travel || !$("lobby-screen").classList.contains("active") || !lobbyGL) renderSpaceBg(now);
       if (travel) renderTravel(now);
       else if ($("arrival").classList.contains("show") && arrival) renderArrival(now);
-      else if ($("lobby-screen").classList.contains("active")) { if (now - lastObs > 30) { lastObs = now; lobbyGL = false; renderObservatory(now); if (!lobbyGL && mapGL.parentNode === $("observatory")) mapGL.style.visibility = "hidden"; watch3D(ms); } }
+      else if ($("lobby-screen").classList.contains("active")) { if (now - lastObs > (homeBusy() ? 0 : 30)) { lastObs = now; lobbyGL = false; renderObservatory(now); if (!lobbyGL && mapGL.parentNode === $("observatory")) mapGL.style.visibility = "hidden"; watch3D(ms); } }
       else if ($("map-screen").classList.contains("active")) { renderMap(now); watch3D(ms); }
       else if ($("game-screen").classList.contains("active")) { updatePhysics(dt); renderBoard(now); }
       if ($("detail-modal").classList.contains("show") && detailBody) {
@@ -2451,7 +2460,7 @@
 
     if (/[?&]debug/.test(location.search)) {
       window.__so = {
-        subState, probePath, gameWait: wait, setFast, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
+        subState, probePath, gameWait: wait, setFast, homeView, lobbyCam, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
         craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, voyClock, spineOK, showStory, voyStoryFor, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }

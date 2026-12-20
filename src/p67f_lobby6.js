@@ -222,16 +222,20 @@
     }
     function syncSideIcons() {
       const st = subState(), pr = SUB_WEEKS[((subWeekId() % 3) + 3) % 3];
-      ["sub-1", "sub-2"].forEach((bid, i) => { const b = $(bid), id = pr[i]; if (!b) return; b.dataset.sub = id; b.title = SUB_DEFS[id].name; paintSubIcon(b.querySelector("canvas"), id); b.querySelector(".sb-t").textContent = `${st.done[id] || 0}/${SUB_STAGES}`; });
+      // one button for this week's two sub-puzzles (the sheet it opens switches between them)
+      ["sub-1", "sub-2"].forEach((bid, i) => { const b = $(bid), id = pr[i]; if (!b) return; b.dataset.sub = id; b.title = SUB_DEFS[id].name; paintSubIcon(b.querySelector("canvas"), id); if (bid === "sub-1") return; b.querySelector(".sb-t").textContent = `${st.done[id] || 0}/${SUB_STAGES}`; });
       const P = passState(), n = passClaimable(), pb = $("pass-badge");
       if (pb) { pb.hidden = !n; pb.textContent = n; }
-      if ($("pass-t")) $("pass-t").textContent = fmtLeft(passEndsAt() - Date.now()).replace(/\s?\d+(시간|분|h|m)$/, "") || L("항해 패스");
+      // pass: how many levels to its next reward, which is what makes it worth a tap
+      if ($("pass-t")) { const t = passTier(P.pts); $("pass-t").textContent = n ? L("보상 받기") : t >= PASS_TIERS ? L("항해 패스") : L`다음 보상 ${Math.max(1, Math.ceil((passNeed(t + 1) - P.pts) / PASS_PT))}판`; }
       const d = curDest(); if ($("map-thumb")) paintBodyIcon($("map-thumb"), d.id, 0.95);
       void P;
     }
     function lobby6Init() {
       pfState();
       $("profile-btn").addEventListener("click", () => { sfx.click(); openProfile(); });
+      homeGestures();
+      $("home-prog").addEventListener("click", () => { sfx.click(); if (save.voy.act >= 3) openDetail(curDest()); else openHistory("time"); });
       // five taps on the version line turn the frame meter on or off (for checking smoothness on a phone)
       { let n = 0, t = 0; $("pf-ver").addEventListener("click", () => { const now = Date.now(); n = now - t < 900 ? n + 1 : 1; t = now; if (n >= 5) { n = 0; save.fpsMeter = !save.fpsMeter; persistSave(); fpsShow(save.fpsMeter); toast(save.fpsMeter ? L("프레임 표시를 켰어요") : L("프레임 표시를 껐어요")); } }); }
       $("obs-chip").addEventListener("click", () => { sfx.click(); openDetail(curDest()); });
@@ -250,3 +254,100 @@
       document.querySelectorAll("#hist-tabs button").forEach(b => b.addEventListener("click", () => { sfx.click(); openHistory(b.dataset.h); }));
       syncProfileChip();
     }
+
+    // =====================================================
+    // home v6.2: the real Earth of this moment, turned by hand, ringed by the story's progress
+    // =====================================================
+    const homeView = { yaw: 0, pitch: 0, vy: 0, drag: null, introT: 0, press: 0 };
+    // where the story stands, in the words of the act the player is in (never "to Mars" before we have a ship)
+    function voyProgress() {
+      const v = save.voy;
+      if (v.act === 1) {
+        const e = VOY_HIST[voyFired()];
+        if (!e) return { big: L("우주 탐사의 역사"), line: L("우리 우주선 개발로 넘어가요"), frac: 1, next: "" };
+        const prevAt = e.i ? VOY_HIST[e.i - 1].at : 0, got = Math.max(0, v.hi - prevAt);
+        const yr = new Date(Date.UTC(2000, 0, 1, 12) + voyClock() * 86400000).getUTCFullYear();
+        const what = e.kind === "L" ? L`${e.p.name} 발사` : L`${e.p.name}의 소식`, left = Math.max(1, e.cost - got);
+        return { big: L`${yr}년`, line: L`다음: ${what}까지 ${left}판`, frac: Math.min(1, v.hi / VOY_H_TOTAL), next: left === 1 ? (e.kind === "L" ? L`${e.p.name} 발사 장면` : L`${e.p.name} 소식`) : "" };
+      }
+      if (v.act === 2) {
+        const nm = SHIP_PARTS[v.part] || "", left = Math.max(1, PART_LV - v.done);
+        return { big: L`부품 ${v.part}/${SHIP_PARTS.length}`, line: L`${nm} 완성까지 ${left}판`, frac: Math.min(1, v.done / PART_LV), next: left === 1 ? L`${nm} 완성` : "" };
+      }
+      const c = voyCh(), d = DEST_MAP[c.dest];
+      if (!voyComplete()) { const left = Math.max(1, c.n - v.done); return { big: d.name, line: L`${d.name} 탐사 완료까지 ${left}판`, frac: Math.min(1, v.done / Math.max(1, c.n)), next: left === 1 ? L("탐사 완료") : "" }; }
+      const nx = voyNext();
+      return nx ? { big: L("출항 준비"), line: L`다음 목적지 ${DEST_MAP[nx.dest].name}`, frac: 1, next: "" } : { big: L("대항해"), line: L("모든 목적지를 지났어요"), frac: 1, next: "" };
+    }
+    // what clearing the next level surely brings (no random bonuses here)
+    function rewardPreview(d) {
+      const items = [], vp = voyProgress();
+      if (vp.next) items.push(vp.next);
+      if (foundCount(d) < d.cards.length) { const n = perLevel(d); items.push(n > 1 ? L`이름 ${n.toLocaleString()}개` : L("이름 1개")); }
+      items.push(L`패스 +${PASS_PT}`);
+      return L`깨면 ${items.join(" · ")}`;
+    }
+    function renderHomeHero(d) {
+      const vp = homeView.vp = voyProgress();
+      $("hp-big").textContent = vp.big; $("hp-line").textContent = vp.line;
+      const c = getLevelConfig(save.level, d);
+      const tag = c.isBoss ? L("보스") : c.shower ? L("유성우") : c.hard ? L("어려운 판") : "";
+      $("launch-tag").textContent = tag; $("launch-tag").hidden = !tag;
+      const ls = $("launch-sub"); ls.textContent = rewardPreview(d); ls.hidden = false;
+      return vp;
+    }
+    // brass ring with a scale around the planet; the bright arc is how far the story has come toward its next step
+    function drawHomeRing(ctx, x, y, R, now) {
+      if (!(R > 8)) return;
+      const vp = homeView.vp || (homeView.vp = voyProgress()), r = R * 1.14 + 6;
+      ctx.save();
+      ctx.strokeStyle = "rgba(217,178,106,0.55)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+      for (let i = 0; i < 72; i++) {
+        const a = i / 72 * TAU - Math.PI / 2, l = i % 18 === 0 ? 9 : i % 6 === 0 ? 5 : 2.5;
+        ctx.strokeStyle = i % 6 === 0 ? "rgba(240,211,148,0.85)" : "rgba(217,178,106,0.5)"; ctx.lineWidth = i % 18 === 0 ? 1.6 : 1;
+        ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); ctx.lineTo(x + Math.cos(a) * (r + l), y + Math.sin(a) * (r + l)); ctx.stroke();
+      }
+      const a0 = -Math.PI / 2, a1 = a0 + TAU * Math.max(0.02, vp.frac);
+      ctx.strokeStyle = "#FFE3A0"; ctx.lineWidth = 3; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(x, y, r, a0, a1); ctx.stroke();
+      const px = x + Math.cos(a1) * r, py = y + Math.sin(a1) * r, pulse = 3.5 + Math.sin(now * 0.004) * 1.2;
+      ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(px, py, pulse, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+    // turn the planet by hand (it keeps spinning a little after you let go); hold to open its card
+    function homeGestures() {
+      const el = $("observatory");
+      let hold = 0;
+      el.addEventListener("pointerdown", (e) => {
+        if (homeView.drag) { clearTimeout(hold); homeView.drag.moved = true; return; }   // a second finger: no long press, the first keeps turning
+        if (homeView.introT && performance.now() - homeView.introT < 900) { homeView.introT = 0; return; }   // a tap skips the opening approach
+        homeView.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now(), moved: false };
+        homeView.vy = 0; el.setPointerCapture && el.setPointerCapture(e.pointerId);
+        clearTimeout(hold); hold = setTimeout(() => { if (homeView.drag && !homeView.drag.moved && document.getElementById("lobby-screen").classList.contains("active")) { homeView.drag = null; haptic(20); sfx.click(); openDetail(curDest()); } }, 520);
+      });
+      el.addEventListener("pointermove", (e) => {
+        const g = homeView.drag; if (!g || e.pointerId !== g.id) return;
+        const dx = e.clientX - g.lx, dy = e.clientY - g.ly;
+        if (!g.moved && Math.hypot(e.clientX - g.x, e.clientY - g.y) > 7) { g.moved = true; clearTimeout(hold); }
+        if (!g.moved) return;
+        homeView.yaw -= dx * 0.0065; homeView.pitch = Math.max(-0.32, Math.min(0.32, homeView.pitch + dy * 0.004));
+        const t = performance.now(); homeView.vy = -dx * 0.0065 / Math.max(8, t - g.t) * 16; g.t = t; g.lx = e.clientX; g.ly = e.clientY;
+      });
+      const end = (e) => { const g = homeView.drag; if (g && e.pointerId !== g.id) return; clearTimeout(hold); if (g && performance.now() - g.t > 60) homeView.vy = 0; homeView.drag = null; };
+      el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end); el.addEventListener("lostpointercapture", end);
+    }
+    function homeTick(dt) {   // called each home frame: the spin left after a flick dies away
+      if (homeView.introT && performance.now() - homeView.introT > 900) homeView.introT = 0;
+      if (!homeView.drag && Math.abs(homeView.vy) > 0.0004) { homeView.yaw += homeView.vy * dt * 60; homeView.vy *= Math.pow(0.9, dt * 60); }
+      else if (!homeView.drag) homeView.vy = 0;
+      if (!homeView.drag && Math.abs(homeView.pitch) > 0.002) homeView.pitch *= Math.pow(0.97, dt * 60);
+    }
+    // the first time the home opens each day, the camera falls in toward the planet (about 0.8 s, a tap skips it)
+    function homeIntroMaybe() {
+      const day = todayStr();
+      if (save.homeIntroDay === day) return;
+      save.homeIntroDay = day; persistSave();
+      homeView.introT = performance.now();
+    }
+    const homeBusy = () => !!(homeView.drag || (homeView.introT && performance.now() - homeView.introT < 900) || Math.abs(homeView.vy) > 0.0004);

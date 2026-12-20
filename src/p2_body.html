@@ -29,13 +29,13 @@
       <div class="lb-mid">
         <div class="side side-l">
           <button id="open-map" class="side-btn big" style="--ac:#8FB8FF" type="button"><canvas id="map-thumb" aria-hidden="true"></canvas><i id="map-badge" class="sb-dot" hidden></i><small>우주 지도</small></button>
-          <button id="sub-1" class="side-btn" style="--ac:#F2CC7A" type="button"><canvas aria-hidden="true"></canvas><small class="sb-t tnum"></small></button>
-          <button id="sub-2" class="side-btn" style="--ac:#F2CC7A" type="button"><canvas aria-hidden="true"></canvas><small class="sb-t tnum"></small></button>
+          <button id="sub-1" class="side-btn" style="--ac:#F2CC7A" type="button"><canvas aria-hidden="true"></canvas><small class="sb-t">서브 퍼즐</small></button>
+          <button id="sub-2" class="side-btn" type="button" hidden><canvas aria-hidden="true"></canvas><small class="sb-t tnum"></small></button>
         </div>
         <div class="side side-r">
           <button id="open-pass" class="side-btn" style="--ac:#C3A6FF" type="button"><span class="sb-ic" data-icon="pass2"></span><i id="pass-badge" class="sb-num" hidden></i><small id="pass-t" class="sb-t tnum"></small></button>
-          <button id="open-daily" class="side-btn" style="--ac:#7FE3D6" type="button"><span class="sb-ic" data-icon="gift2"></span><i id="daily-badge" class="sb-dot" hidden></i><small>보급·임무</small></button>
-          <button id="open-store" class="side-btn" style="--ac:#FFA48C" type="button"><span class="sb-ic" data-icon="bag2"></span><small>상점</small></button>
+          <button id="open-daily" class="side-btn" style="--ac:#7FE3D6" type="button"><span class="sb-ic" data-icon="gift2"></span><i id="daily-badge" class="sb-dot" hidden></i><small id="daily-t">보급·임무</small></button>
+          <button id="open-store" class="side-btn" style="--ac:#FFA48C" type="button" hidden><span class="sb-ic" data-icon="bag2"></span><small>상점</small></button>
         </div>
       </div>
       <section class="lb-bottom">
@@ -45,7 +45,10 @@
           <span class="oc-go" aria-hidden="true">›</span>
         </button>
         <div hidden><p id="obs-fact"></p><span id="exp-zone"></span><b id="exp-found"></b><span id="exp-total"></span><div id="exp-fill"></div><div id="exp-recent"></div></div>
+        <!-- where the story stands: the year of space history in act 1, the part being built in act 2, the destination in act 3 -->
+        <button id="home-prog" class="home-prog" type="button"><b id="hp-big" class="tnum"></b><span id="hp-line"></span><span class="hp-go" aria-hidden="true">›</span></button>
         <button id="launch-btn" class="launch" type="button">
+          <span id="launch-tag" class="lb-tag" hidden></span>
           <span class="lb-tx"><strong id="launch-label" class="tnum">Level 1</strong><span id="launch-sub" hidden></span></span>
         </button>
       </section>
