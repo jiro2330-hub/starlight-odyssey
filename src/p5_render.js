@@ -594,6 +594,22 @@
         ctx.bezierCurveTo(-rad * 0.82, rad * 0.92, -rad * 0.95, -rad * 0.2, 0, -rad); ctx.closePath();
       }
     }
+    // the board draws every gem every frame: paint each look once per on-screen size and stamp it (about a third of the drawing cost).
+    // fn(g, rad) draws at the same units and scale as the real canvas, so line widths and shadowBlur look exactly as before; the blur is paid once.
+    const stampCache = new Map();
+    function stamp(ctx, key, rad, fn, coarse) {
+      const m = ctx.getTransform(), k0 = Math.max(1, Math.hypot(m.a, m.b)), k = coarse ? Math.max(1, Math.round(k0 * 2) / 2) : k0, px = Math.max(4, Math.round(rad * k / 2) * 2), kk = px / rad, id = key + ":" + px;
+      let cv = stampCache.get(id);
+      if (!cv) {
+        if (stampCache.size > 240) stampCache.clear();
+        const S = Math.ceil(px * 2.7 + 44); cv = document.createElement("canvas"); cv.width = cv.height = S;
+        const g = cv.getContext("2d"); g.translate(S / 2, S / 2); g.scale(kk, kk); fn(g, rad); stampCache.set(id, cv);
+      }
+      const d = cv.width / kk; ctx.drawImage(cv, -d / 2, -d / 2, d, d);
+    }
+    function drawGemFast(ctx, gemId, rad) { stamp(ctx, "g" + gemId, rad, (g, r) => drawGem(g, gemId, r)); }
+    // a matched gem about to burst: the old soft white edge that follows the gem's own outline
+    function drawGemGlow(ctx, gemId, rad) { stamp(ctx, "gg" + gemId, rad, (g, r) => { g.shadowColor = "#FFFFFF"; g.shadowBlur = 14; drawGem(g, gemId, r); }, true); }   // coarse sizes: a blurred stamp is costly to make, so not one per animation step
     function drawGem(ctx, gemId, rad) {
       const g = GEMS[gemId]; if (!g) return;
       // drop shadow
@@ -640,14 +656,14 @@
       const tint = gemId >= 0 && GEMS[gemId] ? GEMS[gemId].color : "#7FD4D8";
       if (special === "row" || special === "column") {
         // probe, pointing along the line it will fly
-        ctx.shadowColor = "#7FD4D8"; ctx.shadowBlur = 10; plateCircle(ctx, rad, tint); ctx.shadowBlur = 0;
+        stamp(ctx, "pp" + tint, rad, (g, r) => { g.shadowColor = "#7FD4D8"; g.shadowBlur = 10; plateCircle(g, r, tint); });
         if (special === "column") ctx.rotate(Math.PI / 2);
         ctx.fillStyle = "rgba(232,251,252,0.9)";
         for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * rad * 0.98, 0); ctx.lineTo(sx * rad * 0.72, -rad * 0.2); ctx.lineTo(sx * rad * 0.72, rad * 0.2); ctx.closePath(); ctx.fill(); }
         drawProbeCraft(ctx, -rad * 0.05, 0, 0, rad * 0.5, now);
       } else if (special === "plane") {
         // satellite with its panels out
-        ctx.shadowColor = "#BFD6FF"; ctx.shadowBlur = 10; plateCircle(ctx, rad, tint); ctx.shadowBlur = 0;
+        stamp(ctx, "ps" + tint, rad, (g, r) => { g.shadowColor = "#BFD6FF"; g.shadowBlur = 10; plateCircle(g, r, tint); });
         ctx.rotate(-0.5); drawSatellite(ctx, 0, 0, 0, rad * 0.4, now);
       } else if (special === "bomb") {
         // meteor: a dark rock with glowing cracks and a short fiery tail
@@ -655,12 +671,14 @@
         const tg = ctx.createLinearGradient(0, 0, rad * 1.25, 0); tg.addColorStop(0, "rgba(255,190,100,0.85)"); tg.addColorStop(1, "rgba(255,110,40,0)");
         ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(0, -rad * 0.55); ctx.quadraticCurveTo(rad * 0.9, -rad * 0.2 + Math.sin(now * 0.02) * rad * 0.06, rad * 1.25, 0); ctx.quadraticCurveTo(rad * 0.9, rad * 0.2, 0, rad * 0.55); ctx.closePath(); ctx.fill();
         ctx.restore();
-        ctx.shadowColor = "#FFB45A"; ctx.shadowBlur = 12;
-        const bg = ctx.createRadialGradient(-rad * 0.25, -rad * 0.25, 1, 0, 0, rad * 0.8);
-        bg.addColorStop(0, "#9A8270"); bg.addColorStop(0.6, "#5A4636"); bg.addColorStop(1, "#2A1E18");
-        ctx.fillStyle = bg; ctx.beginPath();
-        for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, rr = rad * (0.68 + 0.08 * Math.sin(i * 2.7)); i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
-        ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+        stamp(ctx, "rk", rad, (g, r) => {
+          g.shadowColor = "#FFB45A"; g.shadowBlur = 12;
+          const bg = g.createRadialGradient(-r * 0.25, -r * 0.25, 1, 0, 0, r * 0.8);
+          bg.addColorStop(0, "#9A8270"); bg.addColorStop(0.6, "#5A4636"); bg.addColorStop(1, "#2A1E18");
+          g.fillStyle = bg; g.beginPath();
+          for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, rr = r * (0.68 + 0.08 * Math.sin(i * 2.7)); i ? g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : g.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+          g.closePath(); g.fill();
+        });
         ctx.strokeStyle = `rgba(255,${180 + Math.round(40 * Math.sin(now * 0.008))},90,0.95)`; ctx.lineWidth = Math.max(1.2, rad * 0.07); ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(-rad * 0.35, -rad * 0.2); ctx.lineTo(-rad * 0.05, rad * 0.02); ctx.lineTo(rad * 0.28, -rad * 0.12); ctx.moveTo(-rad * 0.05, rad * 0.02); ctx.lineTo(rad * 0.02, rad * 0.38); ctx.stroke();
         ctx.strokeStyle = tint; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, rad * 0.86, 0, TAU); ctx.stroke();
@@ -683,9 +701,7 @@
         dg.addColorStop(0, "#FFF2C8"); dg.addColorStop(0.45, "#F0A040"); dg.addColorStop(1, "rgba(200,70,40,0)");
         ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(0, 0, rad * 1.05, 0, TAU); ctx.fill();
         ctx.restore();
-        ctx.shadowColor = "#F0A040"; ctx.shadowBlur = 12;
-        ctx.fillStyle = "#020308"; ctx.beginPath(); ctx.arc(0, 0, rad * 0.42, 0, TAU); ctx.fill();
-        ctx.shadowBlur = 0;
+        stamp(ctx, "bh", rad, (g, r) => { g.shadowColor = "#F0A040"; g.shadowBlur = 12; g.fillStyle = "#020308"; g.beginPath(); g.arc(0, 0, r * 0.42, 0, TAU); g.fill(); });
         ctx.strokeStyle = "rgba(255,226,170,0.9)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, 0, rad * 0.45, 0, TAU); ctx.stroke();
         ctx.restore();
       }

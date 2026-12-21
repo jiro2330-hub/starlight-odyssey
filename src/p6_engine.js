@@ -287,12 +287,13 @@
         if (py < pad - cell * 0.6 || px < pad - cell * 0.6 || px > pad + cell * (GRID + 0.6)) continue;
         bCtx.save(); bCtx.globalAlpha = t.alpha; bCtx.translate(px, py); if (t.rot) bCtx.rotate(t.rot);
         const hl = 1 + t.highlight * 0.14; bCtx.scale(t.scaleX * hl, t.scaleY * hl);
-        if (t.highlight > 0) { bCtx.shadowColor = "#FFFFFF"; bCtx.shadowBlur = 14 * t.highlight; }
+        if (t.highlight > 0 && (t.special || t.kind)) { bCtx.shadowColor = "#FFFFFF"; bCtx.shadowBlur = 14 * t.highlight; }
         if (t.kind === "rock") drawRock(bCtx, rad * 1.1, t.hp, t.seed);
         else if (t.kind === "cloud") drawAcidCloud(bCtx, rad * 1.15, now, t.seed);
         else if (t.kind === "probe") { if (cfg && cfg.probeLook === "vostok") drawVostok(bCtx, rad * 1.05, now); else drawProbe(bCtx, rad * 1.05, now); }
         else if (t.special) drawSpecial(bCtx, t.special, t.gemId, rad, now);
-        else drawGem(bCtx, t.gemId, rad);
+        else if (t.highlight > 0) { drawGemFast(bCtx, t.gemId, rad); const a0 = bCtx.globalAlpha; bCtx.globalAlpha = a0 * Math.min(1, t.highlight); drawGemGlow(bCtx, t.gemId, rad); bCtx.globalAlpha = a0; }   // the soft edge fades in over the plain gem
+        else drawGemFast(bCtx, t.gemId, rad);
         bCtx.shadowBlur = 0;
         if (t.locked) drawLock(bCtx, rad, now);
         bCtx.restore();
@@ -816,7 +817,9 @@
         updateHUD();
         if (!cfg._slow && allGoalsDone()) {
           // the finishing move: a flash and a short slow-motion beat
+          // only a beat (about 0.7 s of real time): it used to stay slow until the level ended, so a long cascade after it dragged
           cfg._slow = 1; speedScale = (SPEED_MAP[save.speed] || 1) * 2.4;
+          { const c0 = cfg; setTimeout(() => { if (cfg === c0 && c0._slow === 1) { c0._slow = 2; speedScale = SPEED_MAP[save.speed] || 1; } }, 700); }
           const fl = document.createElement("div"); fl.className = "final-flash"; document.body.appendChild(fl); setTimeout(() => fl.remove(), 950);
           haptic(50, 2); sfx.warp();
         }

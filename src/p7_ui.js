@@ -1605,6 +1605,7 @@
       warpSpeed = 12; clearTimeout(warpTimer); warpTimer = setTimeout(() => w.classList.remove("active"), 1350);
     }
     function launchLevel(boosters = {}) {
+      speedScale = SPEED_MAP[save.speed] || 1;   // never carry a slow-motion beat into a new level
       const d = curDest();
       cfg = getLevelConfig(save.level, d);
       lobbyBody = d; applySkyMood(d);
@@ -2441,7 +2442,8 @@
         requestAnimationFrame(loop); return;
       }
       // the home's 3D sky covers the star backdrop: skip drawing it there
-      if (travel || !$("lobby-screen").classList.contains("active") || !lobbyGL) renderSpaceBg(now);
+      // ...and on the puzzle screen its own opaque sky (game-sky) covers it too
+      if (travel || !($("lobby-screen").classList.contains("active") && lobbyGL) && !$("game-screen").classList.contains("active")) renderSpaceBg(now);
       if (travel) renderTravel(now);
       else if ($("arrival").classList.contains("show") && arrival) renderArrival(now);
       else if ($("lobby-screen").classList.contains("active")) { if (now - lastObs > (homeBusy() ? 0 : 30)) { lastObs = now; lobbyGL = false; renderObservatory(now); if (!lobbyGL && mapGL.parentNode === $("observatory")) mapGL.style.visibility = "hidden"; watch3D(ms); } }
