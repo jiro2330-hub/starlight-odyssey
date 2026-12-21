@@ -85,7 +85,17 @@
       fuel: I(`<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M15 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/><path d="M8 7h4"/>`),
       scan: I(`<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/>`),
       rocket: I(`<path d="M12 2.5c3 2.6 4.3 6.4 4.3 10.4L18.5 16l-2.4 2.2H7.9L5.5 16l2.2-3.1c0-4 1.3-7.8 4.3-10.4z"/><path d="M10 21.5h4"/>`),
-      star: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.2l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg>`
+      star: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.2l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg>`,
+      // home v8 (design H2): thin-line instruments, drawn for this game
+      omap: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="16" cy="16" r="2.4" fill="currentColor" stroke="none"/><ellipse cx="16" cy="16" rx="7" ry="5" transform="rotate(-18 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="9" transform="rotate(-18 16 16)" stroke-dasharray="2 2.4"/><circle cx="27.6" cy="12.2" r="2.2" fill="currentColor" stroke="none"/></svg>`,
+      opuzzle: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M16 4l5 5-5 5-5-5z"/><path d="M9 11l5 5-5 5-5-5z"/><path d="M23 11l5 5-5 5-5-5z" fill="currentColor"/><path d="M16 18l5 5-5 5-5-5z"/></svg>`,
+      oreward: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 25 Q14 18 21 11" stroke-dasharray="1.6 2.6"/><path d="M22 4.5l1.6 4.9 4.9 1.6-4.9 1.6L22 17.5l-1.6-4.9-4.9-1.6 4.9-1.6z" fill="currentColor" stroke="none"/></svg>`,
+      osupply: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M10 26h12l-2-13h-8z"/><path d="M12 13a4 4 0 0 1 8 0"/><circle cx="16" cy="19" r="2"/><path d="M16 9V4M12.5 5.5L16 4l3.5 1.5"/></svg>`,
+      orank: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 24V17h6v7M11 24V11h6v13M18 24V14h6v10"/><path d="M14 3.2l1 2.6 2.7.2-2.1 1.7.7 2.7-2.3-1.5-2.3 1.5.7-2.7-2.1-1.7 2.7-.2z" fill="currentColor" stroke="none"/></svg>`,
+      odex: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="14" cy="14" r="9"/><ellipse cx="14" cy="14" rx="4" ry="9"/><path d="M5 14h18"/></svg>`,
+      ohome: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21h22"/><path d="M7 21a7 7 0 0 1 14 0"/><path d="M14 4v4M6 9l2.4 2.4M22 9l-2.4 2.4"/></svg>`,
+      oshop: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 3c3.5 3 5 7 5 11l-2 6h-6l-2-6c0-4 1.5-8 5-11z"/><circle cx="14" cy="12" r="2"/><path d="M9 16l-3 4 3 1M19 16l3 4-3 1M12 23l2 2 2-2"/></svg>`,
+      ohist: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 4h12M8 24h12M9 4c0 6 10 6 10 10s-10 4-10 10M19 4c0 6-10 6-10 10s10 4 10 10"/></svg>`,
     };
     function fillIcons(root = document) {
       root.querySelectorAll("[data-icon]").forEach(el => { el.innerHTML = ICONS[el.dataset.icon] || ""; });

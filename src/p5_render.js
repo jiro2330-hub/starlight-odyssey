@@ -448,50 +448,15 @@
       ctx.clearRect(0, 0, w, h);
       // full-screen home: the current place sits a little above the middle, clear of the bottom panel
       const avail = Math.max(120, h * 0.84);
-      const cx = w * 0.5, cy = h * 0.5;
-      const pr = Math.min(w * 0.3, h * 0.16) * 0.8;
-      const R1 = pr * 1.62, R2 = pr * 1.86;
+      // home v8: the same place and size as the 3D body (homeGeom), so the orbit, stations and buttons line up for every kind of body
+      const hg = homeGeom(w, h), cx = hg.ex, cy = hg.ey;
+      const pr = hg.er;
       if (lobbyBody && lobbyBody.id === "belt") { drawBeltLobby(ctx, w, h, now, cx, cy, avail); return; }
       if (lobbyHook && lobbyHook(ctx, w, h, now, cx, cy, pr, avail)) return;
 
-      // astrolabe rings
-      ctx.save(); ctx.translate(cx, cy);
-      ctx.strokeStyle = "rgba(217,178,106,0.32)"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(0, 0, R1, 0, TAU); ctx.stroke();
-      ctx.strokeStyle = "rgba(217,178,106,0.18)";
-      ctx.beginPath(); ctx.arc(0, 0, R2, 0, TAU); ctx.stroke();
-      ctx.rotate(now * 0.00003);
-      for (let i = 0; i < 72; i++) {
-        const a = i * TAU / 72, long = i % 6 === 0;
-        ctx.strokeStyle = long ? "rgba(240,211,148,0.6)" : "rgba(217,178,106,0.28)";
-        ctx.beginPath(); ctx.moveTo(Math.cos(a) * R1, Math.sin(a) * R1); ctx.lineTo(Math.cos(a) * (R1 + (long ? 10 : 5)), Math.sin(a) * (R1 + (long ? 10 : 5))); ctx.stroke();
-      }
-      ctx.fillStyle = "rgba(240,211,148,0.55)"; ctx.font = "500 10px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      if (pr > 60) for (let i = 0; i < 12; i++) {
-        const a = i * TAU / 12 - Math.PI / 2;
-        ctx.save(); ctx.translate(Math.cos(a) * (R2 - 8), Math.sin(a) * (R2 - 8)); ctx.rotate(a + Math.PI / 2);
-        ctx.fillText(`${i * 30}°`, 0, 0); ctx.restore();
-      }
-      ctx.restore();
-
-      // orbit with ship; ship passes behind the body on the far side
-      const orbA = R1 * 0.98, orbB = R1 * 0.3, orbRot = -0.28;
-      const t = now * 0.00032;
-      const ox = Math.cos(t) * orbA, oy = Math.sin(t) * orbB;
-      const sx = cx + ox * Math.cos(orbRot) - oy * Math.sin(orbRot);
-      const sy = cy + ox * Math.sin(orbRot) + oy * Math.cos(orbRot);
-      const dx = -Math.sin(t) * orbA, dy = Math.cos(t) * orbB;
-      const ang = Math.atan2(dx * Math.sin(orbRot) + dy * Math.cos(orbRot), dx * Math.cos(orbRot) - dy * Math.sin(orbRot));
-      const behind = Math.sin(t) < 0;
-      const skin = getSkin();
-      const ours = save.voy && save.voy.act >= 3;   // no ship of our own before act 3
-      if (ours) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(orbRot);
-      ctx.setLineDash([2, 5]); ctx.strokeStyle = "rgba(242,234,214,0.22)"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.ellipse(0, 0, orbA, orbB, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
-      ctx.restore(); }
-      if (behind && ours) drawPlayerShip(ctx, sx, sy, ang, 0.75, skin, now);
+      // a body drawn in 2D (not a sphere, or not reached yet): the same orbit, stations and ship as the 3D home
       drawCelestial(ctx, cx, cy, pr, lobbyBody, now);
-      if (!behind && ours) drawPlayerShip(ctx, sx, sy, ang, 1.05, skin, now);
+      drawHomeOrbit(ctx, w, h, cx, cy, pr, now);
     }
 
 
@@ -580,7 +545,7 @@
           const [, , , x, y, k, th] = it;
           // heading along the orbit, projected onto the screen
           const [x2, y2] = proj(sa, th - 0.05, 0.12);
-          drawPlayerShip(ctx, x, y, Math.atan2(y2 - y, x2 - x), 1.05 * k, getSkin(), now, 0.5);
+          if (save.voy && save.voy.act >= 3) drawPlayerShip(ctx, x, y, Math.atan2(y2 - y, x2 - x), 1.05 * k, getSkin(), now, 0.5);   // no ship of our own before act 3
         }
       }
       ctx.globalAlpha = 1;

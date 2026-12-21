@@ -1122,7 +1122,7 @@
             s.x += (s.tx - s.x) * Math.min(1, dt * 12);
             const sp = speed * (1 + s.dist / len * 0.4);
             s.dist += sp * dt * 0.6; s.spawn -= dt; s.cspawn -= dt; s.inv = Math.max(0, s.inv - dt);
-            if (fuelOn) { s.fuel -= dt * (9 + k * 3.5); if (s.fuel <= 0) { s.fuel = 0; over = true; g.failMsg = L("연료가 떨어졌어요. 파란 연료 전지를 챙겨요."); subFinish(false); } }
+            if (fuelOn) { s.fuel -= dt * (9 + k * 2.5); if (s.fuel <= 0) { s.fuel = 0; over = true; g.failMsg = L("연료가 떨어졌어요. 파란 연료 전지를 챙겨요."); subFinish(false); } }
             if (s.spawn <= 0) { s.spawn = 1 / (rate * (1 + s.dist / len * 0.6)); const fast = n >= 16 && Math.random() < 0.3; s.rocks.push({ x: Math.random(), y: -40, r: 12 + Math.random() * 22, vx: (Math.random() - 0.5) * (fast ? drift * 3 : drift), rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 2, seed: Math.random() * 99 }); }
             if (s.cspawn <= 0) { s.cspawn = (fuelOn ? 1.9 : 2.6) + Math.random() * 1.4; s.cells.push({ x: 0.1 + Math.random() * 0.8, y: -20 }); }
             const px = s.x * w;

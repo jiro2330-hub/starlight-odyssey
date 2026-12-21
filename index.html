@@ -1166,55 +1166,89 @@
     @media (max-height: 700px) { #game-screen .tool-btn .orb { width: 42px; height: 42px; } #game-screen .moves-box { width: 58px; height: 58px; } #game-screen .moves-box strong { font-size: 1.3125rem; } #game-screen .game-top { padding-top: 6px; padding-bottom: 6px; } }
     html[lang="en"] #game-screen .tool-row .tool-btn { white-space: normal; text-align: center; line-height: 1.1; }
 
-    /* ================= home v7 — design B "dawn from orbit": the planet is the ground, the start button is the sunrise ================= */
-    .lobby6 { --dawn: #FFD27A; --dawn-hi: #FFF4DA; --air: #5BB8FF; --ink: #0A1440; --ice: #F4F8FF; }
+    /* ================= home v8 — design H2 "quiet sphere": a small whole body in true black, the buttons are notes on a star chart ================= */
+    .lobby6 { --ink8: #F2F4F8; --sub8: #C3CBD8; --blue8: #86B6FF; background: #000; }
     .lobby6, .lobby6 button { font-family: var(--sans); }
-    /* a dark floor under the text so it reads over the bright planet */
-    .lobby6 .lobby-bg::after { content: ""; position: absolute; inset: auto 0 0 0; height: 48%; pointer-events: none; background: linear-gradient(180deg, rgba(2,5,13,0) 0%, rgba(2,5,13,0.55) 45%, rgba(2,5,13,0.88) 100%); }
-    .lobby6 .pf-btn, .lobby6 .res-pill { background: none; border: 0; box-shadow: none; }
-    .lobby6 .pf-btn { height: 44px; }
-    .lobby6 .pf-btn b { font-size: 0.9375rem; font-weight: 800; color: var(--ice); }
-    .lobby6 .res-pill { font-weight: 800; color: var(--ice); padding: 0 6px; }
-    .lobby6 .res-pill b { color: var(--ice); }
-    .lobby6 .sky-strip { justify-content: flex-start; margin: 6px 0 0; max-width: 100%; }
-    .lobby6 .sky-line { background: none; border: 0; padding: 0 4px; height: 28px; font-size: 0.875rem; font-weight: 700; color: var(--ice); }
-    .lobby6 .sky-line .ev-dot { background: #6CE6A8; box-shadow: 0 0 8px #6CE6A8; }
-    .lobby6 .sky-line .sl-go { color: var(--ice); }
-    /* side buttons become chips: the icon and its words together */
-    .lobby6 .side { gap: 10px; }
-    .lobby6 .side-btn { flex-direction: row; gap: 10px; height: 46px; padding: 0 16px 0 4px; border-radius: 999px; background: rgba(8, 14, 34, 0.86); border: 1px solid rgba(220, 231, 248, 0.22); }
-    .lobby6 .side-r .side-btn { flex-direction: row-reverse; padding: 0 4px 0 16px; }
-    .lobby6 .side-btn > canvas, .lobby6 .side-btn > .sb-ic, .lobby6 .side-btn.big > canvas { width: 38px; height: 38px; border-radius: 50%; background: var(--ac); box-shadow: none; }
-    .lobby6 .side-btn > .sb-ic svg { color: var(--ink); width: 20px; height: 20px; }
-    .lobby6 .side-btn small, .lobby6 .side-btn .sb-t { font-size: 0.9375rem; font-weight: 800; color: var(--ice); white-space: nowrap; }
-    .lobby6 .side-btn .sb-dot { top: -3px; right: -3px; left: auto; }
-    .lobby6 .side-l .side-btn .sb-dot { right: auto; left: 30px; }
-    /* bottom-left block: small kicker, big name, the story line */
-    .lobby6 .lb-bottom { align-items: stretch; text-align: left; padding: 0 16px; }
-    .lobby6 .obs-chip { align-self: flex-start; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 12px; align-items: end; background: none; border: 0; padding: 0; margin: 0 0 4px; }
-    .lobby6 .obs-chip .obs-kicker { border: 0; padding: 0; grid-column: 1 / 3; font-size: 0.875rem; font-weight: 800; color: var(--air); }
-    .lobby6 .obs-chip .obs-name { font-family: var(--sans); font-size: 2.25rem; font-weight: 900; color: var(--ice); line-height: 1.05; letter-spacing: -0.02em; }
-    .lobby6 .obs-chip .obs-name small { font-size: 1.125rem; font-weight: 700; color: #DCE7F8; margin-left: 8px; }
-    .lobby6 .obs-chip .oc-go { color: var(--ice); font-size: 1.5rem; padding-bottom: 4px; }
-    .lobby6 .home-prog { justify-content: flex-start; margin: 2px 0 14px; padding: 0; max-width: 100%; }
-    .lobby6 .home-prog #hp-big { font-family: var(--sans); font-size: 1rem; font-weight: 900; color: var(--dawn); text-shadow: none; }
-    .lobby6 .home-prog #hp-line { font-size: 0.9375rem; font-weight: 800; color: var(--ice); }
-    .lobby6 .home-prog .hp-go { color: var(--ice); }
-    /* the sunrise: start button */
-    .lobby6 .launch { width: 100%; max-width: none; height: 72px; padding: 0 22px; border-radius: 22px; justify-content: flex-start; text-align: left;
-      background: radial-gradient(120% 200% at 92% 40%, #FFFBF0 0%, rgba(255,244,218,0.9) 18%, rgba(255,210,122,0) 55%), linear-gradient(100deg, #FFC66A 0%, #FFD98E 55%, #FFE9BE 100%);
-      box-shadow: 0 0 0 1px rgba(255,244,218,0.6) inset, 0 -2px 0 rgba(91,184,255,0.0), 0 4px 0 rgba(91,184,255,0.55), 0 14px 40px -10px rgba(255,190,90,0.7); color: var(--ink); }
+    .lobby6 .lobby-bg::after { inset: auto 0 0 0; height: 46%; background: linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,0.82) 34%, #000 62%); }
+    /* top: name and resources as plain text */
+    .lobby6 > .lb-top { padding: 0 8px; display: flex; justify-content: flex-start; gap: 14px; }
+    .lobby6 > .lb-top .pf-btn { margin-right: auto; }
+    .lobby6 .pf-btn, .lobby6 .res-pill { height: 44px; background: none; border: 0; box-shadow: none; }
+    .lobby6 .pf-btn canvas { display: none; }
+    .lobby6 .pf-btn { padding: 0; }
+    .lobby6 .pf-tx b, .lobby6 .pf-btn b { font-size: 1rem; font-weight: 700; color: var(--ink8); max-width: 150px; }
+    .lobby6 .res-pill { padding: 0 4px; font-size: 0.9375rem; font-weight: 700; color: var(--ink8); }
+    .lobby6 .res-pill b, .lobby6 #hearts-pill { color: var(--ink8); font-size: 0.9375rem; }
+    /* tonight's sky: one quiet line */
+    .lobby6 .sky-strip { justify-content: flex-start; margin: 0 8px; padding: 0; background: none; max-width: none; }
+    .lobby6 .sky-line { height: 44px; padding: 0; background: none; border: 0; gap: 8px; font-size: 0.8125rem; font-weight: 600; color: var(--sub8); }
+    .lobby6 .sky-line b { color: var(--ink8); font-weight: 700; }
+    .lobby6 .sky-line .ev-dot { width: 6px; height: 6px; background: var(--blue8); box-shadow: none; animation: none; }
+    .lobby6 .sky-line .sl-go { color: var(--sub8); }
+    /* the four notes: an instrument line drawing, a label and a short second line; leaders to the orbit are drawn on the canvas */
+    .lobby6 .lb-mid { padding: 14px 2px 0; }
+    .lobby6 .side { gap: 0; }
+    .lobby6 .side-btn { width: auto; min-height: 48px; padding: 0; flex-direction: row; align-items: center; gap: 8px; background: none; border: 0; border-radius: 0; box-shadow: none; text-align: left; }
+    .lobby6 .side-r .side-btn { flex-direction: row-reverse; text-align: right; }
+    .lobby6 .side-btn > .sb-ic { width: 30px; height: 30px; border-radius: 0; background: none; border: 0; box-shadow: none; color: var(--blue8); }
+    .lobby6 .side-btn > .sb-ic svg { width: 30px; height: 30px; color: var(--blue8); filter: none; }
+    .lobby6 .side-btn .sb-tx { display: flex; flex-direction: column; min-width: 0; }
+    .lobby6 .side-btn small, .lobby6 .side-btn .sb-t { font-size: 0.9375rem; font-weight: 600; color: var(--ink8); white-space: nowrap; text-shadow: none; }
+    .lobby6 .side-btn .sb-sub { font-style: normal; font-size: 0.8125rem; font-weight: 500; color: var(--sub8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(50vw - 62px); }
+    .lobby6 .side-btn .sb-sub[hidden] { display: none; }
+    .lobby6 .side-btn .sb-dot { position: static; flex: none; width: 8px; height: 8px; margin: 0 2px; background: #FF5A4E; box-shadow: none; border: 0; animation: none; }
+    .lobby6 .side-btn .sb-num { position: static; flex: none; margin: 0 2px; }
+    .lobby6 .side-btn:active { opacity: 0.75; }
+    /* the lower pair sits on the orbit's level under the body (--ann-low, set by homeGeom) */
+    .lobby6 #sub-1, .lobby6 #open-daily { position: absolute; top: var(--ann-low, 440px); }
+    .lobby6 #sub-1 { left: 14px; } .lobby6 #open-daily { right: 14px; }
+    .lobby6 .lb-mid { position: static; }
+    .lobby6 .lb-mid .side { position: static; }
+    .lobby6 #sub-1, .lobby6 #open-daily { z-index: 2; }
+    /* name: centred, small kicker, big name, English under it */
+    .lobby6 .lb-bottom { align-items: center; text-align: center; padding: 0; }
+    .lobby6 .obs-chip { display: block; margin: 0 auto; padding: 0; background: none; border: 0; box-shadow: none; text-align: center; max-width: 100%; }
+    .lobby6 .obs-chip .obs-kicker { display: block; border: 0; padding: 0; font-size: 0.875rem; font-weight: 600; color: var(--blue8); }
+    .lobby6 .obs-chip .obs-name { display: block; font-family: var(--sans); font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.12; color: var(--ink8); margin-top: 2px; }
+    .lobby6 .obs-chip .obs-name small { display: block; margin: 0; font-size: 1rem; font-weight: 500; color: var(--sub8); letter-spacing: 0; line-height: 1.3; }
+    .lobby6 .obs-chip .oc-go { display: none; }
+    .lobby6 .home-prog { justify-content: center; gap: 0; margin: 0 auto; padding: 0 8px; min-height: 44px; align-items: center; }
+    .lobby6 .home-prog #hp-big { font-family: var(--sans); font-size: 0.875rem; font-weight: 700; color: var(--blue8); text-shadow: none; }
+    .lobby6 .home-prog #hp-big::after { content: " · "; color: var(--ink8); white-space: pre; }
+    .lobby6 .home-prog #hp-line { font-size: 0.875rem; font-weight: 600; color: var(--ink8); }
+    .lobby6 .home-prog .hp-go { display: none; }
+    /* what the next level brings, outside the button */
+    .lobby6 .launch-meta[hidden] { display: none; }
+    .lobby6 #hearts-top { min-width: 44px; justify-content: center; }
+    .lobby6 .pf-tx b, .lobby6 .pf-btn b { max-width: 38vw; }
+    @media (max-width: 340px) { .lobby6 .dock5 .dock-btn { font-size: 0.75rem; white-space: nowrap; letter-spacing: -0.02em; } }
+    .lobby6 .launch-meta { margin: 0 0 8px; font-size: 0.8125rem; font-weight: 600; color: var(--sub8); }
+    .lobby6 .launch-meta .lb-tag { font-weight: 800; font-size: 0.875rem; margin-right: 6px; }
+    .lobby6 .launch-meta .lb-tag[hidden] { display: none; }
+    .lobby6 .launch-meta .lb-tag[data-kind="boss"] { color: #FF8E84; } .lobby6 .launch-meta .lb-tag[data-kind="meteor"] { color: #BFD8FF; } .lobby6 .launch-meta .lb-tag[data-kind="hist"] { color: #EADBB8; }
+    /* the start button: a lens, pointed at both ends, lit from the right like the body */
+    .lobby6 .launch { position: relative; width: min(316px, 84vw); height: 80px; max-width: none; margin: 0 auto 12px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; display: flex; align-items: center; justify-content: center; color: #0B0D12; overflow: visible; }
     .lobby6 .launch::before, .lobby6 .launch::after { display: none; }
-    .lobby6 .launch .lb-tx { align-items: flex-start; }
-    .lobby6 .launch strong { font-family: var(--sans); font-size: 1.875rem; font-weight: 900; color: var(--ink); text-shadow: none; letter-spacing: -0.02em; line-height: 1; }
-    .lobby6 .launch #launch-sub { color: var(--ink); font-size: 0.875rem; font-weight: 800; margin-top: 4px; }
-    .lobby6 .launch .lb-tag { top: -12px; left: 18px; right: auto; background: var(--ink); color: var(--dawn); border: 1px solid rgba(255,210,122,0.6); height: 24px; line-height: 22px; padding: 0 12px; font-size: 0.8125rem; }
-    /* tabs: plain, the open one in atmosphere blue with a short underline */
-    .lobby6 .dock5 { background: rgba(2, 5, 13, 0.96); border-top: 1px solid rgba(220, 231, 248, 0.12); }
-    .lobby6 .dock5 .dock-btn, .lobby6 .dock5 .dock-btn svg { color: #DCE7F8; }
-    .lobby6 .dock5 .dock-btn.active, .lobby6 .dock5 .dock-btn.active svg { color: var(--air); }
-    .lobby6 .dock5 .dock-btn.active::after { top: auto; bottom: 4px; background: var(--air); width: 22px; margin-left: -11px; height: 3px; }
-    @media (max-height: 700px) { .lobby6 .obs-chip .obs-name { font-size: 1.875rem; } .lobby6 .launch { height: 62px; } .lobby6 .launch strong { font-size: 1.625rem; } .lobby6 .home-prog { margin-bottom: 10px; } .lobby6 .side-btn { height: 44px; } .lobby6 .side-btn > canvas, .lobby6 .side-btn > .sb-ic, .lobby6 .side-btn.big > canvas { width: 34px; height: 34px; } }
+    .lobby6 .launch .lens { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .lobby6 .launch .lb-tx { position: relative; align-items: center; }
+    .lobby6 .launch strong { font-family: var(--sans); font-size: 2.25rem; font-weight: 800; letter-spacing: -0.02em; color: #0B0D12; text-shadow: none; line-height: 1; }
+    .lobby6 .launch:active { transform: scale(0.97); }
+    /* tabs: five plain marks, the open one turned into a pale tile */
+    .lobby6 .dock5 { margin: 0 -12px; padding: 0 8px env(safe-area-inset-bottom, 0px); gap: 4px; background: #000; border: 0; box-shadow: none; }
+    .lobby6 .dock5 .dock-btn { height: 62px; margin: 0; border-radius: 2px; background: none; border: 0; box-shadow: none; color: var(--sub8); font-size: 0.8125rem; font-weight: 600; gap: 3px; }
+    .lobby6 .dock5 .dock-btn svg { width: 26px; height: 26px; color: currentColor; }
+    .lobby6 .dock5 .dock-btn.home, .lobby6 .dock5 .dock-btn.home svg { width: auto; height: 62px; margin-top: 0; }
+    .lobby6 .dock5 .dock-btn.home svg { width: 26px; height: 26px; }
+    .lobby6 .dock5 .dock-btn.active { background: #E4E9F1; color: #0B0D12; }
+    .lobby6 .dock5 .dock-btn.active svg { color: #0B0D12; }
+    .lobby6 .dock5 .dock-btn.active::after { display: none; }
+    @media (max-height: 760px) {
+      .lobby6 .obs-chip .obs-name { display: inline; font-size: 2rem; margin-right: 8px; }
+      .lobby6 .obs-chip .obs-name small { display: inline; margin-left: 8px; }
+      .lobby6 .launch { margin-bottom: 8px; }
+      .lobby6 .launch-meta { margin: 2px 0 6px; }
+      .lobby6 .lb-mid { padding-top: 4px; }
+    }
 
     /* ================= sub-puzzles v7 — design B "mission log card": one colour per puzzle, a big number, star rules below ================= */
     .sub-game { --sgc: #F2CC7A; background: radial-gradient(130% 70% at 50% 0%, color-mix(in srgb, var(--sgc) 16%, #0B1430) 0%, #0B1430 55%, #070C22 100%); font-family: var(--sans); }
@@ -1292,13 +1326,13 @@
       <div id="sky-strip" class="sky-strip"></div>
       <div class="lb-mid">
         <div class="side side-l">
-          <button id="open-map" class="side-btn big" style="--ac:#8FB8FF" type="button"><canvas id="map-thumb" aria-hidden="true"></canvas><i id="map-badge" class="sb-dot" hidden></i><small>우주 지도</small></button>
-          <button id="sub-1" class="side-btn" style="--ac:#F2CC7A" type="button"><canvas aria-hidden="true"></canvas><small class="sb-t">서브 퍼즐</small></button>
+          <button id="open-map" class="side-btn big" type="button"><span class="sb-ic" data-icon="omap"></span><span class="sb-tx"><small>우주 지도</small><em id="map-ev" class="sb-sub" hidden></em></span><i id="map-badge" class="sb-dot" hidden></i></button>
+          <button id="sub-1" class="side-btn" type="button"><span class="sb-ic" data-icon="opuzzle"></span><span class="sb-tx"><small class="sb-t">서브 퍼즐</small></span></button>
           <button id="sub-2" class="side-btn" type="button" hidden><canvas aria-hidden="true"></canvas><small class="sb-t tnum"></small></button>
         </div>
         <div class="side side-r">
-          <button id="open-pass" class="side-btn" style="--ac:#C3A6FF" type="button"><span class="sb-ic" data-icon="pass2"></span><i id="pass-badge" class="sb-num" hidden></i><small id="pass-t" class="sb-t tnum"></small></button>
-          <button id="open-daily" class="side-btn" style="--ac:#7FE3D6" type="button"><span class="sb-ic" data-icon="gift2"></span><i id="daily-badge" class="sb-dot" hidden></i><small id="daily-t">보급·임무</small></button>
+          <button id="open-pass" class="side-btn" type="button"><span class="sb-ic" data-icon="oreward"></span><i id="pass-badge" class="sb-num" hidden></i><span class="sb-tx"><small id="pass-t" class="sb-t tnum"></small><em id="pass-sub" class="sb-sub tnum" hidden></em></span></button>
+          <button id="open-daily" class="side-btn" type="button"><span class="sb-ic" data-icon="osupply"></span><i id="daily-badge" class="sb-dot" hidden></i><span class="sb-tx"><small id="daily-t">보급·임무</small></span></button>
           <button id="open-store" class="side-btn" style="--ac:#FFA48C" type="button" hidden><span class="sb-ic" data-icon="bag2"></span><small>상점</small></button>
         </div>
       </div>
@@ -1311,17 +1345,18 @@
         <div hidden><p id="obs-fact"></p><span id="exp-zone"></span><b id="exp-found"></b><span id="exp-total"></span><div id="exp-fill"></div><div id="exp-recent"></div></div>
         <!-- where the story stands: the year of space history in act 1, the part being built in act 2, the destination in act 3 -->
         <button id="home-prog" class="home-prog" type="button"><b id="hp-big" class="tnum"></b><span id="hp-line"></span><span class="hp-go" aria-hidden="true">›</span></button>
+        <p id="launch-meta" class="launch-meta"><b id="launch-tag" class="lb-tag" hidden></b><span id="launch-sub"></span></p>
         <button id="launch-btn" class="launch" type="button">
-          <span id="launch-tag" class="lb-tag" hidden></span>
-          <span class="lb-tx"><strong id="launch-label" class="tnum">Level 1</strong><span id="launch-sub" hidden></span></span>
+          <svg class="lens" viewBox="0 0 316 80" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lensFill" x1="0" x2="1"><stop offset="0" stop-color="#B4BECE"/><stop offset=".45" stop-color="#DCE2EA"/><stop offset=".8" stop-color="#F4F6FA"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs><path d="M0 40 Q158 -24 316 40 Q158 104 0 40Z" fill="url(#lensFill)"/></svg>
+          <span class="lb-tx"><strong id="launch-label" class="tnum">Level 1</strong></span>
         </button>
       </section>
       <nav class="dock dock5" aria-label="메뉴">
-        <button class="dock-btn" id="open-rank" type="button"><span data-icon="trophy"></span>랭킹</button>
-        <button class="dock-btn" id="open-atlas" type="button"><span data-icon="atlas"></span><span id="atlas-count">도감</span></button>
-        <button class="dock-btn home active" id="go-home" type="button"><span data-icon="home"></span>홈</button>
-        <button class="dock-btn" id="open-shop" type="button"><span data-icon="ship"></span>정비소</button>
-        <button class="dock-btn" id="open-history" type="button"><span data-icon="history"></span>역사</button>
+        <button class="dock-btn" id="open-rank" type="button"><span data-icon="orank"></span>랭킹</button>
+        <button class="dock-btn" id="open-atlas" type="button"><span data-icon="odex"></span><span id="atlas-count">도감</span></button>
+        <button class="dock-btn home active" id="go-home" type="button"><span data-icon="ohome"></span>홈</button>
+        <button class="dock-btn" id="open-shop" type="button"><span data-icon="oshop"></span>정비소</button>
+        <button class="dock-btn" id="open-history" type="button"><span data-icon="ohist"></span>역사</button>
       </nav>
     </main>
 
@@ -1830,7 +1865,17 @@
       fuel: I(`<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M15 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/><path d="M8 7h4"/>`),
       scan: I(`<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/>`),
       rocket: I(`<path d="M12 2.5c3 2.6 4.3 6.4 4.3 10.4L18.5 16l-2.4 2.2H7.9L5.5 16l2.2-3.1c0-4 1.3-7.8 4.3-10.4z"/><path d="M10 21.5h4"/>`),
-      star: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.2l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg>`
+      star: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.2l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg>`,
+      // home v8 (design H2): thin-line instruments, drawn for this game
+      omap: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="16" cy="16" r="2.4" fill="currentColor" stroke="none"/><ellipse cx="16" cy="16" rx="7" ry="5" transform="rotate(-18 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="9" transform="rotate(-18 16 16)" stroke-dasharray="2 2.4"/><circle cx="27.6" cy="12.2" r="2.2" fill="currentColor" stroke="none"/></svg>`,
+      opuzzle: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M16 4l5 5-5 5-5-5z"/><path d="M9 11l5 5-5 5-5-5z"/><path d="M23 11l5 5-5 5-5-5z" fill="currentColor"/><path d="M16 18l5 5-5 5-5-5z"/></svg>`,
+      oreward: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 25 Q14 18 21 11" stroke-dasharray="1.6 2.6"/><path d="M22 4.5l1.6 4.9 4.9 1.6-4.9 1.6L22 17.5l-1.6-4.9-4.9-1.6 4.9-1.6z" fill="currentColor" stroke="none"/></svg>`,
+      osupply: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M10 26h12l-2-13h-8z"/><path d="M12 13a4 4 0 0 1 8 0"/><circle cx="16" cy="19" r="2"/><path d="M16 9V4M12.5 5.5L16 4l3.5 1.5"/></svg>`,
+      orank: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 24V17h6v7M11 24V11h6v13M18 24V14h6v10"/><path d="M14 3.2l1 2.6 2.7.2-2.1 1.7.7 2.7-2.3-1.5-2.3 1.5.7-2.7-2.1-1.7 2.7-.2z" fill="currentColor" stroke="none"/></svg>`,
+      odex: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="14" cy="14" r="9"/><ellipse cx="14" cy="14" rx="4" ry="9"/><path d="M5 14h18"/></svg>`,
+      ohome: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21h22"/><path d="M7 21a7 7 0 0 1 14 0"/><path d="M14 4v4M6 9l2.4 2.4M22 9l-2.4 2.4"/></svg>`,
+      oshop: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 3c3.5 3 5 7 5 11l-2 6h-6l-2-6c0-4 1.5-8 5-11z"/><circle cx="14" cy="12" r="2"/><path d="M9 16l-3 4 3 1M19 16l3 4-3 1M12 23l2 2 2-2"/></svg>`,
+      ohist: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 4h12M8 24h12M9 4c0 6 10 6 10 10s-10 4-10 10M19 4c0 6-10 6-10 10s10 4 10 10"/></svg>`,
     };
     function fillIcons(root = document) {
       root.querySelectorAll("[data-icon]").forEach(el => { el.innerHTML = ICONS[el.dataset.icon] || ""; });
@@ -6208,50 +6253,15 @@ const ShipLab = (() => {
       ctx.clearRect(0, 0, w, h);
       // full-screen home: the current place sits a little above the middle, clear of the bottom panel
       const avail = Math.max(120, h * 0.84);
-      const cx = w * 0.5, cy = h * 0.5;
-      const pr = Math.min(w * 0.3, h * 0.16) * 0.8;
-      const R1 = pr * 1.62, R2 = pr * 1.86;
+      // home v8: the same place and size as the 3D body (homeGeom), so the orbit, stations and buttons line up for every kind of body
+      const hg = homeGeom(w, h), cx = hg.ex, cy = hg.ey;
+      const pr = hg.er;
       if (lobbyBody && lobbyBody.id === "belt") { drawBeltLobby(ctx, w, h, now, cx, cy, avail); return; }
       if (lobbyHook && lobbyHook(ctx, w, h, now, cx, cy, pr, avail)) return;
 
-      // astrolabe rings
-      ctx.save(); ctx.translate(cx, cy);
-      ctx.strokeStyle = "rgba(217,178,106,0.32)"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(0, 0, R1, 0, TAU); ctx.stroke();
-      ctx.strokeStyle = "rgba(217,178,106,0.18)";
-      ctx.beginPath(); ctx.arc(0, 0, R2, 0, TAU); ctx.stroke();
-      ctx.rotate(now * 0.00003);
-      for (let i = 0; i < 72; i++) {
-        const a = i * TAU / 72, long = i % 6 === 0;
-        ctx.strokeStyle = long ? "rgba(240,211,148,0.6)" : "rgba(217,178,106,0.28)";
-        ctx.beginPath(); ctx.moveTo(Math.cos(a) * R1, Math.sin(a) * R1); ctx.lineTo(Math.cos(a) * (R1 + (long ? 10 : 5)), Math.sin(a) * (R1 + (long ? 10 : 5))); ctx.stroke();
-      }
-      ctx.fillStyle = "rgba(240,211,148,0.55)"; ctx.font = "500 10px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      if (pr > 60) for (let i = 0; i < 12; i++) {
-        const a = i * TAU / 12 - Math.PI / 2;
-        ctx.save(); ctx.translate(Math.cos(a) * (R2 - 8), Math.sin(a) * (R2 - 8)); ctx.rotate(a + Math.PI / 2);
-        ctx.fillText(`${i * 30}°`, 0, 0); ctx.restore();
-      }
-      ctx.restore();
-
-      // orbit with ship; ship passes behind the body on the far side
-      const orbA = R1 * 0.98, orbB = R1 * 0.3, orbRot = -0.28;
-      const t = now * 0.00032;
-      const ox = Math.cos(t) * orbA, oy = Math.sin(t) * orbB;
-      const sx = cx + ox * Math.cos(orbRot) - oy * Math.sin(orbRot);
-      const sy = cy + ox * Math.sin(orbRot) + oy * Math.cos(orbRot);
-      const dx = -Math.sin(t) * orbA, dy = Math.cos(t) * orbB;
-      const ang = Math.atan2(dx * Math.sin(orbRot) + dy * Math.cos(orbRot), dx * Math.cos(orbRot) - dy * Math.sin(orbRot));
-      const behind = Math.sin(t) < 0;
-      const skin = getSkin();
-      const ours = save.voy && save.voy.act >= 3;   // no ship of our own before act 3
-      if (ours) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(orbRot);
-      ctx.setLineDash([2, 5]); ctx.strokeStyle = "rgba(242,234,214,0.22)"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.ellipse(0, 0, orbA, orbB, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
-      ctx.restore(); }
-      if (behind && ours) drawPlayerShip(ctx, sx, sy, ang, 0.75, skin, now);
+      // a body drawn in 2D (not a sphere, or not reached yet): the same orbit, stations and ship as the 3D home
       drawCelestial(ctx, cx, cy, pr, lobbyBody, now);
-      if (!behind && ours) drawPlayerShip(ctx, sx, sy, ang, 1.05, skin, now);
+      drawHomeOrbit(ctx, w, h, cx, cy, pr, now);
     }
 
 
@@ -6340,7 +6350,7 @@ const ShipLab = (() => {
           const [, , , x, y, k, th] = it;
           // heading along the orbit, projected onto the screen
           const [x2, y2] = proj(sa, th - 0.05, 0.12);
-          drawPlayerShip(ctx, x, y, Math.atan2(y2 - y, x2 - x), 1.05 * k, getSkin(), now, 0.5);
+          if (save.voy && save.voy.act >= 3) drawPlayerShip(ctx, x, y, Math.atan2(y2 - y, x2 - x), 1.05 * k, getSkin(), now, 0.5);   // no ship of our own before act 3
         }
       }
       ctx.globalAlpha = 1;
@@ -8706,15 +8716,16 @@ const ShipLab = (() => {
       box.replaceChildren();
       // one line: today's real event (its bonus only when it applies where we are) and tonight's constellations
       const evs = activeEvents(), sky = tonightSky(), here = curDest();
-      if (!evs.length && !sky.length) return;
+      if (!evs.length && !sky.length) { const mev = $("map-ev"); if (mev) mev.hidden = true; return; }
       const e = evs[0], ed = e && DEST_MAP[e.dest];
       const b = document.createElement("button"); b.type = "button"; b.className = "sky-line";
       b.innerHTML = `<span class="ev-dot"></span><span class="sl-t"></span><span class="sl-go" aria-hidden="true">›</span>`;
-      const parts = [];
-      if (e) parts.push(ed && ed === here ? L`${e.name} · 이곳 발견 2배` : e.name);
-      if (sky.length) parts.push(sky.length > 1 ? L`오늘 밤 ${sky[0].name} 외 ${sky.length - 1}` : L`오늘 밤 ${sky[0].name}`);
-      b.querySelector(".sl-t").textContent = parts.join(" · ");
-      b.addEventListener("click", () => { sfx.click(); if (e && ed && !sky.length) { openMap(); setTimeout(() => showMapInfo(ed), 300); } else openSkyView({}); });
+      // home v8: the event is written under the space-map button (that is where it happens); this line keeps tonight's sky
+      const mev = $("map-ev"); if (mev) { mev.hidden = !e; mev.textContent = e ? (ed && ed === here ? L`${e.name} · 이곳 발견 2배` : e.name) : ""; }
+      if (!sky.length) return;
+      b.querySelector(".sl-t").innerHTML = "";
+      { const k = document.createElement("b"); k.textContent = L("오늘 밤"); const t = document.createElement("span"); t.textContent = sky.length > 1 ? L`${sky[0].name} 외 ${sky.length - 1}` : sky[0].name; b.querySelector(".sl-t").append(k, " ", t); }
+      b.addEventListener("click", () => { sfx.click(); openSkyView({}); });
       box.appendChild(b);
     }
 
@@ -11955,7 +11966,7 @@ const ShipLab = (() => {
             s.x += (s.tx - s.x) * Math.min(1, dt * 12);
             const sp = speed * (1 + s.dist / len * 0.4);
             s.dist += sp * dt * 0.6; s.spawn -= dt; s.cspawn -= dt; s.inv = Math.max(0, s.inv - dt);
-            if (fuelOn) { s.fuel -= dt * (9 + k * 3.5); if (s.fuel <= 0) { s.fuel = 0; over = true; g.failMsg = L("연료가 떨어졌어요. 파란 연료 전지를 챙겨요."); subFinish(false); } }
+            if (fuelOn) { s.fuel -= dt * (9 + k * 2.5); if (s.fuel <= 0) { s.fuel = 0; over = true; g.failMsg = L("연료가 떨어졌어요. 파란 연료 전지를 챙겨요."); subFinish(false); } }
             if (s.spawn <= 0) { s.spawn = 1 / (rate * (1 + s.dist / len * 0.6)); const fast = n >= 16 && Math.random() < 0.3; s.rocks.push({ x: Math.random(), y: -40, r: 12 + Math.random() * 22, vx: (Math.random() - 0.5) * (fast ? drift * 3 : drift), rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 2, seed: Math.random() * 99 }); }
             if (s.cspawn <= 0) { s.cspawn = (fuelOn ? 1.9 : 2.6) + Math.random() * 1.4; s.cells.push({ x: 0.1 + Math.random() * 0.8, y: -20 }); }
             const px = s.x * w;
@@ -12260,11 +12271,15 @@ const ShipLab = (() => {
     function syncSideIcons() {
       const st = subState(), pr = subWeekPair();
       // one button for this week's two sub-puzzles (the sheet it opens switches between them)
-      ["sub-1", "sub-2"].forEach((bid, i) => { const b = $(bid), id = pr[i]; if (!b) return; b.dataset.sub = id; b.title = SUB_DEFS[id].name; paintSubIcon(b.querySelector("canvas"), id); if (bid === "sub-1") return; b.querySelector(".sb-t").textContent = `${st.done[id] || 0}/${SUB_STAGES}`; });
+      ["sub-1", "sub-2"].forEach((bid, i) => { const b = $(bid), id = pr[i]; if (!b) return; b.dataset.sub = id; b.title = SUB_DEFS[id].name; const cv = b.querySelector("canvas"); if (cv) paintSubIcon(cv, id); if (bid === "sub-1") return; b.querySelector(".sb-t").textContent = `${st.done[id] || 0}/${SUB_STAGES}`; });
       const P = passState(), n = passClaimable(), pb = $("pass-badge");
       if (pb) { pb.hidden = !n; pb.textContent = n; }
       // pass: how many levels to its next reward, which is what makes it worth a tap
-      if ($("pass-t")) { const t = passTier(P.pts); $("pass-t").textContent = n ? L("보상 받기") : t >= PASS_TIERS ? L("항해 패스") : L`다음 보상 ${Math.max(1, Math.ceil((passNeed(t + 1) - P.pts) / PASS_PT))}판`; }
+      if ($("pass-t")) {
+        const t = passTier(P.pts), left = Math.max(1, Math.ceil((passNeed(t + 1) - P.pts) / PASS_PT)), plain = !n && t < PASS_TIERS;
+        $("pass-t").textContent = n ? L("보상 받기") : t >= PASS_TIERS ? L("항해 패스") : L("다음 보상");
+        const ps = $("pass-sub"); if (ps) { ps.hidden = !plain; ps.textContent = plain ? L`${left}판 남음` : ""; }
+      }
       const d = curDest(); if ($("map-thumb")) paintBodyIcon($("map-thumb"), d.id, 0.95);
       void P;
     }
@@ -12328,52 +12343,69 @@ const ShipLab = (() => {
       const vp = homeView.vp = voyProgress();
       $("hp-big").textContent = vp.big; $("hp-line").textContent = vp.line;
       const c = getLevelConfig(save.level, d);
-      const tag = c.hist ? L("역사 임무") : c.isBoss ? L("보스") : c.shower ? L("유성우") : c.hard ? L("어려운 판") : "";
-      $("launch-tag").textContent = tag; $("launch-tag").hidden = !tag;
-      const ls = $("launch-sub"); ls.textContent = rewardPreview(d); ls.hidden = false;
+      const tag = c.hist ? L("역사 임무") : c.isBoss ? L("보스") : c.shower ? L("유성우") : "";   // 'hard' is no longer named on the home (user, 2026-12-21)
+      $("launch-tag").textContent = tag; $("launch-tag").hidden = !tag; $("launch-tag").dataset.kind = c.hist ? "hist" : c.isBoss ? "boss" : c.shower ? "meteor" : "";
+      const ls = $("launch-sub"); ls.textContent = ""; ls.hidden = true; $("launch-meta").hidden = !tag;   // the reward line was removed from the home (user, 2026-12-21)
       return vp;
     }
     // brass ring with a scale around the planet; the bright arc is how far the story has come toward its next step
     // where the real Sun is: a sunrise glow on that edge of the horizon (only where the light really comes from)
-    const HOME_CALM = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } })();
-    function drawHomeSunrise(ctx, w, h, c, R, sun, now) {
-      let dx = 1, dy = -0.6;
-      if (sun && sun[2]) { dx = sun[0] - c[0]; dy = sun[1] - c[1]; }
-      else return;   // the Sun is behind us: the side we see is lit, no glow at the edge
-      const L0 = Math.hypot(dx, dy) || 1; dx /= L0; dy /= L0;
-      if (dy > 0.15) return;   // below the horizon line: nothing to see from here
-      let x = c[0] + dx * R, y = c[1] + dy * R;
-      // the Sun is just past the screen edge: put the glow where the horizon meets that edge
-      if (x < 0 || x > w) { x = Math.max(0, Math.min(w, x)); const q = R * R - (x - c[0]) * (x - c[0]); if (q <= 0) return; y = c[1] - Math.sqrt(q); }
-      if (y < -60 || y > h) return;
-      const pulse = HOME_CALM ? 1 : 0.92 + 0.08 * Math.sin(now / 1400), gR = w * 0.55;
-      ctx.save(); ctx.globalCompositeOperation = "lighter";
-      const g = ctx.createRadialGradient(x, y, 0, x, y, gR); g.addColorStop(0, `rgba(255,236,190,${0.75 * pulse})`); g.addColorStop(0.18, "rgba(255,210,122,0.35)"); g.addColorStop(1, "rgba(255,180,90,0)");
-      ctx.fillStyle = g; ctx.fillRect(x - gR, y - gR, gR * 2, gR * 2);   // only the glow's own square, not the whole screen
-      // a thin bright rim of atmosphere either side of the sunrise point
-      const a0 = Math.atan2(dy, dx); ctx.lineCap = "round";
-      for (const [span, lw, al] of [[0.55, 6, 0.22], [0.3, 2.5, 0.6]]) { const gr = ctx.createLinearGradient(c[0] + Math.cos(a0 - span) * R, c[1] + Math.sin(a0 - span) * R, c[0] + Math.cos(a0 + span) * R, c[1] + Math.sin(a0 + span) * R);
-        gr.addColorStop(0, "rgba(91,184,255,0)"); gr.addColorStop(0.5, `rgba(255,244,218,${al})`); gr.addColorStop(1, "rgba(91,184,255,0)"); ctx.strokeStyle = gr; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(c[0], c[1], R + 1, a0 - span, a0 + span); ctx.stroke(); }
-      ctx.restore();
+    // ---- home v8 (design H2 "quiet sphere") ----
+    // where the body sits: a little above the middle, small in the dark; the stack below it (name, reward line, the lens button, tabs) is laid out by CSS from the bottom
+    let homeGeomKey = "";
+    function homeGeom(w, h) {
+      const small = h < 760, tiny = h < 620, er = tiny ? Math.min(w * 0.23, h * 0.118) : small ? Math.min(w * 0.25, h * 0.145) : Math.min(w * 0.318, h * 0.147), ey = h * (tiny ? 0.372 : small ? 0.378 : 0.403);
+      const g = { ex: w / 2, ey, er, rx: er * 1.42, ry: er * 0.34, tilt: -12 * Math.PI / 180 };
+      // the two lower notes sit on the orbit's level just under the body
+      const key = `${w}|${h}`;
+      if (key !== homeGeomKey) { homeGeomKey = key; const ls = $("lobby-screen"); if (ls) ls.style.setProperty("--ann-low", Math.round(ey + er * (small ? 0.75 : 0.8)) + "px"); homeAnchors.t = 0; }
+      return g;
     }
-    function drawHomeRing(ctx, x, y, R, now) {
-      if (!(R > 8)) return;
-      const vp = homeView.vp || (homeView.vp = voyProgress()), r = R * 1.14 + 6;
-      ctx.save();
-      ctx.strokeStyle = "rgba(217,178,106,0.55)"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
-      for (let i = 0; i < 72; i++) {
-        const a = i / 72 * TAU - Math.PI / 2, l = i % 18 === 0 ? 9 : i % 6 === 0 ? 5 : 2.5;
-        ctx.strokeStyle = i % 6 === 0 ? "rgba(240,211,148,0.85)" : "rgba(217,178,106,0.5)"; ctx.lineWidth = i % 18 === 0 ? 1.6 : 1;
-        ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); ctx.lineTo(x + Math.cos(a) * (r + l), y + Math.sin(a) * (r + l)); ctx.stroke();
+    // a point on the orbit (an ellipse tipped 12 degrees); t in [pi, 2pi] is the far half, hidden behind the body
+    function homeOrbitPt(g, t) { const x = g.rx * Math.cos(t), y = g.ry * Math.sin(t); return [g.ex + x * Math.cos(g.tilt) - y * Math.sin(g.tilt), g.ey + x * Math.sin(g.tilt) + y * Math.cos(g.tilt)]; }
+    // the four buttons are notes on a star chart: each has a thin leader line down (or up) to a station on the orbit
+    const HOME_ST = [["open-map", 1.13], ["open-pass", 1.87], ["sub-1", 0.74], ["open-daily", 0.26]];
+    const homeAnchors = { t: 0, pts: [] };
+    function homeAnchorPts(cv) {
+      const now = performance.now(); if (now - homeAnchors.t < 600) return homeAnchors.pts;
+      homeAnchors.t = now; const base = cv.getBoundingClientRect(), out = [];
+      for (const [id] of HOME_ST) {
+        const b = $(id), ic = b && !b.hidden && b.offsetParent ? b.querySelector(".sb-ic") : null;
+        if (!ic) { out.push(null); continue; }
+        const r = ic.getBoundingClientRect(); out.push([r.left + r.width / 2 - base.left, r.top - base.top, r.bottom - base.top]);
       }
-      const a0 = -Math.PI / 2, a1 = a0 + TAU * Math.max(0.02, vp.frac);
-      ctx.strokeStyle = "#FFE3A0"; ctx.lineWidth = 3; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.arc(x, y, r, a0, a1); ctx.stroke();
-      const px = x + Math.cos(a1) * r, py = y + Math.sin(a1) * r, pulse = 3.5 + Math.sin(now * 0.004) * 1.2;
-      ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(px, py, pulse, 0, TAU); ctx.fill();
+      return homeAnchors.pts = out;
+    }
+    // clipR: the radius the body really covers (Saturn's orbit is drawn wider than the planet; a photograph hides nothing)
+    function drawHomeOrbit(ctx, w, h, cx, cy, R, now, clipR) {
+      if (!(R > 4)) return;
+      const CR = clipR === undefined ? R : clipR;
+      const g = homeGeom(w, h); g.ex = cx; g.ey = cy; g.rx = R * 1.42; g.ry = R * 0.34;
+      const cv = ctx.canvas, an = homeAnchorPts(cv);
+      ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(134,182,255,0.55)";
+      // far half: only where it is not behind the body
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); if (CR > 0) ctx.arc(cx, cy, CR, 0, TAU, true); ctx.clip("evenodd");
+      ctx.beginPath(); for (let i = 0; i <= 90; i++) { const q = homeOrbitPt(g, Math.PI + i / 90 * Math.PI); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = "rgba(134,182,255,0.85)"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); for (let i = 0; i <= 90; i++) { const q = homeOrbitPt(g, i / 90 * Math.PI); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } ctx.stroke();
+      // leader lines and stations
+      ctx.lineWidth = 1; ctx.strokeStyle = "rgba(134,182,255,0.7)";
+      HOME_ST.forEach(([, k], i) => {
+        const a = an[i], q = homeOrbitPt(g, k * Math.PI); if (!a) return;
+        const up = q[1] > a[2], ay = up ? a[2] + 6 : a[1] - 6;   // a note above the orbit: the line leaves its icon downward
+        ctx.beginPath(); ctx.moveTo(a[0], ay); ctx.lineTo(a[0], (ay + q[1]) / 2); ctx.lineTo(q[0], q[1]); ctx.stroke();
+        ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(q[0], q[1], 3.2, 0, TAU); ctx.fill();
+        ctx.lineWidth = 1.4; ctx.stroke(); ctx.lineWidth = 1;
+      });
+      // our ship (from act 3) goes round once a minute; behind the body it is hidden
+      if (save.voy && save.voy.act >= 3) {
+        const t = (HOME_CALM ? 0.45 * Math.PI : now * TAU / 60000) % TAU, q = homeOrbitPt(g, t), q2 = homeOrbitPt(g, t + 0.01);
+        const far = Math.sin(t) < 0, hid = far && Math.hypot(q[0] - cx, q[1] - cy) < CR + 4;
+        if (!hid) { ctx.globalAlpha = far ? 0.6 : 1; drawPlayerShip(ctx, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), far ? 0.55 : 0.72, getSkin(), now); }
+      }
       ctx.restore();
     }
+    const HOME_CALM = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } })();
     // turn the planet by hand (it keeps spinning a little after you let go); hold to open its card
     function homeGestures() {
       const el = $("observatory");
@@ -12908,10 +12940,10 @@ const ShipLab = (() => {
       }
       return { pts, ts };
     }
-    function syncCraft3D(hiId, allTrails) {
+    function syncCraft3D(hiId, allTrails, hide) {
       const t = sim.days - JREF, out = [];
       for (const id in craft) {
-        const c = craft[id], vis = voyCraftShown(id), pos = vis ? craftWorld(id, t) : null, show = !!pos;
+        const c = craft[id], vis = !hide && voyCraftShown(id), pos = vis ? craftWorld(id, t) : null, show = !!pos;
         Space3D.mapCraft(id, c.info.model, pos || [0, 0, 0], show, c.info.color, pos && id === "iss" ? craftAttitude(id) : null);
         if ((c.d || c.info.synth) && !c.info.orbit) {
           // a probe's path is drawn only while it is selected (tap it on the map, or open it from the catalog);
@@ -12955,33 +12987,26 @@ const ShipLab = (() => {
       const sk = getSkin();
       return { pos, dir, size: r * (sz || 0.75), thrust: 0.35, tier: save.fleet.tier, mods: save.fleet.mods[save.fleet.tier], flame: sk.flame, roll: 0.25 };
     }
-    // home horizon view: the ship drifts slowly across the sky just above the limb, on the camera side so the planet never hides it
-    function horizonShip3D(p, r, a, pc, now) {
-      const hx = Math.sin(a), hz = Math.cos(a), cp = Math.cos(pc), sp = Math.sin(pc), t = now * 0.00012, sw = Math.sin(t), lift = 1.1 + 0.03 * Math.sin(t * 2.3);
-      const pos = [p[0] + (-hx * cp * lift + hx * sp * 0.7 + hz * 0.38 * sw) * r, p[1] + (-hz * cp * lift + hz * sp * 0.7 - hx * 0.38 * sw) * r, (p[2] || 0) + (sp * lift + cp * 0.7) * r];
-      const c = Math.cos(t) >= 0 ? 1 : -1, dir = [hz * c, -hx * c, 0];
-      const sk = getSkin();
-      return { pos, dir, size: r * 0.2, thrust: 0.35, tier: save.fleet.tier, mods: save.fleet.mods[save.fleet.tier], flame: sk.flame, roll: 0.25 };
-    }
     function draw3DScene(now, hiD, camState, w, h, forceShow) {
+      const home = camState === lobbyCam;
       Space3D.mapBuild({ belt: [auR(2.1), auR(3.3)], kuiper: [auR(30), auR(55)], beltB64: ORB && ORB.belt, beltN: ORB && ORB.beltN, logA: Math.log10(0.22), logB: Math.log10(130 / 0.22) });
-      syncOrbits3D(hiD, camState);
+      syncOrbits3D(hiD, camState, home);
       Space3D.mapSkyTexture();
       const meshed = new Set();
       for (const d of DESTS) {
         if (d.zi > 6) continue;
-        const o = Space3D.mapBody(d, worldPos(d), (isVisited(d) || d.id === "moon" || (forceShow && forceShow.has(d.id))) && Space3D.isSphere(d));
+        const o = Space3D.mapBody(d, worldPos(d), (home ? d === hiD || d.id === "sun" : isVisited(d) || d.id === "moon" || (forceShow && forceShow.has(d.id))) && Space3D.isSphere(d));
         if (o && o.grp.visible) meshed.add(d.id);
       }
-      const crafts = CP ? syncCraft3D(hiD && hiD.craft, camState === mapState && D0 / camState.zoom > 0.12) : [];
-      if (Space3D.mapBeltShow) Space3D.mapBeltShow(save.visited.includes("belt"));
+      const crafts = CP ? syncCraft3D(hiD && hiD.craft, camState === mapState && D0 / camState.zoom > 0.12, home) : [];
+      if (Space3D.mapBeltShow) Space3D.mapBeltShow(!home && save.visited.includes("belt"));
       const cam = camState.look ? Space3D.mapCameraLook(camState.pos, camState.look, camState.up, camState.fov || 42, w, h) : Space3D.mapCamera(camState, w, h, D0);
-      Space3D.mapShip(save.voy.act >= 3 || camState === travelCam ? (camState.ship || null) : null);   // no ship of our own until act 3
+      Space3D.mapShip(!home && (save.voy.act >= 3 || camState === travelCam) ? (camState.ship || null) : null);   // no ship of our own until act 3
       Space3D.mapRender(now, sim.days - JREF);
       return { cam, meshed, crafts };
     }
-    function syncOrbits3D(hiD, camState) {
-      const fol = camState.follow || (camState === mapState ? null : hiD), trk = !!camState.trackMode;   // riding along in low orbit: no Sun-centred orbit lines across the sky
+    function syncOrbits3D(hiD, camState, home) {
+      const fol = camState.follow || (camState === mapState ? null : hiD), trk = !!camState.trackMode || !!home;   // riding along in low orbit: no Sun-centred orbit lines across the sky
       for (const d of DESTS) {
         if (d.zi > 6) continue;
         const hi = hiD === d;
@@ -12998,7 +13023,7 @@ const ShipLab = (() => {
           const par = DEST_MAP[MOON_OF[d.id]];
           const near = fol && (fol === par || MOON_OF[fol.id] === par.id);
           Space3D.mapOrbit(d.id, () => ringPts(128, a => [Math.cos(a), Math.sin(a), 0]),
-            { show: (isVisited(d) || d.id === "moon") && isVisited(par), center: worldPos(par), scale: moonOrbit(d).rr, hi, color: 0xC9D6F2, base: near ? 0.32 : 0.16 });
+            { show: !home && (isVisited(d) || d.id === "moon") && isVisited(par), center: worldPos(par), scale: moonOrbit(d).rr, hi, color: 0xC9D6F2, base: near ? 0.32 : 0.16 });
         } else if (SMALL_AU[d.id] && d.id !== "belt" && d.id !== "flyby") {
           const a0 = SMALL_AU[d.id], r = auR(a0), inc = (INCL[d.id] || 0) * Math.PI / 180, node = (hashStr(d.id + "n") % 360) * Math.PI / 180;
           Space3D.mapOrbit(d.id, () => ringPts(160, a => [Math.cos(a) * r, -Math.sin(a) * r, Math.sin(inc) * Math.sin(a - node) * r * 0.8]),
@@ -13453,18 +13478,14 @@ const ShipLab = (() => {
       if (where === "lobby") { mapGL.hidden = false; mapGL.style.visibility = ""; }
       else if (sim.homeReal) { sim.homeReal = false; sim.idx = sim.mapIdx; sim.days = sim.mapDays; sim.moonA = sim.mapMoonA; }   // the map gets its own (fast) clock back
     }
+    const HOME_LONG = new Set(["halley", "67p", "oumuamua", "eros", "itokawa", "arrokoth"]);
     lobbyHook = (ctx, w, h, now, cx, cy, pr, avail) => {
       const d = lobbyBody;
       // beyond the Solar System: the destination's real photograph, made 3D, with the ship circling it
       if (d && d.zi > 6 && Space3D.ok && !Space3D.mapFailed && Space3D.photoHas && Space3D.photoHas(d.id) && Space3D.mapReady(mapGL)) {
         if (!Space3D.photoRender(d.id, w, h, now, h / 2 - cy, avail)) return false;
         glHome("lobby"); lobbyGL = true;
-        const t = now * 0.00028, ra = Math.min(w * 0.44, avail * 0.46), rb = ra * 0.3, rot = -0.22;
-        const ox = Math.cos(t) * ra, oy = Math.sin(t) * rb, back = Math.sin(t) < 0;
-        const sx = cx + ox * Math.cos(rot) - oy * Math.sin(rot), sy = cy + ox * Math.sin(rot) + oy * Math.cos(rot);
-        const dx = -Math.sin(t) * ra, dy = Math.cos(t) * rb, ang = Math.atan2(dx * Math.sin(rot) + dy * Math.cos(rot), dx * Math.cos(rot) - dy * Math.sin(rot));
-        if (save.voy.act >= 3) { ctx.save(); if (back) ctx.globalAlpha = 0.55;
-        drawPlayerShip(ctx, sx, sy, ang, back ? 0.6 : 0.95, getSkin(), now); ctx.restore(); }
+        drawHomeOrbit(ctx, w, h, cx, cy, Math.min(w * 0.3, avail * 0.3), now, 0);   // the photograph has no hard edge: nothing is hidden behind it
         const cr = d.id === "cmb" ? L("우주 배경 복사: 실제 측정과 같은 통계로 만든 지도") : d.id === "cygx1" ? L("그림: 실제 사진이 아닌 상상도") : PHOTO_CREDIT[d.id];
         if (cr) { ctx.font = "500 9.5px Pretendard Variable, sans-serif"; ctx.textAlign = "right"; ctx.fillStyle = "rgba(242,234,214,0.5)"; ctx.fillText((d.id === "cmb" || d.id === "cygx1" ? "" : L("사진: ")) + cr, w - 10, Math.min(h - 6, avail - 4)); ctx.textAlign = "start"; }
         return true;
@@ -13478,33 +13499,21 @@ const ShipLab = (() => {
       tickSim(now);
       homeTick(Math.min(0.1, (now - (lobbyHook.last || now)) / 1000)); lobbyHook.last = now;
       const p = worldPos(d), r = Space3D.r3(d.id), tanH = Math.tan(21 * Math.PI / 180);
-      // design B: the body is a horizon under your feet — about 1.6 screen widths across, its top edge at 40% of the height
-      // (Saturn keeps the whole-disc view: its rings would fill the screen)
-      // the camera stands a little to the night side of the Sun, so the lit half is on the right and the Sun rises off the right edge
-      const horizon = d.id !== "saturn";
-      const prT = horizon ? Math.min(w * 0.82, h * 0.55) : pr * 0.5, cyT = horizon ? h * 0.4 + prT : cy;
+      // home v8 (design H2 "quiet sphere"): the whole body, small in a lot of dark, half day and half night; the orbit, stations and ship are 2D on top
+      const hg = homeGeom(w, h);
+      const prT = d.id === "saturn" ? hg.er * 0.5 : HOME_LONG.has(d.id) || d.render === "comet" ? hg.er * 0.6 : hg.er, cyT = hg.ey;   // long or two-lobed nuclei reach well past their mean radius
       const dist = r * h / (2 * prT * tanH);
       // opening approach: falls in from far away, turning, then settles
       let zk = 1, yk = 0;
       if (homeView.introT && matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) homeView.introT = 0;
       if (homeView.introT) { const k = Math.min(1, (now - homeView.introT) / 850), e = 1 - Math.pow(1 - k, 3); zk = 0.22 + 0.78 * e; yk = (1 - e) * 1.1; if (k >= 1) homeView.introT = 0; }
-      const yawC = (horizon ? Math.atan2(-p[0], -p[1]) - 0.56 * Math.PI : 0.5 + now * 0.00003) + homeView.yaw + yk, pitchC = 1.18 + homeView.pitch;
-      Object.assign(lobbyCam, { target: [p[0], p[1]], targetH: p[2] || 0, zoom: D0 / dist * zk, yaw: yawC, pitch: pitchC, offY: h / 2 - cyT, follow: d, ship: horizon ? horizonShip3D(p, r, yawC, pitchC, now) : orbitShip3D(d, now) });
+      const yawC = Math.atan2(-p[0], -p[1]) - 0.5 * Math.PI + homeView.yaw + yk, pitchC = 1.18 + homeView.pitch;
+      Object.assign(lobbyCam, { target: [p[0], p[1]], targetH: p[2] || 0, zoom: D0 / dist * zk, yaw: yawC, pitch: pitchC, offY: h / 2 - cyT, follow: d, ship: null });
       const { cam, meshed } = draw3DScene(now, d, lobbyCam, w, h);
       if (!meshed.has(d.id)) return false;
       glHome("lobby"); lobbyGL = true;
-      // names of nearby bodies already visited
       const sc0 = cam.proj(p), bodyPx = cam.pxR(r, sc0);
-      if (sc0[2] && !horizon) drawHomeRing(ctx, sc0[0], sc0[1], bodyPx, now);
-      if (sc0[2] && horizon) drawHomeSunrise(ctx, w, h, sc0, bodyPx, cam.proj([0, 0, 0]), now);
-      ctx.font = "600 11px Pretendard Variable, sans-serif"; ctx.textAlign = "center";
-      for (const o of DESTS) {
-        if (o === d || o.zi > 6 || !meshed.has(o.id)) continue;
-        const q = cam.proj(worldPos(o)); if (!q[2] || q[0] < 10 || q[0] > w - 10 || q[1] < 20 || q[1] > avail - 10) continue;
-        const qr = cam.pxR(Space3D.r3(o.id), q); if (qr < 1.5) continue;
-        ctx.fillStyle = "rgba(5,9,24,0.7)"; ctx.fillText(o.name, q[0] + 1, q[1] + qr + 14);
-        ctx.fillStyle = "rgba(242,234,214,0.78)"; ctx.fillText(o.name, q[0], q[1] + qr + 13);
-      }
+      if (sc0[2]) { const lg = HOME_LONG.has(d.id) || d.render === "comet"; drawHomeOrbit(ctx, w, h, sc0[0], sc0[1], d.id === "saturn" ? bodyPx * 2.1 : lg ? bodyPx / 0.6 : bodyPx, now, lg ? bodyPx * 1.5 : bodyPx); }
       ctx.textAlign = "start";
       return true;
     };

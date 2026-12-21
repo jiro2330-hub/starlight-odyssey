@@ -496,10 +496,10 @@
       }
       return { pts, ts };
     }
-    function syncCraft3D(hiId, allTrails) {
+    function syncCraft3D(hiId, allTrails, hide) {
       const t = sim.days - JREF, out = [];
       for (const id in craft) {
-        const c = craft[id], vis = voyCraftShown(id), pos = vis ? craftWorld(id, t) : null, show = !!pos;
+        const c = craft[id], vis = !hide && voyCraftShown(id), pos = vis ? craftWorld(id, t) : null, show = !!pos;
         Space3D.mapCraft(id, c.info.model, pos || [0, 0, 0], show, c.info.color, pos && id === "iss" ? craftAttitude(id) : null);
         if ((c.d || c.info.synth) && !c.info.orbit) {
           // a probe's path is drawn only while it is selected (tap it on the map, or open it from the catalog);
@@ -543,33 +543,26 @@
       const sk = getSkin();
       return { pos, dir, size: r * (sz || 0.75), thrust: 0.35, tier: save.fleet.tier, mods: save.fleet.mods[save.fleet.tier], flame: sk.flame, roll: 0.25 };
     }
-    // home horizon view: the ship drifts slowly across the sky just above the limb, on the camera side so the planet never hides it
-    function horizonShip3D(p, r, a, pc, now) {
-      const hx = Math.sin(a), hz = Math.cos(a), cp = Math.cos(pc), sp = Math.sin(pc), t = now * 0.00012, sw = Math.sin(t), lift = 1.1 + 0.03 * Math.sin(t * 2.3);
-      const pos = [p[0] + (-hx * cp * lift + hx * sp * 0.7 + hz * 0.38 * sw) * r, p[1] + (-hz * cp * lift + hz * sp * 0.7 - hx * 0.38 * sw) * r, (p[2] || 0) + (sp * lift + cp * 0.7) * r];
-      const c = Math.cos(t) >= 0 ? 1 : -1, dir = [hz * c, -hx * c, 0];
-      const sk = getSkin();
-      return { pos, dir, size: r * 0.2, thrust: 0.35, tier: save.fleet.tier, mods: save.fleet.mods[save.fleet.tier], flame: sk.flame, roll: 0.25 };
-    }
     function draw3DScene(now, hiD, camState, w, h, forceShow) {
+      const home = camState === lobbyCam;
       Space3D.mapBuild({ belt: [auR(2.1), auR(3.3)], kuiper: [auR(30), auR(55)], beltB64: ORB && ORB.belt, beltN: ORB && ORB.beltN, logA: Math.log10(0.22), logB: Math.log10(130 / 0.22) });
-      syncOrbits3D(hiD, camState);
+      syncOrbits3D(hiD, camState, home);
       Space3D.mapSkyTexture();
       const meshed = new Set();
       for (const d of DESTS) {
         if (d.zi > 6) continue;
-        const o = Space3D.mapBody(d, worldPos(d), (isVisited(d) || d.id === "moon" || (forceShow && forceShow.has(d.id))) && Space3D.isSphere(d));
+        const o = Space3D.mapBody(d, worldPos(d), (home ? d === hiD || d.id === "sun" : isVisited(d) || d.id === "moon" || (forceShow && forceShow.has(d.id))) && Space3D.isSphere(d));
         if (o && o.grp.visible) meshed.add(d.id);
       }
-      const crafts = CP ? syncCraft3D(hiD && hiD.craft, camState === mapState && D0 / camState.zoom > 0.12) : [];
-      if (Space3D.mapBeltShow) Space3D.mapBeltShow(save.visited.includes("belt"));
+      const crafts = CP ? syncCraft3D(hiD && hiD.craft, camState === mapState && D0 / camState.zoom > 0.12, home) : [];
+      if (Space3D.mapBeltShow) Space3D.mapBeltShow(!home && save.visited.includes("belt"));
       const cam = camState.look ? Space3D.mapCameraLook(camState.pos, camState.look, camState.up, camState.fov || 42, w, h) : Space3D.mapCamera(camState, w, h, D0);
-      Space3D.mapShip(save.voy.act >= 3 || camState === travelCam ? (camState.ship || null) : null);   // no ship of our own until act 3
+      Space3D.mapShip(!home && (save.voy.act >= 3 || camState === travelCam) ? (camState.ship || null) : null);   // no ship of our own until act 3
       Space3D.mapRender(now, sim.days - JREF);
       return { cam, meshed, crafts };
     }
-    function syncOrbits3D(hiD, camState) {
-      const fol = camState.follow || (camState === mapState ? null : hiD), trk = !!camState.trackMode;   // riding along in low orbit: no Sun-centred orbit lines across the sky
+    function syncOrbits3D(hiD, camState, home) {
+      const fol = camState.follow || (camState === mapState ? null : hiD), trk = !!camState.trackMode || !!home;   // riding along in low orbit: no Sun-centred orbit lines across the sky
       for (const d of DESTS) {
         if (d.zi > 6) continue;
         const hi = hiD === d;
@@ -586,7 +579,7 @@
           const par = DEST_MAP[MOON_OF[d.id]];
           const near = fol && (fol === par || MOON_OF[fol.id] === par.id);
           Space3D.mapOrbit(d.id, () => ringPts(128, a => [Math.cos(a), Math.sin(a), 0]),
-            { show: (isVisited(d) || d.id === "moon") && isVisited(par), center: worldPos(par), scale: moonOrbit(d).rr, hi, color: 0xC9D6F2, base: near ? 0.32 : 0.16 });
+            { show: !home && (isVisited(d) || d.id === "moon") && isVisited(par), center: worldPos(par), scale: moonOrbit(d).rr, hi, color: 0xC9D6F2, base: near ? 0.32 : 0.16 });
         } else if (SMALL_AU[d.id] && d.id !== "belt" && d.id !== "flyby") {
           const a0 = SMALL_AU[d.id], r = auR(a0), inc = (INCL[d.id] || 0) * Math.PI / 180, node = (hashStr(d.id + "n") % 360) * Math.PI / 180;
           Space3D.mapOrbit(d.id, () => ringPts(160, a => [Math.cos(a) * r, -Math.sin(a) * r, Math.sin(inc) * Math.sin(a - node) * r * 0.8]),
@@ -1041,18 +1034,14 @@
       if (where === "lobby") { mapGL.hidden = false; mapGL.style.visibility = ""; }
       else if (sim.homeReal) { sim.homeReal = false; sim.idx = sim.mapIdx; sim.days = sim.mapDays; sim.moonA = sim.mapMoonA; }   // the map gets its own (fast) clock back
     }
+    const HOME_LONG = new Set(["halley", "67p", "oumuamua", "eros", "itokawa", "arrokoth"]);
     lobbyHook = (ctx, w, h, now, cx, cy, pr, avail) => {
       const d = lobbyBody;
       // beyond the Solar System: the destination's real photograph, made 3D, with the ship circling it
       if (d && d.zi > 6 && Space3D.ok && !Space3D.mapFailed && Space3D.photoHas && Space3D.photoHas(d.id) && Space3D.mapReady(mapGL)) {
         if (!Space3D.photoRender(d.id, w, h, now, h / 2 - cy, avail)) return false;
         glHome("lobby"); lobbyGL = true;
-        const t = now * 0.00028, ra = Math.min(w * 0.44, avail * 0.46), rb = ra * 0.3, rot = -0.22;
-        const ox = Math.cos(t) * ra, oy = Math.sin(t) * rb, back = Math.sin(t) < 0;
-        const sx = cx + ox * Math.cos(rot) - oy * Math.sin(rot), sy = cy + ox * Math.sin(rot) + oy * Math.cos(rot);
-        const dx = -Math.sin(t) * ra, dy = Math.cos(t) * rb, ang = Math.atan2(dx * Math.sin(rot) + dy * Math.cos(rot), dx * Math.cos(rot) - dy * Math.sin(rot));
-        if (save.voy.act >= 3) { ctx.save(); if (back) ctx.globalAlpha = 0.55;
-        drawPlayerShip(ctx, sx, sy, ang, back ? 0.6 : 0.95, getSkin(), now); ctx.restore(); }
+        drawHomeOrbit(ctx, w, h, cx, cy, Math.min(w * 0.3, avail * 0.3), now, 0);   // the photograph has no hard edge: nothing is hidden behind it
         const cr = d.id === "cmb" ? L("우주 배경 복사: 실제 측정과 같은 통계로 만든 지도") : d.id === "cygx1" ? L("그림: 실제 사진이 아닌 상상도") : PHOTO_CREDIT[d.id];
         if (cr) { ctx.font = "500 9.5px Pretendard Variable, sans-serif"; ctx.textAlign = "right"; ctx.fillStyle = "rgba(242,234,214,0.5)"; ctx.fillText((d.id === "cmb" || d.id === "cygx1" ? "" : L("사진: ")) + cr, w - 10, Math.min(h - 6, avail - 4)); ctx.textAlign = "start"; }
         return true;
@@ -1066,33 +1055,21 @@
       tickSim(now);
       homeTick(Math.min(0.1, (now - (lobbyHook.last || now)) / 1000)); lobbyHook.last = now;
       const p = worldPos(d), r = Space3D.r3(d.id), tanH = Math.tan(21 * Math.PI / 180);
-      // design B: the body is a horizon under your feet — about 1.6 screen widths across, its top edge at 40% of the height
-      // (Saturn keeps the whole-disc view: its rings would fill the screen)
-      // the camera stands a little to the night side of the Sun, so the lit half is on the right and the Sun rises off the right edge
-      const horizon = d.id !== "saturn";
-      const prT = horizon ? Math.min(w * 0.82, h * 0.55) : pr * 0.5, cyT = horizon ? h * 0.4 + prT : cy;
+      // home v8 (design H2 "quiet sphere"): the whole body, small in a lot of dark, half day and half night; the orbit, stations and ship are 2D on top
+      const hg = homeGeom(w, h);
+      const prT = d.id === "saturn" ? hg.er * 0.5 : HOME_LONG.has(d.id) || d.render === "comet" ? hg.er * 0.6 : hg.er, cyT = hg.ey;   // long or two-lobed nuclei reach well past their mean radius
       const dist = r * h / (2 * prT * tanH);
       // opening approach: falls in from far away, turning, then settles
       let zk = 1, yk = 0;
       if (homeView.introT && matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) homeView.introT = 0;
       if (homeView.introT) { const k = Math.min(1, (now - homeView.introT) / 850), e = 1 - Math.pow(1 - k, 3); zk = 0.22 + 0.78 * e; yk = (1 - e) * 1.1; if (k >= 1) homeView.introT = 0; }
-      const yawC = (horizon ? Math.atan2(-p[0], -p[1]) - 0.56 * Math.PI : 0.5 + now * 0.00003) + homeView.yaw + yk, pitchC = 1.18 + homeView.pitch;
-      Object.assign(lobbyCam, { target: [p[0], p[1]], targetH: p[2] || 0, zoom: D0 / dist * zk, yaw: yawC, pitch: pitchC, offY: h / 2 - cyT, follow: d, ship: horizon ? horizonShip3D(p, r, yawC, pitchC, now) : orbitShip3D(d, now) });
+      const yawC = Math.atan2(-p[0], -p[1]) - 0.5 * Math.PI + homeView.yaw + yk, pitchC = 1.18 + homeView.pitch;
+      Object.assign(lobbyCam, { target: [p[0], p[1]], targetH: p[2] || 0, zoom: D0 / dist * zk, yaw: yawC, pitch: pitchC, offY: h / 2 - cyT, follow: d, ship: null });
       const { cam, meshed } = draw3DScene(now, d, lobbyCam, w, h);
       if (!meshed.has(d.id)) return false;
       glHome("lobby"); lobbyGL = true;
-      // names of nearby bodies already visited
       const sc0 = cam.proj(p), bodyPx = cam.pxR(r, sc0);
-      if (sc0[2] && !horizon) drawHomeRing(ctx, sc0[0], sc0[1], bodyPx, now);
-      if (sc0[2] && horizon) drawHomeSunrise(ctx, w, h, sc0, bodyPx, cam.proj([0, 0, 0]), now);
-      ctx.font = "600 11px Pretendard Variable, sans-serif"; ctx.textAlign = "center";
-      for (const o of DESTS) {
-        if (o === d || o.zi > 6 || !meshed.has(o.id)) continue;
-        const q = cam.proj(worldPos(o)); if (!q[2] || q[0] < 10 || q[0] > w - 10 || q[1] < 20 || q[1] > avail - 10) continue;
-        const qr = cam.pxR(Space3D.r3(o.id), q); if (qr < 1.5) continue;
-        ctx.fillStyle = "rgba(5,9,24,0.7)"; ctx.fillText(o.name, q[0] + 1, q[1] + qr + 14);
-        ctx.fillStyle = "rgba(242,234,214,0.78)"; ctx.fillText(o.name, q[0], q[1] + qr + 13);
-      }
+      if (sc0[2]) { const lg = HOME_LONG.has(d.id) || d.render === "comet"; drawHomeOrbit(ctx, w, h, sc0[0], sc0[1], d.id === "saturn" ? bodyPx * 2.1 : lg ? bodyPx / 0.6 : bodyPx, now, lg ? bodyPx * 1.5 : bodyPx); }
       ctx.textAlign = "start";
       return true;
     };

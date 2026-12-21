@@ -1166,55 +1166,89 @@
     @media (max-height: 700px) { #game-screen .tool-btn .orb { width: 42px; height: 42px; } #game-screen .moves-box { width: 58px; height: 58px; } #game-screen .moves-box strong { font-size: 1.3125rem; } #game-screen .game-top { padding-top: 6px; padding-bottom: 6px; } }
     html[lang="en"] #game-screen .tool-row .tool-btn { white-space: normal; text-align: center; line-height: 1.1; }
 
-    /* ================= home v7 — design B "dawn from orbit": the planet is the ground, the start button is the sunrise ================= */
-    .lobby6 { --dawn: #FFD27A; --dawn-hi: #FFF4DA; --air: #5BB8FF; --ink: #0A1440; --ice: #F4F8FF; }
+    /* ================= home v8 — design H2 "quiet sphere": a small whole body in true black, the buttons are notes on a star chart ================= */
+    .lobby6 { --ink8: #F2F4F8; --sub8: #C3CBD8; --blue8: #86B6FF; background: #000; }
     .lobby6, .lobby6 button { font-family: var(--sans); }
-    /* a dark floor under the text so it reads over the bright planet */
-    .lobby6 .lobby-bg::after { content: ""; position: absolute; inset: auto 0 0 0; height: 48%; pointer-events: none; background: linear-gradient(180deg, rgba(2,5,13,0) 0%, rgba(2,5,13,0.55) 45%, rgba(2,5,13,0.88) 100%); }
-    .lobby6 .pf-btn, .lobby6 .res-pill { background: none; border: 0; box-shadow: none; }
-    .lobby6 .pf-btn { height: 44px; }
-    .lobby6 .pf-btn b { font-size: 0.9375rem; font-weight: 800; color: var(--ice); }
-    .lobby6 .res-pill { font-weight: 800; color: var(--ice); padding: 0 6px; }
-    .lobby6 .res-pill b { color: var(--ice); }
-    .lobby6 .sky-strip { justify-content: flex-start; margin: 6px 0 0; max-width: 100%; }
-    .lobby6 .sky-line { background: none; border: 0; padding: 0 4px; height: 28px; font-size: 0.875rem; font-weight: 700; color: var(--ice); }
-    .lobby6 .sky-line .ev-dot { background: #6CE6A8; box-shadow: 0 0 8px #6CE6A8; }
-    .lobby6 .sky-line .sl-go { color: var(--ice); }
-    /* side buttons become chips: the icon and its words together */
-    .lobby6 .side { gap: 10px; }
-    .lobby6 .side-btn { flex-direction: row; gap: 10px; height: 46px; padding: 0 16px 0 4px; border-radius: 999px; background: rgba(8, 14, 34, 0.86); border: 1px solid rgba(220, 231, 248, 0.22); }
-    .lobby6 .side-r .side-btn { flex-direction: row-reverse; padding: 0 4px 0 16px; }
-    .lobby6 .side-btn > canvas, .lobby6 .side-btn > .sb-ic, .lobby6 .side-btn.big > canvas { width: 38px; height: 38px; border-radius: 50%; background: var(--ac); box-shadow: none; }
-    .lobby6 .side-btn > .sb-ic svg { color: var(--ink); width: 20px; height: 20px; }
-    .lobby6 .side-btn small, .lobby6 .side-btn .sb-t { font-size: 0.9375rem; font-weight: 800; color: var(--ice); white-space: nowrap; }
-    .lobby6 .side-btn .sb-dot { top: -3px; right: -3px; left: auto; }
-    .lobby6 .side-l .side-btn .sb-dot { right: auto; left: 30px; }
-    /* bottom-left block: small kicker, big name, the story line */
-    .lobby6 .lb-bottom { align-items: stretch; text-align: left; padding: 0 16px; }
-    .lobby6 .obs-chip { align-self: flex-start; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 12px; align-items: end; background: none; border: 0; padding: 0; margin: 0 0 4px; }
-    .lobby6 .obs-chip .obs-kicker { border: 0; padding: 0; grid-column: 1 / 3; font-size: 0.875rem; font-weight: 800; color: var(--air); }
-    .lobby6 .obs-chip .obs-name { font-family: var(--sans); font-size: 2.25rem; font-weight: 900; color: var(--ice); line-height: 1.05; letter-spacing: -0.02em; }
-    .lobby6 .obs-chip .obs-name small { font-size: 1.125rem; font-weight: 700; color: #DCE7F8; margin-left: 8px; }
-    .lobby6 .obs-chip .oc-go { color: var(--ice); font-size: 1.5rem; padding-bottom: 4px; }
-    .lobby6 .home-prog { justify-content: flex-start; margin: 2px 0 14px; padding: 0; max-width: 100%; }
-    .lobby6 .home-prog #hp-big { font-family: var(--sans); font-size: 1rem; font-weight: 900; color: var(--dawn); text-shadow: none; }
-    .lobby6 .home-prog #hp-line { font-size: 0.9375rem; font-weight: 800; color: var(--ice); }
-    .lobby6 .home-prog .hp-go { color: var(--ice); }
-    /* the sunrise: start button */
-    .lobby6 .launch { width: 100%; max-width: none; height: 72px; padding: 0 22px; border-radius: 22px; justify-content: flex-start; text-align: left;
-      background: radial-gradient(120% 200% at 92% 40%, #FFFBF0 0%, rgba(255,244,218,0.9) 18%, rgba(255,210,122,0) 55%), linear-gradient(100deg, #FFC66A 0%, #FFD98E 55%, #FFE9BE 100%);
-      box-shadow: 0 0 0 1px rgba(255,244,218,0.6) inset, 0 -2px 0 rgba(91,184,255,0.0), 0 4px 0 rgba(91,184,255,0.55), 0 14px 40px -10px rgba(255,190,90,0.7); color: var(--ink); }
+    .lobby6 .lobby-bg::after { inset: auto 0 0 0; height: 46%; background: linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,0.82) 34%, #000 62%); }
+    /* top: name and resources as plain text */
+    .lobby6 > .lb-top { padding: 0 8px; display: flex; justify-content: flex-start; gap: 14px; }
+    .lobby6 > .lb-top .pf-btn { margin-right: auto; }
+    .lobby6 .pf-btn, .lobby6 .res-pill { height: 44px; background: none; border: 0; box-shadow: none; }
+    .lobby6 .pf-btn canvas { display: none; }
+    .lobby6 .pf-btn { padding: 0; }
+    .lobby6 .pf-tx b, .lobby6 .pf-btn b { font-size: 1rem; font-weight: 700; color: var(--ink8); max-width: 150px; }
+    .lobby6 .res-pill { padding: 0 4px; font-size: 0.9375rem; font-weight: 700; color: var(--ink8); }
+    .lobby6 .res-pill b, .lobby6 #hearts-pill { color: var(--ink8); font-size: 0.9375rem; }
+    /* tonight's sky: one quiet line */
+    .lobby6 .sky-strip { justify-content: flex-start; margin: 0 8px; padding: 0; background: none; max-width: none; }
+    .lobby6 .sky-line { height: 44px; padding: 0; background: none; border: 0; gap: 8px; font-size: 0.8125rem; font-weight: 600; color: var(--sub8); }
+    .lobby6 .sky-line b { color: var(--ink8); font-weight: 700; }
+    .lobby6 .sky-line .ev-dot { width: 6px; height: 6px; background: var(--blue8); box-shadow: none; animation: none; }
+    .lobby6 .sky-line .sl-go { color: var(--sub8); }
+    /* the four notes: an instrument line drawing, a label and a short second line; leaders to the orbit are drawn on the canvas */
+    .lobby6 .lb-mid { padding: 14px 2px 0; }
+    .lobby6 .side { gap: 0; }
+    .lobby6 .side-btn { width: auto; min-height: 48px; padding: 0; flex-direction: row; align-items: center; gap: 8px; background: none; border: 0; border-radius: 0; box-shadow: none; text-align: left; }
+    .lobby6 .side-r .side-btn { flex-direction: row-reverse; text-align: right; }
+    .lobby6 .side-btn > .sb-ic { width: 30px; height: 30px; border-radius: 0; background: none; border: 0; box-shadow: none; color: var(--blue8); }
+    .lobby6 .side-btn > .sb-ic svg { width: 30px; height: 30px; color: var(--blue8); filter: none; }
+    .lobby6 .side-btn .sb-tx { display: flex; flex-direction: column; min-width: 0; }
+    .lobby6 .side-btn small, .lobby6 .side-btn .sb-t { font-size: 0.9375rem; font-weight: 600; color: var(--ink8); white-space: nowrap; text-shadow: none; }
+    .lobby6 .side-btn .sb-sub { font-style: normal; font-size: 0.8125rem; font-weight: 500; color: var(--sub8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(50vw - 62px); }
+    .lobby6 .side-btn .sb-sub[hidden] { display: none; }
+    .lobby6 .side-btn .sb-dot { position: static; flex: none; width: 8px; height: 8px; margin: 0 2px; background: #FF5A4E; box-shadow: none; border: 0; animation: none; }
+    .lobby6 .side-btn .sb-num { position: static; flex: none; margin: 0 2px; }
+    .lobby6 .side-btn:active { opacity: 0.75; }
+    /* the lower pair sits on the orbit's level under the body (--ann-low, set by homeGeom) */
+    .lobby6 #sub-1, .lobby6 #open-daily { position: absolute; top: var(--ann-low, 440px); }
+    .lobby6 #sub-1 { left: 14px; } .lobby6 #open-daily { right: 14px; }
+    .lobby6 .lb-mid { position: static; }
+    .lobby6 .lb-mid .side { position: static; }
+    .lobby6 #sub-1, .lobby6 #open-daily { z-index: 2; }
+    /* name: centred, small kicker, big name, English under it */
+    .lobby6 .lb-bottom { align-items: center; text-align: center; padding: 0; }
+    .lobby6 .obs-chip { display: block; margin: 0 auto; padding: 0; background: none; border: 0; box-shadow: none; text-align: center; max-width: 100%; }
+    .lobby6 .obs-chip .obs-kicker { display: block; border: 0; padding: 0; font-size: 0.875rem; font-weight: 600; color: var(--blue8); }
+    .lobby6 .obs-chip .obs-name { display: block; font-family: var(--sans); font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.12; color: var(--ink8); margin-top: 2px; }
+    .lobby6 .obs-chip .obs-name small { display: block; margin: 0; font-size: 1rem; font-weight: 500; color: var(--sub8); letter-spacing: 0; line-height: 1.3; }
+    .lobby6 .obs-chip .oc-go { display: none; }
+    .lobby6 .home-prog { justify-content: center; gap: 0; margin: 0 auto; padding: 0 8px; min-height: 44px; align-items: center; }
+    .lobby6 .home-prog #hp-big { font-family: var(--sans); font-size: 0.875rem; font-weight: 700; color: var(--blue8); text-shadow: none; }
+    .lobby6 .home-prog #hp-big::after { content: " · "; color: var(--ink8); white-space: pre; }
+    .lobby6 .home-prog #hp-line { font-size: 0.875rem; font-weight: 600; color: var(--ink8); }
+    .lobby6 .home-prog .hp-go { display: none; }
+    /* what the next level brings, outside the button */
+    .lobby6 .launch-meta[hidden] { display: none; }
+    .lobby6 #hearts-top { min-width: 44px; justify-content: center; }
+    .lobby6 .pf-tx b, .lobby6 .pf-btn b { max-width: 38vw; }
+    @media (max-width: 340px) { .lobby6 .dock5 .dock-btn { font-size: 0.75rem; white-space: nowrap; letter-spacing: -0.02em; } }
+    .lobby6 .launch-meta { margin: 0 0 8px; font-size: 0.8125rem; font-weight: 600; color: var(--sub8); }
+    .lobby6 .launch-meta .lb-tag { font-weight: 800; font-size: 0.875rem; margin-right: 6px; }
+    .lobby6 .launch-meta .lb-tag[hidden] { display: none; }
+    .lobby6 .launch-meta .lb-tag[data-kind="boss"] { color: #FF8E84; } .lobby6 .launch-meta .lb-tag[data-kind="meteor"] { color: #BFD8FF; } .lobby6 .launch-meta .lb-tag[data-kind="hist"] { color: #EADBB8; }
+    /* the start button: a lens, pointed at both ends, lit from the right like the body */
+    .lobby6 .launch { position: relative; width: min(316px, 84vw); height: 80px; max-width: none; margin: 0 auto 12px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; display: flex; align-items: center; justify-content: center; color: #0B0D12; overflow: visible; }
     .lobby6 .launch::before, .lobby6 .launch::after { display: none; }
-    .lobby6 .launch .lb-tx { align-items: flex-start; }
-    .lobby6 .launch strong { font-family: var(--sans); font-size: 1.875rem; font-weight: 900; color: var(--ink); text-shadow: none; letter-spacing: -0.02em; line-height: 1; }
-    .lobby6 .launch #launch-sub { color: var(--ink); font-size: 0.875rem; font-weight: 800; margin-top: 4px; }
-    .lobby6 .launch .lb-tag { top: -12px; left: 18px; right: auto; background: var(--ink); color: var(--dawn); border: 1px solid rgba(255,210,122,0.6); height: 24px; line-height: 22px; padding: 0 12px; font-size: 0.8125rem; }
-    /* tabs: plain, the open one in atmosphere blue with a short underline */
-    .lobby6 .dock5 { background: rgba(2, 5, 13, 0.96); border-top: 1px solid rgba(220, 231, 248, 0.12); }
-    .lobby6 .dock5 .dock-btn, .lobby6 .dock5 .dock-btn svg { color: #DCE7F8; }
-    .lobby6 .dock5 .dock-btn.active, .lobby6 .dock5 .dock-btn.active svg { color: var(--air); }
-    .lobby6 .dock5 .dock-btn.active::after { top: auto; bottom: 4px; background: var(--air); width: 22px; margin-left: -11px; height: 3px; }
-    @media (max-height: 700px) { .lobby6 .obs-chip .obs-name { font-size: 1.875rem; } .lobby6 .launch { height: 62px; } .lobby6 .launch strong { font-size: 1.625rem; } .lobby6 .home-prog { margin-bottom: 10px; } .lobby6 .side-btn { height: 44px; } .lobby6 .side-btn > canvas, .lobby6 .side-btn > .sb-ic, .lobby6 .side-btn.big > canvas { width: 34px; height: 34px; } }
+    .lobby6 .launch .lens { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .lobby6 .launch .lb-tx { position: relative; align-items: center; }
+    .lobby6 .launch strong { font-family: var(--sans); font-size: 2.25rem; font-weight: 800; letter-spacing: -0.02em; color: #0B0D12; text-shadow: none; line-height: 1; }
+    .lobby6 .launch:active { transform: scale(0.97); }
+    /* tabs: five plain marks, the open one turned into a pale tile */
+    .lobby6 .dock5 { margin: 0 -12px; padding: 0 8px env(safe-area-inset-bottom, 0px); gap: 4px; background: #000; border: 0; box-shadow: none; }
+    .lobby6 .dock5 .dock-btn { height: 62px; margin: 0; border-radius: 2px; background: none; border: 0; box-shadow: none; color: var(--sub8); font-size: 0.8125rem; font-weight: 600; gap: 3px; }
+    .lobby6 .dock5 .dock-btn svg { width: 26px; height: 26px; color: currentColor; }
+    .lobby6 .dock5 .dock-btn.home, .lobby6 .dock5 .dock-btn.home svg { width: auto; height: 62px; margin-top: 0; }
+    .lobby6 .dock5 .dock-btn.home svg { width: 26px; height: 26px; }
+    .lobby6 .dock5 .dock-btn.active { background: #E4E9F1; color: #0B0D12; }
+    .lobby6 .dock5 .dock-btn.active svg { color: #0B0D12; }
+    .lobby6 .dock5 .dock-btn.active::after { display: none; }
+    @media (max-height: 760px) {
+      .lobby6 .obs-chip .obs-name { display: inline; font-size: 2rem; margin-right: 8px; }
+      .lobby6 .obs-chip .obs-name small { display: inline; margin-left: 8px; }
+      .lobby6 .launch { margin-bottom: 8px; }
+      .lobby6 .launch-meta { margin: 2px 0 6px; }
+      .lobby6 .lb-mid { padding-top: 4px; }
+    }
 
     /* ================= sub-puzzles v7 — design B "mission log card": one colour per puzzle, a big number, star rules below ================= */
     .sub-game { --sgc: #F2CC7A; background: radial-gradient(130% 70% at 50% 0%, color-mix(in srgb, var(--sgc) 16%, #0B1430) 0%, #0B1430 55%, #070C22 100%); font-family: var(--sans); }

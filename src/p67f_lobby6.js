@@ -225,11 +225,15 @@
     function syncSideIcons() {
       const st = subState(), pr = subWeekPair();
       // one button for this week's two sub-puzzles (the sheet it opens switches between them)
-      ["sub-1", "sub-2"].forEach((bid, i) => { const b = $(bid), id = pr[i]; if (!b) return; b.dataset.sub = id; b.title = SUB_DEFS[id].name; paintSubIcon(b.querySelector("canvas"), id); if (bid === "sub-1") return; b.querySelector(".sb-t").textContent = `${st.done[id] || 0}/${SUB_STAGES}`; });
+      ["sub-1", "sub-2"].forEach((bid, i) => { const b = $(bid), id = pr[i]; if (!b) return; b.dataset.sub = id; b.title = SUB_DEFS[id].name; const cv = b.querySelector("canvas"); if (cv) paintSubIcon(cv, id); if (bid === "sub-1") return; b.querySelector(".sb-t").textContent = `${st.done[id] || 0}/${SUB_STAGES}`; });
       const P = passState(), n = passClaimable(), pb = $("pass-badge");
       if (pb) { pb.hidden = !n; pb.textContent = n; }
       // pass: how many levels to its next reward, which is what makes it worth a tap
-      if ($("pass-t")) { const t = passTier(P.pts); $("pass-t").textContent = n ? L("보상 받기") : t >= PASS_TIERS ? L("항해 패스") : L`다음 보상 ${Math.max(1, Math.ceil((passNeed(t + 1) - P.pts) / PASS_PT))}판`; }
+      if ($("pass-t")) {
+        const t = passTier(P.pts), left = Math.max(1, Math.ceil((passNeed(t + 1) - P.pts) / PASS_PT)), plain = !n && t < PASS_TIERS;
+        $("pass-t").textContent = n ? L("보상 받기") : t >= PASS_TIERS ? L("항해 패스") : L("다음 보상");
+        const ps = $("pass-sub"); if (ps) { ps.hidden = !plain; ps.textContent = plain ? L`${left}판 남음` : ""; }
+      }
       const d = curDest(); if ($("map-thumb")) paintBodyIcon($("map-thumb"), d.id, 0.95);
       void P;
     }
@@ -293,52 +297,69 @@
       const vp = homeView.vp = voyProgress();
       $("hp-big").textContent = vp.big; $("hp-line").textContent = vp.line;
       const c = getLevelConfig(save.level, d);
-      const tag = c.hist ? L("역사 임무") : c.isBoss ? L("보스") : c.shower ? L("유성우") : c.hard ? L("어려운 판") : "";
-      $("launch-tag").textContent = tag; $("launch-tag").hidden = !tag;
-      const ls = $("launch-sub"); ls.textContent = rewardPreview(d); ls.hidden = false;
+      const tag = c.hist ? L("역사 임무") : c.isBoss ? L("보스") : c.shower ? L("유성우") : "";   // 'hard' is no longer named on the home (user, 2026-12-21)
+      $("launch-tag").textContent = tag; $("launch-tag").hidden = !tag; $("launch-tag").dataset.kind = c.hist ? "hist" : c.isBoss ? "boss" : c.shower ? "meteor" : "";
+      const ls = $("launch-sub"); ls.textContent = ""; ls.hidden = true; $("launch-meta").hidden = !tag;   // the reward line was removed from the home (user, 2026-12-21)
       return vp;
     }
     // brass ring with a scale around the planet; the bright arc is how far the story has come toward its next step
     // where the real Sun is: a sunrise glow on that edge of the horizon (only where the light really comes from)
-    const HOME_CALM = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } })();
-    function drawHomeSunrise(ctx, w, h, c, R, sun, now) {
-      let dx = 1, dy = -0.6;
-      if (sun && sun[2]) { dx = sun[0] - c[0]; dy = sun[1] - c[1]; }
-      else return;   // the Sun is behind us: the side we see is lit, no glow at the edge
-      const L0 = Math.hypot(dx, dy) || 1; dx /= L0; dy /= L0;
-      if (dy > 0.15) return;   // below the horizon line: nothing to see from here
-      let x = c[0] + dx * R, y = c[1] + dy * R;
-      // the Sun is just past the screen edge: put the glow where the horizon meets that edge
-      if (x < 0 || x > w) { x = Math.max(0, Math.min(w, x)); const q = R * R - (x - c[0]) * (x - c[0]); if (q <= 0) return; y = c[1] - Math.sqrt(q); }
-      if (y < -60 || y > h) return;
-      const pulse = HOME_CALM ? 1 : 0.92 + 0.08 * Math.sin(now / 1400), gR = w * 0.55;
-      ctx.save(); ctx.globalCompositeOperation = "lighter";
-      const g = ctx.createRadialGradient(x, y, 0, x, y, gR); g.addColorStop(0, `rgba(255,236,190,${0.75 * pulse})`); g.addColorStop(0.18, "rgba(255,210,122,0.35)"); g.addColorStop(1, "rgba(255,180,90,0)");
-      ctx.fillStyle = g; ctx.fillRect(x - gR, y - gR, gR * 2, gR * 2);   // only the glow's own square, not the whole screen
-      // a thin bright rim of atmosphere either side of the sunrise point
-      const a0 = Math.atan2(dy, dx); ctx.lineCap = "round";
-      for (const [span, lw, al] of [[0.55, 6, 0.22], [0.3, 2.5, 0.6]]) { const gr = ctx.createLinearGradient(c[0] + Math.cos(a0 - span) * R, c[1] + Math.sin(a0 - span) * R, c[0] + Math.cos(a0 + span) * R, c[1] + Math.sin(a0 + span) * R);
-        gr.addColorStop(0, "rgba(91,184,255,0)"); gr.addColorStop(0.5, `rgba(255,244,218,${al})`); gr.addColorStop(1, "rgba(91,184,255,0)"); ctx.strokeStyle = gr; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(c[0], c[1], R + 1, a0 - span, a0 + span); ctx.stroke(); }
-      ctx.restore();
+    // ---- home v8 (design H2 "quiet sphere") ----
+    // where the body sits: a little above the middle, small in the dark; the stack below it (name, reward line, the lens button, tabs) is laid out by CSS from the bottom
+    let homeGeomKey = "";
+    function homeGeom(w, h) {
+      const small = h < 760, tiny = h < 620, er = tiny ? Math.min(w * 0.23, h * 0.118) : small ? Math.min(w * 0.25, h * 0.145) : Math.min(w * 0.318, h * 0.147), ey = h * (tiny ? 0.372 : small ? 0.378 : 0.403);
+      const g = { ex: w / 2, ey, er, rx: er * 1.42, ry: er * 0.34, tilt: -12 * Math.PI / 180 };
+      // the two lower notes sit on the orbit's level just under the body
+      const key = `${w}|${h}`;
+      if (key !== homeGeomKey) { homeGeomKey = key; const ls = $("lobby-screen"); if (ls) ls.style.setProperty("--ann-low", Math.round(ey + er * (small ? 0.75 : 0.8)) + "px"); homeAnchors.t = 0; }
+      return g;
     }
-    function drawHomeRing(ctx, x, y, R, now) {
-      if (!(R > 8)) return;
-      const vp = homeView.vp || (homeView.vp = voyProgress()), r = R * 1.14 + 6;
-      ctx.save();
-      ctx.strokeStyle = "rgba(217,178,106,0.55)"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
-      for (let i = 0; i < 72; i++) {
-        const a = i / 72 * TAU - Math.PI / 2, l = i % 18 === 0 ? 9 : i % 6 === 0 ? 5 : 2.5;
-        ctx.strokeStyle = i % 6 === 0 ? "rgba(240,211,148,0.85)" : "rgba(217,178,106,0.5)"; ctx.lineWidth = i % 18 === 0 ? 1.6 : 1;
-        ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); ctx.lineTo(x + Math.cos(a) * (r + l), y + Math.sin(a) * (r + l)); ctx.stroke();
+    // a point on the orbit (an ellipse tipped 12 degrees); t in [pi, 2pi] is the far half, hidden behind the body
+    function homeOrbitPt(g, t) { const x = g.rx * Math.cos(t), y = g.ry * Math.sin(t); return [g.ex + x * Math.cos(g.tilt) - y * Math.sin(g.tilt), g.ey + x * Math.sin(g.tilt) + y * Math.cos(g.tilt)]; }
+    // the four buttons are notes on a star chart: each has a thin leader line down (or up) to a station on the orbit
+    const HOME_ST = [["open-map", 1.13], ["open-pass", 1.87], ["sub-1", 0.74], ["open-daily", 0.26]];
+    const homeAnchors = { t: 0, pts: [] };
+    function homeAnchorPts(cv) {
+      const now = performance.now(); if (now - homeAnchors.t < 600) return homeAnchors.pts;
+      homeAnchors.t = now; const base = cv.getBoundingClientRect(), out = [];
+      for (const [id] of HOME_ST) {
+        const b = $(id), ic = b && !b.hidden && b.offsetParent ? b.querySelector(".sb-ic") : null;
+        if (!ic) { out.push(null); continue; }
+        const r = ic.getBoundingClientRect(); out.push([r.left + r.width / 2 - base.left, r.top - base.top, r.bottom - base.top]);
       }
-      const a0 = -Math.PI / 2, a1 = a0 + TAU * Math.max(0.02, vp.frac);
-      ctx.strokeStyle = "#FFE3A0"; ctx.lineWidth = 3; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.arc(x, y, r, a0, a1); ctx.stroke();
-      const px = x + Math.cos(a1) * r, py = y + Math.sin(a1) * r, pulse = 3.5 + Math.sin(now * 0.004) * 1.2;
-      ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(px, py, pulse, 0, TAU); ctx.fill();
+      return homeAnchors.pts = out;
+    }
+    // clipR: the radius the body really covers (Saturn's orbit is drawn wider than the planet; a photograph hides nothing)
+    function drawHomeOrbit(ctx, w, h, cx, cy, R, now, clipR) {
+      if (!(R > 4)) return;
+      const CR = clipR === undefined ? R : clipR;
+      const g = homeGeom(w, h); g.ex = cx; g.ey = cy; g.rx = R * 1.42; g.ry = R * 0.34;
+      const cv = ctx.canvas, an = homeAnchorPts(cv);
+      ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(134,182,255,0.55)";
+      // far half: only where it is not behind the body
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); if (CR > 0) ctx.arc(cx, cy, CR, 0, TAU, true); ctx.clip("evenodd");
+      ctx.beginPath(); for (let i = 0; i <= 90; i++) { const q = homeOrbitPt(g, Math.PI + i / 90 * Math.PI); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = "rgba(134,182,255,0.85)"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); for (let i = 0; i <= 90; i++) { const q = homeOrbitPt(g, i / 90 * Math.PI); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } ctx.stroke();
+      // leader lines and stations
+      ctx.lineWidth = 1; ctx.strokeStyle = "rgba(134,182,255,0.7)";
+      HOME_ST.forEach(([, k], i) => {
+        const a = an[i], q = homeOrbitPt(g, k * Math.PI); if (!a) return;
+        const up = q[1] > a[2], ay = up ? a[2] + 6 : a[1] - 6;   // a note above the orbit: the line leaves its icon downward
+        ctx.beginPath(); ctx.moveTo(a[0], ay); ctx.lineTo(a[0], (ay + q[1]) / 2); ctx.lineTo(q[0], q[1]); ctx.stroke();
+        ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(q[0], q[1], 3.2, 0, TAU); ctx.fill();
+        ctx.lineWidth = 1.4; ctx.stroke(); ctx.lineWidth = 1;
+      });
+      // our ship (from act 3) goes round once a minute; behind the body it is hidden
+      if (save.voy && save.voy.act >= 3) {
+        const t = (HOME_CALM ? 0.45 * Math.PI : now * TAU / 60000) % TAU, q = homeOrbitPt(g, t), q2 = homeOrbitPt(g, t + 0.01);
+        const far = Math.sin(t) < 0, hid = far && Math.hypot(q[0] - cx, q[1] - cy) < CR + 4;
+        if (!hid) { ctx.globalAlpha = far ? 0.6 : 1; drawPlayerShip(ctx, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), far ? 0.55 : 0.72, getSkin(), now); }
+      }
       ctx.restore();
     }
+    const HOME_CALM = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } })();
     // turn the planet by hand (it keeps spinning a little after you let go); hold to open its card
     function homeGestures() {
       const el = $("observatory");

@@ -994,3 +994,7 @@ GPS는 적어도 24대의 위성이 여러 궤도에 나뉘어 지구를 돌기 
 끝까지 가기	Reach the end
 되돌리기 없이 절반 비우기	Half free, no undo
 {0}번 안에 돌리기	Within {0} turns
+오늘 밤	Tonight
+{0} 외 {1}	{0} +{1} more
+다음 보상	Next reward
+{0}판 남음	{0} levels to go

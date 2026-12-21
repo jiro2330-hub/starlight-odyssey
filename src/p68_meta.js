@@ -218,15 +218,16 @@
       box.replaceChildren();
       // one line: today's real event (its bonus only when it applies where we are) and tonight's constellations
       const evs = activeEvents(), sky = tonightSky(), here = curDest();
-      if (!evs.length && !sky.length) return;
+      if (!evs.length && !sky.length) { const mev = $("map-ev"); if (mev) mev.hidden = true; return; }
       const e = evs[0], ed = e && DEST_MAP[e.dest];
       const b = document.createElement("button"); b.type = "button"; b.className = "sky-line";
       b.innerHTML = `<span class="ev-dot"></span><span class="sl-t"></span><span class="sl-go" aria-hidden="true">›</span>`;
-      const parts = [];
-      if (e) parts.push(ed && ed === here ? L`${e.name} · 이곳 발견 2배` : e.name);
-      if (sky.length) parts.push(sky.length > 1 ? L`오늘 밤 ${sky[0].name} 외 ${sky.length - 1}` : L`오늘 밤 ${sky[0].name}`);
-      b.querySelector(".sl-t").textContent = parts.join(" · ");
-      b.addEventListener("click", () => { sfx.click(); if (e && ed && !sky.length) { openMap(); setTimeout(() => showMapInfo(ed), 300); } else openSkyView({}); });
+      // home v8: the event is written under the space-map button (that is where it happens); this line keeps tonight's sky
+      const mev = $("map-ev"); if (mev) { mev.hidden = !e; mev.textContent = e ? (ed && ed === here ? L`${e.name} · 이곳 발견 2배` : e.name) : ""; }
+      if (!sky.length) return;
+      b.querySelector(".sl-t").innerHTML = "";
+      { const k = document.createElement("b"); k.textContent = L("오늘 밤"); const t = document.createElement("span"); t.textContent = sky.length > 1 ? L`${sky[0].name} 외 ${sky.length - 1}` : sky[0].name; b.querySelector(".sl-t").append(k, " ", t); }
+      b.addEventListener("click", () => { sfx.click(); openSkyView({}); });
       box.appendChild(b);
     }
 
