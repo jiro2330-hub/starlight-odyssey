@@ -217,11 +217,13 @@
       else if (id === "capture") { const g = x.createRadialGradient(c, c, 1, c, c, r * 1.2); g.addColorStop(0, "#fff"); g.addColorStop(0.35, "#C890FF"); g.addColorStop(1, "rgba(120,60,200,0)"); x.fillStyle = g; x.beginPath(); x.arc(c, c, r * 1.2, 0, TAU); x.fill(); x.strokeStyle = "#7FD4D8"; x.lineWidth = px * 0.04; x.beginPath(); x.ellipse(c, c, r * 1.3, r * 0.45, -0.4, 0, TAU); x.stroke(); }
       else if (id === "blocks") { const s = r * 0.62; [[0, 0, 0], [1, 0, 1], [0, 1, 2], [1, 1, 3]].forEach(([a, b2, k]) => blockCell(x, c - s + a * s, c - s + b2 * s, s, PIECE_COL[k])); }
       else if (id === "cons") { const pts = [[-0.9, 0.5], [-0.3, -0.2], [0.35, 0.1], [0.9, -0.6], [0.4, 0.8]]; x.strokeStyle = "#7FD4D8"; x.lineWidth = px * 0.03; x.beginPath(); pts.slice(0, 4).forEach(([a, b2], i) => i ? x.lineTo(c + a * r, c + b2 * r) : x.moveTo(c + a * r, c + b2 * r)); x.moveTo(c + 0.35 * r, c + 0.1 * r); x.lineTo(c + 0.4 * r, c + 0.8 * r); x.stroke(); x.fillStyle = "#FFF6E0"; pts.forEach(([a, b2]) => { x.beginPath(); x.arc(c + a * r, c + b2 * r, px * 0.045, 0, TAU); x.fill(); }); }
-      else if (id === "spectrum") { const w = r * 2.4, h = r * 0.9; for (let i = 0; i < w; i++) { x.fillStyle = wlColor(380 + i / w * 370); x.fillRect(c - w / 2 + i, c - h / 2, 1, h); } x.fillStyle = "rgba(0,0,0,0.85)"; for (const nm of [434, 486, 656]) x.fillRect(c - w / 2 + (nm - 380) / 370 * w - 1, c - h / 2, 2, h); }
+      else if (id === "lander") { x.fillStyle = "#8E8A86"; x.fillRect(c - r * 1.5, c + r * 0.75, r * 3, r * 0.5); x.fillStyle = "#FFC46B"; x.fillRect(c - r * 0.6, c + r * 0.7, r * 1.2, r * 0.12); x.fillStyle = "#E8B84A"; x.fillRect(c - r * 0.45, c - r * 0.15, r * 0.9, r * 0.4); x.fillStyle = "#D8DCE4"; x.beginPath(); x.moveTo(c - r * 0.35, c - r * 0.15); x.lineTo(c - r * 0.25, c - r * 0.6); x.lineTo(c + r * 0.25, c - r * 0.6); x.lineTo(c + r * 0.35, c - r * 0.15); x.closePath(); x.fill(); x.strokeStyle = "#D9D2C2"; x.lineWidth = px * 0.03; x.beginPath(); x.moveTo(c - r * 0.4, c + r * 0.2); x.lineTo(c - r * 0.7, c + r * 0.62); x.moveTo(c + r * 0.4, c + r * 0.2); x.lineTo(c + r * 0.7, c + r * 0.62); x.stroke(); x.fillStyle = "#FFC46B"; x.beginPath(); x.moveTo(c - r * 0.15, c + r * 0.27); x.lineTo(c + r * 0.15, c + r * 0.27); x.lineTo(c, c + r * 0.62); x.closePath(); x.fill(); }
+      else if (id === "dock") { x.strokeStyle = "#D8DEEA"; x.lineWidth = px * 0.06; x.beginPath(); x.arc(c, c - r * 0.2, r * 0.75, 0, TAU); x.stroke(); x.fillStyle = "#2A3B6E"; x.fillRect(c - r * 1.6, c - r * 0.32, r * 0.7, r * 0.24); x.fillRect(c + r * 0.9, c - r * 0.32, r * 0.7, r * 0.24); x.fillStyle = "#9FE0A0"; x.fillRect(c - r * 0.15, c + r * 0.5, r * 0.3, r * 0.18); x.fillStyle = "#E4E8F0"; x.fillRect(c - r * 0.18, c + r * 0.9, r * 0.36, r * 0.42); }
+      else if (id === "belt") { x.fillStyle = "#7A6E62"; for (const [a, b2, rr] of [[-0.8, -0.6, 0.32], [0.7, -0.3, 0.42], [-0.3, 0.15, 0.24], [0.9, 0.7, 0.2]]) { x.beginPath(); x.arc(c + a * r, c + b2 * r, rr * r, 0, TAU); x.fill(); } x.fillStyle = "#E8B84A"; x.fillRect(c - r * 0.14, c + r * 0.55, r * 0.28, r * 0.36); x.fillStyle = "#3E6FD0"; x.fillRect(c - r * 0.5, c + r * 0.68, r * 0.3, r * 0.14); x.fillRect(c + r * 0.2, c + r * 0.68, r * 0.3, r * 0.14); x.fillStyle = "#FFC46B"; x.beginPath(); x.moveTo(c - r * 0.1, c + r * 0.92); x.lineTo(c + r * 0.1, c + r * 0.92); x.lineTo(c, c + r * 1.25); x.closePath(); x.fill(); }
       else if (id === "sling") { x.drawImage(bodySprite("jupiter", 160), c - r * 0.2, c - r * 0.6, r * 1.6, r * 1.6); x.strokeStyle = "#F0D394"; x.setLineDash([px * 0.04, px * 0.04]); x.lineWidth = px * 0.025; x.beginPath(); x.moveTo(c - r * 1.2, c + r * 1.0); x.quadraticCurveTo(c - r * 0.3, c - r * 0.2, c + r * 1.2, c - r * 1.1); x.stroke(); x.setLineDash([]); }
     }
     function syncSideIcons() {
-      const st = subState(), pr = SUB_WEEKS[((subWeekId() % 3) + 3) % 3];
+      const st = subState(), pr = subWeekPair();
       // one button for this week's two sub-puzzles (the sheet it opens switches between them)
       ["sub-1", "sub-2"].forEach((bid, i) => { const b = $(bid), id = pr[i]; if (!b) return; b.dataset.sub = id; b.title = SUB_DEFS[id].name; paintSubIcon(b.querySelector("canvas"), id); if (bid === "sub-1") return; b.querySelector(".sb-t").textContent = `${st.done[id] || 0}/${SUB_STAGES}`; });
       const P = passState(), n = passClaimable(), pb = $("pass-badge");
@@ -297,6 +299,28 @@
       return vp;
     }
     // brass ring with a scale around the planet; the bright arc is how far the story has come toward its next step
+    // where the real Sun is: a sunrise glow on that edge of the horizon (only where the light really comes from)
+    const HOME_CALM = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } })();
+    function drawHomeSunrise(ctx, w, h, c, R, sun, now) {
+      let dx = 1, dy = -0.6;
+      if (sun && sun[2]) { dx = sun[0] - c[0]; dy = sun[1] - c[1]; }
+      else return;   // the Sun is behind us: the side we see is lit, no glow at the edge
+      const L0 = Math.hypot(dx, dy) || 1; dx /= L0; dy /= L0;
+      if (dy > 0.15) return;   // below the horizon line: nothing to see from here
+      let x = c[0] + dx * R, y = c[1] + dy * R;
+      // the Sun is just past the screen edge: put the glow where the horizon meets that edge
+      if (x < 0 || x > w) { x = Math.max(0, Math.min(w, x)); const q = R * R - (x - c[0]) * (x - c[0]); if (q <= 0) return; y = c[1] - Math.sqrt(q); }
+      if (y < -60 || y > h) return;
+      const pulse = HOME_CALM ? 1 : 0.92 + 0.08 * Math.sin(now / 1400), gR = w * 0.55;
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      const g = ctx.createRadialGradient(x, y, 0, x, y, gR); g.addColorStop(0, `rgba(255,236,190,${0.75 * pulse})`); g.addColorStop(0.18, "rgba(255,210,122,0.35)"); g.addColorStop(1, "rgba(255,180,90,0)");
+      ctx.fillStyle = g; ctx.fillRect(x - gR, y - gR, gR * 2, gR * 2);   // only the glow's own square, not the whole screen
+      // a thin bright rim of atmosphere either side of the sunrise point
+      const a0 = Math.atan2(dy, dx); ctx.lineCap = "round";
+      for (const [span, lw, al] of [[0.55, 6, 0.22], [0.3, 2.5, 0.6]]) { const gr = ctx.createLinearGradient(c[0] + Math.cos(a0 - span) * R, c[1] + Math.sin(a0 - span) * R, c[0] + Math.cos(a0 + span) * R, c[1] + Math.sin(a0 + span) * R);
+        gr.addColorStop(0, "rgba(91,184,255,0)"); gr.addColorStop(0.5, `rgba(255,244,218,${al})`); gr.addColorStop(1, "rgba(91,184,255,0)"); ctx.strokeStyle = gr; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(c[0], c[1], R + 1, a0 - span, a0 + span); ctx.stroke(); }
+      ctx.restore();
+    }
     function drawHomeRing(ctx, x, y, R, now) {
       if (!(R > 8)) return;
       const vp = homeView.vp || (homeView.vp = voyProgress()), r = R * 1.14 + 6;

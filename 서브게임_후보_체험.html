@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>은하수 항해선 · 새 서브퍼즐 후보 체험</title>
+<meta name="claude:search" content="세 가지 우주 미니게임을 직접 해 보는 체험판입니다. 달 착륙선을 엔진으로 조종해 착륙장에 내리고, 도는 우주정거장에 도킹하고, 떨어지는 소행성을 피해 소행성대를 통과합니다. 어두운 우주 배경에 큰 조작 버튼이 있는 폰용 화면입니다.">
+<style>
+  :root { --navy: #0B1230; --deep: #060A1C; --ice: #EEF4FF; --amber: #FFC46B; --teal: #7FE0E6; --coral: #FF8A78; --mint: #9FE0A0; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--deep); color: var(--ice); font-family: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .app { position: fixed; inset: 0; display: flex; flex-direction: column; padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0); }
+  header { padding: 12px 14px 8px; }
+  h1 { margin: 0 0 8px; font-size: 1.125rem; font-weight: 800; letter-spacing: -0.01em; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .tabs button { height: 44px; border-radius: 12px; border: 1px solid rgba(238,244,255,0.22); background: rgba(14,22,52,0.9); color: var(--ice); font: inherit; font-size: 0.875rem; font-weight: 700; }
+  .tabs button.on { background: var(--amber); color: #1B1204; border-color: var(--amber); }
+  .hud { display: flex; gap: 8px; padding: 8px 14px 0; flex-wrap: wrap; min-height: 40px; }
+  .chip { padding: 6px 10px; border-radius: 999px; background: rgba(14,22,52,0.95); border: 1px solid rgba(238,244,255,0.18); font-size: 0.8125rem; font-weight: 700; }
+  .chip b { color: var(--amber); }
+  .chip.warn b { color: var(--coral); }
+  .chip.good b { color: var(--mint); }
+  .stage { position: relative; flex: 1; margin: 8px 10px 0; border-radius: 16px; overflow: hidden; background: radial-gradient(120% 80% at 50% 0%, #142048 0%, #070B1E 70%); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .controls { display: grid; gap: 8px; padding: 10px 10px 12px; }
+  .controls.three { grid-template-columns: 1fr 1.4fr 1fr; }
+  .controls.two { grid-template-columns: 1fr 1fr; }
+  .controls.one { grid-template-columns: 1fr; }
+  .ctl { height: 64px; border-radius: 16px; border: 1px solid rgba(238,244,255,0.25); background: rgba(16,26,60,0.95); color: var(--ice); font: inherit; font-size: 1rem; font-weight: 800; }
+  .ctl.main { background: linear-gradient(180deg, #FFD089, #F0A848); color: #1B1204; border-color: #FFD089; }
+  .ctl.active { outline: 3px solid var(--teal); }
+  .ov { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: rgba(6,10,28,0.82); }
+  .ov[hidden] { display: none; }
+  .ov h2 { margin: 0; font-size: 1.5rem; font-weight: 900; }
+  .ov p { margin: 0; font-size: 0.9375rem; line-height: 1.55; max-width: 330px; color: var(--ice); }
+  .ov .fact { font-size: 0.8125rem; color: var(--teal); }
+  .ov button { margin-top: 6px; height: 52px; min-width: 200px; border: 0; border-radius: 26px; background: var(--amber); color: #1B1204; font: inherit; font-size: 1rem; font-weight: 800; }
+  .lv { display: flex; gap: 6px; }
+  .lv button { min-width: 0; width: 64px; height: 44px; border-radius: 12px; background: rgba(16,26,60,0.95); color: var(--ice); border: 1px solid rgba(238,244,255,0.25); margin: 0; }
+  .lv button.on { background: var(--teal); color: #04171A; border-color: var(--teal); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>새 서브퍼즐 후보 체험</h1>
+    <div class="tabs">
+      <button data-g="lander" class="on">달 착륙선</button>
+      <button data-g="dock">정거장 도킹</button>
+      <button data-g="belt">소행성대 통과</button>
+    </div>
+  </header>
+  <div class="hud" id="hud"></div>
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="ov" id="ov"></div>
+  </div>
+  <div class="controls" id="controls"></div>
+</div>
+<script>
+(() => {
+  const TAU = Math.PI * 2, $ = (id) => document.getElementById(id);
+  const cv = $("cv"), ctx = cv.getContext("2d"), stage = $("stage");
+  let W = 0, H = 0, DPR = 1;
+  function resize() { const r = stage.getBoundingClientRect(); DPR = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  addEventListener("resize", resize);
+  // a few stars that every game shares
+  const STARS = Array.from({ length: 90 }, (_, i) => ({ x: Math.random(), y: Math.random(), s: Math.random() * 1.3 + 0.3, a: 0.4 + Math.random() * 0.6 }));
+  function stars(drift = 0) { for (const s of STARS) { const y = (s.y + drift * s.s * 0.2) % 1; ctx.fillStyle = `rgba(238,244,255,${s.a})`; ctx.fillRect(s.x * W, y * H, s.s, s.s); } }
+  // tiny synth sounds
+  let ac = null; const tone = (f, d = 0.08, type = "sine", v = 0.05) => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch (_) {} };
+  const buzz = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
+
+  let game = null, level = 1, raf = 0, last = 0;
+  const hud = (items) => { $("hud").innerHTML = items.map(([k, v, cls]) => `<span class="chip ${cls || ""}">${k} <b>${v}</b></span>`).join(""); };
+  function overlay(title, text, fact, btn, onGo, showLv = true) {
+    const ov = $("ov"); ov.hidden = false;
+    ov.innerHTML = `<h2>${title}</h2><p>${text}</p>${fact ? `<p class="fact">${fact}</p>` : ""}${showLv ? `<div class="lv">${[1, 2, 3].map(n => `<button data-lv="${n}" class="${n === level ? "on" : ""}">${n}단계</button>`).join("")}</div>` : ""}<button id="go">${btn}</button>`;
+    ov.querySelectorAll("[data-lv]").forEach(b => b.addEventListener("click", () => { level = +b.dataset.lv; ov.querySelectorAll("[data-lv]").forEach(x => x.classList.toggle("on", x === b)); }));
+    $("go").addEventListener("click", () => { ov.hidden = true; tone(660); onGo(); });
+  }
+  function controls(cls, defs) {
+    const c = $("controls"); c.className = "controls " + cls; c.innerHTML = "";
+    for (const d of defs) {
+      const b = document.createElement("button"); b.className = "ctl" + (d.main ? " main" : ""); b.textContent = d.label; c.appendChild(b);
+      const on = (e) => { e.preventDefault(); b.classList.add("active"); d.down && d.down(); }, off = (e) => { e.preventDefault(); b.classList.remove("active"); d.up && d.up(); };
+      b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off);
+    }
+  }
+
+  // ===================== 1) LUNAR LANDER =====================
+  // Moon gravity 1.62 m/s². Hold the main engine to slow the fall; the side jets push left and right.
+  // Land on the lit pad at under 2 m/s down and under 1 m/s sideways.
+  function lander() {
+    const LV = [{ fuel: 100, pad: 0.22, h: 120, vx: 6, wind: 0 }, { fuel: 70, pad: 0.15, h: 150, vx: 10, wind: 0 }, { fuel: 52, pad: 0.11, h: 170, vx: 14, wind: 0.25 }][level - 1];
+    const g = 1.62, thrust = 4.2, side = 1.6, burn = 9, sideBurn = 3.5;
+    const terrain = []; const N = 60, padC = 0.25 + Math.random() * 0.5, padW = LV.pad, ph = Math.random() * 9;
+    // rolling hills and crater rims, flattened at the pad
+    for (let i = 0; i <= N; i++) { const x = i / N, d = Math.abs(x - padC) - padW / 2, hill = 14 + 9 * Math.sin(x * 7 + ph) + 5 * Math.sin(x * 19 + ph * 2) + 3 * Math.sin(x * 41 + ph);
+      terrain.push([x, d < 0 ? 0 : hill * Math.min(1, d / 0.06)]); }
+    const ground = (x) => { const f = Math.max(0, Math.min(N - 0.0001, x * N)), i = Math.floor(f), t = f - i; return terrain[i][1] * (1 - t) + terrain[i + 1][1] * t; };
+    const s = { x: 0.15 + Math.random() * 0.7, alt: LV.h, vy: 0, vx: (Math.random() < 0.5 ? -1 : 1) * LV.vx, fuel: LV.fuel, main: false, left: false, right: false, done: null, flame: 0 };
+    const WORLD = 200;   // metres across the screen
+    controls("three", [{ label: "◀ 옆 분사", down: () => s.right = true, up: () => s.right = false }, { label: "주 엔진", main: true, down: () => s.main = true, up: () => s.main = false }, { label: "옆 분사 ▶", down: () => s.left = true, up: () => s.left = false }]);
+    return {
+      step(dt) {
+        if (s.done) return;
+        let ay = -g, ax = LV.wind * Math.sin(performance.now() / 900);
+        if (s.main && s.fuel > 0) { ay += thrust; s.fuel = Math.max(0, s.fuel - burn * dt); s.flame = 1; if (Math.random() < 0.3) tone(90 + Math.random() * 40, 0.05, "sawtooth", 0.015); } else s.flame *= 0.8;
+        if (s.right && s.fuel > 0) { ax -= side; s.fuel = Math.max(0, s.fuel - sideBurn * dt); }
+        if (s.left && s.fuel > 0) { ax += side; s.fuel = Math.max(0, s.fuel - sideBurn * dt); }
+        s.vy += ay * dt; s.vx += ax * dt; s.alt += s.vy * dt; s.x += s.vx * dt / WORLD;
+        if (s.x < 0.02) { s.x = 0.02; s.vx = Math.abs(s.vx) * 0.3; } if (s.x > 0.98) { s.x = 0.98; s.vx = -Math.abs(s.vx) * 0.3; }
+        const gh = ground(s.x);
+        if (s.alt <= gh) {
+          s.alt = gh; const onPad = Math.abs(s.x - padC) < padW / 2, soft = -s.vy < 2 && Math.abs(s.vx) < 1;
+          s.done = onPad && soft ? "win" : "lose"; buzz(s.done === "win" ? 40 : 120);
+          if (s.done === "win") { tone(784, 0.15); setTimeout(() => tone(1046, 0.25), 140); }
+          else tone(110, 0.4, "square", 0.06);
+          setTimeout(() => s.done === "win"
+            ? overlay("착륙 성공!", `내려앉는 속도 ${(-s.vy).toFixed(1)}m/s, 남은 연료 ${Math.round(s.fuel)}%.`, "아폴로 11호의 이글도 연료 경고등이 켜진 채 손으로 조종해 내려앉았어요.", "다시 하기", start)
+            : overlay(onPad ? "너무 세게 닿았어요" : "착륙장을 벗어났어요", `아래로 ${(-s.vy).toFixed(1)}m/s, 옆으로 ${Math.abs(s.vx).toFixed(1)}m/s로 닿았어요. 아래 2m/s, 옆 1m/s보다 느려야 해요.`, "", "다시 하기", start), 700);
+        }
+        hud([["고도", Math.max(0, s.alt - gh).toFixed(0) + "m"], [s.vy > 0 ? "위로" : "아래로", Math.abs(s.vy).toFixed(1) + "m/s", -s.vy < 2 ? "good" : "warn"], ["옆으로", Math.abs(s.vx).toFixed(1) + "m/s", Math.abs(s.vx) < 1 ? "good" : "warn"], ["연료", Math.round(s.fuel) + "%", s.fuel < 20 ? "warn" : ""]]);
+      },
+      draw() {
+        const scale = (H * 0.8) / (LV.h + 30), base = H - 24, Y = (alt) => base - alt * scale;
+        stars();
+        // earth in the sky
+        const eg = ctx.createRadialGradient(W * 0.8, H * 0.16, 2, W * 0.8, H * 0.16, 22); eg.addColorStop(0, "#BFE2FF"); eg.addColorStop(0.7, "#3E7FD0"); eg.addColorStop(1, "rgba(62,127,208,0)"); ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(W * 0.8, H * 0.16, 22, 0, TAU); ctx.fill();
+        ctx.fillStyle = "#8E8A86"; ctx.beginPath(); ctx.moveTo(0, H); for (const [x, h] of terrain) ctx.lineTo(x * W, Y(h)); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#B8B2AA"; ctx.lineWidth = 1.5; ctx.beginPath(); terrain.forEach(([x, h], i) => i ? ctx.lineTo(x * W, Y(h)) : ctx.moveTo(x * W, Y(h))); ctx.stroke();
+        ctx.fillStyle = "#6E6A66"; for (let i = 0; i < 14; i++) { const x = ((i * 0.137 + 0.05) % 1), r = 3 + (i % 4) * 2; ctx.beginPath(); ctx.ellipse(x * W, Y(ground(x)) + 10 + (i % 3) * 8, r, r * 0.4, 0, 0, TAU); ctx.fill(); }
+        // the pad
+        const px0 = (padC - padW / 2) * W, px1 = (padC + padW / 2) * W, py = Y(0);
+        ctx.fillStyle = "#FFC46B"; ctx.fillRect(px0, py - 3, px1 - px0, 4);
+        const blink = 0.5 + 0.5 * Math.sin(performance.now() / 200); ctx.fillStyle = `rgba(255,196,107,${0.4 + blink * 0.6})`; ctx.beginPath(); ctx.arc(px0, py - 6, 3, 0, TAU); ctx.arc(px1, py - 6, 3, 0, TAU); ctx.fill();
+        // the lander
+        const lx = s.x * W, ly = Y(s.alt) - 12;
+        ctx.save(); ctx.translate(lx, ly);
+        if (s.flame > 0.05 && !s.done) { const fl = 10 + Math.random() * 10 * s.flame; const fg = ctx.createLinearGradient(0, 8, 0, 8 + fl); fg.addColorStop(0, "#FFFFFF"); fg.addColorStop(0.4, "#FFC46B"); fg.addColorStop(1, "rgba(255,120,60,0)"); ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(-4, 8); ctx.lineTo(4, 8); ctx.lineTo(0, 8 + fl); ctx.closePath(); ctx.fill(); }
+        if (s.left && !s.done) { ctx.fillStyle = "#BFE8FF"; ctx.fillRect(-16, -2, -6 - Math.random() * 4, 2); }
+        if (s.right && !s.done) { ctx.fillStyle = "#BFE8FF"; ctx.fillRect(16, -2, 6 + Math.random() * 4, 2); }
+        ctx.strokeStyle = "#D9D2C2"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-8, 4); ctx.lineTo(-13, 12); ctx.moveTo(8, 4); ctx.lineTo(13, 12); ctx.moveTo(-15, 12); ctx.lineTo(-11, 12); ctx.moveTo(11, 12); ctx.lineTo(15, 12); ctx.stroke();
+        ctx.fillStyle = "#E8B84A"; ctx.fillRect(-9, -1, 18, 8);
+        ctx.fillStyle = "#D8DCE4"; ctx.beginPath(); ctx.moveTo(-7, -1); ctx.lineTo(-5, -10); ctx.lineTo(5, -10); ctx.lineTo(7, -1); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#1E2A44"; ctx.fillRect(-3, -8, 6, 3);
+        ctx.restore();
+        if (!s.done && s.alt - ground(s.x) < 40) { ctx.strokeStyle = "rgba(127,224,230,0.6)"; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(lx, ly + 14); ctx.lineTo(lx, Y(ground(s.x))); ctx.stroke(); ctx.setLineDash([]); }
+      },
+      intro: ["달 착륙선", "주 엔진을 누르고 있으면 떨어지는 속도가 줄어요. 양옆 분사로 옆으로 움직여요. 노란 착륙장에 천천히 내려앉으세요. 연료가 떨어지면 엔진이 꺼져요.", "달의 중력은 지구의 약 6분의 1이에요."]
+    };
+  }
+
+  // ===================== 2) STATION DOCKING =====================
+  // The station spins. Push toward it, brake before contact, and arrive when its docking port faces you.
+  function dock() {
+    const LV = [{ spin: 0.22, tol: 0.42, vmax: 0.6 }, { spin: 0.34, tol: 0.3, vmax: 0.45 }, { spin: 0.5, tol: 0.22, vmax: 0.35 }][level - 1];
+    const s = { d: 60, v: 0, a: Math.random() * TAU, fuel: 100, fwd: false, back: false, done: null, t: 0 };
+    controls("two", [{ label: "역분사 (감속)", down: () => s.back = true, up: () => s.back = false }, { label: "앞으로 분사", main: true, down: () => s.fwd = true, up: () => s.fwd = false }]);
+    const portAngle = () => s.a;   // 0 = pointing straight down at you
+    return {
+      step(dt) {
+        if (s.done) return;
+        s.t += dt; s.a = (s.a + LV.spin * dt) % TAU;
+        if (s.fwd && s.fuel > 0) { s.v += 1.2 * dt; s.fuel = Math.max(0, s.fuel - 14 * dt); if (Math.random() < 0.3) tone(140, 0.04, "sawtooth", 0.012); }
+        if (s.back && s.fuel > 0) { s.v -= 1.2 * dt; s.fuel = Math.max(0, s.fuel - 14 * dt); }
+        s.d -= s.v * dt;
+        if (s.d > 80) { s.d = 80; s.v = 0; }
+        const off = Math.abs(Math.atan2(Math.sin(portAngle()), Math.cos(portAngle())));
+        if (s.d <= 0) {
+          s.d = 0; const aligned = off < LV.tol, soft = s.v < LV.vmax && s.v > 0;
+          s.done = aligned && soft ? "win" : "lose"; buzz(s.done === "win" ? 40 : 120);
+          if (s.done === "win") { tone(660, 0.12); setTimeout(() => tone(990, 0.2), 120); } else tone(120, 0.35, "square", 0.06);
+          setTimeout(() => s.done === "win"
+            ? overlay("도킹 성공!", `닿는 속도 ${s.v.toFixed(2)}m/s, 남은 연료 ${Math.round(s.fuel)}%.`, "실제 우주정거장 도킹도 초속 수 센티미터로 아주 천천히 다가가요.", "다시 하기", start)
+            : overlay(aligned ? "너무 빨리 부딪혔어요" : "도킹 문이 다른 쪽에 있었어요", aligned ? `닿는 속도 ${s.v.toFixed(2)}m/s. ${LV.vmax}m/s보다 느려야 해요.` : "도킹 문(초록 빛)이 이쪽을 향할 때 닿아야 해요. 정거장이 도는 속도를 보고 도착 시간을 맞춰요.", "", "다시 하기", start), 700);
+        }
+        if (s.fuel <= 0 && s.v <= 0 && !s.done) { s.done = "lose"; setTimeout(() => overlay("연료가 떨어졌어요", "정거장에 닿기 전에 연료를 다 썼어요. 한 번 밀고 나서는 그대로 흘러가게 두세요.", "", "다시 하기", start), 300); }
+        hud([["거리", s.d.toFixed(1) + "m"], ["다가가는 속도", s.v.toFixed(2) + "m/s", s.v > 0 && s.v < LV.vmax ? "good" : s.v >= LV.vmax ? "warn" : ""], ["도킹 문", off < LV.tol ? "이쪽!" : "도는 중", off < LV.tol ? "good" : ""], ["연료", Math.round(s.fuel) + "%", s.fuel < 20 ? "warn" : ""]]);
+      },
+      draw() {
+        stars();
+        const cx = W / 2, cy = H * 0.32, R = Math.min(W, H) * 0.2;
+        // the station: a ring with modules and solar wings, spinning
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(s.a);
+        ctx.fillStyle = "#2A3B6E"; ctx.fillRect(-R * 2.1, -R * 0.12, R * 0.9, R * 0.24); ctx.fillRect(R * 1.2, -R * 0.12, R * 0.9, R * 0.24);
+        ctx.strokeStyle = "#5C7FD8"; ctx.lineWidth = 1; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(-R * 2.1 + i * R * 0.15, -R * 0.12); ctx.lineTo(-R * 2.1 + i * R * 0.15, R * 0.12); ctx.moveTo(R * 1.2 + i * R * 0.15, -R * 0.12); ctx.lineTo(R * 1.2 + i * R * 0.15, R * 0.12); ctx.stroke(); }
+        ctx.strokeStyle = "#D8DEEA"; ctx.lineWidth = R * 0.16; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = "#9AA6BE"; ctx.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i * TAU / 8; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R); ctx.stroke(); }
+        ctx.fillStyle = "#E8ECF4"; ctx.beginPath(); ctx.arc(0, 0, R * 0.25, 0, TAU); ctx.fill();
+        // docking port (points "down" when s.a = 0)
+        const glow = 0.6 + 0.4 * Math.sin(performance.now() / 160);
+        ctx.fillStyle = `rgba(159,224,160,${glow})`; ctx.beginPath(); ctx.roundRect(-R * 0.16, R * 0.94, R * 0.32, R * 0.22, 4); ctx.fill();
+        ctx.restore();
+        // tolerance wedge below the station
+        ctx.fillStyle = "rgba(159,224,160,0.08)"; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R * 1.5, Math.PI / 2 - LV.tol, Math.PI / 2 + LV.tol); ctx.closePath(); ctx.fill();
+        // our capsule coming up from below
+        const top = cy + R * 1.2, bottom = H - 30, y = top + (bottom - top) * (s.d / 80);
+        ctx.save(); ctx.translate(cx, y);
+        if (s.fwd && s.fuel > 0 && !s.done) { ctx.fillStyle = "#FFC46B"; ctx.beginPath(); ctx.moveTo(-5, 14); ctx.lineTo(5, 14); ctx.lineTo(0, 24 + Math.random() * 8); ctx.closePath(); ctx.fill(); }
+        if (s.back && s.fuel > 0 && !s.done) { ctx.fillStyle = "#BFE8FF"; ctx.fillRect(-14, -12, 3, -6 - Math.random() * 4); ctx.fillRect(11, -12, 3, -6 - Math.random() * 4); }
+        ctx.fillStyle = "#E4E8F0"; ctx.beginPath(); ctx.moveTo(-11, 14); ctx.lineTo(-8, -10); ctx.lineTo(8, -10); ctx.lineTo(11, 14); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#1E2A44"; ctx.fillRect(-4, -4, 8, 5);
+        ctx.fillStyle = "#9FE0A0"; ctx.fillRect(-4, -14, 8, 4);
+        ctx.restore();
+        // distance ticks
+        ctx.fillStyle = "#EEF4FF"; ctx.font = "700 12px system-ui, sans-serif"; ctx.textAlign = "left"; for (const m of [0, 20, 40, 60, 80]) { const yy = top + (bottom - top) * (m / 80); ctx.fillRect(14, yy, 10, 1.5); ctx.fillText(m + "m", 28, yy + 4); }
+      },
+      intro: ["정거장 도킹", "앞으로 분사를 눌러 정거장 쪽으로 밀고, 역분사로 속도를 줄여요. 정거장은 계속 돌아요. 초록 도킹 문이 이쪽을 볼 때, 아주 천천히 닿아야 해요.", "연료는 한정돼 있어요. 한 번 밀면 우주에서는 멈추지 않고 계속 흘러가요."]
+    };
+  }
+
+  // ===================== 3) ASTEROID BELT RUN =====================
+  // Drag left and right to weave through falling rocks; pick up fuel cells; reach the far side of the belt.
+  function belt() {
+    const LV = [{ len: 1500, rate: 1.4, speed: 150 }, { len: 2000, rate: 2.0, speed: 185 }, { len: 2600, rate: 2.7, speed: 220 }][level - 1];
+    const s = { x: 0.5, tx: 0.5, dist: 0, hp: 3, rocks: [], cells: [], got: 0, inv: 0, done: null, spawn: 0, cspawn: 0 };
+    controls("one", [{ label: "화면을 좌우로 끌어 피하세요", down: () => {}, up: () => {} }]);
+    const move = (e) => { const r = stage.getBoundingClientRect(); s.tx = Math.max(0.06, Math.min(0.94, (e.clientX - r.left) / r.width)); };
+    stage.onpointerdown = (e) => { if (!$("ov").hidden) return; move(e); stage.setPointerCapture && stage.setPointerCapture(e.pointerId); };
+    stage.onpointermove = (e) => { if (!$("ov").hidden) return; if (e.buttons || e.pointerType === "touch") move(e); };
+    return {
+      step(dt) {
+        if (s.done) return;
+        s.x += (s.tx - s.x) * Math.min(1, dt * 12);
+        const sp = LV.speed * (1 + s.dist / LV.len * 0.5);
+        s.dist += sp * dt * 0.6;
+        s.spawn -= dt; s.cspawn -= dt; s.inv = Math.max(0, s.inv - dt);
+        if (s.spawn <= 0) { s.spawn = 1 / (LV.rate * (1 + s.dist / LV.len)); const r = 12 + Math.random() * 22; s.rocks.push({ x: Math.random(), y: -40, r, vx: (Math.random() - 0.5) * 30, rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 2, seed: Math.random() * 99 }); }
+        if (s.cspawn <= 0) { s.cspawn = 2.2 + Math.random() * 1.5; s.cells.push({ x: 0.1 + Math.random() * 0.8, y: -20 }); }
+        const px = s.x * W, py = H - 70;
+        for (const o of s.rocks) { o.y += sp * dt; o.x += o.vx * dt / W; o.rot += o.vr * dt; if (!s.inv && Math.hypot(o.x * W - px, o.y - py) < o.r + 12) { s.hp--; s.inv = 1.2; buzz(80); tone(150, 0.25, "square", 0.06); o.y = H + 100; if (s.hp <= 0) { s.done = "lose"; setTimeout(() => overlay("탐사선이 부서졌어요", `소행성대를 ${Math.round(s.dist / LV.len * 100)}%까지 지났어요.`, "실제 소행성대는 소행성 사이가 수십만 km씩 떨어져 있어서, 탐사선이 부딪힐 일은 거의 없어요. 이 게임은 아주 빽빽하게 줄였어요.", "다시 하기", start), 500); } } }
+        for (const c of s.cells) { c.y += sp * dt; if (Math.hypot(c.x * W - px, c.y - py) < 22) { c.y = H + 100; s.got++; tone(988, 0.08); setTimeout(() => tone(1318, 0.1), 70); } }
+        s.rocks = s.rocks.filter(o => o.y < H + 60); s.cells = s.cells.filter(c => c.y < H + 40);
+        if (s.dist >= LV.len && !s.done) { s.done = "win"; tone(784, 0.15); setTimeout(() => tone(1046, 0.25), 140); setTimeout(() => overlay("소행성대 통과!", `남은 선체 ${s.hp}/3, 모은 연료 전지 ${s.got}개.`, "1972년 파이어니어 10호가 처음으로 소행성대를 무사히 건넜어요.", "다시 하기", start), 500); }
+        hud([["진행", Math.min(100, Math.round(s.dist / LV.len * 100)) + "%"], ["선체", "●".repeat(s.hp) + "○".repeat(3 - s.hp), s.hp <= 1 ? "warn" : ""], ["연료 전지", s.got]]);
+      },
+      draw() {
+        stars(performance.now() / 4000);
+        for (const o of s.rocks) {
+          ctx.save(); ctx.translate(o.x * W, o.y); ctx.rotate(o.rot);
+          ctx.fillStyle = "#7A6E62"; ctx.beginPath(); for (let i = 0; i < 9; i++) { const a = i * TAU / 9, rr = o.r * (0.78 + 0.22 * Math.sin(o.seed + i * 2.3)); i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "rgba(30,22,16,0.4)"; ctx.beginPath(); ctx.arc(o.r * 0.2, -o.r * 0.1, o.r * 0.22, 0, TAU); ctx.arc(-o.r * 0.3, o.r * 0.25, o.r * 0.14, 0, TAU); ctx.fill();
+          ctx.fillStyle = "rgba(255,240,220,0.18)"; ctx.beginPath(); ctx.arc(-o.r * 0.25, -o.r * 0.3, o.r * 0.3, 0, TAU); ctx.fill();
+          ctx.restore();
+        }
+        for (const c of s.cells) { const gl = 0.6 + 0.4 * Math.sin(performance.now() / 150); ctx.fillStyle = `rgba(127,224,230,${gl})`; ctx.beginPath(); ctx.roundRect(c.x * W - 7, c.y - 10, 14, 20, 4); ctx.fill(); ctx.fillStyle = "#04171A"; ctx.fillRect(c.x * W - 3, c.y - 6, 6, 2); }
+        const px = s.x * W, py = H - 70;
+        if (!(s.inv && Math.floor(performance.now() / 90) % 2)) {
+          ctx.save(); ctx.translate(px, py);
+          ctx.fillStyle = "#FFC46B"; ctx.beginPath(); ctx.moveTo(-4, 14); ctx.lineTo(4, 14); ctx.lineTo(0, 24 + Math.random() * 8); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "#D8DCE4"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(0, -22); ctx.stroke();
+          ctx.fillStyle = "#E8ECF4"; ctx.beginPath(); ctx.arc(0, -24, 6, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = "#E8B84A"; ctx.fillRect(-8, -6, 16, 18);
+          ctx.fillStyle = "#3E6FD0"; ctx.fillRect(-20, 0, 10, 6); ctx.fillRect(10, 0, 10, 6);
+          ctx.restore();
+        }
+        // the far side of the belt shows as a bright line near the end
+        const left = LV.len - s.dist; if (left < 400) { const y = (1 - left / 400) * (H - 80); ctx.fillStyle = "rgba(159,224,160,0.8)"; ctx.fillRect(0, y, W, 3); ctx.fillStyle = "#9FE0A0"; ctx.font = "800 14px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("소행성대 끝", W / 2, y - 8); }
+      },
+      intro: ["소행성대 통과", "화면을 좌우로 끌어 탐사선을 움직여요. 떨어지는 소행성을 피하고, 파란 연료 전지를 모으세요. 세 번 부딪히면 끝나요.", ""]
+    };
+  }
+
+  const GAMES = { lander, dock, belt };
+  let cur = "lander";
+  function start() { stage.onpointerdown = stage.onpointermove = null; game = GAMES[cur](); last = 0; }
+  function show(id) {
+    cur = id; document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.g === id));
+    stage.onpointerdown = stage.onpointermove = null;
+    game = GAMES[id](); const [t, txt, fact] = game.intro; game.paused = true;
+    hud([]); overlay(t, txt, fact, "시작", start);
+  }
+  document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => { tone(520); show(b.dataset.g); }));
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(0.033, last ? (now - last) / 1000 : 0); last = now;
+    ctx.clearRect(0, 0, W, H);
+    if (game) { if (!game.paused && $("ov").hidden) game.step(dt); game.draw(); }
+  }
+  resize(); show("lander"); requestAnimationFrame(loop);
+  window.__proto = { get game() { return game; }, show, start };
+})();
+</script>
+</body>
+</html>

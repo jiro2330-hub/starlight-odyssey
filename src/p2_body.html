@@ -104,26 +104,24 @@
     <!-- ================= GAME ================= -->
     <main id="game-screen" class="screen" aria-label="퍼즐">
       <canvas id="game-sky" class="game-sky" aria-hidden="true"></canvas>
+      <!-- one capsule: back · level and goals · moves left as a ring -->
       <header class="game-top">
         <button id="game-back" class="icon-btn" type="button" aria-label="항해 중단" data-icon="back"></button>
         <div class="game-title">
-          <strong id="game-level" class="tnum">레벨 1</strong>
-          <small id="game-sector">지구</small>
+          <div class="gt-name"><strong id="game-level" class="tnum">레벨 1</strong><small id="game-sector">지구</small></div>
+          <div id="goal-board" class="goal-board" aria-label="목표"></div>
         </div>
-        <button id="game-settings" class="icon-btn" type="button" aria-label="설정" data-icon="gear"></button>
-      </header>
-
-      <section class="hud">
-        <div id="goal-board" class="goal-board" aria-label="목표"></div>
         <div id="moves-box" class="moves-box">
-          <small>남은 이동</small>
+          <svg class="mv-ring" viewBox="0 0 72 72" aria-hidden="true"><circle class="mv-bg" cx="36" cy="36" r="32"/><circle id="moves-arc" class="mv-arc" cx="36" cy="36" r="32"/></svg>
           <strong id="moves-left" class="tnum">18</strong>
+          <small>남은 이동</small>
         </div>
-      </section>
+      </header>
       <div class="warp-row">
-        <span>워프 게이지</span>
+        <span>워프</span>
         <div class="warp-track"><div id="warp-fill" class="warp-fill"></div></div>
         <span class="score-tag tnum" id="score-tag">0점</span>
+        <button id="game-settings" class="icon-btn" type="button" aria-label="설정" data-icon="gear"></button>
       </div>
 
       <section class="board-stage">
@@ -133,11 +131,11 @@
       <div id="status-line" class="status-line" aria-live="polite"></div>
 
       <div class="tool-row">
-        <button id="tool-hammer" class="tool-btn" type="button"><span data-icon="hammer"></span>망치<span class="count tnum" id="cnt-hammer">0</span></button>
-        <button id="tool-shuffle" class="tool-btn" type="button"><span data-icon="flip"></span>중력 반전<span class="count tnum" id="cnt-shuffle">0</span></button>
-        <button id="tool-meteor" class="tool-btn" type="button"><span data-icon="meteor"></span>유성우<span class="count tnum" id="cnt-meteor">0</span></button>
-        <button id="tool-drone" class="tool-btn" type="button"><span data-icon="drone"></span>탐사 드론<span class="count tnum" id="cnt-drone">0</span></button>
-        <button id="tool-swap" class="tool-btn" type="button"><span data-icon="swap"></span>궤도 교체<span class="count tnum" id="cnt-swap">0</span></button>
+        <button id="tool-hammer" class="tool-btn" type="button"><span class="orb"><span data-icon="hammer"></span></span><span class="tl">망치</span><span class="count tnum" id="cnt-hammer">0</span></button>
+        <button id="tool-shuffle" class="tool-btn" type="button"><span class="orb"><span data-icon="flip"></span></span><span class="tl">중력 반전</span><span class="count tnum" id="cnt-shuffle">0</span></button>
+        <button id="tool-meteor" class="tool-btn" type="button"><span class="orb"><span data-icon="meteor"></span></span><span class="tl">유성우</span><span class="count tnum" id="cnt-meteor">0</span></button>
+        <button id="tool-drone" class="tool-btn" type="button"><span class="orb"><span data-icon="drone"></span></span><span class="tl">탐사 드론</span><span class="count tnum" id="cnt-drone">0</span></button>
+        <button id="tool-swap" class="tool-btn" type="button"><span class="orb"><span data-icon="swap"></span></span><span class="tl">궤도 교체</span><span class="count tnum" id="cnt-swap">0</span></button>
       </div>
     </main>
   </div>
@@ -378,12 +376,16 @@
   </div>
 
   <div id="sub-game" class="sub-game">
-    <div class="sg-head"><button id="sg-close" class="sg-back" type="button" aria-label="그만하고 나가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>나가기</span></button><div><b id="sg-title"></b><small id="sg-stage"></small></div></div>
-    <p id="sg-goal" class="sg-goal"></p>
+    <div class="sg-head"><button id="sg-close" class="sg-back" type="button" aria-label="그만하고 나가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>나가기</span></button><small id="sg-stage" class="sg-badge tnum"></small></div>
+    <div class="sg-titlerow"><canvas id="sg-emblem" aria-hidden="true"></canvas><div class="sg-tt"><b id="sg-title"></b><p id="sg-goal" class="sg-goal"></p></div></div>
+    <!-- the one number that matters in this puzzle, and a bar that runs down with it -->
+    <div id="sg-meter" class="sg-meter" hidden><div class="sgm-row"><b id="sgm-big" class="tnum"></b><span id="sgm-unit"></span><small id="sgm-side" class="tnum"></small></div><div class="sgm-bar"><i id="sgm-fill"></i></div></div>
     <div class="sg-bar"><span id="sg-hud" class="tnum"></span><button id="sg-act" class="btn ghost sg-act" type="button" hidden></button></div>
     <canvas id="sg-canvas"></canvas>
     <p id="sg-msg" class="sg-msg"></p>
     <button id="sg-retry" class="btn primary" type="button" hidden>다시 하기</button>
+    <!-- what each number of stars asks for; the one you are on now is outlined -->
+    <div id="sg-rules" class="sg-rules" hidden></div>
     <div id="sg-result" class="sg-result" hidden>
       <div class="sgr-card">
         <div class="sgr-stars"></div>

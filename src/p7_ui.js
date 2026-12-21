@@ -24,13 +24,12 @@
       syncHearts();
     }
     function syncTools() {
-      const h = save.tools.hammer, s = save.tools.shuffle;
-      $("cnt-hammer").textContent = h; $("cnt-hammer").classList.toggle("zero", h <= 0);
-      $("cnt-shuffle").textContent = s; $("cnt-shuffle").classList.toggle("zero", s <= 0);
-      const mt = save.tools.meteor || 0; $("cnt-meteor").textContent = mt; $("cnt-meteor").classList.toggle("zero", mt <= 0);
-      $("tool-hammer").classList.toggle("armed", armedTool === "hammer");
-      for (const k of ["drone", "swap"]) { const n = save.tools[k] || 0; $("cnt-" + k).textContent = n; $("cnt-" + k).classList.toggle("zero", n <= 0); }
-      for (const k of ["meteor", "swap"]) $("tool-" + k).classList.toggle("armed", armedTool === k);
+      // none left: the badge turns into a coral "+" (the shipyard sells more)
+      for (const k of ["hammer", "shuffle", "meteor", "drone", "swap"]) {
+        const n = save.tools[k] || 0, c = $("cnt-" + k);
+        c.textContent = n > 0 ? n : "+"; c.classList.toggle("zero", n <= 0); $("tool-" + k).classList.toggle("empty", n <= 0);
+      }
+      for (const k of ["hammer", "meteor", "swap"]) $("tool-" + k).classList.toggle("armed", armedTool === k);
     }
     function goalChip(g, cls = "goal-chip", text = null) {
       const el = document.createElement("span"); el.className = cls + " tnum";
@@ -51,6 +50,7 @@
         gb.appendChild(goalChip(g, "goal-pill" + (done ? " done" : ""), done ? L("완료") : `${g.target - cur}`));
       }
       $("moves-left").textContent = Math.max(0, movesLeft);
+      if (cfg) { cfg._mvMax = Math.max(cfg._mvMax || cfg.moves || 1, movesLeft); const arc = $("moves-arc"), C = 2 * Math.PI * 32; arc.style.strokeDasharray = C; arc.style.strokeDashoffset = C * (1 - Math.max(0, movesLeft) / cfg._mvMax); }
       $("moves-box").classList.toggle("low", movesLeft <= 4);
       $("warp-fill").style.width = Math.round(fever) + "%";
       $("score-tag").textContent = L`${score.toLocaleString()}점`;
@@ -542,6 +542,14 @@
       const dir = [-Math.sin(a), Math.cos(a) * Math.cos(inc), Math.cos(a) * Math.sin(inc)];
       const sk = getSkin();
       return { pos, dir, size: r * (sz || 0.75), thrust: 0.35, tier: save.fleet.tier, mods: save.fleet.mods[save.fleet.tier], flame: sk.flame, roll: 0.25 };
+    }
+    // home horizon view: the ship drifts slowly across the sky just above the limb, on the camera side so the planet never hides it
+    function horizonShip3D(p, r, a, pc, now) {
+      const hx = Math.sin(a), hz = Math.cos(a), cp = Math.cos(pc), sp = Math.sin(pc), t = now * 0.00012, sw = Math.sin(t), lift = 1.1 + 0.03 * Math.sin(t * 2.3);
+      const pos = [p[0] + (-hx * cp * lift + hx * sp * 0.7 + hz * 0.38 * sw) * r, p[1] + (-hz * cp * lift + hz * sp * 0.7 - hx * 0.38 * sw) * r, (p[2] || 0) + (sp * lift + cp * 0.7) * r];
+      const c = Math.cos(t) >= 0 ? 1 : -1, dir = [hz * c, -hx * c, 0];
+      const sk = getSkin();
+      return { pos, dir, size: r * 0.2, thrust: 0.35, tier: save.fleet.tier, mods: save.fleet.mods[save.fleet.tier], flame: sk.flame, roll: 0.25 };
     }
     function draw3DScene(now, hiD, camState, w, h, forceShow) {
       Space3D.mapBuild({ belt: [auR(2.1), auR(3.3)], kuiper: [auR(30), auR(55)], beltB64: ORB && ORB.belt, beltN: ORB && ORB.beltN, logA: Math.log10(0.22), logB: Math.log10(130 / 0.22) });
@@ -1058,18 +1066,25 @@
       tickSim(now);
       homeTick(Math.min(0.1, (now - (lobbyHook.last || now)) / 1000)); lobbyHook.last = now;
       const p = worldPos(d), r = Space3D.r3(d.id), tanH = Math.tan(21 * Math.PI / 180);
-      const prT = pr * (d.id === "saturn" ? 0.5 : 0.92);
+      // design B: the body is a horizon under your feet — about 1.6 screen widths across, its top edge at 40% of the height
+      // (Saturn keeps the whole-disc view: its rings would fill the screen)
+      // the camera stands a little to the night side of the Sun, so the lit half is on the right and the Sun rises off the right edge
+      const horizon = d.id !== "saturn";
+      const prT = horizon ? Math.min(w * 0.82, h * 0.55) : pr * 0.5, cyT = horizon ? h * 0.4 + prT : cy;
       const dist = r * h / (2 * prT * tanH);
       // opening approach: falls in from far away, turning, then settles
       let zk = 1, yk = 0;
+      if (homeView.introT && matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) homeView.introT = 0;
       if (homeView.introT) { const k = Math.min(1, (now - homeView.introT) / 850), e = 1 - Math.pow(1 - k, 3); zk = 0.22 + 0.78 * e; yk = (1 - e) * 1.1; if (k >= 1) homeView.introT = 0; }
-      Object.assign(lobbyCam, { target: [p[0], p[1]], targetH: p[2] || 0, zoom: D0 / dist * zk, yaw: 0.5 + now * 0.00003 + homeView.yaw + yk, pitch: 1.18 + homeView.pitch, offY: h / 2 - cy, follow: d, ship: orbitShip3D(d, now) });
+      const yawC = (horizon ? Math.atan2(-p[0], -p[1]) - 0.56 * Math.PI : 0.5 + now * 0.00003) + homeView.yaw + yk, pitchC = 1.18 + homeView.pitch;
+      Object.assign(lobbyCam, { target: [p[0], p[1]], targetH: p[2] || 0, zoom: D0 / dist * zk, yaw: yawC, pitch: pitchC, offY: h / 2 - cyT, follow: d, ship: horizon ? horizonShip3D(p, r, yawC, pitchC, now) : orbitShip3D(d, now) });
       const { cam, meshed } = draw3DScene(now, d, lobbyCam, w, h);
       if (!meshed.has(d.id)) return false;
       glHome("lobby"); lobbyGL = true;
       // names of nearby bodies already visited
       const sc0 = cam.proj(p), bodyPx = cam.pxR(r, sc0);
-      if (sc0[2]) drawHomeRing(ctx, sc0[0], sc0[1], bodyPx, now);
+      if (sc0[2] && !horizon) drawHomeRing(ctx, sc0[0], sc0[1], bodyPx, now);
+      if (sc0[2] && horizon) drawHomeSunrise(ctx, w, h, sc0, bodyPx, cam.proj([0, 0, 0]), now);
       ctx.font = "600 11px Pretendard Variable, sans-serif"; ctx.textAlign = "center";
       for (const o of DESTS) {
         if (o === d || o.zi > 6 || !meshed.has(o.id)) continue;
@@ -2473,7 +2488,7 @@
       window.__so = {
         subState, probePath, gameWait: wait, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
-        craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, voyClock, spineOK, showStory, voyStoryFor, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
+        craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, voyClock, spineOK, showStory, voyStoryFor, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
       };
     }

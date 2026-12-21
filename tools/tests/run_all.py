@@ -45,7 +45,9 @@ TESTS = [
     ("subpuzzle_bots.py", ["capture", "1,6,12,20,30", "2"], "자동 풀이: 반물질 포획", False),
     ("subpuzzle_bots.py", ["blocks", "1,10,20", "3"], "자동 풀이: 블록 (단순 봇이라 3번 중 1번만 깨도 통과, 30단계는 봇이 못 깸 → 확인 과제)", False),
     ("subpuzzle_bots.py", ["cons", "1,15,30", "1"], "자동 풀이: 별자리", False),
-    ("subpuzzle_bots.py", ["spectrum", "1,15,30", "1"], "자동 풀이: 스펙트럼", False),
+    ("subpuzzle_bots.py", ["lander", "1,15,30", "1"], "자동 풀이: 착륙선", False),
+    ("subpuzzle_bots.py", ["dock", "1,15,30", "2"], "자동 풀이: 도킹 (단순 봇이라 2번 중 1번만 깨도 통과)", False),
+    ("subpuzzle_bots.py", ["belt", "1,15,30", "2"], "자동 풀이: 소행성대 (2번 중 1번만 깨도 통과)", False),
     ("subpuzzle_bots.py", ["sling", "1,15,30", "1"], "자동 풀이: 스윙바이", False),
 ]
 

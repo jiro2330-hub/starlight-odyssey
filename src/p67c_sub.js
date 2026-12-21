@@ -7,15 +7,21 @@
       capture: { name: L("반물질 포획"), desc: L("자기장 관을 돌려 반물질이 덫까지 흘러가게 이어요.") },
       blocks: { name: L("블록 맞추기"), desc: L("도형 조각을 끌어다 놓아 줄을 채워 지워요.") },
       cons: { name: L("별자리 잇기"), desc: L("흩어진 별을 실제 별자리 모양대로 이어요.") },
-      spectrum: { name: L("스펙트럼 판독"), desc: L("별빛을 무지개로 나눈 띠를 보고 원소·온도·속도를 알아내요.") },
+      lander: { name: L("착륙선 조종"), desc: L("엔진을 끊어 뿜으며 달·화성·타이탄의 착륙장에 살짝 내려앉아요.") },
+      dock: { name: L("정거장 도킹"), desc: L("도는 우주정거장의 도킹 문에 속도와 때를 맞춰 붙어요.") },
+      belt: { name: L("소행성대 통과"), desc: L("쏟아지는 소행성 사이로 탐사선을 몰아 소행성대를 빠져나가요.") },
       sling: { name: L("중력 새총"), desc: L("움직이는 행성의 중력을 빌려 탐사선을 목표까지 날려요.") }
     };
-    const SUB_WEEKS = [["merge", "capture"], ["blocks", "cons"], ["spectrum", "sling"]];
+    // four weeks: the week of 2026-12-21 keeps blocks + constellations, as it was
+    const SUB_WEEKS = [["merge", "capture"], ["blocks", "cons"], ["lander", "sling"], ["dock", "belt"]];
     const SUB_STAGES = 30, SUB_CARRY = 300;
+    // design B: each puzzle has its own colour
+    const SUB_COL = { merge: "#F2B45A", capture: "#A98BFF", blocks: "#7FD4D8", cons: "#F2EAD6", lander: "#FFC46B", dock: "#9FE0A0", belt: "#FF9A7E", sling: "#8CC8FF" };
     // weeks start on Monday 00:00 local time; the rotation starts with the week of 2026-12-14
     function subWeekId() { const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)); return Math.round((mon - new Date(2026, 11, 14)) / (7 * 86400000)); }
-    // the test build opens all six puzzles at once
-    const subPair = () => TEST_BUILD ? Object.keys(SUB_DEFS) : SUB_WEEKS[((subWeekId() % 3) + 3) % 3];
+    // this week's two puzzles; the test build opens all of them at once
+    const subWeekPair = () => SUB_WEEKS[((subWeekId() % SUB_WEEKS.length) + SUB_WEEKS.length) % SUB_WEEKS.length];
+    const subPair = () => TEST_BUILD ? Object.keys(SUB_DEFS) : subWeekPair();
     function subState() {
       const wk = subWeekId();
       if (!save.sub || save.sub.week !== wk) {
@@ -131,7 +137,9 @@
       $("sg-title").textContent = SUB_DEFS[id].name; $("sg-stage").textContent = L`${n}단계` + (opt && opt.replay ? " · " + L("다시 하기") : opt && opt.test ? " · " + L("테스트") : "");
       $("sg-msg").textContent = ""; $("sg-retry").hidden = true; $("sg-result").hidden = true;
       SG.id = id; SG.n = n; SG.opt = opt || {}; SG.fx = []; SG.txt = []; SG.t0 = performance.now();
-      SG.game = ({ merge: mergeGame, capture: captureGame, blocks: blocksGame, cons: consGame, spectrum: spectrumGame, sling: slingGame })[id](n);
+      ov.style.setProperty("--sgc", SUB_COL[id] || "#F2CC7A");
+      try { paintSubIcon($("sg-emblem"), id); } catch (_) {}
+      SG.game = ({ merge: mergeGame, capture: captureGame, blocks: blocksGame, cons: consGame, lander: landerGame, dock: dockGame, belt: beltGame, sling: slingGame })[id](n);
       $("sg-goal").textContent = SG.game.goal;
       save.subTut = save.subTut || {};
       SG.hint = !save.subTut[id] && SG.game.hint ? SG.game.hint : null; SG.hintT0 = performance.now();
@@ -154,12 +162,22 @@
     function syncSubHud() {
       const g = SG.game; if (!g) return;
       $("sg-hud").textContent = g.hud ? g.hud() : "";
+      const m = g.meter ? g.meter() : null, mb = $("sg-meter");
+      mb.hidden = !m; $("sg-hud").hidden = !!m;
+      if (m) { $("sgm-big").textContent = m.big; $("sgm-unit").textContent = m.unit; $("sgm-side").textContent = m.side || ""; $("sgm-fill").style.width = Math.max(0, Math.min(1, m.frac)) * 100 + "%"; mb.classList.toggle("low", !!m.low); }
+      const rl = g.rules ? g.rules() : null, rb = $("sg-rules");
+      rb.hidden = !rl;
+      if (rl) {
+        const now = g.over ? 0 : Math.max(1, Math.min(3, g.starsNow ? g.starsNow() : g.stars ? g.stars() : 3)), key = rl.join("|") + now;
+        if (rb.dataset.k !== key) { rb.dataset.k = key; rb.replaceChildren(...rl.map((t, i) => { const d = document.createElement("div"); d.className = "sgr-rule" + (3 - i === now ? " on" : ""); const s = document.createElement("b"); s.textContent = "★".repeat(3 - i) + "☆".repeat(i); const p = document.createElement("span"); p.textContent = t; d.append(s, p); return d; })); }
+      }
       const a = $("sg-act"), act = g.action ? g.action() : null;
       a.hidden = !act; if (act) { a.textContent = act.label; a.disabled = !act.on; }
     }
     function endSubGame() { cancelAnimationFrame(SG.raf); SG.game = null; $("sub-game").classList.remove("show"); }
     function subFinish(won) {
       const g = SG.game; if (!g || g.over) return; g.over = true;
+      try { const rb = $("sg-rules"); rb.dataset.k = ""; [...rb.children].forEach((d, i) => d.classList.toggle("on", won && 3 - i === Math.max(1, Math.min(3, g.stars ? g.stars() : 3)))); } catch (_) {}
       if (won) {
         const s = Math.max(1, Math.min(3, g.stars ? g.stars() : 3));
         const res = SG.opt.test ? { r: subReward(SG.n), gain: 0, first: true, test: 1 } : subWon(SG.id, SG.n, s);
@@ -211,7 +229,7 @@
       ctx.beginPath(); ctx.roundRect(-5, -16, 10, 22, 5); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.roundRect(-9, 2, 22, 20, 8); ctx.fill(); ctx.stroke();
       ctx.restore();
-      if (H.text) { ctx.fillStyle = "rgba(10,16,34,0.75)"; ctx.font = "700 13px Pretendard Variable, sans-serif"; const tw = ctx.measureText(H.text).width + 24; ctx.beginPath(); ctx.roundRect(w / 2 - tw / 2, h - 40, tw, 28, 14); ctx.fill(); ctx.fillStyle = "#FFF1CC"; ctx.textAlign = "center"; ctx.fillText(H.text, w / 2, h - 21); }
+      if (H.text) { ctx.fillStyle = "rgba(10,16,34,0.75)"; ctx.font = "700 13px Pretendard Variable, sans-serif"; const tw = ctx.measureText(H.text).width + 24; const ty = H.ty != null ? H.ty : h - 40; ctx.beginPath(); ctx.roundRect(w / 2 - tw / 2, ty, tw, 28, 14); ctx.fill(); ctx.fillStyle = "#FFF1CC"; ctx.textAlign = "center"; ctx.fillText(H.text, w / 2, ty + 19); }
     }
     function subTouched() { if (SG.hint) { SG.hint = null; save.subTut = save.subTut || {}; save.subTut[SG.id] = 1; persistSave(); } }
     // small pictures of real bodies (drawn once with the game's own body painter)
@@ -308,6 +326,8 @@
         act() { if (!prev || undoLeft <= 0 || g.over) return; tiles = prev.tiles; best = prev.best; moves = prev.moves; prev = null; undoLeft--; usedUndo = true; anim = 0; sfx.click(); syncSubHud(); },
         hint: (w, h) => geo ? { x0: w * 0.3, y0: geo.y0 + geo.S * 0.5, x1: w * 0.75, y1: geo.y0 + geo.S * 0.5, text: L("밀어서 같은 천체를 합쳐요") } : null,
         stars: () => { const free = N * N - holes.size - tiles.filter(t => !t.gone).length, ratio = free / (N * N - holes.size); const s = ratio >= 0.5 ? 3 : ratio >= 0.25 ? 2 : 1; return usedUndo ? Math.max(1, s - 1) : s; },
+        meter: () => { const all = N * N - holes.size, free = all - tiles.filter(t => !t.gone).length; return { big: free, unit: L("칸 비어 있어요"), side: L`이동 ${moves}번`, frac: free / all, low: free / all < 0.25 }; },
+        rules: () => [L("되돌리기 없이 절반 비우기"), L("4분의 1 이상 비우기"), L("목표 천체 만들기")],
         starTip: L("별 3개: 되돌리기 없이, 판의 절반 이상을 비운 채로 목표 천체를 만들어요."),
         move(dr, dc) {
           if (g.over) return; subTouched();
@@ -441,6 +461,8 @@
         hud: () => L`남은 회전 ${Math.max(0, limit - taps)}번 · 불 켜진 관 ${done}/${cells.length}`,
         hint: (w, h) => { if (!geo) return null; const cell = path.find(([r, c]) => !lock[r][c] && need(r, c) > 0) || cells.find(([r, c]) => !lock[r][c] && need(r, c) > 0) || path[0]; const x = geo.x0 + cell[1] * geo.cs + geo.cs / 2, y = geo.y0 + cell[0] * geo.cs + geo.cs / 2; return { x0: x, y0: y + 40, x1: x, y1: y, text: L("관을 눌러 돌려요") }; },
         stars: () => taps <= par + 1 ? 3 : taps <= par + Math.ceil((limit - par) / 2) ? 2 : 1,
+        meter: () => ({ big: Math.max(0, limit - taps), unit: L("번 더 돌릴 수 있어요"), side: L`최소 ${par}번 · 불 켜진 관 ${done}/${cells.length}`, frac: Math.max(0, limit - taps) / limit, low: limit - taps <= 3 }),
+        rules: () => [L`${par + 1}번 안에 돌리기`, L`${par + Math.ceil((limit - par) / 2)}번 안에 돌리기`, L`${limit}번 안에 돌리기`],
         failMsg: L("회전 횟수를 다 썼어요."),
         starTip: L`놓인 관을 하나도 빼지 않고, 끝이 열린 관 없이 이어야 해요. 별 3개: 최소 횟수(${par}번)에 가깝게.`,
         tap(x, y) {
@@ -560,6 +582,8 @@
         hud: () => L`지운 줄 ${lines}/${goal} · 쓴 조각 ${pieces}`,
         hint: (w, h) => { if (!geo || tray[0].used) return null; const t = geo.tray[0]; return { x0: t.x + t.w / 2, y0: t.y + t.h / 2, x1: geo.x0 + geo.cs * 2, y1: geo.y0 + geo.cs * 5, text: L("조각을 판으로 끌어다 놓아요") }; },
         stars: () => pieces <= par3 ? 3 : pieces <= par2 ? 2 : 1,
+        meter: () => ({ big: Math.max(0, goal - lines), unit: L("줄 남았어요"), side: L`쓴 조각 ${pieces}개`, frac: 1 - lines / goal }),
+        rules: () => [L`조각 ${par3}개 이내`, L`조각 ${par2}개 이내`, L`줄 ${goal}개 지우기`],
         starTip: L`별 3개: 조각 ${par3}개 이내로 줄을 모두 지워요 (여러 줄을 한 번에 지우면 유리해요).`,
         down(x, y) { if (g.over || !geo) return; const i = trayAt(x, y); if (i >= 0) { drag = { i, x, y, moved: false }; subTouched(); } },
         drag(x, y) { if (drag) { drag.x = x; drag.y = y; drag.moved = true; } },
@@ -669,6 +693,8 @@
         act() { if (g.over || finT) return; const left = [...pick.edges].filter(k => !done.has(k)); if (!left.length) return; hintE = [left[Math.floor(Math.random() * left.length)], performance.now()]; hints++; sfx.click(); syncSubHud(); },
         hint: (w, h) => { if (!geo) return null; const [k] = [...pick.edges]; const [a, b2] = k.split("-").map(Number); return { x0: geo.S[a][0], y0: geo.S[a][1], x1: geo.S[b2][0], y1: geo.S[b2][1], text: L("별에서 별로 그어서 이어요") }; },
         stars: () => { const e = miss + hints; return e === 0 ? 3 : e <= 1 ? 2 : 1; },
+        meter: () => ({ big: pick.edges.size - done.size, unit: L("선 남았어요"), side: L`틀린 횟수 ${miss}/3` + (hints ? " · " + L`힌트 ${hints}` : ""), frac: 1 - done.size / pick.edges.size }),
+        rules: () => [L("틀림·힌트 없이"), L("틀림·힌트 1번까지"), L("별자리 완성")],
         starTip: L("별 3개: 틀리지 않고 힌트 없이 모두 이어요."),
         down(x, y) { if (g.over || !geo || finT) return; subTouched(); const i = nearest(x, y); pointer = [x, y];
           if (i < 0) { sel = -1; return; }
@@ -699,146 +725,6 @@
             if (on) { ctx.strokeStyle = "rgba(255,230,160,0.7)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r + 9, 0, TAU); ctx.stroke(); }
           });
           if (fin > 0) { ctx.globalAlpha = fin; ctx.fillStyle = "#FFF1CC"; ctx.font = "800 22px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillText(pick.d.name, w / 2, 26); ctx.globalAlpha = 1; }
-        }
-      };
-      return g;
-    }
-
-    // =====================================================
-    // 5) READ THE SPECTRUM — which element, how hot, which way it moves (real wavelengths and real stars)
-    // =====================================================
-    const ELEM_LINES = { H: [656.3, 486.1, 434.0, 410.2], He: [667.8, 587.6, 501.6, 471.3, 447.1], Na: [589.0, 589.6, 568.8, 616.0], Ca: [393.4, 396.8, 422.7, 443.5], Mg: [516.7, 517.3, 518.4, 470.3], Fe: [438.4, 440.5, 495.8, 527.0, 532.8, 430.8] };
-    const ELEM_NAME = { H: L("수소"), He: L("헬륨"), Na: L("나트륨"), Ca: L("칼슘"), Mg: L("마그네슘"), Fe: L("철") };
-    const ELEM_NOTE = { H: L("우주에서 가장 흔한 원소예요. 붉은 656nm 선이 가장 뚜렷해요."), He: L("태양 빛에서 처음 발견돼 '태양(헬리오스)'에서 이름을 땄어요."), Na: L("노란 589nm 부근의 두 줄(D선)이 특징이에요."), Ca: L("보라색 끝의 393·397nm 두 줄(H·K선)이 아주 진해요."), Mg: L("초록 517nm 부근에 세 줄이 모여 있어요."), Fe: L("여러 곳에 흩어진 가는 선이 많아요.") };
-    // spectral classes: temperature band, typical lines, real example stars
-    const STAR_CLS = [
-      { k: "B", t: 20000, band: L("약 20,000K · 푸른 별"), lines: ["He", "H"], ex: [[L("스피카"), "B1", 22400], [L("리겔"), "B8", 12100]] },
-      { k: "A", t: 9600, band: L("약 9,500K · 흰 별"), lines: ["H", "H"], ex: [[L("베가"), "A0", 9600], [L("시리우스"), "A1", 9900]] },
-      { k: "G", t: 5800, band: L("약 5,800K · 노란 별"), lines: ["Ca", "Fe", "Na", "H"], ex: [[L("태양"), "G2", 5800], [L("알파 센타우리 A"), "G2", 5800]] },
-      { k: "K", t: 4300, band: L("약 4,300K · 주황 별"), lines: ["Ca", "Fe", "Na", "Mg"], ex: [[L("아크투루스"), "K1", 4300], [L("알데바란"), "K5", 3900]] },
-      { k: "M", t: 3500, band: L("약 3,500K · 붉은 별"), lines: ["TiO", "Ca", "Na"], ex: [[L("베텔게우스"), "M1", 3600], [L("안타레스"), "M1", 3600]] }
-    ];
-    const TIO = [476.1, 495.4, 516.7, 544.8, 586.2, 615.9, 705.4];
-    // real line-of-sight speeds (km/s): negative = coming closer
-    const MOVERS = [
-      { nm: L("안드로메다 은하"), v: -301, kind: 0 }, { nm: L("바너드 별"), v: -110, kind: 0 }, { nm: L("삼각형자리 은하"), v: -179, kind: 0 },
-      { nm: L("솜브레로 은하"), v: 1024, kind: 1 }, { nm: L("M87 은하"), v: 1284, kind: 1 }, { nm: L("소용돌이 은하"), v: 463, kind: 1 },
-      { nm: L("퀘이사 3C 273"), v: 47000, kind: 2 }, { nm: L("머리털자리 은하단"), v: 6900, kind: 1 }
-    ];
-    const MOVE_OPT = [L("다가오고 있어요 (청색 이동)"), L("천천히 멀어지고 있어요"), L("아주 빠르게 멀어지고 있어요 (빛의 10% 넘게)")];
-    function wlColor(nm) { const t = (nm - 380) / 370; const hue = 270 - Math.max(0, Math.min(1, t)) * 270; return `hsl(${hue},85%,55%)`; }
-    function planck(nm, T) { const l = nm * 1e-9; return 1 / (Math.pow(l, 5) * (Math.exp(0.014388 / (l * T)) - 1)); }
-    function spectrumGame(n) {
-      // harder as it goes: some of an element's lines go missing, stray lines appear, starlight mixes 2–3 elements
-      // (pick them all), and from stage 10 the whole pattern is red-shifted, so it's the spacing that gives it away
-      const Q = 3 + Math.floor(n / 6), allow = n < 10 ? 2 : 1;
-      const kinds = n < 4 ? ["el"] : n < 10 ? ["el", "mix", "mix"] : n < 20 ? ["mix", "el", "temp", "mix"] : ["mix", "el", "temp", "move", "mix"];
-      let q = 0, miss = 0, cur = null, geo = null, fb = null, picked = new Set();
-      const partial = (ls) => n < 2 ? ls : shuffle(ls.slice()).slice(0, Math.max(2, ls.length - 1 - Math.floor(n / 12))).sort((a, b2) => a - b2);
-      const strays = (k) => Array.from({ length: k }, () => 400 + Math.random() * 330);
-      const keys = Object.keys(ELEM_LINES);
-      const nextQ = () => {
-        const kind = kinds[(q + Math.floor(Math.random() * kinds.length)) % kinds.length];
-        if (kind === "el") {
-          const ans = keys[Math.floor(Math.random() * keys.length)], opts = [ans];
-          while (opts.length < (n > 15 ? 4 : 3)) { const k = keys[Math.floor(Math.random() * keys.length)]; if (!opts.includes(k)) opts.push(k); }
-          shuffle(opts);
-          const noise = n >= 3 ? strays(Math.min(5, 1 + Math.floor(n / 6))) : [];
-          const z = n >= 10 ? 0.012 + Math.random() * (0.02 + n * 0.0006) : 0;
-          cur = { kind, ans: opts.indexOf(ans), opts, lines: partial(ELEM_LINES[ans]), noise, shift: z, mag: 1, T: 9000, note: `${ELEM_NAME[ans]} — ${ELEM_NOTE[ans]}` + (z ? " " + L`(모든 선이 붉은 쪽으로 ${Math.round(z * 100)}% 밀려 있었어요. 선 사이 간격은 그대로예요.)` : "") };
-        } else if (kind === "mix") {
-          const k = n >= 20 ? 3 : 2, ans = shuffle(keys.slice()).slice(0, k), opts = ans.slice();
-          while (opts.length < Math.min(keys.length, k + (n >= 15 ? 3 : 2))) { const e = keys[Math.floor(Math.random() * keys.length)]; if (!opts.includes(e)) opts.push(e); }
-          shuffle(opts); picked = new Set();
-          const z = n >= 14 ? 0.01 + Math.random() * 0.02 : 0;
-          cur = { kind, multi: true, ansSet: new Set(ans.map(e => opts.indexOf(e))), opts, lines: ans.flatMap(e => partial(ELEM_LINES[e])), noise: n >= 6 ? strays(Math.min(4, Math.floor(n / 6))) : [], shift: z, mag: 1, T: 9000,
-            note: L`정답: ${ans.map(e => ELEM_NAME[e]).join(", ")}` + (z ? " " + L`· 선이 붉은 쪽으로 ${Math.round(z * 100)}% 밀려 있었어요.` : "") };
-        } else if (kind === "temp") {
-          const ci = Math.floor(Math.random() * STAR_CLS.length), c = STAR_CLS[ci], ex = c.ex[Math.floor(Math.random() * c.ex.length)];
-          const idx = shuffle([...STAR_CLS.keys()].filter(i => i !== ci)).slice(0, n > 20 ? 3 : 2).concat(ci).sort((a, b2) => a - b2);
-          const lines = c.lines.flatMap(e => e === "TiO" ? [] : ELEM_LINES[e].slice(0, e === "H" && c.k === "A" ? 4 : 2));
-          cur = { kind, ans: idx.indexOf(ci), opts: idx.map(i => STAR_CLS[i].band), lines, bands: c.lines.includes("TiO") ? TIO : [], T: ex[2], note: L`${ex[0]} — ${ex[1]}형, 표면 약 ${ex[2].toLocaleString()}K. 뜨거울수록 파란 쪽이 밝아요.` };
-        } else {
-          const m = MOVERS[Math.floor(Math.random() * MOVERS.length)], z = m.v / 299792, mag = Math.abs(m.v) < 10000 ? 20 : 1;
-          cur = { kind, ans: m.kind, opts: MOVE_OPT, lines: ELEM_LINES.H, shift: z, mag, T: 6500, note: L`${m.nm} — 초속 ${Math.abs(m.v).toLocaleString()}km로 ${m.v < 0 ? L("다가와요") : L("멀어져요")}.` + (mag > 1 ? " " + L`(그림은 차이를 ${mag}배로 늘렸어요)` : "") };
-        }
-      };
-      nextQ();
-      const strip = (ctx, x, y, w2, h2, c, weak) => {
-        const T = c.T || 9000, pk = Math.max(...[400, 450, 500, 550, 600, 650, 700].map(l => planck(l, T)));
-        for (let i = 0; i < w2; i += 2) { const l = 380 + i / w2 * 370, b = c.kind === "temp" ? Math.max(0.18, Math.min(1, planck(l, T) / pk)) : 1; ctx.globalAlpha = b; ctx.fillStyle = wlColor(l); ctx.fillRect(x + i, y, 2, h2); }
-        ctx.globalAlpha = 1;
-        const L0 = (nm) => x + (nm - 380) / 370 * w2;
-        ctx.fillStyle = "rgba(0,0,0,0.85)";
-        const sh = (nm) => c.shift ? nm * (1 + c.shift * (c.mag || 1)) : nm;
-        for (const nm of c.lines || []) ctx.fillRect(L0(sh(nm)) - 1.2, y, 2.4, h2);
-        if (c.bands) for (const nm of c.bands) { const gr = ctx.createLinearGradient(L0(nm), 0, L0(nm + 12), 0); gr.addColorStop(0, "rgba(0,0,0,0.7)"); gr.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gr; ctx.fillRect(L0(nm), y, (12 / 370) * w2, h2); }
-        if (weak) { ctx.fillStyle = "rgba(0,0,0,0.45)"; for (const nm of weak) ctx.fillRect(L0(nm) - 0.8, y, 1.6, h2); }
-      };
-      const g = {
-        dbg: { ans: () => { if (!geo) return null; if (cur.multi) { const i = [...cur.ansSet].find(k => !picked.has(k)); const o = i != null ? geo.opts[i] : geo.ok; return o ? [o.x + 20, o.y + 10] : null; } return geo.opts[cur.ans] ? [geo.opts[cur.ans].x + 20, geo.opts[cur.ans].y + 10] : null; }, kind: () => cur.kind, fb: () => !!fb },
-        goal: L`목표: 별빛 ${Q}개 판독 · 틀려도 되는 횟수 ${allow}번`, failMsg: L("판독을 너무 많이 틀렸어요."),
-        hud: () => L`문제 ${Math.min(q + 1, Q)}/${Q} · 틀린 횟수 ${miss}/${allow}`,
-        hint: (w, h) => geo && geo.opts[0] ? { x0: w / 2, y0: geo.opts[0].y + 80, x1: w / 2, y1: geo.opts[0].y + geo.opts[0].h / 2, text: L("위의 띠와 같은 위치에 검은 선이 있는 것을 골라요") } : null,
-        stars: () => miss === 0 ? 3 : miss === 1 ? 2 : 1,
-        starTip: L("별 3개: 하나도 틀리지 않고 모두 맞혀요."),
-        tap(x, y) {
-          if (g.over || !geo) return;
-          if (fb) { if (performance.now() - fb.t > 400) { const ok = fb.ok; fb = null; if (miss > allow) subFinish(false); else if (q >= Q) subFinish(true); else nextQ(); void ok; } return; }
-          const inBox = (o) => o && x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h;
-          if (cur.multi) {
-            if (inBox(geo.ok)) {
-              if (!picked.size) return;
-              subTouched();
-              const ok = picked.size === cur.ansSet.size && [...picked].every(i => cur.ansSet.has(i)); fb = { i: -1, ok, t: performance.now() };
-              if (ok) { sfx.coin(); q++; subBurst(geo.ok.x + geo.ok.w / 2, geo.ok.y + geo.ok.h / 2, "#9FD08A", 14, 110); } else { sfx.invalid(); miss++; }
-              syncSubHud(); return;
-            }
-            const i = geo.opts.findIndex(inBox); if (i < 0) return;
-            subTouched(); sfx.click(); if (picked.has(i)) picked.delete(i); else picked.add(i); return;
-          }
-          const i = geo.opts.findIndex(inBox); if (i < 0) return;
-          subTouched();
-          const ok = i === cur.ans; fb = { i, ok, t: performance.now() };
-          if (ok) { sfx.coin(); q++; const o = geo.opts[i]; subBurst(o.x + o.w / 2, o.y + o.h / 2, "#9FD08A", 12, 100); } else { sfx.invalid(); miss++; }
-          syncSubHud();
-        },
-        draw(ctx, w, h, now) {
-          const sw = w - 40, isT = cur.kind === "temp", isM = cur.kind === "move";
-          // the spectrograph: a slit glow and the star's light split into a rainbow
-          ctx.fillStyle = "rgba(14,22,50,0.9)"; ctx.beginPath(); ctx.roundRect(12, 8, w - 24, isM ? 150 : 118, 14); ctx.fill(); ctx.strokeStyle = "rgba(217,178,106,0.3)"; ctx.stroke();
-          ctx.fillStyle = "#E8DFC6"; ctx.font = "700 13px Pretendard Variable, sans-serif"; ctx.textAlign = "left";
-          ctx.fillText(isT ? L("이 별의 빛 · 밝기 곡선과 흡수선") : isM ? L("위: 실험실의 수소 · 아래: 이 천체의 수소") : L`이 별의 빛 (${q + 1}/${Q})`, 22, 28);
-          if (isM) { strip(ctx, 20, 38, sw, 40, { lines: ELEM_LINES.H, T: 6500, kind: "el" }); strip(ctx, 20, 86, sw, 40, cur); }
-          else { strip(ctx, 20, 38, sw, 56, cur, cur.noise);
-            if (isT) { ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1.5; ctx.beginPath(); const pk = Math.max(...[...Array(38).keys()].map(i => planck(380 + i * 10, cur.T))); for (let i = 0; i <= 74; i++) { const l = 380 + i * 5, v = planck(l, cur.T) / pk, xx = 20 + (l - 380) / 370 * sw, yy = 92 - v * 50; i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); } }
-          const yb = isM ? 140 : 108;
-          ctx.fillStyle = "#E8DFC6"; ctx.font = "11px Pretendard Variable, sans-serif"; ctx.fillText("380 nm", 20, yb); ctx.textAlign = "right"; ctx.fillText("750 nm", 20 + sw, yb);
-          ctx.textAlign = "left"; ctx.fillStyle = "#E8DFC6"; ctx.font = "700 13px Pretendard Variable, sans-serif";
-          const ask = isT ? L("이 별의 표면 온도는?") : isM ? L("이 천체는 어떻게 움직이고 있을까요?") : cur.multi ? L`이 별빛에 들어 있는 원소 ${cur.ansSet.size}개를 모두 고르세요` : cur.shift ? L("선 간격이 같은 원소를 고르세요 (선이 밀려 있어요)") : L("같은 위치에 검은 선이 있는 원소를 고르세요");
-          const y0 = yb + 22; ctx.fillText(ask, 20, y0);
-          const oh = Math.min(isT || isM ? 56 : 84, (h - y0 - (cur.multi ? 120 : 60)) / cur.opts.length - 10); geo = { opts: [] };
-          cur.opts.forEach((o, i) => {
-            const y = y0 + 12 + i * (oh + 10), box = { x: 14, y, w: w - 28, h: oh }; geo.opts.push(box);
-            const pick = cur.multi ? picked.has(i) && !(fb && !fb.ok && !cur.ansSet.has(i)) : fb && fb.i === i, show = fb && !fb.ok && (cur.multi ? cur.ansSet.has(i) : i === cur.ans);
-            const wrongPick = cur.multi && fb && !fb.ok && picked.has(i) && !cur.ansSet.has(i);
-            ctx.fillStyle = wrongPick ? "rgba(238,138,122,0.25)" : pick ? (!fb ? "rgba(127,212,216,0.2)" : fb.ok ? "rgba(159,208,138,0.25)" : cur.multi ? "rgba(159,208,138,0.2)" : "rgba(238,138,122,0.25)") : show ? "rgba(159,208,138,0.12)" : "rgba(242,234,214,0.05)";
-            ctx.beginPath(); ctx.roundRect(box.x, box.y, box.w, box.h, 12); ctx.fill();
-            if (pick || show || wrongPick) { ctx.strokeStyle = wrongPick || (pick && fb && !fb.ok && !cur.multi) ? "#EE8A7A" : !fb ? "#7FD4D8" : "#9FD08A"; ctx.lineWidth = 2; ctx.stroke(); }
-            ctx.fillStyle = "#FFF1CC"; ctx.font = "700 14px Pretendard Variable, sans-serif"; ctx.textAlign = "left";
-            if (cur.kind === "el" || cur.kind === "mix") { ctx.fillText(`${ELEM_NAME[o]} (${o})`, box.x + 12, box.y + 20); strip(ctx, box.x + 12, box.y + 28, box.w - 24, Math.max(12, oh - 38), { lines: ELEM_LINES[o], kind: "el" }); }
-            else { ctx.fillText(o, box.x + 14, box.y + oh / 2 + 5); if (isT) { const c = STAR_CLS.find(s => s.band === o); if (c) { const gg = ctx.createRadialGradient(box.x + box.w - 28, box.y + oh / 2, 1, box.x + box.w - 28, box.y + oh / 2, 14); const col = c.t > 15000 ? "#9FC4FF" : c.t > 8000 ? "#F4F6FF" : c.t > 5000 ? "#FFF1B8" : c.t > 4000 ? "#FFC87A" : "#FF8A5A"; gg.addColorStop(0, "#FFFFFF"); gg.addColorStop(0.4, col); gg.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(box.x + box.w - 28, box.y + oh / 2, 14, 0, TAU); ctx.fill(); } } }
-          });
-          if (cur.multi && !fb) {
-            const b = { x: 14, y: h - 62, w: w - 28, h: 52 }; geo.ok = b; const on = picked.size > 0;
-            ctx.fillStyle = on ? "#D9B26A" : "rgba(242,234,214,0.08)"; ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 14); ctx.fill();
-            ctx.fillStyle = on ? "#1A1406" : "#E8DFC6"; ctx.font = "800 15px Pretendard Variable, sans-serif"; ctx.textAlign = "center";
-            ctx.fillText(on ? L`판독 완료 · ${picked.size}개 골랐어요` : L("원소를 골라 주세요"), w / 2, b.y + 32); ctx.textAlign = "left";
-          } else geo.ok = null;
-          if (fb) { ctx.fillStyle = "rgba(10,16,34,0.92)"; const ny = h - 70; ctx.beginPath(); ctx.roundRect(12, ny, w - 24, 64, 12); ctx.fill(); ctx.strokeStyle = fb.ok ? "rgba(159,208,138,0.5)" : "rgba(238,138,122,0.5)"; ctx.stroke();
-            ctx.fillStyle = fb.ok ? "#9FD08A" : "#EE8A7A"; ctx.font = "700 12px Pretendard Variable, sans-serif"; ctx.textAlign = "left"; ctx.fillText(fb.ok ? L("정답!") : L("아쉬워요"), 22, ny + 18);
-            ctx.fillStyle = "#E8DFC6"; ctx.font = "12px Pretendard Variable, sans-serif"; wrapText(ctx, cur.note, 22, ny + 34, w - 48, 15, 2);
-            ctx.textAlign = "right"; ctx.fillStyle = "#E8DFC6"; ctx.fillText(L("눌러서 다음"), w - 22, ny + 18); }
         }
       };
       return g;
@@ -915,6 +801,8 @@
         hud: () => L`남은 발사 ${shots}번` + (fly && fuelMax ? " · " + L`가속 ${fly.fuel}/${fuelMax}` : fuelMax ? " · " + L`가속 ${fuelMax}번` : ""),
         hint: (w, h) => geo ? { x0: geo.X(start.x) + 50, y0: geo.Y(start.y) - 30, x1: geo.X(start.x) - 10, y1: geo.Y(start.y) + 40, text: L("누른 채 뒤로 당겼다 놓아요") } : null,
         stars: () => used <= 1 ? 3 : used === 2 ? 2 : 1,
+        meter: () => ({ big: shots, unit: L("번 더 쏠 수 있어요"), side: fuelMax ? L`가속 ${fly ? fly.fuel : fuelMax}/${fuelMax}` : "", frac: shots / Math.max(1, shots + used), low: shots <= 1 }),
+        rules: () => [L("한 번에 성공"), L("두 번 만에"), L("목표에 닿기")],
         starTip: L("별 3개: 한 번에 성공해요. 행성 뒤쪽을 스치면 속도를 얻어요."),
         down(x, y) {
           if (g.over || !geo) return; subTouched();
@@ -982,11 +870,311 @@
       return g;
     }
 
+    // =====================================================
+    // shared for the three piloting games: on-canvas buttons that several fingers can hold at once
+    // =====================================================
+    function padButtons(defs, w, h) {
+      const gap = 8, bh = 62, y = h - bh - 10, tw = w - 20, sum = defs.reduce((t, d) => t + (d.wgt || 1), 0);
+      let x = 10;
+      return defs.map(d => { const bw = (tw - gap * (defs.length - 1)) * (d.wgt || 1) / sum, b = { ...d, x, y, w: bw, h: bh }; x += bw + gap; return b; });
+    }
+    function drawPadButtons(ctx, btns, held) {
+      for (const b of btns) {
+        const on = held.has(b.key);
+        ctx.fillStyle = b.main ? (on ? "#FFE0A0" : "#F2B95A") : on ? "rgba(127,212,216,0.35)" : "rgba(16,26,60,0.92)";
+        ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 16); ctx.fill();
+        ctx.strokeStyle = on ? "#7FD4D8" : b.main ? "#FFE0A0" : "rgba(238,244,255,0.3)"; ctx.lineWidth = on ? 3 : 1.5; ctx.stroke();
+        ctx.fillStyle = b.main ? "#1B1204" : "#EEF4FF"; ctx.font = "800 16px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2 + 1); ctx.textBaseline = "alphabetic";
+      }
+    }
+    // pointer id -> button key, so a thumb can hold the engine while the other taps a side jet
+    function padInput(getBtns) {
+      const held = new Map(), keys = new Set();
+      const sync = () => { keys.clear(); for (const k of held.values()) if (k) keys.add(k); };
+      const hit = (x, y) => { const b = getBtns().find(b => x >= b.x && x <= b.x + b.w && y >= b.y - 6 && y <= b.y + b.h + 6); return b ? b.key : null; };
+      return {
+        keys,
+        pdown(id, x, y) { held.set(id, hit(x, y)); sync(); return held.get(id); },
+        pmove(id, x, y) { if (held.has(id)) { held.set(id, hit(x, y)); sync(); } },
+        pup(id) { held.delete(id); sync(); },
+        clear() { held.clear(); sync(); }
+      };
+    }
+    // frame time for the piloting games; a frame older than the last one does nothing (the test bots run ahead of the clock)
+    const pilotDt = (g, now) => { if (g.last && now <= g.last) return 0; const dt = g.last ? Math.min(0.033, (now - g.last) / 1000) : 0; g.last = now; return dt; };
+
+    // =====================================================
+    // 7) LANDER — fly a lander down onto the pad: the Moon (1–10), Mars (11–20), Titan (21–30)
+    //    hold the main engine to slow the fall, side jets to slide; land slow, on the pad, before the fuel runs out
+    // =====================================================
+    function landerGame(n) {
+      const world = n <= 10 ? "moon" : n <= 20 ? "mars" : "titan", k = ((n - 1) % 10) / 9;
+      const W0 = { moon: { g: 1.62, drag: 0, name: L("달"), ground: "#8E8A86", rim: "#B8B2AA", sky: null, gust: 0 },
+                   mars: { g: 3.71, drag: 0.012, name: L("화성"), ground: "#B0603A", rim: "#D98A5E", sky: "rgba(190,110,70,0.18)", gust: 0.5 },
+                   titan: { g: 1.35, drag: 0.09, name: L("타이탄"), ground: "#8A6A3A", rim: "#C2964E", sky: "rgba(220,160,70,0.22)", gust: 1.1 } }[world];
+      const thrust = W0.g * 2.5 + 1.2, side = 1.5 + W0.g * 0.15;
+      const padW = 0.24 - k * 0.13, alt0 = 110 + k * 70 + (world === "titan" ? 40 : 0), vx0 = 3 + k * 11;
+      // the tank always shows 100%; how long it lasts = what a careful descent needs × a margin (2.1 at the start of each world, 1.3 at its end)
+      const needSec = alt0 / 3 * (W0.g / thrust) * (world === "titan" ? 0.6 : 1) + 7 + vx0 * 0.5, margin = 2.1 - k * 0.8, burnMain = 100 / (needSec * margin), burnSide = burnMain * 0.45, fuel0 = 100;
+      const N = 60, padC = 0.22 + Math.random() * 0.56, ph = Math.random() * 9, rough = 1 + k * 0.6 + (world === "mars" ? 0.4 : 0);
+      const terrain = []; for (let i = 0; i <= N; i++) { const x = i / N, d = Math.abs(x - padC) - padW / 2, hill = (14 + 9 * Math.sin(x * 7 + ph) + 5 * Math.sin(x * 19 + ph * 2) + 3 * Math.sin(x * 41 + ph)) * rough; terrain.push([x, d < 0 ? 0 : hill * Math.min(1, d / 0.06)]); }
+      const ground = (x) => { const f = Math.max(0, Math.min(N - 0.0001, x * N)), i = Math.floor(f), t = f - i; return terrain[i][1] * (1 - t) + terrain[i + 1][1] * t; };
+      const SPAN = 200;   // metres across the screen
+      const s = { x: Math.min(0.9, Math.max(0.1, padC + (Math.random() < 0.5 ? -1 : 1) * (0.2 + k * 0.15))), alt: alt0, vy: 0, vx: 0, fuel: fuel0, flame: 0, t: 0 };
+      s.vx = (s.x < padC ? 1 : -1) * vx0 * (Math.random() < 0.5 ? 1 : -0.4);
+      let btns = [], over = false, res = null; const pad = padInput(() => btns);
+      const LIM = { vy: 2, vx: 1 };
+      const g = {
+        goal: L`목표: ${W0.name}의 노란 착륙장에 아래로 2m/s, 옆으로 1m/s보다 느리게 내려앉아요`,
+        failMsg: L("착륙에 실패했어요."),
+        hud: () => L`연료 ${Math.round(s.fuel)}% · 고도 ${Math.max(0, s.alt - ground(s.x)).toFixed(0)}m`,
+        hint: (w, h) => btns[1] ? { x0: btns[1].x + btns[1].w / 2, y0: btns[1].y + 30, x1: btns[1].x + btns[1].w / 2, y1: btns[1].y + 30, ty: btns[1].y - 40, text: L("엔진을 누르고 있으면 떨어지는 속도가 줄어요") } : null,
+        stars: () => res && res.fuel >= fuel0 * 0.35 && res.vy < 1.2 ? 3 : res && res.fuel >= fuel0 * 0.15 ? 2 : 1,
+        meter: () => ({ big: Math.round(s.fuel), unit: L("% 연료"), side: L`고도 ${Math.max(0, s.alt - ground(s.x)).toFixed(0)}m`, frac: s.fuel / 100, low: s.fuel < 20 }),
+        starsNow: () => s.fuel >= fuel0 * 0.35 && !(s.vy > 1.2 && s.alt - ground(s.x) < 30) ? 3 : s.fuel >= fuel0 * 0.15 ? 2 : 1,
+        rules: () => [L("연료 35%↑ · 1.2m/s↓"), L("연료 15%↑"), L("착륙 성공")],
+        starTip: L("별 3개: 연료를 35% 넘게 남기고, 아래로 1.2m/s보다 살살 내려앉기."),
+        doneNote: world === "moon" ? L("달의 중력은 지구의 약 6분의 1(1.62m/s²)이에요. 아폴로 11호의 이글도 연료 경고등이 켜진 채 손으로 조종해 내려앉았어요.")
+          : world === "mars" ? L("화성의 중력은 지구의 약 38%(3.71m/s²)예요. 대기가 아주 옅어서 낙하산만으로는 충분히 느려지지 않아, 마지막은 엔진(또는 에어백·스카이 크레인)으로 내려앉아요.")
+          : L("타이탄은 중력이 달보다 약하고(1.35m/s²) 대기는 지구보다 짙어요. 하위헌스 탐사선은 낙하산을 타고 2시간 넘게 내려갔어요."),
+        dbg: { s, padC, padW, ground, thrust, gr: W0.g, keys: pad.keys, auto: null },
+        pdown(id, x, y) { if (pad.pdown(id, x, y)) { subTouched(); g.started = true; } }, pmove: pad.pmove, pup: pad.pup, pclear: pad.clear,
+        draw(ctx, w, h, now) {
+          const dt = g.started || g.dbg.auto ? pilotDt(g, now) : (g.last = now, 0);
+          btns = padButtons([{ key: "L", label: L("◀ 옆 분사") }, { key: "E", label: L("주 엔진"), main: true, wgt: 1.5 }, { key: "R", label: L("옆 분사 ▶") }], w, h);
+          const keys = g.dbg.auto ? g.dbg.auto(s) : pad.keys;
+          if (!over && dt) {
+            s.t += dt;
+            let ay = -W0.g - W0.drag * s.vy * Math.abs(s.vy), ax = -W0.drag * s.vx * Math.abs(s.vx) + (W0.gust && n % 10 >= 3 ? W0.gust * k * Math.sin(s.t * 0.9 + ph) : 0);
+            const burn = (on, f) => on && s.fuel > 0 ? (s.fuel = Math.max(0, s.fuel - f * dt), true) : false;
+            if (burn(keys.has("E"), burnMain)) { ay += thrust; s.flame = 1; if (Math.random() < 0.25) sfx.tone(90 + Math.random() * 40, 0.05, "sawtooth", 0.012); } else s.flame *= 0.8;
+            if (burn(keys.has("L"), burnSide)) ax -= side;
+            if (burn(keys.has("R"), burnSide)) ax += side;
+            s.vy += ay * dt; s.vx += ax * dt; s.alt += s.vy * dt; s.x += s.vx * dt / SPAN;
+            if (s.alt > alt0 * 1.15) { s.alt = alt0 * 1.15; s.vy = Math.min(0, s.vy); }
+            if (s.x < 0.03) { s.x = 0.03; s.vx = Math.abs(s.vx) * 0.3; } if (s.x > 0.97) { s.x = 0.97; s.vx = -Math.abs(s.vx) * 0.3; }
+            const gh = ground(s.x);
+            if (s.alt <= gh) {
+              s.alt = gh; over = true; const onPad = Math.abs(s.x - padC) < padW / 2, soft = -s.vy < LIM.vy && Math.abs(s.vx) < LIM.vx;
+              res = { fuel: s.fuel, vy: -s.vy, vx: Math.abs(s.vx), ok: onPad && soft };
+              if (res.ok) { sfx.coin(); subBurst(s.x * w, h * 0.5, "#FFE6A0", 16, 120); subFinish(true); }
+              else { g.failMsg = !onPad ? L("착륙장을 벗어났어요.") : -s.vy >= LIM.vy ? L`아래로 ${(-s.vy).toFixed(1)}m/s로 닿았어요. 2m/s보다 느려야 해요.` : L`옆으로 ${Math.abs(s.vx).toFixed(1)}m/s로 닿았어요. 1m/s보다 느려야 해요.`; haptic(80, 2); subFinish(false); }
+              syncSubHud();
+            }
+            if (Math.floor(s.t * 5) !== Math.floor((s.t - dt) * 5)) syncSubHud();
+          }
+          // scene
+          const top = 8, sceneTop = 70, bottom = btns[0].y - 70, scale = (bottom - sceneTop - 20) / (alt0 + 20), Y = (a) => bottom - a * scale;
+          if (W0.sky) { ctx.fillStyle = W0.sky; ctx.fillRect(0, 0, w, bottom + 70); }
+          if (world === "moon") { const ex = w * 0.82, ey = top + 50, eg = ctx.createRadialGradient(ex - 5, ey - 5, 2, ex, ey, 18); eg.addColorStop(0, "#CDE8FF"); eg.addColorStop(0.7, "#3E7FD0"); eg.addColorStop(1, "#1C3E80"); ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(ex, ey, 16, 0, TAU); ctx.fill(); }
+          if (world === "titan") { ctx.fillStyle = "rgba(240,190,100,0.8)"; ctx.beginPath(); ctx.ellipse(w * 0.82, top + 36, 30, 7, -0.25, 0, TAU); ctx.fill(); ctx.fillStyle = "#E8C890"; ctx.beginPath(); ctx.arc(w * 0.82, top + 36, 12, 0, TAU); ctx.fill(); }
+          ctx.fillStyle = W0.ground; ctx.beginPath(); ctx.moveTo(0, bottom + 70); for (const [x, hh] of terrain) ctx.lineTo(x * w, Y(hh)); ctx.lineTo(w, bottom + 70); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = W0.rim; ctx.lineWidth = 1.5; ctx.beginPath(); terrain.forEach(([x, hh], i) => i ? ctx.lineTo(x * w, Y(hh)) : ctx.moveTo(x * w, Y(hh))); ctx.stroke();
+          const px0 = (padC - padW / 2) * w, px1 = (padC + padW / 2) * w, py = Y(0), bl = 0.5 + 0.5 * Math.sin(now / 200);
+          ctx.fillStyle = "#FFC46B"; ctx.fillRect(px0, py - 3, px1 - px0, 4);
+          ctx.fillStyle = `rgba(255,196,107,${0.4 + bl * 0.6})`; ctx.beginPath(); ctx.arc(px0, py - 7, 3, 0, TAU); ctx.arc(px1, py - 7, 3, 0, TAU); ctx.fill();
+          const lx = s.x * w, ly = Y(s.alt) - 12;
+          ctx.save(); ctx.translate(lx, ly);
+          if (s.flame > 0.05 && !over) { const fl = 10 + Math.random() * 10 * s.flame, fg = ctx.createLinearGradient(0, 8, 0, 8 + fl); fg.addColorStop(0, "#FFFFFF"); fg.addColorStop(0.4, "#FFC46B"); fg.addColorStop(1, "rgba(255,120,60,0)"); ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(-4, 8); ctx.lineTo(4, 8); ctx.lineTo(0, 8 + fl); ctx.closePath(); ctx.fill(); }
+          if (keys.has("L") && s.fuel > 0 && !over) { ctx.fillStyle = "#BFE8FF"; ctx.fillRect(14, -2, 6 + Math.random() * 5, 2); }
+          if (keys.has("R") && s.fuel > 0 && !over) { ctx.fillStyle = "#BFE8FF"; ctx.fillRect(-14, -2, -6 - Math.random() * 5, 2); }
+          ctx.strokeStyle = "#D9D2C2"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-8, 4); ctx.lineTo(-13, 12); ctx.moveTo(8, 4); ctx.lineTo(13, 12); ctx.moveTo(-15, 12); ctx.lineTo(-11, 12); ctx.moveTo(11, 12); ctx.lineTo(15, 12); ctx.stroke();
+          ctx.fillStyle = "#E8B84A"; ctx.fillRect(-9, -1, 18, 8);
+          ctx.fillStyle = "#D8DCE4"; ctx.beginPath(); ctx.moveTo(-7, -1); ctx.lineTo(-5, -10); ctx.lineTo(5, -10); ctx.lineTo(7, -1); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#1E2A44"; ctx.fillRect(-3, -8, 6, 3);
+          ctx.restore();
+          if (!over && s.alt - ground(s.x) < 45) { ctx.strokeStyle = "rgba(127,224,230,0.7)"; ctx.setLineDash([3, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(lx, ly + 14); ctx.lineTo(lx, Y(ground(s.x))); ctx.stroke(); ctx.setLineDash([]); }
+          // gauges: down speed / side speed, green when safe
+          const vyOk = -s.vy < LIM.vy, vxOk = Math.abs(s.vx) < LIM.vx;
+          ctx.font = "800 14px Pretendard Variable, sans-serif"; ctx.textAlign = "left";
+          const tag = (x, label, val, ok) => { const t = `${label} ${val}`, tw = ctx.measureText(t).width + 18; ctx.fillStyle = "rgba(10,16,40,0.85)"; ctx.beginPath(); ctx.roundRect(x, top, tw, 26, 13); ctx.fill(); ctx.fillStyle = ok ? "#9FE0A0" : "#FF9A88"; ctx.fillText(t, x + 9, top + 18); return tw; };
+          let tx = 10; tx += tag(tx, s.vy > 0 ? L("위로") : L("아래로"), Math.abs(s.vy).toFixed(1) + "m/s", vyOk) + 6; tag(tx, L("옆으로"), Math.abs(s.vx).toFixed(1) + "m/s", vxOk);
+          // fuel bar
+          ctx.fillStyle = "rgba(10,16,40,0.85)"; ctx.beginPath(); ctx.roundRect(10, top + 32, 120, 10, 5); ctx.fill();
+          ctx.fillStyle = s.fuel < 20 ? "#FF9A88" : "#FFC46B"; ctx.beginPath(); ctx.roundRect(10, top + 32, 120 * s.fuel / 100, 10, 5); ctx.fill();
+          drawPadButtons(ctx, btns, keys);
+          if (!g.started && !g.dbg.auto) startCue(ctx, w, bottom - 40, L("버튼을 누르면 내려가기 시작해요"));
+        }
+      };
+      return g;
+    }
+    function startCue(ctx, w, y, text) { ctx.font = "800 15px Pretendard Variable, sans-serif"; const tw = ctx.measureText(text).width + 28; ctx.fillStyle = "rgba(10,16,40,0.9)"; ctx.beginPath(); ctx.roundRect(w / 2 - tw / 2, y - 18, tw, 36, 18); ctx.fill(); ctx.fillStyle = "#FFE0A0"; ctx.textAlign = "center"; ctx.fillText(text, w / 2, y + 5); }
+
+    // =====================================================
+    // 8) DOCKING — the station turns; push in, brake, and touch its port while it faces you
+    //    from stage 11, debris crosses the approach; from stage 21 the station also wobbles faster and slower
+    // =====================================================
+    function dockGame(n) {
+      const k = (n - 1) / 29;
+      // a full tank is about 25 s of thrust at the start, 18 s at stage 30
+      const spin0 = 0.2 + k * 0.32, tol = 0.44 - k * 0.18, vmax = 0.65 - k * 0.25, fuel0 = 100, burnRate = 4 * (1 + k * 0.4), D0 = 60 + k * 30;
+      const s = { d: D0, v: 0, a: Math.random() * TAU, fuel: fuel0, t: 0 };
+      const nd = n >= 11 ? Math.min(2, 1 + Math.floor((n - 11) / 8)) : 0;
+      const debris = Array.from({ length: nd }, (_, i) => ({ at: D0 * (0.3 + 0.5 * (i + 0.5) / nd), ph: Math.random(), per: 14 - k * 4 + Math.random() * 3, r: 1.6, dir: Math.random() < 0.5 ? 1 : -1 }));
+      const spinAt = (t) => spin0 * (n >= 21 ? 1 + 0.25 * Math.sin(t * 0.6) : 1);
+      let btns = [], over = false, res = null; const pad = padInput(() => btns);
+      // debris i is in the corridor when its sweep phase is near the middle
+      const debrisX = (d, t) => d.dir * (((t / d.per + d.ph) % 1) * 3 - 1.5);   // one pass per period, from one side to the other; 0 = on the approach line
+      const g = {
+        goal: L`목표: 초록 도킹 문이 이쪽을 볼 때, ${vmax.toFixed(2)}m/s보다 느리게 닿아요`,
+        failMsg: L("도킹에 실패했어요."),
+        hud: () => L`연료 ${Math.round(s.fuel)}% · 거리 ${s.d.toFixed(1)}m`,
+        hint: () => btns[1] ? { x0: btns[1].x + btns[1].w / 2, y0: btns[1].y + 30, x1: btns[1].x + btns[1].w / 2, y1: btns[1].y + 30, ty: btns[1].y - 40, text: L("짧게 눌러 밀고, 나머지는 흘러가게 두세요") } : null,
+        stars: () => res && res.fuel >= fuel0 * 0.45 && res.v < vmax * 0.6 ? 3 : res && res.fuel >= fuel0 * 0.2 ? 2 : 1,
+        meter: () => ({ big: Math.round(s.fuel), unit: L("% 연료"), side: L`거리 ${s.d.toFixed(1)}m`, frac: s.fuel / 100, low: s.fuel < 20 }),
+        starsNow: () => s.fuel >= fuel0 * 0.45 ? 3 : s.fuel >= fuel0 * 0.2 ? 2 : 1,
+        rules: () => [L`연료 45%↑ · ${(Math.floor(vmax * 60) / 100).toFixed(2)}m/s↓`, L("연료 20%↑"), L("도킹 성공")],
+        starTip: L`별 3개: 연료를 45% 넘게 남기고, ${(Math.floor(vmax * 60) / 100).toFixed(2)}m/s보다 살살 닿기.`,
+        doneNote: L("국제우주정거장에 다가가는 우주선도 마지막 몇 미터는 초속 10센티미터 안팎으로 아주 천천히 붙어요."),
+        dbg: { s, tol, vmax, spinAt, debris, debrisX, burnRate, keys: pad.keys, auto: null },
+        pdown(id, x, y) { if (pad.pdown(id, x, y)) { subTouched(); g.started = true; } }, pmove: pad.pmove, pup: pad.pup, pclear: pad.clear,
+        draw(ctx, w, h, now) {
+          const dt = g.started || g.dbg.auto ? pilotDt(g, now) : (g.last = now, 0);
+          btns = padButtons([{ key: "B", label: L("역분사 (감속)") }, { key: "F", label: L("앞으로 분사"), main: true }], w, h);
+          const keys = g.dbg.auto ? g.dbg.auto(s) : pad.keys;
+          const off = () => Math.abs(Math.atan2(Math.sin(s.a), Math.cos(s.a)));
+          if (!over && dt) {
+            s.t += dt; s.a = (s.a + spinAt(s.t) * dt) % TAU;
+            const burn = (on) => on && s.fuel > 0 ? (s.fuel = Math.max(0, s.fuel - burnRate * dt), true) : false;
+            if (burn(keys.has("F"))) { s.v += 1.1 * dt; if (Math.random() < 0.25) sfx.tone(140, 0.04, "sawtooth", 0.012); }
+            if (burn(keys.has("B"))) s.v = s.v - 1.1 * dt;
+            s.d -= s.v * dt; if (s.d > D0 + 15) { s.d = D0 + 15; s.v = 0; }
+            for (const d of debris) if (Math.abs(s.d - d.at) < d.r && Math.abs(debrisX(d, s.t)) < 0.12) { over = true; res = null; g.failMsg = L("우주 쓰레기에 부딪혔어요. 지나갈 때를 기다렸다가 건너요."); haptic(80, 2); subFinish(false); }
+            if (!over && s.d <= 0) {
+              s.d = 0; over = true; const aligned = off() < tol, soft = s.v > 0 && s.v < vmax;
+              res = { fuel: s.fuel, v: s.v, ok: aligned && soft };
+              if (res.ok) { sfx.coin(); subBurst(w / 2, h * 0.36, "#9FE0A0", 16, 110); subFinish(true); }
+              else { g.failMsg = !aligned ? L("도킹 문이 다른 쪽에 있었어요. 문이 이쪽으로 돌아올 때에 맞춰 닿아요.") : L`${s.v.toFixed(2)}m/s로 부딪혔어요. ${vmax.toFixed(2)}m/s보다 느려야 해요.`; haptic(80, 2); subFinish(false); }
+            }
+            if (!over && s.fuel <= 0 && (s.v <= 0.02 || s.d / s.v > 45)) { over = true; g.failMsg = L("연료가 떨어져 더 다가갈 수 없어요."); subFinish(false); }
+            if (Math.floor(s.t * 5) !== Math.floor((s.t - dt) * 5)) syncSubHud();
+          }
+          const cx = w / 2, cy = Math.min(h * 0.27, 150), R = Math.min(w, h) * 0.17;
+          // the approach corridor and the "port faces you" wedge
+          ctx.fillStyle = off() < tol ? "rgba(159,224,160,0.14)" : "rgba(159,224,160,0.06)"; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R * 1.6, Math.PI / 2 - tol, Math.PI / 2 + tol); ctx.closePath(); ctx.fill();
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(s.a);
+          ctx.fillStyle = "#2A3B6E"; ctx.fillRect(-R * 2.1, -R * 0.12, R * 0.9, R * 0.24); ctx.fillRect(R * 1.2, -R * 0.12, R * 0.9, R * 0.24);
+          ctx.strokeStyle = "#5C7FD8"; ctx.lineWidth = 1; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(-R * 2.1 + i * R * 0.15, -R * 0.12); ctx.lineTo(-R * 2.1 + i * R * 0.15, R * 0.12); ctx.moveTo(R * 1.2 + i * R * 0.15, -R * 0.12); ctx.lineTo(R * 1.2 + i * R * 0.15, R * 0.12); ctx.stroke(); }
+          ctx.strokeStyle = "#D8DEEA"; ctx.lineWidth = R * 0.16; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke();
+          ctx.strokeStyle = "#9AA6BE"; ctx.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i * TAU / 8; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R); ctx.stroke(); }
+          ctx.fillStyle = "#E8ECF4"; ctx.beginPath(); ctx.arc(0, 0, R * 0.25, 0, TAU); ctx.fill();
+          ctx.fillStyle = `rgba(159,224,160,${0.6 + 0.4 * Math.sin(now / 160)})`; ctx.beginPath(); ctx.roundRect(-R * 0.17, R * 0.93, R * 0.34, R * 0.24, 4); ctx.fill();
+          ctx.restore();
+          // where the port will be if you keep this speed: a dashed ghost on the ring
+          if (s.v > 0.05 && !over) {
+            let a = s.a, t = s.t, d = s.d; const st = 0.1; for (let i = 0; i < 3000 && d > 0; i++) { a += spinAt(t) * st; t += st; d -= s.v * st; }
+            const ok = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < tol;
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate(a); ctx.strokeStyle = ok ? "#9FE0A0" : "#FF9A88"; ctx.lineWidth = 2; ctx.setLineDash([3, 3]);
+            ctx.beginPath(); ctx.roundRect(-R * 0.2, R * 0.9, R * 0.4, R * 0.3, 4); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+            ctx.font = "800 13px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = ok ? "#9FE0A0" : "#FF9A88";
+            ctx.fillText(ok ? L("이 속도면 문에 딱 맞아요") : L("이 속도면 문이 비켜나 있어요"), cx, cy + R * 1.75);
+          }
+          const top = cy + R * 1.25, bot = btns[0].y - 40, Yd = (d) => top + (bot - top) * (d / (D0 + 15));
+          ctx.fillStyle = "#EEF4FF"; ctx.font = "700 12px Pretendard Variable, sans-serif"; ctx.textAlign = "left";
+          for (let m = 0; m <= D0 + 15; m += 20) { const yy = Yd(m); ctx.fillRect(12, yy, 10, 1.5); ctx.fillText(m + "m", 26, yy + 4); }
+          for (const d of debris) { const yy = Yd(d.at), xx = cx + debrisX(d, s.t) * w * 0.45; ctx.strokeStyle = "rgba(255,154,136,0.35)"; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(w, yy); ctx.stroke(); ctx.setLineDash([]);
+            ctx.fillStyle = "#B8A898"; ctx.save(); ctx.translate(xx, yy); ctx.rotate(s.t * 2 + d.ph * 9); ctx.fillRect(-9, -4, 18, 8); ctx.fillStyle = "#6E6258"; ctx.fillRect(-4, -7, 6, 14); ctx.restore(); }
+          const y = Yd(s.d);
+          ctx.save(); ctx.translate(cx, y);
+          if (keys.has("F") && s.fuel > 0 && !over) { ctx.fillStyle = "#FFC46B"; ctx.beginPath(); ctx.moveTo(-5, 14); ctx.lineTo(5, 14); ctx.lineTo(0, 24 + Math.random() * 8); ctx.closePath(); ctx.fill(); }
+          if (keys.has("B") && s.fuel > 0 && !over) { ctx.fillStyle = "#BFE8FF"; ctx.fillRect(-14, -12, 3, -6 - Math.random() * 4); ctx.fillRect(11, -12, 3, -6 - Math.random() * 4); }
+          ctx.fillStyle = "#E4E8F0"; ctx.beginPath(); ctx.moveTo(-11, 14); ctx.lineTo(-8, -10); ctx.lineTo(8, -10); ctx.lineTo(11, 14); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#1E2A44"; ctx.fillRect(-4, -4, 8, 5); ctx.fillStyle = "#9FE0A0"; ctx.fillRect(-4, -14, 8, 4);
+          ctx.restore();
+          const vOk = s.v > 0 && s.v < vmax, t = `${L("다가가는 속도")} ${s.v.toFixed(2)}m/s`;
+          ctx.font = "800 14px Pretendard Variable, sans-serif"; const tw = ctx.measureText(t).width + 18;
+          ctx.fillStyle = "rgba(10,16,40,0.85)"; ctx.beginPath(); ctx.roundRect(w - tw - 10, y - 13, tw, 26, 13); ctx.fill(); ctx.fillStyle = vOk ? "#9FE0A0" : s.v >= vmax ? "#FF9A88" : "#EEF4FF"; ctx.fillText(t, w - tw + 9 - 10, y + 5);
+          ctx.fillStyle = "rgba(10,16,40,0.85)"; ctx.beginPath(); ctx.roundRect(w - 130, 8, 120, 10, 5); ctx.fill();
+          ctx.fillStyle = s.fuel < 20 ? "#FF9A88" : "#FFC46B"; ctx.beginPath(); ctx.roundRect(w - 130, 8, 120 * s.fuel / 100, 10, 5); ctx.fill();
+          drawPadButtons(ctx, btns, keys);
+          if (!g.started && !g.dbg.auto) startCue(ctx, w, btns[0].y - 70, L("버튼을 누르면 시작해요"));
+        }
+      };
+      return g;
+    }
+
+    // =====================================================
+    // 9) ASTEROID BELT RUN — drag to weave a probe through falling rocks to the far side of the belt
+    //    from stage 6 the probe burns fuel and needs the blue cells; from 16 some rocks drift sideways fast
+    // =====================================================
+    function beltGame(n) {
+      const k = (n - 1) / 29;
+      const len = 1400 + k * 1600, rate = 1.3 + k * 2.0, speed = 140 + k * 110, fuelOn = n >= 6, drift = n >= 16 ? 30 + k * 60 : 20;
+      const s = { x: 0.5, tx: 0.5, dist: 0, hp: 3, rocks: [], cells: [], got: 0, inv: 0, spawn: 0.6, cspawn: 1.2, fuel: 100 };
+      let over = false, W = 390, H = 600;
+      const g = {
+        goal: fuelOn ? L("목표: 소행성을 피해 끝까지 가요 · 파란 연료 전지로 연료를 채워요") : L("목표: 소행성을 피해 소행성대 끝까지 가요"),
+        failMsg: L("탐사선이 멈췄어요."),
+        hud: () => L`진행 ${Math.min(100, Math.round(s.dist / len * 100))}% · 선체 ${s.hp}/3` + (fuelOn ? " · " + L`연료 ${Math.round(s.fuel)}%` : ""),
+        hint: (w, h) => ({ x0: w * 0.3, y0: h - 90, x1: w * 0.7, y1: h - 90, text: L("화면을 좌우로 끌어 피해요") }),
+        stars: () => s.hp >= 3 ? 3 : s.hp === 2 ? 2 : 1,
+        meter: () => ({ big: Math.min(100, Math.round(s.dist / len * 100)), unit: L("% 지났어요"), side: L`선체 ${s.hp}/3` + (fuelOn ? " · " + L`연료 ${Math.round(s.fuel)}%` : ""), frac: Math.min(1, s.dist / len), low: s.hp <= 1 || (fuelOn && s.fuel < 20) }),
+        rules: () => [L("한 번도 안 부딪히기"), L("1번까지 부딪히기"), L("끝까지 가기")],
+        starTip: L("별 3개: 한 번도 부딪히지 않고 지나가기."),
+        doneNote: L("실제 소행성대는 소행성 사이가 평균 100만 km 안팎으로 멀어서, 탐사선이 부딪힐 일은 거의 없어요. 1972~73년 파이어니어 10호가 처음 무사히 건넜어요."),
+        dbg: { s, len, auto: null },
+        pdown(id, x) { subTouched(); g.started = true; s.tx = Math.max(0.06, Math.min(0.94, x / W)); }, pmove(id, x) { s.tx = Math.max(0.06, Math.min(0.94, x / W)); }, pup() {},
+        draw(ctx, w, h, now) {
+          W = w; H = h; const dt = g.started || g.dbg.auto ? pilotDt(g, now) : (g.last = now, 0), py = h - 80;
+          if (g.dbg.auto) s.tx = g.dbg.auto(s, w, h, py);
+          if (!over && dt) {
+            s.x += (s.tx - s.x) * Math.min(1, dt * 12);
+            const sp = speed * (1 + s.dist / len * 0.4);
+            s.dist += sp * dt * 0.6; s.spawn -= dt; s.cspawn -= dt; s.inv = Math.max(0, s.inv - dt);
+            if (fuelOn) { s.fuel -= dt * (9 + k * 3.5); if (s.fuel <= 0) { s.fuel = 0; over = true; g.failMsg = L("연료가 떨어졌어요. 파란 연료 전지를 챙겨요."); subFinish(false); } }
+            if (s.spawn <= 0) { s.spawn = 1 / (rate * (1 + s.dist / len * 0.6)); const fast = n >= 16 && Math.random() < 0.3; s.rocks.push({ x: Math.random(), y: -40, r: 12 + Math.random() * 22, vx: (Math.random() - 0.5) * (fast ? drift * 3 : drift), rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 2, seed: Math.random() * 99 }); }
+            if (s.cspawn <= 0) { s.cspawn = (fuelOn ? 1.9 : 2.6) + Math.random() * 1.4; s.cells.push({ x: 0.1 + Math.random() * 0.8, y: -20 }); }
+            const px = s.x * w;
+            for (const o of s.rocks) { o.y += sp * dt; o.x += o.vx * dt / w; o.rot += o.vr * dt; if (o.x < -0.1 || o.x > 1.1) o.y = h + 999;
+              if (!over && !s.inv && Math.hypot(o.x * w - px, o.y - py) < o.r + 11) { s.hp--; s.inv = 1.2; haptic(80, 2); sfx.invalid(); subBurst(px, py, "#FF9A88", 12, 120); o.y = h + 999; syncSubHud();
+                if (s.hp <= 0) { over = true; g.failMsg = L`탐사선이 부서졌어요. 소행성대를 ${Math.round(s.dist / len * 100)}%까지 지났어요.`; subFinish(false); } } }
+            for (const c of s.cells) { c.y += sp * dt; if (Math.hypot(c.x * w - px, c.y - py) < 24) { c.y = h + 999; s.got++; s.fuel = Math.min(100, s.fuel + 25); sfx.coin(); subFloat(c.x * w, py - 20, fuelOn ? L("연료 +25") : L("연료 전지"), "#7FD4D8"); } }
+            s.rocks = s.rocks.filter(o => o.y < h + 60); s.cells = s.cells.filter(c => c.y < h + 40);
+            if (!over && s.dist >= len) { over = true; sfx.coin(); subFinish(true); }
+            if (Math.floor(s.dist / 50) !== Math.floor((s.dist - sp * dt * 0.6) / 50)) syncSubHud();
+          }
+          for (const o of s.rocks) {
+            ctx.save(); ctx.translate(o.x * w, o.y); ctx.rotate(o.rot);
+            ctx.fillStyle = "#7A6E62"; ctx.beginPath(); for (let i = 0; i < 9; i++) { const a = i * TAU / 9, rr = o.r * (0.78 + 0.22 * Math.sin(o.seed + i * 2.3)); i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "rgba(30,22,16,0.4)"; ctx.beginPath(); ctx.arc(o.r * 0.2, -o.r * 0.1, o.r * 0.22, 0, TAU); ctx.arc(-o.r * 0.3, o.r * 0.25, o.r * 0.14, 0, TAU); ctx.fill();
+            ctx.fillStyle = "rgba(255,240,220,0.18)"; ctx.beginPath(); ctx.arc(-o.r * 0.25, -o.r * 0.3, o.r * 0.3, 0, TAU); ctx.fill();
+            ctx.restore();
+          }
+          for (const c of s.cells) { ctx.fillStyle = `rgba(127,224,230,${0.6 + 0.4 * Math.sin(now / 150)})`; ctx.beginPath(); ctx.roundRect(c.x * w - 8, c.y - 11, 16, 22, 4); ctx.fill(); ctx.fillStyle = "#04171A"; ctx.fillRect(c.x * w - 3, c.y - 7, 6, 2); }
+          const px = s.x * w;
+          if (!(s.inv && Math.floor(now / 90) % 2)) {
+            ctx.save(); ctx.translate(px, py);
+            if (!over) { ctx.fillStyle = "#FFC46B"; ctx.beginPath(); ctx.moveTo(-4, 14); ctx.lineTo(4, 14); ctx.lineTo(0, 24 + Math.random() * 8); ctx.closePath(); ctx.fill(); }
+            ctx.strokeStyle = "#D8DCE4"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(0, -22); ctx.stroke();
+            ctx.fillStyle = "#E8ECF4"; ctx.beginPath(); ctx.arc(0, -24, 6, Math.PI, 0); ctx.fill();
+            ctx.fillStyle = "#E8B84A"; ctx.fillRect(-8, -6, 16, 18); ctx.fillStyle = "#3E6FD0"; ctx.fillRect(-20, 0, 10, 6); ctx.fillRect(10, 0, 10, 6);
+            ctx.restore();
+          }
+          const left = len - s.dist; if (left < 420) { const y = (1 - left / 420) * (py - 30); ctx.fillStyle = "rgba(159,224,160,0.85)"; ctx.fillRect(0, y, w, 3); ctx.fillStyle = "#9FE0A0"; ctx.font = "800 14px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillText(L("소행성대 끝"), w / 2, y - 8); }
+          // progress rail and fuel
+          ctx.fillStyle = "rgba(10,16,40,0.85)"; ctx.beginPath(); ctx.roundRect(w - 14, 10, 6, h - 120, 3); ctx.fill();
+          ctx.fillStyle = "#9FE0A0"; const ph2 = (h - 120) * Math.min(1, s.dist / len); ctx.beginPath(); ctx.roundRect(w - 14, 10 + (h - 120) - ph2, 6, ph2, 3); ctx.fill();
+          if (fuelOn) { ctx.fillStyle = "rgba(10,16,40,0.85)"; ctx.beginPath(); ctx.roundRect(10, 10, 120, 10, 5); ctx.fill(); ctx.fillStyle = s.fuel < 25 ? "#FF9A88" : "#7FD4D8"; ctx.beginPath(); ctx.roundRect(10, 10, 120 * s.fuel / 100, 10, 5); ctx.fill(); }
+          if (!g.started && !g.dbg.auto) startCue(ctx, w, h * 0.45, L("화면을 누르면 출발해요"));
+        }
+      };
+      return g;
+    }
+
     // input on the mini-game canvas: swipes (merge), taps, presses and drags
     function subInput() {
       const cv = $("sg-canvas"); if (!cv) return;
       let p0 = null;
-      cv.addEventListener("pointerdown", e => { p0 = { x: e.offsetX, y: e.offsetY }; if (SG.game && SG.game.down) SG.game.down(e.offsetX, e.offsetY); try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+      // the piloting games take every finger separately (hold the engine and tap a side jet at once)
+      const multi = () => SG.game && SG.game.pdown;
+      cv.addEventListener("pointerdown", e => { if (multi()) { if (!SG.game.over) SG.game.pdown(e.pointerId, e.offsetX, e.offsetY); try { cv.setPointerCapture(e.pointerId); } catch (_) {} return; } }, true);
+      cv.addEventListener("pointermove", e => { if (multi()) { SG.game.pmove(e.pointerId, e.offsetX, e.offsetY); e.stopImmediatePropagation(); } }, true);
+      for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) cv.addEventListener(ev, e => { if (multi()) { SG.game.pup(e.pointerId); e.stopImmediatePropagation(); } }, true);
+      // leaving the app (home gesture, call, tab switch) lets go of every held button
+      const letGo = () => { if (SG.game && SG.game.pclear) SG.game.pclear(); };
+      document.addEventListener("visibilitychange", letGo); window.addEventListener("pagehide", letGo); window.addEventListener("blur", letGo);
+      cv.addEventListener("pointerdown", e => { if (multi()) return; p0 = { x: e.offsetX, y: e.offsetY }; if (SG.game && SG.game.down) SG.game.down(e.offsetX, e.offsetY); try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
       cv.addEventListener("pointermove", e => { if (p0 && SG.game && SG.game.drag) SG.game.drag(e.offsetX, e.offsetY); });
       cv.addEventListener("pointerup", e => {
         if (!p0 || !SG.game) return; const dx = e.offsetX - p0.x, dy = e.offsetY - p0.y; p0 = null;

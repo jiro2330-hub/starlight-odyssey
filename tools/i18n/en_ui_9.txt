@@ -899,3 +899,98 @@ GPS는 적어도 24대의 위성이 여러 궤도에 나뉘어 지구를 돌기 
 선 간격이 같은 원소를 고르세요 (선이 밀려 있어요)	Pick the element with the same line spacing (the lines are shifted)
 판독 완료 · {0}개 골랐어요	Done reading · {0} picked
 원소를 골라 주세요	Pick the elements
+착륙선 조종	Lander pilot
+엔진을 끊어 뿜으며 달·화성·타이탄의 착륙장에 살짝 내려앉아요.	Fire the engine in short bursts and set down gently on pads on the Moon, Mars and Titan.
+정거장 도킹	Station docking
+도는 우주정거장의 도킹 문에 속도와 때를 맞춰 붙어요.	Match speed and timing to dock with a turning space station.
+소행성대 통과	Asteroid belt run
+쏟아지는 소행성 사이로 탐사선을 몰아 소행성대를 빠져나가요.	Steer a probe through falling asteroids and out of the belt.
+목표: {0}의 노란 착륙장에 아래로 2m/s, 옆으로 1m/s보다 느리게 내려앉아요	Goal: land on the yellow pad on {0}, slower than 2 m/s down and 1 m/s sideways
+착륙에 실패했어요.	The landing failed.
+연료 {0}% · 고도 {1}m	Fuel {0}% · altitude {1} m
+엔진을 누르고 있으면 떨어지는 속도가 줄어요	Hold the engine to slow your fall
+별 3개: 연료를 35% 넘게 남기고, 아래로 1.2m/s보다 살살 내려앉기.	3 stars: keep over 35% fuel and touch down slower than 1.2 m/s.
+달의 중력은 지구의 약 6분의 1(1.62m/s²)이에요. 아폴로 11호의 이글도 연료 경고등이 켜진 채 손으로 조종해 내려앉았어요.	The Moon's gravity is about a sixth of Earth's (1.62 m/s²). Apollo 11's Eagle was also flown down by hand with the low-fuel light on.
+화성의 중력은 지구의 약 38%(3.71m/s²)예요. 대기가 아주 옅어서 낙하산만으로는 충분히 느려지지 않아, 마지막은 엔진으로 내려앉아요.	Mars's gravity is about 38% of Earth's (3.71 m/s²). The air is so thin that parachutes alone can't slow a lander enough, so the last part is done on engines.
+타이탄은 중력이 달보다 약하고(1.35m/s²) 대기는 지구보다 짙어요. 하위헌스 탐사선은 낙하산을 타고 2시간 넘게 내려갔어요.	Titan's gravity is weaker than the Moon's (1.35 m/s²) and its air is thicker than Earth's. The Huygens probe drifted down under parachutes for over two hours.
+◀ 옆 분사	◀ Side jet
+주 엔진	Main engine
+옆 분사 ▶	Side jet ▶
+착륙장을 벗어났어요.	You missed the pad.
+아래로 {0}m/s로 닿았어요. 2m/s보다 느려야 해요.	You touched down at {0} m/s. It has to be under 2 m/s.
+옆으로 {0}m/s로 닿았어요. 1m/s보다 느려야 해요.	You were sliding at {0} m/s. It has to be under 1 m/s.
+위로	Up
+아래로	Down
+옆으로	Side
+목표: 초록 도킹 문이 이쪽을 볼 때, {0}m/s보다 느리게 닿아요	Goal: touch the green port while it faces you, slower than {0} m/s
+도킹에 실패했어요.	Docking failed.
+연료 {0}% · 거리 {1}m	Fuel {0}% · distance {1} m
+짧게 눌러 밀고, 나머지는 흘러가게 두세요	Push with short taps, then let yourself drift
+별 3개: 연료를 45% 넘게 남기고, {0}m/s보다 살살 닿기.	3 stars: keep over 45% fuel and touch slower than {0} m/s.
+국제우주정거장에 다가가는 우주선도 마지막 몇 미터는 초속 10센티미터 안팎으로 아주 천천히 붙어요.	Ships docking with the International Space Station also cover the last few metres at around 10 cm per second.
+역분사 (감속)	Brake
+앞으로 분사	Thrust
+우주 쓰레기에 부딪혔어요. 지나갈 때를 기다렸다가 건너요.	You hit space debris. Wait for it to pass before crossing.
+도킹 문이 다른 쪽에 있었어요. 문이 이쪽으로 돌아올 때에 맞춰 닿아요.	The port was facing away. Arrive when it turns back toward you.
+{0}m/s로 부딪혔어요. {1}m/s보다 느려야 해요.	You hit at {0} m/s. It has to be under {1} m/s.
+연료가 떨어져 더 다가갈 수 없어요.	Out of fuel: you can't get any closer.
+다가가는 속도	Closing speed
+목표: 소행성을 피해 끝까지 가요 · 파란 연료 전지로 연료를 채워요	Goal: dodge the asteroids to the end · refuel with the blue fuel cells
+목표: 소행성을 피해 소행성대 끝까지 가요	Goal: dodge the asteroids to the far side of the belt
+탐사선이 멈췄어요.	The probe stopped.
+진행 {0}% · 선체 {1}/3	Progress {0}% · hull {1}/3
+연료 {0}%	Fuel {0}%
+화면을 좌우로 끌어 피해요	Drag left and right to dodge
+별 3개: 한 번도 부딪히지 않고 지나가기.	3 stars: get through without a single hit.
+실제 소행성대는 소행성 사이가 평균 100만 km 안팎으로 멀어서, 탐사선이 부딪힐 일은 거의 없어요. 1972년 파이어니어 10호가 처음 무사히 건넜어요.	In the real belt, asteroids are around a million km apart on average, so probes almost never hit one. Pioneer 10 was the first to cross it, in 1972.
+연료가 떨어졌어요. 파란 연료 전지를 챙겨요.	Out of fuel. Pick up the blue fuel cells.
+탐사선이 부서졌어요. 소행성대를 {0}%까지 지났어요.	The probe was destroyed {0}% of the way through the belt.
+연료 +30	Fuel +30
+연료 전지	Fuel cell
+소행성대 끝	End of the belt
+화성의 중력은 지구의 약 38%(3.71m/s²)예요. 대기가 아주 옅어서 낙하산만으로는 충분히 느려지지 않아, 마지막은 엔진(또는 에어백·스카이 크레인)으로 내려앉아요.	Mars's gravity is about 38% of Earth's (3.71 m/s²). The air is so thin that parachutes alone can't slow a lander enough, so the last part is done on engines (or airbags, or a sky crane).
+버튼을 누르면 내려가기 시작해요	Press a button to start the descent
+버튼을 누르면 시작해요	Press a button to start
+화면을 누르면 출발해요	Touch the screen to set off
+이 속도면 문에 딱 맞아요	At this speed you'll meet the port
+이 속도면 문이 비켜나 있어요	At this speed the port will be turned away
+연료 +25	Fuel +25
+실제 소행성대는 소행성 사이가 평균 100만 km 안팎으로 멀어서, 탐사선이 부딪힐 일은 거의 없어요. 1972~73년 파이어니어 10호가 처음 무사히 건넜어요.	In the real belt, asteroids are around a million km apart on average, so probes almost never hit one. Pioneer 10 was the first to cross it, in 1972–73.
+워프	Warp
+칸 비어 있어요	cells free
+이동 {0}번	{0} moves
+절반 이상 비우기	Keep half the board free
+4분의 1 이상 비우기	Keep a quarter free
+목표 천체 만들기	Make the target body
+번 더 돌릴 수 있어요	turns left
+최소 {0}번 · 불 켜진 관 {1}/{2}	Fewest {0} · lit {1}/{2}
+{0}번 안에	Within {0}
+줄 남았어요	lines to go
+쓴 조각 {0}개	{0} pieces used
+조각 {0}개 이내	{0} pieces or fewer
+줄 {0}개 지우기	Clear {0} lines
+선 남았어요	lines to go
+틀린 횟수 {0}/3	Mistakes {0}/3
+틀림·힌트 없이	No mistakes or hints
+틀림·힌트 1번까지	One mistake or hint
+별자리 완성	Finish the constellation
+번 더 쏠 수 있어요	shots left
+한 번에 성공	First shot
+두 번 만에	Within two shots
+목표에 닿기	Reach the target
+% 연료	% fuel
+고도 {0}m	Altitude {0} m
+연료 35%↑ · 1.2m/s↓	Fuel 35%+ · under 1.2 m/s
+연료 15%↑	Fuel 15%+
+착륙 성공	Land safely
+거리 {0}m	Distance {0} m
+연료 45%↑ · {0}m/s↓	Fuel 45%+ · under {0} m/s
+연료 20%↑	Fuel 20%+
+도킹 성공	Dock safely
+% 지났어요	% through
+선체 {0}/3	Hull {0}/3
+한 번도 안 부딪히기	No hits
+1번까지 부딪히기	One hit at most
+끝까지 가기	Reach the end
+되돌리기 없이 절반 비우기	Half free, no undo
+{0}번 안에 돌리기	Within {0} turns

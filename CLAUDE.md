@@ -13,7 +13,7 @@
 | 역할 | 에이전트 이름 | 하는 일 |
 |---|---|---|
 | 총괄 | (대화 중인 Claude) | 범위·순서 결정, 결과 합치기, 빌드, 검사 실행, 보고 |
-| 퍼즐 설계 | `puzzle-designer` | 메인 퍼즐 규칙·레벨·난이도, 서브퍼즐 6종 |
+| 퍼즐 설계 | `puzzle-designer` | 메인 퍼즐 규칙·레벨·난이도, 서브퍼즐 8종 |
 | 우주 고증 | `space-fact-checker` | 날짜·궤도·로켓·천체·별자리·역사 사실 확인, 출처·저작권 |
 | 디자인 | `visual-designer` | 색·글꼴·아이콘·버튼·카드, 디자인 규칙, 시안 |
 | 화면·연출 | `screen-director` | 아이폰 배치·여백, 3D 지도·발사 영상 연출, 속도 |
@@ -33,9 +33,9 @@
 
 ## 파일 구조
 - `src/` — **진짜 소스.** 19개 조각을 `src/BUILD_ORDER.txt` 순서로 이어 붙여 `index.html`이 된다.
-  - `p1_head.html`(CSS·head) `p2_body.html`(화면 HTML) `p3_data.js`(아이콘·상수·GAME_VERSION) `p65_space3d.js`(three.js 3D) `p66_ships.js`(우주선 모델) `p66b_rockets.js`(로켓 30종) `p4_level_audio.js`(레벨 설정·소리) `p5_render.js`(2D 그리기) `p6_engine.js`(퍼즐 엔진) `p6b_fx.js`(특수 블록 연출·조각·우주 현상 카드·연출 실험실) `p68_meta.js` `p69_sky.js`(밤하늘) `p67_voyage.js`(이야기 1~3막) `p67d_film.js`(발사 영상) `p67e_catalog.js`(도감 3D) `p67b_econ.js`(하트·재화) `p67c_sub.js`(서브퍼즐 6종) `p67f_lobby6.js`(v6 메인·랭킹·역사·패스) `p7_ui.js`(화면 전환·초기화)
+  - `p1_head.html`(CSS·head) `p2_body.html`(화면 HTML) `p3_data.js`(아이콘·상수·GAME_VERSION) `p65_space3d.js`(three.js 3D) `p66_ships.js`(우주선 모델) `p66b_rockets.js`(로켓 30종) `p4_level_audio.js`(레벨 설정·소리) `p5_render.js`(2D 그리기) `p6_engine.js`(퍼즐 엔진) `p6b_fx.js`(특수 블록 연출·조각·우주 현상 카드·연출 실험실) `p68_meta.js` `p69_sky.js`(밤하늘) `p67_voyage.js`(이야기 1~3막) `p67d_film.js`(발사 영상) `p67e_catalog.js`(도감 3D) `p67b_econ.js`(하트·재화) `p67c_sub.js`(서브퍼즐 8종) `p67f_lobby6.js`(v6 메인·랭킹·역사·패스) `p7_ui.js`(화면 전환·초기화)
 - `index.html` — 빌드 결과. **직접 고치지 않는다.**
-- `index_테스트용.html` — 빌드 결과(하트 무제한·어디든 이동·서브퍼즐 6종 전부, 저장 칸 분리). git에 올리지 않는다.
+- `index_테스트용.html` — 빌드 결과(하트 무제한·어디든 이동·서브퍼즐 8종 전부, 저장 칸 분리). git에 올리지 않는다.
 - `data/` — 천체·카드·궤도·텍스처·영어 사전(`i18n_en.js`는 빌드가 만든다).
 - `tools/build.py` — 빌드. `tools/i18n/` — 영어 사전 원본과 생성기. `tools/tests/` — 자동 검사. `tools/team/` — 역할 파일 원본과 설치 스크립트.
 - `README.md` — 게임 설명서. 기능이 바뀌면 함께 고친다.
