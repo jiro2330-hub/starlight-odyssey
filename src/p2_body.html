@@ -261,15 +261,16 @@
     </div>
   </div>
 
-  <div id="pass-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pass-title">
-    <div class="sheet pass-sheet">
+  <div id="pass-modal" class="modal full" role="dialog" aria-modal="true" aria-labelledby="pass-title">
+    <div class="sheet">
       <div class="sheet-head">
-        <div><h2 id="pass-title">항해 패스</h2><p id="pass-sub"></p></div>
+        <div><h2 id="pass-title">항해 패스</h2><p id="pass-when"></p></div>
         <button class="icon-btn" data-close="pass-modal" type="button" aria-label="닫기" data-icon="close"></button>
       </div>
-      <div class="pass-hero"><div class="ph-pts"><b id="pass-pts" class="tnum">0</b><small id="pass-next"></small><div class="ph-track"><div id="pass-fill"></div></div></div><button id="pass-buy" class="btn primary" type="button">4,900원 · 3배 열기</button></div>
-      <div class="pass-cols"><span>무료</span><span></span><span>항해 패스 · 3배</span></div>
-      <div id="pass-list" class="pass-list"></div>
+      <div class="ps-now"><b id="pass-tier" class="tnum">0</b><span>단계</span><p id="pass-next"></p></div>
+      <div class="ps-cols"><span>무료</span><span>항해 패스 · 3배</span></div>
+      <div id="pass-list" class="ps-list"></div>
+      <div class="ps-foot"><button id="pass-buy" class="lens-btn" type="button"><svg class="lens" viewBox="0 0 316 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lensP" x1="0" x2="1"><stop offset="0" stop-color="#B4BECE"/><stop offset=".45" stop-color="#DCE2EA"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs><path d="M0 30 Q158 -24 316 30 Q158 84 0 30Z" fill="url(#lensP)"/></svg><span id="pass-buy-t"></span></button></div>
     </div>
   </div>
 
@@ -335,18 +336,16 @@
     </div>
   </div>
 
-  <div id="daily-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="daily-title">
+  <div id="daily-modal" class="modal full" role="dialog" aria-modal="true" aria-labelledby="daily-title">
     <div class="sheet">
       <div class="sheet-head">
-        <div>
-          <h2 id="daily-title">보급과 임무</h2>
-          <p id="daily-copy">하루에 한 번 보급품을 받습니다. 일곱 번째 받는 날 큰 보급이 도착해요. 하루 놓쳐도 이어집니다.</p>
-        </div>
+        <div><h2 id="daily-title">보급과 임무</h2><p>놓친 날이 있어도 이어서 받아요</p></div>
         <button class="icon-btn" data-close="daily-modal" type="button" aria-label="닫기" data-icon="close"></button>
       </div>
-      <div id="daily-grid" class="daily-grid"></div>
-      <div class="btn-row"><button id="daily-claim" class="btn primary" type="button">오늘 보급 받기</button></div>
-      <div id="mission-box" class="mission-box"></div>
+      <div id="daily-grid" class="sp-arc"></div>
+      <div class="sp-now"><b id="daily-now"></b><p id="daily-big"></p></div>
+      <div class="sp-act"><button id="daily-claim" class="lens-btn" type="button"><svg class="lens" viewBox="0 0 316 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lensD" x1="0" x2="1"><stop offset="0" stop-color="#B4BECE"/><stop offset=".45" stop-color="#DCE2EA"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs><path d="M0 30 Q158 -24 316 30 Q158 84 0 30Z" fill="url(#lensD)"/></svg><span id="daily-claim-t"></span></button></div>
+      <div id="mission-box" class="sp-ms"></div>
     </div>
   </div>
 

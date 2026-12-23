@@ -11,8 +11,7 @@
       belt: { name: L("소행성대 통과"), desc: L("쏟아지는 소행성 사이로 탐사선을 몰아 소행성대를 빠져나가요.") },
       sling: { name: L("중력 새총"), desc: L("움직이는 행성의 중력을 빌려 탐사선을 목표까지 날려요.") }
     };
-    // three weeks, from Monday 2026-12-28. Joining constellations left the rotation then (it lives in the night sky now);
-    // the week of 2026-12-21 is played out as it began.
+    // a three-week rotation. Joining constellations is not in it: it lives in the night sky now.
     const SUB_WEEKS = [["lander", "sling"], ["merge", "capture"], ["blocks", "belt"]];
     const SUB_STAGES = 30, SUB_CARRY = 300;
     // design B: each puzzle has its own colour
@@ -20,8 +19,8 @@
     // weeks start on Monday 00:00 local time; the rotation starts with the week of 2026-12-14
     function subWeekId() { const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)); return Math.round((mon - new Date(2026, 11, 14)) / (7 * 86400000)); }
     // this week's two puzzles; the test build opens all of them at once
-    const subWeekPair = () => { const w = subWeekId(), n = SUB_WEEKS.length; return w === 1 ? ["blocks", "cons"] : SUB_WEEKS[(((w - 2) % n) + n) % n]; };
-    const subPair = () => TEST_BUILD ? Object.keys(SUB_DEFS).filter(k => k !== "cons" || subWeekPair().includes(k)) : subWeekPair();
+    const subWeekPair = () => { const w = subWeekId(), n = SUB_WEEKS.length; return SUB_WEEKS[(((w - 2) % n) + n) % n]; };
+    const subPair = () => TEST_BUILD ? Object.keys(SUB_DEFS).filter(k => k !== "cons") : subWeekPair();
     function subState() {
       const wk = subWeekId();
       if (!save.sub || (save.sub.week !== wk && save.sub.week !== wk + 1)) {   // one week ahead: the clock went back a little (time zone); keep it
@@ -35,6 +34,8 @@
         save.sub = { week: wk, done: {}, paid: {}, stars: {} }; persistSave();
       }
       if (!save.sub.stars) save.sub.stars = {};
+      // joining constellations has left the sub-puzzles: a stage paid for and not cleared is paid back
+      if (save.sub.paid && save.sub.paid.cons) { const back = subCost(save.sub.paid.cons); delete save.sub.paid.cons; save.chips += back; persistSave(); noteLater(L`못 깬 단계의 칩 ${back}개를 돌려받았어요`); }
       return save.sub;
     }
     const subTp = (n) => n <= 10 ? 10 : n <= 20 ? 15 : 20;   // exploration points for a stage's first clear each week

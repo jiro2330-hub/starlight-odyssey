@@ -147,10 +147,24 @@
       ["am", 50], ["energy", 80], ["heart", 2], ["chips", 20], ["inf", 60], ["laser", 2], ["am", 60], ["tp", 100], ["plusMoves", 2], ["am", 150],
       ["energy", 120], ["chips", 25], ["heart", 3], ["blackhole", 1], ["inf", 120], ["am", 80], ["tp", 150], ["laser", 3], ["chips", 30], ["am", 300]];
     const PASS_ICON = { am: "anti", energy: "energy", laser: "laser", plusMoves: "plus", blackhole: "hole", heart: "heart", inf: "heart", chips: "chip", tp: "compass" };
-    const PASS_COL = { am: "#C8B8FF", energy: "#F0D394", laser: "#7FD4D8", plusMoves: "#9FD08A", blackhole: "#A88BE8", heart: "#EE8A7A", inf: "#FF9AA0", chips: "#7FD4D8", tp: "#7FD4D8" };
     function passLabel(k, v) {
       return k === "am" ? L`반물질 ${v}` : k === "energy" ? L`별빛 에너지 ${v}` : k === "laser" ? L`탐사선 부스터 ${v}` : k === "plusMoves" ? L`이동 +3 부스터 ${v}` : k === "blackhole" ? L`초신성 부스터 ${v}`
         : k === "heart" ? L`하트 ${v}` : k === "inf" ? (v >= 60 ? L`무제한 하트 ${v / 60}시간` : L`무제한 하트 ${v}분`) : k === "chips" ? L`항법 칩 ${v}` : L`탐사 포인트 ${v}`;
+    }
+    // the pictures of rewards: the same lit objects as the pieces on the board (data/pieces.js); a line icon if that file is missing
+    const RW_PIC = { am: "trap", energy: "g0", laser: "probe", blackhole: "nova", heart: "r_heart", inf: "r_inf", chips: "r_chip", tp: "r_tp", plusMoves: "r_plus", hammer: "i_hammer", flip: "i_flip", box: "r_box" };
+    const RW_ICON = Object.assign({}, PASS_ICON, { hammer: "hammer", flip: "flip", box: "gift" });
+    const CHECK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
+    function rewardPic(k, size) {
+      const el = document.createElement("span"), src = (window.PIECES || {})[RW_PIC[k]]; el.className = "rw-pic"; el.style.width = el.style.height = size + "px";
+      if (src) { const im = new Image(); im.alt = ""; im.src = src; el.appendChild(im); } else el.innerHTML = ICONS[RW_ICON[k]] || ICONS.compass;
+      return el;
+    }
+    const takeBtn = (fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "take"; b.innerHTML = "<i></i>"; b.firstChild.textContent = L("받기"); b.addEventListener("click", fn); return b; };
+    // a reward as a name and an amount
+    function rewardParts(k, v) {
+      const n = { am: L("반물질"), energy: L("별빛 에너지"), laser: L("탐사선 부스터"), plusMoves: L("이동 +3"), blackhole: L("초신성 부스터"), heart: L("하트"), inf: L("무제한 하트"), chips: L("항법 칩"), tp: L("탐사 포인트") }[k];
+      return [n, k === "inf" ? (v >= 60 ? L`${v / 60}시간` : L`${v}분`) : v.toLocaleString()];
     }
     function passState() {
       const s = passSeason();
@@ -187,33 +201,42 @@
       syncWallet(); updateLobby(); renderPass();
     }
     const fmtLeft = (ms) => { const h = Math.max(0, Math.floor(ms / 3600000)), d = Math.floor(h / 24); return d ? L`${d}일 ${h % 24}시간` : L`${h}시간 ${Math.max(0, Math.floor(ms / 60000) % 60)}분`; };
-    function openPass() { openModal("pass-modal"); renderPass(); }
-    function renderPass() {
-      const P = passState(), t = passTier(P.pts);
-      $("pass-sub").textContent = L`시즌 ${P.season + 1} · 남은 기간 ${fmtLeft(passEndsAt() - Date.now())} · 판을 깰 때마다 ${PASS_PT}점`;
-      $("pass-pts").textContent = L`${P.pts.toLocaleString()}점 · ${t}/${PASS_TIERS}단계`;
-      const nextNeed = t < PASS_TIERS ? passNeed(t + 1) : passNeed(PASS_TIERS), prevNeed = passNeed(t);
-      $("pass-next").textContent = t < PASS_TIERS ? L`다음 단계까지 ${(nextNeed - P.pts).toLocaleString()}점` : L("모든 단계를 열었어요!");
-      $("pass-fill").style.width = (t >= PASS_TIERS ? 100 : (P.pts - prevNeed) / Math.max(1, nextNeed - prevNeed) * 100) + "%";
-      const buy = $("pass-buy"); buy.classList.toggle("owned", P.bought); buy.textContent = P.bought ? L("항해 패스 사용 중 · 3배") : L`${PASS_PRICE.toLocaleString()}원 · 오른쪽 3배 열기`;
-      const list = $("pass-list"); list.replaceChildren();
+    function openPass() { openModal("pass-modal"); renderPass(true); }
+    const PS_H = 96, PS_TOP = 48;   // one stop of the route
+    function renderPass(jump) {
+      const P = passState(), t = passTier(P.pts), list = $("pass-list"), W = list.clientWidth || 390, keep = list.scrollTop, small = W < 350, pic = small ? 46 : 56;
+      $("pass-when").textContent = L`시즌 ${P.season + 1} · ${fmtLeft(passEndsAt() - Date.now())} 남음`;
+      $("pass-tier").textContent = t;
+      const nx = $("pass-next"); nx.replaceChildren();
+      if (t < PASS_TIERS) { const m = document.createElement("em"); m.textContent = L`${Math.ceil((passNeed(t + 1) - P.pts) / PASS_PT)}판`; nx.append(L("다음 보상까지") + " ", m); } else nx.textContent = L("모든 단계를 열었어요!");
+      $("pass-buy").disabled = P.bought; $("pass-buy-t").textContent = P.bought ? L("항해 패스 사용 중 · 3배") : L`오른쪽 3배 열기 · ${PASS_PRICE.toLocaleString()}원`;
+      // the route: a slow curve; bright as far as the probe has come, dotted ahead
+      const amp = small ? 12 : 24, X = (y) => W / 2 + amp * Math.sin(y / PS_H * 0.9 + 0.4), yOf = (i) => PS_TOP + (i - 1) * PS_H, H = yOf(PASS_TIERS) + 60;
+      const frac = t >= PASS_TIERS ? 0.5 : (P.pts - passNeed(t)) / (passNeed(t + 1) - passNeed(t)), yP = t ? yOf(t) + 24 + Math.min(1, frac) * (PS_H - 48) : 10 + frac * 10;
+      const line = (y0, y1) => { let d = ""; for (let y = y0; y <= y1; y += 6) d += (d ? "L" : "M") + X(y).toFixed(1) + " " + y.toFixed(1); return d; };
+      const tr = document.createElement("div"); tr.className = "ps-track"; tr.style.height = H + "px";
+      tr.innerHTML = `<svg width="${W}" height="${H}" fill="none" aria-hidden="true"><path d="${line(yP, H)}" stroke="#4A6BA3" stroke-width="1.8" stroke-dasharray="1 7" stroke-linecap="round"/><path d="${line(0, yP)}" stroke="#86B6FF" stroke-width="2.4"/></svg>`;
       for (let i = 1; i <= PASS_TIERS; i++) {
-        const [k, v] = PASS_FREE[i - 1], open = t >= i, row = document.createElement("div"); row.className = "pass-row";
-        const cell = (prem) => {
-          const c = document.createElement("div"), got = prem ? P.prem[i] : P.free[i], lock = prem && !P.bought;
-          c.className = "pass-cell " + (prem ? "prem" : "free") + (got ? " got" : "") + (lock ? " lock" : "");
-          const ic = document.createElement("span"); ic.className = "pc-ic"; ic.innerHTML = ICONS[PASS_ICON[k]] || ""; ic.style.color = PASS_COL[k]; c.appendChild(ic);
-          const b = document.createElement("b"); b.textContent = passLabel(k, prem ? v * 3 : v); c.appendChild(b);
-          if (got) { const s = document.createElement("span"); s.className = "pc-st"; s.textContent = L("받음 ✓"); c.appendChild(s); }
-          else if (lock) { const s = document.createElement("span"); s.className = "pc-st"; s.innerHTML = ICONS.lock; s.querySelector("svg") && (s.querySelector("svg").style.cssText = "width:14px;height:14px"); c.appendChild(s); }
-          else if (open) { const bt = document.createElement("button"); bt.type = "button"; bt.textContent = L("받기"); bt.addEventListener("click", () => passClaim(i, prem)); c.appendChild(bt); }
-          else { const s = document.createElement("span"); s.className = "pc-st tnum"; s.textContent = L`${passNeed(i).toLocaleString()}점`; c.appendChild(s); }
-          return c;
+        const [k, v] = PASS_FREE[i - 1], open = t >= i, y = yOf(i), cx = X(y);
+        const n = document.createElement("div"); n.className = "ps-n tnum" + (open ? " on" : ""); n.style.left = cx - 17 + "px"; n.style.top = y - 17 + "px"; n.textContent = i;
+        const side = (prem) => {
+          const c = document.createElement("div"), got = prem ? P.prem[i] : P.free[i], lock = prem && !P.bought, [nm, amt] = rewardParts(k, prem ? v * 3 : v);
+          c.className = "ps-r " + (prem ? "prem" : "free"); c.style.top = y - 42 + "px";
+          if (prem) { c.style.left = cx + 24 + "px"; c.style.width = W - cx - 30 + "px"; } else { c.style.left = "8px"; c.style.width = cx - 32 + "px"; }
+          const tx = document.createElement("div"); tx.className = "ps-t"; const b = document.createElement("b"); b.textContent = nm; const s = document.createElement("strong"); s.className = "tnum"; s.textContent = amt; tx.append(b, s);
+          if (got) { const g = document.createElement("small"); g.className = "ps-ok"; g.textContent = L("받음 ✓"); tx.appendChild(g); }
+          else if (lock) { const l = document.createElement("span"); l.className = "lk"; l.innerHTML = ICONS.lock; tx.appendChild(l); }
+          else if (open) { const w = document.createElement("div"); w.appendChild(takeBtn(() => passClaim(i, prem))); tx.appendChild(w); }
+          else if (!prem) { const g = document.createElement("small"); g.className = "tnum"; g.textContent = L`${passNeed(i).toLocaleString()}점`; tx.appendChild(g); }
+          const pc = rewardPic(k, pic); c.append(...(prem ? [pc, tx] : [tx, pc])); return c;
         };
-        const mid = document.createElement("div"); mid.className = "pass-mid";
-        mid.innerHTML = `<i class="${t >= i ? "on" : ""}"></i><b class="tnum ${open ? "on" : ""}">${i}</b><i class="${t > i ? "on" : ""}"></i>`;
-        row.append(cell(false), mid, cell(true)); list.appendChild(row);
+        tr.append(n, side(false), side(true));
       }
+      const pr = rewardPic("laser", 42), sl = Math.atan2(6, X(yP + 3) - X(yP - 3)) * 180 / Math.PI; pr.classList.add("ps-probe"); pr.style.left = X(yP) - 21 + "px"; pr.style.top = yP - 21 + "px"; pr.style.transform = `rotate(${sl.toFixed(1)}deg)`; tr.appendChild(pr);
+      list.replaceChildren(tr);
+      // open at the first reward waiting, else where the probe is
+      let at = 0; for (let i = 1; i <= t && !at; i++) if (!P.free[i] || (P.bought && !P.prem[i])) at = i;
+      list.scrollTop = jump ? Math.max(0, yOf(at || t || 1) - PS_TOP - (at > 1 || t > 1 ? 34 : 0)) : keep;
       syncSideIcons();
     }
     function passBuy() {

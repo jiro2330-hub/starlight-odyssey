@@ -1222,3 +1222,25 @@ NASA 대형 관측소 넷 가운데 마지막으로 떠났다.	It was the last o
 지난 시즌에 받지 않은 보상 {0}개를 모두 넣어 드렸어요	{0} rewards you had not collected last season have been added
 다트(DART) 탐사선이 충돌해 궤도를 바꾼 디모르포스를 조사하는 유럽우주국 탐사선입니다. 2026년 11월 디디모스에 도착했습니다.	ESA probe studying Dimorphos, whose orbit the DART impact changed. It reached Didymos in November 2026.
 유럽과 일본이 함께 보낸 수성 탐사선입니다. 지구·금성·수성 곁을 여러 번 지나며 속도를 줄였고, 2026년 11월 수성 궤도에 들어갔습니다.	European-Japanese Mercury probe. It slowed down with many flybys of Earth, Venus and Mercury, and entered Mercury orbit in November 2026.
+별빛 에너지	Starlight energy
+이동 +3	+3 moves
+초신성 부스터	Supernova booster
+하트	Heart
+무제한 하트	Free hearts
+항법 칩	Nav chip
+탐사 포인트	Exploration points
+{0}시간	{0} h
+{0}분	{0} min
+시즌 {0} · {1} 남음	Season {0} · {1} left
+다음 보상까지	Next reward in
+{0}판	{0} levels
+오른쪽 3배 열기 · {0}원	Open the 3x side · ₩{0}
+놓친 날이 있어도 이어서 받아요	Miss a day and you still pick up where you left off
+{0}일째	Day {0}
+내일	Tomorrow
+이번 주의 큰 보급이에요	This is the week's big supply
+7일째에는 {0}	Day 7: {0}
+오늘 보급을 받았어요	Today's supply collected
+셋 다 하면 보급 상자	Do all three for a supply box
+탐사 포인트 50 + 도구 1개	50 exploration points + 1 tool
+단계	stage

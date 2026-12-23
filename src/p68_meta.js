@@ -342,35 +342,29 @@
     function renderMissions() {
       const box = $("mission-box"); if (!box) return;
       const m = ensureMissions(); box.replaceChildren();
-      const mk = (x, weekly) => {
-        const it = document.createElement("div"); it.className = "mission" + (x.c ? " claimed" : x.p >= x.n ? " ready" : "");
-        it.innerHTML = `<div class="ms-text"><b></b><div class="ms-bar"><i></i></div></div>`;
-        it.querySelector("b").textContent = missionLabel(x, weekly);
-        it.querySelector(".ms-bar i").style.width = (x.p / x.n * 100) + "%";
-        const b = document.createElement("button"); b.type = "button"; b.className = "ms-btn";
-        const reward = weekly ? L("탐사 포인트 300 · 에너지 100") : L("에너지 25");
-        if (x.c) { b.textContent = L("받음"); b.disabled = true; }
-        else if (x.p >= x.n) { b.textContent = L`받기 · ${reward}`; b.addEventListener("click", () => {
-          x.c = 1; if (weekly) { save.tp += 300; save.lifetimeTp += 300; save.wallet += 100; } else save.wallet += 25;
-          persistSave(); sfx.coin(); haptic(25); renderMissions(); syncWallet(); updateLobby(); }); }
-        else { b.textContent = `${x.p} / ${x.n}`; b.disabled = true; b.classList.add("prog"); }
-        it.appendChild(b); return it;
+      const line = (k, name, sub, frac, end) => {
+        const it = document.createElement("div"); it.className = "ms"; const tx = document.createElement("div"); tx.className = "ms-t";
+        const b = document.createElement("b"); b.textContent = name; const s = document.createElement("small"); s.textContent = sub; tx.append(b, s);
+        if (frac != null) { const r = document.createElement("div"); r.className = "ms-bar"; r.innerHTML = "<i></i>"; r.firstChild.style.width = Math.min(100, frac * 100) + "%"; tx.appendChild(r); }
+        it.append(rewardPic(k, 46), tx, end); return it;
       };
-      const h1 = document.createElement("div"); h1.className = "section-label"; h1.textContent = L("오늘의 임무"); box.appendChild(h1);
+      const tag = (t) => { const s = document.createElement("span"); if (t) { s.className = "tnum"; s.textContent = t; } else { s.className = "ck"; s.innerHTML = CHECK_SVG; s.setAttribute("aria-label", L("받음")); } return s; };
+      const mk = (x, weekly) => line(weekly ? "tp" : "energy", missionLabel(x, weekly), weekly ? L("탐사 포인트 300 · 에너지 100") : L("에너지 25"), x.p / x.n, x.c ? tag() : x.p < x.n ? tag(`${x.p}/${x.n}`) : takeBtn(() => {
+        if (x.c) return; x.c = 1; if (weekly) { save.tp += 300; save.lifetimeTp += 300; save.wallet += 100; } else save.wallet += 25;
+        persistSave(); sfx.coin(); haptic(25); renderMissions(); syncWallet(); updateLobby();
+      }));
+      const h1 = document.createElement("h3"); h1.textContent = L("오늘의 임무"); box.appendChild(h1);
       m.daily.forEach(x => box.appendChild(mk(x, false)));
       const all = m.daily.every(x => x.c);
-      const bx = document.createElement("button"); bx.type = "button"; bx.className = "btn" + (all && !m.box ? " primary" : ""); bx.style.cssText = "width:100%;margin-top:8px;";
-      bx.textContent = m.box ? L("보급 상자를 받았어요") : all ? L("보급 상자 열기 · 탐사 포인트 50 + 도구") : L("임무 3개를 모두 하면 보급 상자");
-      bx.disabled = !all || !!m.box;
-      bx.addEventListener("click", () => {
+      const bx = line("box", L("셋 다 하면 보급 상자"), L("탐사 포인트 50 + 도구 1개"), null, m.box ? tag() : !all ? tag(`${m.daily.filter(x => x.c).length}/3`) : takeBtn(() => {
         if (!all || m.box) return; m.box = 1;
         const tool = ["hammer", "shuffle", "meteor", "drone", "swap"][Math.floor(Math.random() * 5)]; save.tools[tool] = (save.tools[tool] || 0) + 1;
         save.tp += 50; save.lifetimeTp += 50; persistSave(); sfx.coin(); syncTools && syncTools();
         toast(L`보급 상자: 탐사 포인트 +50 · ${tool === "hammer" ? L("망치") : tool === "meteor" ? L("유성우") : tool === "drone" ? L("탐사 드론") : tool === "swap" ? L("궤도 교체") : L("중력 반전")} +1`); renderMissions(); updateLobby();
-      });
+      })); bx.classList.add("last");
       box.appendChild(bx);
-      const h2 = document.createElement("div"); h2.className = "section-label"; h2.textContent = L("이번 주 임무"); box.appendChild(h2);
-      box.appendChild(mk(m.weekly, true));
+      const h2 = document.createElement("h3"); h2.textContent = L("이번 주 임무"); box.appendChild(h2);
+      const wk = mk(m.weekly, true); wk.classList.add("last"); box.appendChild(wk);
     }
 
     // ---- puzzle backdrop: the same black sky as the home, with the current world small at the upper right ----

@@ -2438,17 +2438,23 @@
       const doneUpTo = claimable ? save.daily.streak % 7 : ((save.daily.streak - 1) % 7) + 1;
       return { claimable, doneUpTo, continuing: true };
     }
+    const DAILY_PIC = { energy: "energy", hammer: "hammer", compass: "tp", flip: "flip", laser: "laser", hole: "blackhole" };
     function renderDaily() {
-      const { claimable, doneUpTo } = dailyState();
-      const g = $("daily-grid"); g.replaceChildren();
+      const { claimable, doneUpTo } = dailyState(), g = $("daily-grid"), W = g.clientWidth || 390, H = 176;
+      // seven days along an arc; the one to take now (or next) is the large one
+      const cx = W / 2, cy = -W * 0.236, rx = W * 0.595, ry = 100 + W * 0.33 - 4, focus = doneUpTo % 7;
+      g.innerHTML = `<svg width="${W}" height="${H}" fill="none" aria-hidden="true"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" stroke="#4A6BA3" stroke-width="1.8" stroke-dasharray="1 7" stroke-linecap="round"/></svg>`;
       DAILY_REWARDS.forEach((rw, i) => {
-        const d = document.createElement("div");
-        d.className = "day" + (i < doneUpTo ? " claimed" : "") + (claimable && i === doneUpTo ? " today" : "") + (rw.big ? " big" : "");
-        d.innerHTML = L`${i + 1}일째${ICONS[rw.icon]}<b>${i < doneUpTo ? L("받음") : rw.label}</b>`;
+        const a = (142 - i * 17.33) * Math.PI / 180, z = i === focus ? 76 : rw.big ? 60 : 46, d = document.createElement("div"), done = i < doneUpTo;
+        const x = Math.max(z / 2 + 6, Math.min(W - z / 2 - 6, cx + rx * Math.cos(a))), y = Math.min(H - z / 2 - 2, cy + ry * Math.sin(a));
+        d.className = "sp-d"; d.style.left = x - z / 2 + "px"; d.style.top = y - z / 2 + "px"; d.appendChild(rewardPic(DAILY_PIC[rw.icon], z));
+        d.setAttribute("role", "img"); d.setAttribute("aria-label", L`${i + 1}일째` + " · " + (done ? L("받음") : rw.label));
+        if (done) { const c = document.createElement("span"); c.className = "ck"; c.innerHTML = CHECK_SVG; d.appendChild(c); }
         g.appendChild(d);
       });
-      $("daily-claim").disabled = !claimable;
-      $("daily-claim").textContent = claimable ? L("오늘 보급 받기") : L("내일 다시 오세요");
+      $("daily-now").textContent = (claimable ? L`${focus + 1}일째` : L("내일")) + " · " + DAILY_REWARDS[focus].label;
+      $("daily-big").textContent = focus === 6 ? L("이번 주의 큰 보급이에요") : L`7일째에는 ${DAILY_REWARDS[6].label}`;
+      $("daily-claim").disabled = !claimable; $("daily-claim-t").textContent = claimable ? L("오늘 보급 받기") : L("오늘 보급을 받았어요");
       renderMissions();
     }
     $("daily-claim").addEventListener("click", () => {

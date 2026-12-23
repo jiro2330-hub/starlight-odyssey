@@ -546,16 +546,6 @@
     .si-sub, .si-rw { display: block; font-size: 0.6875rem; color: var(--mist); line-height: 1.5; }
     .si-rw { color: var(--brass); }
     /* ---- missions ---- */
-    .mission-box { margin-top: 14px; display: grid; gap: 7px; }
-    .mission { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(5, 9, 24, 0.35); border: 1px solid var(--line-soft); }
-    .mission.ready { border-color: rgba(127, 212, 216, 0.6); }
-    .mission.claimed { opacity: 0.55; }
-    .ms-text { flex: 1; min-width: 0; }
-    .ms-text b { font-size: 0.8125rem; }
-    .ms-bar { height: 5px; border-radius: 3px; background: rgba(242, 234, 214, 0.08); margin-top: 6px; overflow: hidden; }
-    .ms-bar i { display: block; height: 100%; background: var(--teal); }
-    .ms-btn { flex: none; height: 32px; padding: 0 11px; border-radius: 9px; font-size: 0.75rem; font-weight: 700; background: var(--teal); color: #08202A; }
-    .ms-btn:disabled { background: rgba(242, 234, 214, 0.06); color: var(--mist); }
     /* ---- puzzle backdrop ---- */
     #game-screen { overflow: hidden; }
     #game-screen > *:not(.game-sky) { position: relative; z-index: 1; }
@@ -658,16 +648,6 @@
     .buy.owned { background: transparent; color: var(--teal); border-color: rgba(127, 212, 216, 0.35); }
 
     /* Daily */
-    .daily-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .day {
-      border-radius: 14px; padding: 10px 4px; text-align: center; background: rgba(242, 234, 214, 0.04); border: 1px solid var(--line-soft);
-      font-size: 0.75rem; color: var(--mist);
-    }
-    .day b { display: block; font-size: 0.8125rem; color: var(--ivory); margin-top: 6px; }
-    .day svg { width: 22px; height: 22px; color: var(--brass-hi); display: block; margin: 6px auto 0; }
-    .day.claimed { opacity: 0.45; }
-    .day.today { border-color: var(--brass); background: rgba(217, 178, 106, 0.14); }
-    .day.big { grid-column: span 2; }
 
     /* Settings */
     .set-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line-soft); font-size: 0.9375rem; }
@@ -1076,30 +1056,6 @@
     .hist-now { margin: 6px 0 0; padding: 6px 10px; border-radius: 999px; background: rgba(159,208,138,0.15); color: #CFF2BC; font-size: 0.75rem; text-align: center; }
     #hist-list.atlas-list { display: grid; grid-template-columns: repeat(3, 1fr); }
     /* pass */
-    .pass-hero { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: linear-gradient(135deg, rgba(168,139,232,0.25), rgba(127,212,216,0.12)); border: 1px solid rgba(168,139,232,0.45); }
-    .ph-pts { flex: 1; } .ph-pts b { font-size: 1.375rem; color: #FFF1CC; } .ph-pts small { display: block; color: var(--mist); font-size: 0.75rem; }
-    .ph-track { height: 8px; border-radius: 99px; background: rgba(242,234,214,0.1); margin-top: 6px; overflow: hidden; } #pass-fill { height: 100%; width: 0; background: linear-gradient(90deg, #A88BE8, #7FD4D8); }
-    #pass-buy { flex: none; padding: 0 12px; font-size: 0.8125rem; }
-    #pass-buy.owned { background: rgba(159,208,138,0.2); color: #CFF2BC; box-shadow: none; }
-    .pass-cols { display: grid; grid-template-columns: 1fr 44px 1fr; text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--mist); margin: 10px 0 4px; }
-    .pass-cols span:last-child { color: #D8C8FF; }
-    .pass-list { display: grid; gap: 0; }
-    .pass-row { display: grid; grid-template-columns: 1fr 44px 1fr; align-items: stretch; }
-    .pass-cell { margin: 3px 4px; padding: 8px 6px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 92px; justify-content: center; }
-    .pass-cell.free { background: linear-gradient(180deg, rgba(95,190,120,0.28), rgba(40,110,70,0.25)); }
-    .pass-cell.prem { background: linear-gradient(180deg, rgba(168,139,232,0.32), rgba(90,60,170,0.28)); }
-    .pass-cell .pc-ic { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: rgba(5,9,24,0.35); }
-    .pass-cell .pc-ic svg { width: 24px; height: 24px; }
-    .pass-cell b { font-size: 0.8125rem; text-align: center; line-height: 1.25; }
-    .pass-cell button { height: 26px; padding: 0 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; background: linear-gradient(180deg, #8EE06A, #4FBF3A); color: #fff; text-shadow: 0 1px 0 rgba(20,70,10,0.6); }
-    .pass-cell .pc-st { font-size: 0.6875rem; color: var(--mist-2); }
-    .pass-cell.got { opacity: 0.55; }
-    .pass-cell.lock .pc-st { color: #D8C8FF; }
-    .pass-mid { display: flex; flex-direction: column; align-items: center; }
-    .pass-mid i { flex: 1; width: 10px; background: rgba(5,9,24,0.6); border-left: 1px solid rgba(217,178,106,0.35); border-right: 1px solid rgba(217,178,106,0.35); }
-    .pass-mid i.on { background: linear-gradient(180deg, #FFE6A0, #D9B26A); }
-    .pass-mid b { width: 30px; height: 22px; border-radius: 8px; display: grid; place-items: center; font-size: 0.75rem; font-weight: 900; background: #2a3570; color: var(--ivory); border: 1px solid rgba(217,178,106,0.5); }
-    .pass-mid b.on { background: linear-gradient(180deg, #FFE6A0, #D9B26A); color: #3A2A08; }
 
     /* ================= home v6.2 (overrides the v6 lobby rules above) =================
        the real planet is the hero; one line of sky; two side icons each way; story progress; a cosmic launch button */
@@ -1220,6 +1176,48 @@
 
     /* if a sliver of the page behind ever shows at an edge, it is the same black as the screen in front of it */
     html, body { background: #000; }
+
+    /* voyage pass and supplies — the home's look: true black, no boxes; rewards sit along the probe's route */
+    .modal.full { background: #000; backdrop-filter: none; -webkit-backdrop-filter: none; align-items: stretch; }
+    .modal.full .sheet { --ink8: #F2F4F8; --sub8: #C3CBD8; --blue8: #86B6FF; max-height: none; height: 100%; padding: 0; background: #000; border: 0; border-radius: 0; color: var(--ink8); font-family: var(--sans); animation: fadeIn 0.18s ease both; }
+    .modal.full .sheet-head { top: 0; margin: 0; padding: calc(env(safe-area-inset-top, 0px) + 12px) 10px 8px 20px; background: #000; border-radius: 0; }
+    .modal.full .sheet-head h2 { font-family: var(--sans); font-size: 1.625rem; font-weight: 800; color: var(--ink8); }
+    .modal.full .sheet-head p { font-size: 0.875rem; font-weight: 500; color: var(--sub8); }
+    .modal.full .sheet-head .icon-btn { background: none; border: 0; color: var(--ink8); }
+    .modal.full .sheet-head .icon-btn svg { width: 22px; height: 22px; }
+    .lens-btn { position: relative; width: min(316px, 84vw); height: 56px; display: grid; place-items: center; color: #0B0D12; font-size: 1.0625rem; font-weight: 800; }
+    .lens-btn .lens { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .lens-btn span { position: relative; }
+    .lens-btn:active { transform: scale(0.97); }
+    .lens-btn:disabled { color: var(--ink8); }
+    .lens-btn:disabled .lens { display: none; }
+    .rw-pic { display: grid; place-items: center; flex: none; } .rw-pic img { display: block; width: 100%; height: 100%; object-fit: contain; } .rw-pic svg { width: 60%; height: 60%; color: var(--blue8); }
+    .take { height: 44px; padding: 0; display: inline-grid; place-items: center; background: none; } .take i { font-style: normal; height: 30px; padding: 0 14px; display: grid; place-items: center; border-radius: 15px; background: #86B6FF; color: #04101F; font-size: 0.875rem; font-weight: 800; white-space: nowrap; }
+    .take:active i { background: #FFFFFF; }
+    #pass-modal .sheet { display: flex; flex-direction: column; overflow: hidden; }
+    .ps-now { display: flex; align-items: baseline; gap: 8px; padding: 4px 20px 0; } .ps-now b { font-size: 2.75rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; } .ps-now span { font-size: 1rem; font-weight: 600; } .ps-now p { margin: 0 0 0 auto; font-size: 0.9375rem; font-weight: 600; } .ps-now p em { font-style: normal; font-weight: 800; color: var(--blue8); }
+    .ps-cols { display: flex; justify-content: space-between; padding: 12px 20px 6px; font-size: 0.9375rem; font-weight: 700; } .ps-cols span:last-child { color: var(--blue8); }
+    .ps-list { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 26px), transparent); }
+    .ps-track { position: relative; } .ps-track > svg { position: absolute; left: 0; top: 0; }
+    .ps-n { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: #000; border: 1.6px solid #6E93CC; display: grid; place-items: center; font-size: 0.875rem; font-weight: 800; color: var(--ink8); }
+    .ps-n.on { background: #E4E9F1; border-color: #E4E9F1; color: #0B0D12; }
+    .ps-r { position: absolute; height: 84px; display: flex; align-items: center; gap: 6px; } .ps-r.free { justify-content: flex-end; text-align: right; }
+    .ps-t { min-width: 0; line-height: 1.22; } .ps-t b { display: block; font-size: 0.875rem; font-weight: 600; word-break: keep-all; } .ps-t strong { font-size: 1.0625rem; font-weight: 800; white-space: nowrap; }
+    .ps-t small { display: block; font-size: 0.8125rem; font-weight: 500; color: var(--sub8); white-space: nowrap; } .ps-t .ps-ok { color: var(--blue8); font-weight: 700; }
+    .ps-t .lk { display: inline-block; margin-left: 5px; vertical-align: -2px; color: var(--sub8); } .ps-t .lk svg { width: 15px; height: 15px; display: block; }
+    .ps-t .take { height: 40px; margin: -2px 0 -8px; }
+    .ps-probe { position: absolute; width: 42px; height: 42px; pointer-events: none; }
+    .ps-foot { flex: none; display: grid; place-items: center; padding: 8px 0 calc(var(--sab) + 12px); }
+    .sp-arc { position: relative; height: 176px; margin-top: 2px; overflow: hidden; } .sp-arc > svg { position: absolute; inset: 0; } .sp-d { position: absolute; }
+    .sp-d .ck { position: absolute; right: -7px; bottom: -5px; width: 22px; height: 22px; padding: 2px; border-radius: 50%; background: #000; color: var(--blue8); }
+    .sp-now { text-align: center; padding: 0 16px; } .sp-now b { font-size: 1.25rem; font-weight: 800; word-break: keep-all; } .sp-now p { margin: 3px 0 0; font-size: 0.875rem; font-weight: 500; color: var(--sub8); word-break: keep-all; }
+    .sp-act { display: grid; place-items: center; margin-top: 8px; }
+    .sp-ms { padding: 14px 20px calc(var(--sab) + 16px); } .sp-ms h3 { margin: 0; font-size: 0.9375rem; font-weight: 700; color: var(--blue8); } .sp-ms h3:not(:first-child) { margin-top: 18px; }
+    .ms { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 8px 0; border-bottom: 1px solid #1B2436; } .ms.last { border-bottom: 0; }
+    .ms-t { flex: 1; min-width: 0; } .ms-t b { display: block; font-size: 1rem; font-weight: 600; word-break: keep-all; } .ms-t small { display: block; margin-top: 1px; font-size: 0.8125rem; font-weight: 500; color: var(--sub8); }
+    .ms-bar { height: 3px; margin-top: 6px; background: #26324A; } .ms-bar i { display: block; height: 100%; background: var(--blue8); }
+    .ms > .tnum { font-size: 0.9375rem; font-weight: 700; } .ms .ck { width: 22px; height: 22px; color: var(--blue8); }
+    @media (max-width: 340px) { .ps-now b { font-size: 2.25rem; } .ps-t b { font-size: 0.8125rem; } }
 
     /* ================= home v8 — design H2 "quiet sphere": a small whole body in true black, the buttons are notes on a star chart ================= */
     .lobby6 { --ink8: #F2F4F8; --sub8: #C3CBD8; --blue8: #86B6FF; background: #000; }
@@ -1615,15 +1613,16 @@
     </div>
   </div>
 
-  <div id="pass-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pass-title">
-    <div class="sheet pass-sheet">
+  <div id="pass-modal" class="modal full" role="dialog" aria-modal="true" aria-labelledby="pass-title">
+    <div class="sheet">
       <div class="sheet-head">
-        <div><h2 id="pass-title">항해 패스</h2><p id="pass-sub"></p></div>
+        <div><h2 id="pass-title">항해 패스</h2><p id="pass-when"></p></div>
         <button class="icon-btn" data-close="pass-modal" type="button" aria-label="닫기" data-icon="close"></button>
       </div>
-      <div class="pass-hero"><div class="ph-pts"><b id="pass-pts" class="tnum">0</b><small id="pass-next"></small><div class="ph-track"><div id="pass-fill"></div></div></div><button id="pass-buy" class="btn primary" type="button">4,900원 · 3배 열기</button></div>
-      <div class="pass-cols"><span>무료</span><span></span><span>항해 패스 · 3배</span></div>
-      <div id="pass-list" class="pass-list"></div>
+      <div class="ps-now"><b id="pass-tier" class="tnum">0</b><span>단계</span><p id="pass-next"></p></div>
+      <div class="ps-cols"><span>무료</span><span>항해 패스 · 3배</span></div>
+      <div id="pass-list" class="ps-list"></div>
+      <div class="ps-foot"><button id="pass-buy" class="lens-btn" type="button"><svg class="lens" viewBox="0 0 316 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lensP" x1="0" x2="1"><stop offset="0" stop-color="#B4BECE"/><stop offset=".45" stop-color="#DCE2EA"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs><path d="M0 30 Q158 -24 316 30 Q158 84 0 30Z" fill="url(#lensP)"/></svg><span id="pass-buy-t"></span></button></div>
     </div>
   </div>
 
@@ -1689,18 +1688,16 @@
     </div>
   </div>
 
-  <div id="daily-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="daily-title">
+  <div id="daily-modal" class="modal full" role="dialog" aria-modal="true" aria-labelledby="daily-title">
     <div class="sheet">
       <div class="sheet-head">
-        <div>
-          <h2 id="daily-title">보급과 임무</h2>
-          <p id="daily-copy">하루에 한 번 보급품을 받습니다. 일곱 번째 받는 날 큰 보급이 도착해요. 하루 놓쳐도 이어집니다.</p>
-        </div>
+        <div><h2 id="daily-title">보급과 임무</h2><p>놓친 날이 있어도 이어서 받아요</p></div>
         <button class="icon-btn" data-close="daily-modal" type="button" aria-label="닫기" data-icon="close"></button>
       </div>
-      <div id="daily-grid" class="daily-grid"></div>
-      <div class="btn-row"><button id="daily-claim" class="btn primary" type="button">오늘 보급 받기</button></div>
-      <div id="mission-box" class="mission-box"></div>
+      <div id="daily-grid" class="sp-arc"></div>
+      <div class="sp-now"><b id="daily-now"></b><p id="daily-big"></p></div>
+      <div class="sp-act"><button id="daily-claim" class="lens-btn" type="button"><svg class="lens" viewBox="0 0 316 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lensD" x1="0" x2="1"><stop offset="0" stop-color="#B4BECE"/><stop offset=".45" stop-color="#DCE2EA"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs><path d="M0 30 Q158 -24 316 30 Q158 84 0 30Z" fill="url(#lensD)"/></svg><span id="daily-claim-t"></span></button></div>
+      <div id="mission-box" class="sp-ms"></div>
     </div>
   </div>
 
@@ -9221,35 +9218,29 @@ const ShipLab = (() => {
     function renderMissions() {
       const box = $("mission-box"); if (!box) return;
       const m = ensureMissions(); box.replaceChildren();
-      const mk = (x, weekly) => {
-        const it = document.createElement("div"); it.className = "mission" + (x.c ? " claimed" : x.p >= x.n ? " ready" : "");
-        it.innerHTML = `<div class="ms-text"><b></b><div class="ms-bar"><i></i></div></div>`;
-        it.querySelector("b").textContent = missionLabel(x, weekly);
-        it.querySelector(".ms-bar i").style.width = (x.p / x.n * 100) + "%";
-        const b = document.createElement("button"); b.type = "button"; b.className = "ms-btn";
-        const reward = weekly ? L("탐사 포인트 300 · 에너지 100") : L("에너지 25");
-        if (x.c) { b.textContent = L("받음"); b.disabled = true; }
-        else if (x.p >= x.n) { b.textContent = L`받기 · ${reward}`; b.addEventListener("click", () => {
-          x.c = 1; if (weekly) { save.tp += 300; save.lifetimeTp += 300; save.wallet += 100; } else save.wallet += 25;
-          persistSave(); sfx.coin(); haptic(25); renderMissions(); syncWallet(); updateLobby(); }); }
-        else { b.textContent = `${x.p} / ${x.n}`; b.disabled = true; b.classList.add("prog"); }
-        it.appendChild(b); return it;
+      const line = (k, name, sub, frac, end) => {
+        const it = document.createElement("div"); it.className = "ms"; const tx = document.createElement("div"); tx.className = "ms-t";
+        const b = document.createElement("b"); b.textContent = name; const s = document.createElement("small"); s.textContent = sub; tx.append(b, s);
+        if (frac != null) { const r = document.createElement("div"); r.className = "ms-bar"; r.innerHTML = "<i></i>"; r.firstChild.style.width = Math.min(100, frac * 100) + "%"; tx.appendChild(r); }
+        it.append(rewardPic(k, 46), tx, end); return it;
       };
-      const h1 = document.createElement("div"); h1.className = "section-label"; h1.textContent = L("오늘의 임무"); box.appendChild(h1);
+      const tag = (t) => { const s = document.createElement("span"); if (t) { s.className = "tnum"; s.textContent = t; } else { s.className = "ck"; s.innerHTML = CHECK_SVG; s.setAttribute("aria-label", L("받음")); } return s; };
+      const mk = (x, weekly) => line(weekly ? "tp" : "energy", missionLabel(x, weekly), weekly ? L("탐사 포인트 300 · 에너지 100") : L("에너지 25"), x.p / x.n, x.c ? tag() : x.p < x.n ? tag(`${x.p}/${x.n}`) : takeBtn(() => {
+        if (x.c) return; x.c = 1; if (weekly) { save.tp += 300; save.lifetimeTp += 300; save.wallet += 100; } else save.wallet += 25;
+        persistSave(); sfx.coin(); haptic(25); renderMissions(); syncWallet(); updateLobby();
+      }));
+      const h1 = document.createElement("h3"); h1.textContent = L("오늘의 임무"); box.appendChild(h1);
       m.daily.forEach(x => box.appendChild(mk(x, false)));
       const all = m.daily.every(x => x.c);
-      const bx = document.createElement("button"); bx.type = "button"; bx.className = "btn" + (all && !m.box ? " primary" : ""); bx.style.cssText = "width:100%;margin-top:8px;";
-      bx.textContent = m.box ? L("보급 상자를 받았어요") : all ? L("보급 상자 열기 · 탐사 포인트 50 + 도구") : L("임무 3개를 모두 하면 보급 상자");
-      bx.disabled = !all || !!m.box;
-      bx.addEventListener("click", () => {
+      const bx = line("box", L("셋 다 하면 보급 상자"), L("탐사 포인트 50 + 도구 1개"), null, m.box ? tag() : !all ? tag(`${m.daily.filter(x => x.c).length}/3`) : takeBtn(() => {
         if (!all || m.box) return; m.box = 1;
         const tool = ["hammer", "shuffle", "meteor", "drone", "swap"][Math.floor(Math.random() * 5)]; save.tools[tool] = (save.tools[tool] || 0) + 1;
         save.tp += 50; save.lifetimeTp += 50; persistSave(); sfx.coin(); syncTools && syncTools();
         toast(L`보급 상자: 탐사 포인트 +50 · ${tool === "hammer" ? L("망치") : tool === "meteor" ? L("유성우") : tool === "drone" ? L("탐사 드론") : tool === "swap" ? L("궤도 교체") : L("중력 반전")} +1`); renderMissions(); updateLobby();
-      });
+      })); bx.classList.add("last");
       box.appendChild(bx);
-      const h2 = document.createElement("div"); h2.className = "section-label"; h2.textContent = L("이번 주 임무"); box.appendChild(h2);
-      box.appendChild(mk(m.weekly, true));
+      const h2 = document.createElement("h3"); h2.textContent = L("이번 주 임무"); box.appendChild(h2);
+      const wk = mk(m.weekly, true); wk.classList.add("last"); box.appendChild(wk);
     }
 
     // ---- puzzle backdrop: the same black sky as the home, with the current world small at the upper right ----
@@ -12221,8 +12212,7 @@ const ShipLab = (() => {
       belt: { name: L("소행성대 통과"), desc: L("쏟아지는 소행성 사이로 탐사선을 몰아 소행성대를 빠져나가요.") },
       sling: { name: L("중력 새총"), desc: L("움직이는 행성의 중력을 빌려 탐사선을 목표까지 날려요.") }
     };
-    // three weeks, from Monday 2026-12-28. Joining constellations left the rotation then (it lives in the night sky now);
-    // the week of 2026-12-21 is played out as it began.
+    // a three-week rotation. Joining constellations is not in it: it lives in the night sky now.
     const SUB_WEEKS = [["lander", "sling"], ["merge", "capture"], ["blocks", "belt"]];
     const SUB_STAGES = 30, SUB_CARRY = 300;
     // design B: each puzzle has its own colour
@@ -12230,8 +12220,8 @@ const ShipLab = (() => {
     // weeks start on Monday 00:00 local time; the rotation starts with the week of 2026-12-14
     function subWeekId() { const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)); return Math.round((mon - new Date(2026, 11, 14)) / (7 * 86400000)); }
     // this week's two puzzles; the test build opens all of them at once
-    const subWeekPair = () => { const w = subWeekId(), n = SUB_WEEKS.length; return w === 1 ? ["blocks", "cons"] : SUB_WEEKS[(((w - 2) % n) + n) % n]; };
-    const subPair = () => TEST_BUILD ? Object.keys(SUB_DEFS).filter(k => k !== "cons" || subWeekPair().includes(k)) : subWeekPair();
+    const subWeekPair = () => { const w = subWeekId(), n = SUB_WEEKS.length; return SUB_WEEKS[(((w - 2) % n) + n) % n]; };
+    const subPair = () => TEST_BUILD ? Object.keys(SUB_DEFS).filter(k => k !== "cons") : subWeekPair();
     function subState() {
       const wk = subWeekId();
       if (!save.sub || (save.sub.week !== wk && save.sub.week !== wk + 1)) {   // one week ahead: the clock went back a little (time zone); keep it
@@ -12245,6 +12235,8 @@ const ShipLab = (() => {
         save.sub = { week: wk, done: {}, paid: {}, stars: {} }; persistSave();
       }
       if (!save.sub.stars) save.sub.stars = {};
+      // joining constellations has left the sub-puzzles: a stage paid for and not cleared is paid back
+      if (save.sub.paid && save.sub.paid.cons) { const back = subCost(save.sub.paid.cons); delete save.sub.paid.cons; save.chips += back; persistSave(); noteLater(L`못 깬 단계의 칩 ${back}개를 돌려받았어요`); }
       return save.sub;
     }
     const subTp = (n) => n <= 10 ? 10 : n <= 20 ? 15 : 20;   // exploration points for a stage's first clear each week
@@ -13524,10 +13516,24 @@ const ShipLab = (() => {
       ["am", 50], ["energy", 80], ["heart", 2], ["chips", 20], ["inf", 60], ["laser", 2], ["am", 60], ["tp", 100], ["plusMoves", 2], ["am", 150],
       ["energy", 120], ["chips", 25], ["heart", 3], ["blackhole", 1], ["inf", 120], ["am", 80], ["tp", 150], ["laser", 3], ["chips", 30], ["am", 300]];
     const PASS_ICON = { am: "anti", energy: "energy", laser: "laser", plusMoves: "plus", blackhole: "hole", heart: "heart", inf: "heart", chips: "chip", tp: "compass" };
-    const PASS_COL = { am: "#C8B8FF", energy: "#F0D394", laser: "#7FD4D8", plusMoves: "#9FD08A", blackhole: "#A88BE8", heart: "#EE8A7A", inf: "#FF9AA0", chips: "#7FD4D8", tp: "#7FD4D8" };
     function passLabel(k, v) {
       return k === "am" ? L`반물질 ${v}` : k === "energy" ? L`별빛 에너지 ${v}` : k === "laser" ? L`탐사선 부스터 ${v}` : k === "plusMoves" ? L`이동 +3 부스터 ${v}` : k === "blackhole" ? L`초신성 부스터 ${v}`
         : k === "heart" ? L`하트 ${v}` : k === "inf" ? (v >= 60 ? L`무제한 하트 ${v / 60}시간` : L`무제한 하트 ${v}분`) : k === "chips" ? L`항법 칩 ${v}` : L`탐사 포인트 ${v}`;
+    }
+    // the pictures of rewards: the same lit objects as the pieces on the board (data/pieces.js); a line icon if that file is missing
+    const RW_PIC = { am: "trap", energy: "g0", laser: "probe", blackhole: "nova", heart: "r_heart", inf: "r_inf", chips: "r_chip", tp: "r_tp", plusMoves: "r_plus", hammer: "i_hammer", flip: "i_flip", box: "r_box" };
+    const RW_ICON = Object.assign({}, PASS_ICON, { hammer: "hammer", flip: "flip", box: "gift" });
+    const CHECK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
+    function rewardPic(k, size) {
+      const el = document.createElement("span"), src = (window.PIECES || {})[RW_PIC[k]]; el.className = "rw-pic"; el.style.width = el.style.height = size + "px";
+      if (src) { const im = new Image(); im.alt = ""; im.src = src; el.appendChild(im); } else el.innerHTML = ICONS[RW_ICON[k]] || ICONS.compass;
+      return el;
+    }
+    const takeBtn = (fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "take"; b.innerHTML = "<i></i>"; b.firstChild.textContent = L("받기"); b.addEventListener("click", fn); return b; };
+    // a reward as a name and an amount
+    function rewardParts(k, v) {
+      const n = { am: L("반물질"), energy: L("별빛 에너지"), laser: L("탐사선 부스터"), plusMoves: L("이동 +3"), blackhole: L("초신성 부스터"), heart: L("하트"), inf: L("무제한 하트"), chips: L("항법 칩"), tp: L("탐사 포인트") }[k];
+      return [n, k === "inf" ? (v >= 60 ? L`${v / 60}시간` : L`${v}분`) : v.toLocaleString()];
     }
     function passState() {
       const s = passSeason();
@@ -13564,33 +13570,42 @@ const ShipLab = (() => {
       syncWallet(); updateLobby(); renderPass();
     }
     const fmtLeft = (ms) => { const h = Math.max(0, Math.floor(ms / 3600000)), d = Math.floor(h / 24); return d ? L`${d}일 ${h % 24}시간` : L`${h}시간 ${Math.max(0, Math.floor(ms / 60000) % 60)}분`; };
-    function openPass() { openModal("pass-modal"); renderPass(); }
-    function renderPass() {
-      const P = passState(), t = passTier(P.pts);
-      $("pass-sub").textContent = L`시즌 ${P.season + 1} · 남은 기간 ${fmtLeft(passEndsAt() - Date.now())} · 판을 깰 때마다 ${PASS_PT}점`;
-      $("pass-pts").textContent = L`${P.pts.toLocaleString()}점 · ${t}/${PASS_TIERS}단계`;
-      const nextNeed = t < PASS_TIERS ? passNeed(t + 1) : passNeed(PASS_TIERS), prevNeed = passNeed(t);
-      $("pass-next").textContent = t < PASS_TIERS ? L`다음 단계까지 ${(nextNeed - P.pts).toLocaleString()}점` : L("모든 단계를 열었어요!");
-      $("pass-fill").style.width = (t >= PASS_TIERS ? 100 : (P.pts - prevNeed) / Math.max(1, nextNeed - prevNeed) * 100) + "%";
-      const buy = $("pass-buy"); buy.classList.toggle("owned", P.bought); buy.textContent = P.bought ? L("항해 패스 사용 중 · 3배") : L`${PASS_PRICE.toLocaleString()}원 · 오른쪽 3배 열기`;
-      const list = $("pass-list"); list.replaceChildren();
+    function openPass() { openModal("pass-modal"); renderPass(true); }
+    const PS_H = 96, PS_TOP = 48;   // one stop of the route
+    function renderPass(jump) {
+      const P = passState(), t = passTier(P.pts), list = $("pass-list"), W = list.clientWidth || 390, keep = list.scrollTop, small = W < 350, pic = small ? 46 : 56;
+      $("pass-when").textContent = L`시즌 ${P.season + 1} · ${fmtLeft(passEndsAt() - Date.now())} 남음`;
+      $("pass-tier").textContent = t;
+      const nx = $("pass-next"); nx.replaceChildren();
+      if (t < PASS_TIERS) { const m = document.createElement("em"); m.textContent = L`${Math.ceil((passNeed(t + 1) - P.pts) / PASS_PT)}판`; nx.append(L("다음 보상까지") + " ", m); } else nx.textContent = L("모든 단계를 열었어요!");
+      $("pass-buy").disabled = P.bought; $("pass-buy-t").textContent = P.bought ? L("항해 패스 사용 중 · 3배") : L`오른쪽 3배 열기 · ${PASS_PRICE.toLocaleString()}원`;
+      // the route: a slow curve; bright as far as the probe has come, dotted ahead
+      const amp = small ? 12 : 24, X = (y) => W / 2 + amp * Math.sin(y / PS_H * 0.9 + 0.4), yOf = (i) => PS_TOP + (i - 1) * PS_H, H = yOf(PASS_TIERS) + 60;
+      const frac = t >= PASS_TIERS ? 0.5 : (P.pts - passNeed(t)) / (passNeed(t + 1) - passNeed(t)), yP = t ? yOf(t) + 24 + Math.min(1, frac) * (PS_H - 48) : 10 + frac * 10;
+      const line = (y0, y1) => { let d = ""; for (let y = y0; y <= y1; y += 6) d += (d ? "L" : "M") + X(y).toFixed(1) + " " + y.toFixed(1); return d; };
+      const tr = document.createElement("div"); tr.className = "ps-track"; tr.style.height = H + "px";
+      tr.innerHTML = `<svg width="${W}" height="${H}" fill="none" aria-hidden="true"><path d="${line(yP, H)}" stroke="#4A6BA3" stroke-width="1.8" stroke-dasharray="1 7" stroke-linecap="round"/><path d="${line(0, yP)}" stroke="#86B6FF" stroke-width="2.4"/></svg>`;
       for (let i = 1; i <= PASS_TIERS; i++) {
-        const [k, v] = PASS_FREE[i - 1], open = t >= i, row = document.createElement("div"); row.className = "pass-row";
-        const cell = (prem) => {
-          const c = document.createElement("div"), got = prem ? P.prem[i] : P.free[i], lock = prem && !P.bought;
-          c.className = "pass-cell " + (prem ? "prem" : "free") + (got ? " got" : "") + (lock ? " lock" : "");
-          const ic = document.createElement("span"); ic.className = "pc-ic"; ic.innerHTML = ICONS[PASS_ICON[k]] || ""; ic.style.color = PASS_COL[k]; c.appendChild(ic);
-          const b = document.createElement("b"); b.textContent = passLabel(k, prem ? v * 3 : v); c.appendChild(b);
-          if (got) { const s = document.createElement("span"); s.className = "pc-st"; s.textContent = L("받음 ✓"); c.appendChild(s); }
-          else if (lock) { const s = document.createElement("span"); s.className = "pc-st"; s.innerHTML = ICONS.lock; s.querySelector("svg") && (s.querySelector("svg").style.cssText = "width:14px;height:14px"); c.appendChild(s); }
-          else if (open) { const bt = document.createElement("button"); bt.type = "button"; bt.textContent = L("받기"); bt.addEventListener("click", () => passClaim(i, prem)); c.appendChild(bt); }
-          else { const s = document.createElement("span"); s.className = "pc-st tnum"; s.textContent = L`${passNeed(i).toLocaleString()}점`; c.appendChild(s); }
-          return c;
+        const [k, v] = PASS_FREE[i - 1], open = t >= i, y = yOf(i), cx = X(y);
+        const n = document.createElement("div"); n.className = "ps-n tnum" + (open ? " on" : ""); n.style.left = cx - 17 + "px"; n.style.top = y - 17 + "px"; n.textContent = i;
+        const side = (prem) => {
+          const c = document.createElement("div"), got = prem ? P.prem[i] : P.free[i], lock = prem && !P.bought, [nm, amt] = rewardParts(k, prem ? v * 3 : v);
+          c.className = "ps-r " + (prem ? "prem" : "free"); c.style.top = y - 42 + "px";
+          if (prem) { c.style.left = cx + 24 + "px"; c.style.width = W - cx - 30 + "px"; } else { c.style.left = "8px"; c.style.width = cx - 32 + "px"; }
+          const tx = document.createElement("div"); tx.className = "ps-t"; const b = document.createElement("b"); b.textContent = nm; const s = document.createElement("strong"); s.className = "tnum"; s.textContent = amt; tx.append(b, s);
+          if (got) { const g = document.createElement("small"); g.className = "ps-ok"; g.textContent = L("받음 ✓"); tx.appendChild(g); }
+          else if (lock) { const l = document.createElement("span"); l.className = "lk"; l.innerHTML = ICONS.lock; tx.appendChild(l); }
+          else if (open) { const w = document.createElement("div"); w.appendChild(takeBtn(() => passClaim(i, prem))); tx.appendChild(w); }
+          else if (!prem) { const g = document.createElement("small"); g.className = "tnum"; g.textContent = L`${passNeed(i).toLocaleString()}점`; tx.appendChild(g); }
+          const pc = rewardPic(k, pic); c.append(...(prem ? [pc, tx] : [tx, pc])); return c;
         };
-        const mid = document.createElement("div"); mid.className = "pass-mid";
-        mid.innerHTML = `<i class="${t >= i ? "on" : ""}"></i><b class="tnum ${open ? "on" : ""}">${i}</b><i class="${t > i ? "on" : ""}"></i>`;
-        row.append(cell(false), mid, cell(true)); list.appendChild(row);
+        tr.append(n, side(false), side(true));
       }
+      const pr = rewardPic("laser", 42), sl = Math.atan2(6, X(yP + 3) - X(yP - 3)) * 180 / Math.PI; pr.classList.add("ps-probe"); pr.style.left = X(yP) - 21 + "px"; pr.style.top = yP - 21 + "px"; pr.style.transform = `rotate(${sl.toFixed(1)}deg)`; tr.appendChild(pr);
+      list.replaceChildren(tr);
+      // open at the first reward waiting, else where the probe is
+      let at = 0; for (let i = 1; i <= t && !at; i++) if (!P.free[i] || (P.bought && !P.prem[i])) at = i;
+      list.scrollTop = jump ? Math.max(0, yOf(at || t || 1) - PS_TOP - (at > 1 || t > 1 ? 34 : 0)) : keep;
       syncSideIcons();
     }
     function passBuy() {
@@ -16283,17 +16298,23 @@ const ShipLab = (() => {
       const doneUpTo = claimable ? save.daily.streak % 7 : ((save.daily.streak - 1) % 7) + 1;
       return { claimable, doneUpTo, continuing: true };
     }
+    const DAILY_PIC = { energy: "energy", hammer: "hammer", compass: "tp", flip: "flip", laser: "laser", hole: "blackhole" };
     function renderDaily() {
-      const { claimable, doneUpTo } = dailyState();
-      const g = $("daily-grid"); g.replaceChildren();
+      const { claimable, doneUpTo } = dailyState(), g = $("daily-grid"), W = g.clientWidth || 390, H = 176;
+      // seven days along an arc; the one to take now (or next) is the large one
+      const cx = W / 2, cy = -W * 0.236, rx = W * 0.595, ry = 100 + W * 0.33 - 4, focus = doneUpTo % 7;
+      g.innerHTML = `<svg width="${W}" height="${H}" fill="none" aria-hidden="true"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" stroke="#4A6BA3" stroke-width="1.8" stroke-dasharray="1 7" stroke-linecap="round"/></svg>`;
       DAILY_REWARDS.forEach((rw, i) => {
-        const d = document.createElement("div");
-        d.className = "day" + (i < doneUpTo ? " claimed" : "") + (claimable && i === doneUpTo ? " today" : "") + (rw.big ? " big" : "");
-        d.innerHTML = L`${i + 1}일째${ICONS[rw.icon]}<b>${i < doneUpTo ? L("받음") : rw.label}</b>`;
+        const a = (142 - i * 17.33) * Math.PI / 180, z = i === focus ? 76 : rw.big ? 60 : 46, d = document.createElement("div"), done = i < doneUpTo;
+        const x = Math.max(z / 2 + 6, Math.min(W - z / 2 - 6, cx + rx * Math.cos(a))), y = Math.min(H - z / 2 - 2, cy + ry * Math.sin(a));
+        d.className = "sp-d"; d.style.left = x - z / 2 + "px"; d.style.top = y - z / 2 + "px"; d.appendChild(rewardPic(DAILY_PIC[rw.icon], z));
+        d.setAttribute("role", "img"); d.setAttribute("aria-label", L`${i + 1}일째` + " · " + (done ? L("받음") : rw.label));
+        if (done) { const c = document.createElement("span"); c.className = "ck"; c.innerHTML = CHECK_SVG; d.appendChild(c); }
         g.appendChild(d);
       });
-      $("daily-claim").disabled = !claimable;
-      $("daily-claim").textContent = claimable ? L("오늘 보급 받기") : L("내일 다시 오세요");
+      $("daily-now").textContent = (claimable ? L`${focus + 1}일째` : L("내일")) + " · " + DAILY_REWARDS[focus].label;
+      $("daily-big").textContent = focus === 6 ? L("이번 주의 큰 보급이에요") : L`7일째에는 ${DAILY_REWARDS[6].label}`;
+      $("daily-claim").disabled = !claimable; $("daily-claim-t").textContent = claimable ? L("오늘 보급 받기") : L("오늘 보급을 받았어요");
       renderMissions();
     }
     $("daily-claim").addEventListener("click", () => {

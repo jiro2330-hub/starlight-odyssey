@@ -20,6 +20,6 @@ async def main():
         weeks = []
         for day in ('2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18'):
             weeks.append(await pg.evaluate("(d)=>{const R=Date;window.Date=class extends R{constructor(...a){a.length?super(...a):super(d+'T12:00:00')}};const w=__so.subWeekPair().join('+');window.Date=R;return w}", day))
-        ok = not errs and not r['bad'] and r['free'] and not r['sub'] and weeks == ['blocks+cons', 'lander+sling', 'merge+capture', 'blocks+belt', 'lander+sling']
+        ok = not errs and not r['bad'] and r['free'] and not r['sub'] and weeks == ['blocks+belt', 'lander+sling', 'merge+capture', 'blocks+belt', 'lander+sling']
         print(r, weeks, errs[:2], '통과' if ok else '실패'); await b.close(); sys.exit(0 if ok else 1)
 asyncio.run(main())
