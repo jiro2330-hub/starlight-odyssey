@@ -3,20 +3,34 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0E1838" />
+  <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="은하수 항해선" />
   <script>
     (function () {   // full-height fix for the iPhone home-screen app (see html.fullh in the styles)
-      var fit = function () {
-        var st = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
-        var de = document.documentElement; if (!st) { de.classList.remove("fullh"); return; }
-        var port = window.innerHeight >= window.innerWidth, H = port ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
-        if (H > window.innerHeight + 8) { de.style.setProperty("--app-h", H + "px"); de.classList.add("fullh"); } else de.classList.remove("fullh");
+      // iOS can lay the page out one status-bar height short of the screen while innerHeight already claims the full height,
+      // and it can change its mind after launch without a resize event: so measure what really was laid out, and look again a few times.
+      var de = document.documentElement, probe = null;
+      var laid = function () {
+        if (!document.body) return window.innerHeight;
+        if (!probe) { probe = document.createElement("div"); probe.style.cssText = "position:fixed;top:0;bottom:0;left:0;width:0;visibility:hidden;pointer-events:none"; probe.id = "fit-probe"; }
+        if (!probe.isConnected) document.body.appendChild(probe);
+        return Math.min(window.innerHeight, probe.getBoundingClientRect().height || window.innerHeight);
       };
-      fit(); window.addEventListener("resize", fit); window.addEventListener("orientationchange", function () { setTimeout(fit, 300); });
+      var fit = function () {
+        var st = navigator.standalone || (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches));
+        if (!st) { if (de.classList.contains("fullh")) { de.classList.remove("fullh"); } return; }
+        var port = window.innerHeight >= window.innerWidth, H = port ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width), gap = H - laid(), was = de.classList.contains("fullh") + de.style.getPropertyValue("--app-h");
+        // only a gap the size of a status bar is this fault; anything bigger is a real smaller window (iPad split view, a computer)
+        if (gap > 8 && gap < 110) { de.style.setProperty("--app-h", H + "px"); de.classList.add("fullh"); } else de.classList.remove("fullh");
+        if (was !== de.classList.contains("fullh") + de.style.getPropertyValue("--app-h")) { try { window.dispatchEvent(new Event("resize")); } catch (e) { /* old browser */ } }
+      };
+      var soon = function () { fit(); [60, 300, 900, 2000, 4000].forEach(function (t) { setTimeout(fit, t); }); };
+      window.__fit = fit; fit(); setInterval(function () { if (!document.hidden) fit(); }, 1500); window.addEventListener("resize", fit); if (window.visualViewport) visualViewport.addEventListener("resize", fit);
+      window.addEventListener("orientationchange", soon); window.addEventListener("pageshow", soon); document.addEventListener("DOMContentLoaded", soon);
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) soon(); });
     })();
   </script>
   <meta name="description" content="이름 붙은 우주를 퍼즐로 탐험하는 우주 여행 퍼즐 게임" />
@@ -1197,6 +1211,9 @@
     @media (max-width: 340px) { .sub-game .sg-tt b { font-size: 1.0625rem; } .sub-game .sg-head .sg-badge { font-size: 0.875rem; } .sub-game .sg-act { padding: 0 12px; } #game-screen .gh-cap { flex-wrap: wrap; } }
     body:has(#game-screen.active), body:has(.sub-game.show) { background: #03050B; }
     body:has(#game-screen.active) #space-bg, body:has(#game-screen.active) .sky-wash { opacity: 0; }
+
+    /* if a sliver of the page behind ever shows at an edge, it is the same black as the screen in front of it */
+    html, body { background: #000; }
 
     /* ================= home v8 — design H2 "quiet sphere": a small whole body in true black, the buttons are notes on a star chart ================= */
     .lobby6 { --ink8: #F2F4F8; --sub8: #C3CBD8; --blue8: #86B6FF; background: #000; }
