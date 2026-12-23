@@ -10,7 +10,7 @@
         desc: L("1957년 첫 인공위성 스푸트니크 1호를 올린 로켓입니다. 원뿔 모양 부스터 4개가 가운데 몸체를 감쌉니다."), padName: L("바이코누르 튤립형 발사대 (점화하면 지지대가 꽃잎처럼 벌어짐)") },
       { id: 3, key: "juno1", name: L("주노 I"), year: 1958, era: "pioneer", h: 21.2, r: 0.9, stages: 4, color: 0xf8fafc, stripe: 0x0f172a, nose: "spire", fins: 4, eng: 1, fuel: "k", pad: "gantry",
         desc: L("1958년 미국의 첫 인공위성 익스플로러 1호를 올렸습니다. 위쪽에 작은 고체 로켓 묶음이 들어 있습니다."), padName: L("케이프커내버럴 철골 서비스 타워") },
-      { id: 4, key: "vostok", name: L("보스토크-K"), year: 1961, era: "pioneer", h: 38.4, r: 1.2, stages: 2, color: 0x5b6676, stripe: 0xf97316, nose: "bulb", boosters: 4, taper: 1, eng: 1, fuel: "k", pad: "tulip",
+      { id: 4, key: "vostok", name: L("보스토크-K"), year: 1961, era: "pioneer", h: 38.4, r: 1.2, stages: 2, color: 0xA3ABB3, stripe: 0xf97316, nose: "bulb", boosters: 4, taper: 1, eng: 1, fuel: "k", pad: "tulip",
         desc: L("1961년 유리 가가린을 태우고 사람의 첫 우주 비행을 한 로켓입니다. R-7에 위 단을 더했습니다."), padName: L("바이코누르 가가린 발사대 (튤립형)") },
       { id: 5, key: "redstone", name: L("머큐리-레드스톤"), year: 1961, era: "pioneer", h: 25.4, r: 0.95, stages: 1, color: 0xf8fafc, stripe: 0x0f172a, nose: "capsule_les", fins: 4, eng: 1, fuel: "k", pad: "gantry",
         desc: L("1961년 앨런 셰퍼드를 태우고 미국의 첫 유인 우주 비행(탄도 비행)을 했습니다. 맨 위 빨간 탑은 비상 탈출 로켓입니다."), padName: L("LC-5 철골 발사대") },
@@ -20,11 +20,11 @@
         desc: L("2인승 제미니 우주선을 올린 2단 로켓입니다. 섞기만 하면 불이 붙는 연료를 써서 불꽃이 거의 투명합니다."), padName: L("LC-19 흰색 엄빌리컬 타워") },
       { id: 8, key: "saturn1b", name: L("새턴 IB"), year: 1966, era: "pioneer", h: 68, r: 3.3, stages: 2, color: 0xf8fafc, stripe: 0x0f172a, nose: "apollo_les", fins: 8, cluster: 1, eng: 8, fuel: "k", fuel2: "h", pad: "milkstool",
         desc: L("아폴로 우주선을 지구 궤도에서 시험한 로켓입니다. 1단은 탱크 9개를 묶은 다발 모양입니다."), padName: L("밀크스툴(우유 의자) 받침대 — 새턴 V용 발사대 높이에 맞춘 철제 다리") },
-      { id: 9, key: "saturn5", name: L("새턴 V"), year: 1967, era: "pioneer", h: 110.6, r: 5.0, stages: 3, color: 0xf8fafc, stripe: 0x0f172a, nose: "apollo_les", fins: 4, eng: 5, fuel: "k", fuel2: "h", pad: "lut", checker: 1,
+      { id: 9, key: "saturn5", name: L("새턴 V"), year: 1967, era: "pioneer", h: 110.6, r: 5.0, stages: 3, stageR: [1, 1, 0.65], slaTop: 0.39, color: 0xf8fafc, stripe: 0x0f172a, nose: "apollo_les", fins: 4, eng: 5, fuel: "k", fuel2: "h", pad: "lut", checker: 1,
         desc: L("사람을 달에 보낸 3단 로켓입니다. 1단의 F-1 엔진 5개가 내는 힘은 지금도 손꼽힙니다."), padName: L("LC-39A 이동식 발사대(LUT)와 빨간 타워") },
       { id: 10, key: "n1", name: L("N1"), year: 1969, era: "pioneer", h: 105, r: 6.5, stages: 4, color: 0x6b7686, stripe: 0x334155, nose: "apollo_les", conical: 1, eng: 7, fuel: "k", pad: "heavy_truss",
         desc: L("소련의 달 로켓입니다. 1단에 엔진 30개를 달았지만 네 번의 시험 발사가 모두 실패했습니다."), padName: L("바이코누르 110번 쌍둥이 회전 타워") },
-      { id: 11, key: "soyuz", name: L("소유즈"), year: 1966, era: "modern", h: 49.5, r: 1.4, stages: 2, color: 0x5b6676, stripe: 0xf97316, nose: "capsule_les", boosters: 4, taper: 1, eng: 1, fuel: "k", pad: "tulip",
+      { id: 11, key: "soyuz", name: L("소유즈"), year: 1966, era: "modern", h: 49.5, r: 1.4, stages: 2, color: 0xA3ABB3, stripe: 0xf97316, nose: "capsule_les", boosters: 4, taper: 1, eng: 1, fuel: "k", pad: "tulip",
         desc: L("가장 많이 발사된 로켓 가족입니다. R-7에서 이어진 모양 그대로 지금도 사람을 우주정거장에 보냅니다."), padName: L("튤립형 트러스 발사대") },
       { id: 12, key: "proton", name: L("프로톤"), year: 1965, era: "modern", h: 58.2, r: 2.1, stages: 3, color: 0xf8fafc, stripe: 0x1e293b, nose: "fairing", boosters: 6, eng: 6, fuel: "y", pad: "umbilical",
         desc: L("가운데 탱크 둘레에 연료 탱크 6개가 붙은 러시아의 대형 로켓입니다. 우주정거장 모듈들을 올렸습니다."), padName: L("바이코누르 200번 발사대") },
@@ -38,7 +38,7 @@
         desc: L("양옆에 거대한 고체 부스터 2개를 단 미국의 대형 로켓입니다. 토성 탐사선 카시니를 이것으로 보냈습니다."), padName: L("SLC-40 대형 부스터용 타워") },
       { id: 17, key: "atlas5", name: L("아틀라스 V"), year: 2002, era: "modern", h: 58.3, r: 1.9, stages: 2, color: 0xc08a4a, stripe: 0xf8fafc, nose: "fairing", boosters: 5, srb: 0xf2f2ee, eng: 2, fuel: "k", bfuel: "s", pad: "mlp",
         desc: L("구릿빛 단열재를 입힌 1단에 고체 부스터를 0~5개 붙이는 로켓입니다. 뉴호라이즌스, 루시 등을 보냈습니다."), padName: L("SLC-41 이동식 발사 플랫폼") },
-      { id: 18, key: "ariane5", name: L("아리안 5"), year: 1996, era: "modern", h: 53, r: 2.7, stages: 2, color: 0xf8fafc, stripe: 0x1d4ed8, nose: "fairing", boosters: 2, srb: 0xf2f2ee, eng: 1, fuel: "h", bfuel: "s", pad: "mlp",
+      { id: 18, key: "ariane5", name: L("아리안 5"), year: 1996, era: "modern", h: 53, r: 2.7, stages: 2, bh: 0.8, color: 0xf8fafc, stripe: 0x1d4ed8, nose: "fairing", boosters: 2, srb: 0xf2f2ee, eng: 1, fuel: "h", bfuel: "s", pad: "mlp",
         desc: L("유럽의 대형 로켓입니다. 굵은 가운데 탱크와 고체 부스터 2개로, 로제타와 제임스 웹 우주망원경을 올렸습니다."), padName: L("기아나 ELA-3 발사대") },
       { id: 19, key: "delta4h", name: L("델타 IV 헤비"), year: 2004, era: "modern", h: 72, r: 2.5, stages: 2, color: 0xd0692a, stripe: 0xf8fafc, nose: "fairing", boosters: 2, full: 1, eng: 1, fuel: "h", bfuel: "h", pad: "umbilical",
         desc: L("주황색 단열재를 입힌 같은 크기의 1단 3개를 나란히 묶은 로켓입니다. 점화 때 몸체가 불길에 그을리는 모습이 유명합니다."), padName: L("SLC-37B 발사대") },
@@ -133,7 +133,7 @@
       const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
         uniforms: { uT: { value: 0 }, uP: { value: 0 }, uC: { value: new T.Vector3(...c) }, uF: { value: faint }, uVac: { value: 0 } },
         vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-        fragmentShader: "uniform float uT, uP, uF, uVac; uniform vec3 uC; varying vec2 vUv; void main(){ float y = 1.0 - vUv.y; float flick = 0.82 + 0.18*sin(uT*47.0 + y*23.0) * sin(uT*29.0 + vUv.x*40.0); float diamonds = 1.0 + 0.25*(1.0-uVac)*uF*sin(y*38.0 - uT*9.0); vec3 col = mix(uC, vec3(1.0,0.97,0.9), pow(y, 2.6)); float a = clamp(pow(y, 0.85 + uVac) * flick * diamonds * uP * (0.55 + 0.6*uF), 0.0, 1.0); gl_FragColor = vec4(col*a, a); }" });
+        fragmentShader: "uniform float uT, uP, uF, uVac; uniform vec3 uC; varying vec2 vUv; void main(){ float y = clamp(1.0 - vUv.y, 0.0, 1.0); float flick = 0.82 + 0.18*sin(uT*47.0 + y*23.0) * sin(uT*29.0 + vUv.x*40.0); float diamonds = 1.0 + 0.25*(1.0-uVac)*uF*sin(y*38.0 - uT*9.0); vec3 col = mix(uC, vec3(1.0,0.97,0.9), pow(y, 2.6)); float a = clamp(pow(y, 0.85 + uVac) * flick * diamonds * uP * (0.55 + 0.6*uF), 0.0, 1.0); gl_FragColor = vec4(col*a, a); }" });
       const f = new T.Mesh(new T.ConeGeometry(r, len, 24, 1, true), m); f.rotation.x = Math.PI; f.position.y = -len / 2; f.renderOrder = 3;
       return f;
     }
@@ -154,10 +154,15 @@
       const tankMat = shuttle ? new T.MeshStandardMaterial({ color: d.tank, roughness: 0.8 }) : null;
       for (let s = 0; s < nStage; s++) {
         const g = new T.Group(), sh = coreH * ratios[s];
-        const rb = d.conical ? R * (1 - s * 0.18) : R, rt = d.conical ? R * (1 - (s + 1) * 0.18) : (s === n - 1 && n >= 3 ? R * 0.88 : R);
-        const m = new T.Mesh(new T.CylinderGeometry(rt, rb, sh, 32), shuttle ? tankMat : body); m.position.y = y + sh / 2; g.add(m);
+        // stageR: each stage's own radius (the Saturn V's third stage is 6.6 m wide on a 10.1 m rocket); the stage below narrows to it with a cone
+        const sR = d.stageR ? R * d.stageR[s] : null, sNext = d.stageR && s + 1 < nStage ? R * d.stageR[s + 1] : null;
+        const rb = sR || (d.conical ? R * (1 - s * 0.18) : R), rt = sR ? (sNext && sNext < sR ? sNext : sR) : d.conical ? R * (1 - (s + 1) * 0.18) : (s === n - 1 && n >= 3 ? R * 0.88 : R);
+        if (sR && rt < rb) {   // a straight body, then the interstage cone
+          const ch = Math.min(sh * 0.3, (rb - rt) * 1.6), m0 = new T.Mesh(new T.CylinderGeometry(rb, rb, sh - ch, 32), body); m0.position.y = y + (sh - ch) / 2; g.add(m0);
+          const m1 = new T.Mesh(new T.CylinderGeometry(rt, rb, ch, 32), body); m1.position.y = y + sh - ch / 2; g.add(m1);
+        } else { const m = new T.Mesh(new T.CylinderGeometry(rt, rb, sh, 32), shuttle ? tankMat : body); m.position.y = y + sh / 2; g.add(m); }
         if (s < nStage - 1 || nStage === 1) { const ring = new T.Mesh(new T.CylinderGeometry(rt * 1.02, rt * 1.02, Math.min(sh * 0.08, R * 0.5), 32), d.key === "falcon9" || d.key === "f9land" || d.key === "falconheavy" ? dark : stripe); ring.position.y = y + sh - Math.min(sh * 0.04, R * 0.25); g.add(ring); }
-        if (!shuttle && !d.conical) { const pipe = new T.Mesh(new T.BoxGeometry(rt * 0.12, sh * 0.86, rt * 0.14), stripe); pipe.position.set(0, y + sh / 2, rt * 1.01); g.add(pipe); }
+        if (!shuttle && !d.conical) { const tp = sR && rt < rb, pl = tp ? sh * 0.6 : sh * 0.86, pr = tp ? rb : rt, pipe = new T.Mesh(new T.BoxGeometry(pr * 0.12, pl, pr * 0.14), stripe); pipe.position.set(0, tp ? y + sh * 0.36 : y + sh / 2, pr * 1.01); g.add(pipe); }
         if (d.cluster && s === 0) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; const t = new T.Mesh(new T.CylinderGeometry(R * 0.3, R * 0.3, sh * 0.96, 14), body); t.position.set(Math.cos(a) * R * 0.92, y + sh / 2, Math.sin(a) * R * 0.92); g.add(t); }
         // engines and their plume
         const ne = s === 0 ? Math.max(1, Math.min(9, d.eng || 1)) : 1, nr = s === 0 ? (ne === 1 ? R * 0.62 : ne <= 3 ? R * 0.42 : R * 0.3) : rb * 0.5;
@@ -198,9 +203,12 @@
         if (d.nose === "spire") { const sp = new T.Mesh(new T.CylinderGeometry(tr * 0.12, tr * 0.25, noseH * 0.9, 12), stripe); sp.position.y = y + noseH * 1.1; top.add(sp); }
         rig.slotY = y + noseH * 0.35; rig.noseKind = d.nose === "fairing" ? "fairing" : "cone";
       } else if (d.nose === "capsule" || d.nose === "capsule_les" || d.nose === "apollo_les") {
-        const sla = d.nose === "apollo_les" ? new T.Mesh(new T.CylinderGeometry(tr * 0.72, tr, noseH * 0.32, 32), body) : null;
+        // the adapter narrows from the third stage to the 3.9 m service module
+        const slaTop = d.slaTop ? R * d.slaTop : tr * 0.72;
+        const sla = d.nose === "apollo_les" ? new T.Mesh(new T.CylinderGeometry(slaTop, tr, noseH * 0.32, 32), body) : null;
         let yy = y; if (sla) { sla.position.y = y + noseH * 0.16; top.add(sla); yy += noseH * 0.32; rig.sla = sla; }
-        const cap = new T.Mesh(new T.ConeGeometry(tr * (sla ? 0.7 : 0.8), noseH * 0.32, 32), d.nose === "capsule" ? stripe : new T.MeshStandardMaterial({ color: 0x2a2f38, metalness: 0.6, roughness: 0.4 }));
+        // Apollo's command module rode up under a white boost protective cover
+        const cap = new T.Mesh(new T.ConeGeometry(sla ? slaTop * 0.98 : tr * 0.8, noseH * 0.32, 32), d.nose === "capsule" ? stripe : d.nose === "apollo_les" ? new T.MeshStandardMaterial({ color: 0xEDEDE8, roughness: 0.5 }) : new T.MeshStandardMaterial({ color: 0x2a2f38, metalness: 0.6, roughness: 0.4 }));
         cap.position.y = yy + noseH * 0.16; top.add(cap); rig.capsule = cap;
         if (d.nose !== "capsule") { const les = new T.Group(), red = new T.MeshStandardMaterial({ color: 0xc8352c, roughness: 0.5 });
           const tw = new T.Mesh(new T.CylinderGeometry(tr * 0.06, tr * 0.2, noseH * 0.34, 8), red); tw.position.y = noseH * 0.17; les.add(tw);
@@ -223,9 +231,10 @@
         // the orbiter on the tank's side, belly to the tank
         const orb = new T.Group(), wht = new T.MeshStandardMaterial({ color: 0xf2f1ec, roughness: 0.55 }), blk = new T.MeshStandardMaterial({ color: 0x1b1d22, roughness: 0.7 });
         const L0 = coreH * 0.78, rr = R * 0.5;
-        const fus = new T.Mesh(new T.CylinderGeometry(rr, rr * 1.05, L0, 20), wht); fus.position.y = L0 / 2; orb.add(fus);
-        const nose = new T.Mesh(new T.SphereGeometry(rr, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), wht); nose.scale.set(1, 1.6, 1); nose.position.y = L0; orb.add(nose);
-        const ws = new T.Shape(); ws.moveTo(-rr * 0.9, 0); ws.lineTo(-R * 1.9, 0); ws.lineTo(-rr * 0.9, L0 * 0.62); ws.lineTo(rr * 0.9, L0 * 0.62); ws.lineTo(R * 1.9, 0); ws.lineTo(rr * 0.9, 0);
+        const fus = new T.Mesh(new T.CylinderGeometry(rr, rr * 1.05, L0, 8), wht); fus.scale.x = 1.18; fus.rotation.y = Math.PI / 8; fus.position.y = L0 / 2; orb.add(fus);   // a squarer body
+        const nose = new T.Mesh(new T.SphereGeometry(rr, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), wht); nose.scale.set(1.1, 1.6, 1); nose.position.y = L0; orb.add(nose);
+        const tip = new T.Mesh(new T.SphereGeometry(rr * 0.42, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), blk); tip.scale.set(1.1, 1.4, 1); tip.position.y = L0 + rr * 1.0; orb.add(tip);   // the black nose cap
+        const ws = new T.Shape(), W = R * 1.9; ws.moveTo(-rr * 0.9, 0); ws.lineTo(-W, 0); ws.lineTo(-W * 0.98, L0 * 0.08); ws.lineTo(-W * 0.42, L0 * 0.4); ws.lineTo(-rr * 0.95, L0 * 0.7); ws.lineTo(rr * 0.95, L0 * 0.7); ws.lineTo(W * 0.42, L0 * 0.4); ws.lineTo(W * 0.98, L0 * 0.08); ws.lineTo(W, 0); ws.lineTo(rr * 0.9, 0);   // the double-delta planform
         const wing = new T.Mesh(new T.ExtrudeGeometry(ws, { depth: R * 0.08, bevelEnabled: false }), wht); wing.position.z = -rr * 0.55; orb.add(wing);
         const belly = new T.Mesh(new T.ExtrudeGeometry(ws, { depth: R * 0.05, bevelEnabled: false }), blk); belly.position.z = -rr * 0.6 - R * 0.05; belly.scale.set(1.01, 1.01, 1); orb.add(belly);
         const fb = new T.Mesh(new T.CylinderGeometry(rr * 1.01, rr * 1.06, L0 * 0.98, 20, 1, true, Math.PI * 0.75, Math.PI * 0.5), blk); fb.position.y = L0 / 2; orb.add(fb);
@@ -240,7 +249,7 @@
       // strap-on boosters
       const nb = d.boosters || 0;
       if (nb) {
-        const br = d.full ? R : shuttle ? R * 0.42 : d.taper ? R * 0.55 : R * (nb > 4 ? 0.32 : 0.45), bh = d.full ? coreH * (d.key === "falconheavy" ? 0.68 : 1) : shuttle ? coreH * 0.92 : coreH * (nb > 4 ? 0.42 : 0.6);
+        const br = d.full ? R : shuttle ? R * 0.42 : d.taper ? R * 0.55 : R * (nb > 4 ? 0.32 : 0.45), bh = d.full ? coreH * (d.key === "falconheavy" ? 0.68 : 1) : shuttle ? coreH * 0.92 : d.bh ? coreH * d.bh : coreH * (nb > 4 ? 0.42 : 0.6);
         const bm = d.srb ? new T.MeshStandardMaterial({ color: d.srb, roughness: 0.5 }) : body;
         for (let i = 0; i < nb; i++) {
           const g = new T.Group(), inner = new T.Group(); g.add(inner);

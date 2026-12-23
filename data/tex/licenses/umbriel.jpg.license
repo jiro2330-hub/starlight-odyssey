@@ -4,3 +4,4 @@ SPDX-FileCopyrightText: 2006 Phil Stooke
 SPDX-FileCopyrightText: NASA / JPL / Ted Stryk
 
 SPDX-License-Identifier: CC-BY-SA-4.0
+Note: modified - the hard edge between mapped and unseen ground is blended

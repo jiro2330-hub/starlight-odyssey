@@ -2,6 +2,9 @@ p1_head.html
 p2_body.html
 p3_data.js
 p65_space3d.js
+p65b_craft.js
+p65c_craftfile.js
+p65d_blackhole.js
 p66_ships.js
 p66b_rockets.js
 p4_level_audio.js
@@ -12,6 +15,9 @@ p68_meta.js
 p69_sky.js
 p67_voyage.js
 p67d_film.js
+p67h_apollo.js
+p67i_blackhole.js
+p67j_flyin.js
 p67e_catalog.js
 p67b_econ.js
 p67c_sub.js

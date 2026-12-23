@@ -19,3 +19,7 @@ tools/tests/_shots/
 tools/i18n/node_modules/
 tools/i18n/missing.txt
 __pycache__/
+
+# 지울 파일 모음
+_to_delete/
+*_임시.tar

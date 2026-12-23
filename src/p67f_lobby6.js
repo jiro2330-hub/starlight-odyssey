@@ -93,7 +93,7 @@
       for (const e of VOY_HIST) {
         const p = e.p;
         if (e.kind === "L") ev.push({ y: e.date[0], d: e.date, k: p.key === "vostok1" ? "human" : "probe", title: L`${p.name} 발사`, sub: (rocketFor(p.key) ? rocketFor(p.key).name + " · " : "") + (p.desc || ""), go: () => openVehicle("probe", p), at: e.at });
-        else ev.push({ y: e.date[0], d: e.date, k: p.key === "apollo11" ? "human" : "probe", title: (e.to || []).map(t => DEST_MAP[t] ? DEST_MAP[t].name : t).slice(0, 3).join(" · ") + " · " + p.name, sub: e.note || "", go: () => openVehicle("probe", p), at: e.at });
+        else ev.push({ y: e.date[0], d: e.date, k: p.key === "apollo11" ? "human" : "probe", title: e.kind === "R" ? voyWhat(e) : (e.to || []).map(t => DEST_MAP[t] ? DEST_MAP[t].name : t).slice(0, 3).join(" · ") + " · " + p.name, sub: e.note || "", go: () => openVehicle("probe", p), at: e.at });
       }
       ev.push({ y: 2026, d: [2026, 12, 1], k: "ours", title: L("우리 우주선 발사"), sub: L("탐사선들이 본 곳으로 사람이 탄 우주선이 떠나요."), ours: 1, go: () => playLaunch({ name: L("우리 우주선"), date: L("2026년"), ours: 1 }) });
       return ev.sort((a, b) => (a.d[0] - b.d[0]) || (a.d[1] - b.d[1]) || (a.d[2] - b.d[2]));
@@ -213,12 +213,12 @@
     function paintSubIcon(cv, id) {
       const px = Math.round((cv.clientWidth || 54) * Math.min(2, devicePixelRatio || 1)); if (cv.width !== px) cv.width = cv.height = px;
       const x = cv.getContext("2d"), c = px / 2, r = px * 0.3; x.clearRect(0, 0, px, px);
+      if (pcReady && PC["s_" + id]) { x.imageSmoothingQuality = "high"; x.drawImage(PC["s_" + id], px * 0.06, px * 0.06, px * 0.88, px * 0.88); return; }
       if (id === "merge") { x.drawImage(mergeSprite(6, 160), c - r * 1.5, c - r * 1.5, r * 3, r * 3); }
       else if (id === "capture") { const g = x.createRadialGradient(c, c, 1, c, c, r * 1.2); g.addColorStop(0, "#fff"); g.addColorStop(0.35, "#C890FF"); g.addColorStop(1, "rgba(120,60,200,0)"); x.fillStyle = g; x.beginPath(); x.arc(c, c, r * 1.2, 0, TAU); x.fill(); x.strokeStyle = "#7FD4D8"; x.lineWidth = px * 0.04; x.beginPath(); x.ellipse(c, c, r * 1.3, r * 0.45, -0.4, 0, TAU); x.stroke(); }
       else if (id === "blocks") { const s = r * 0.62; [[0, 0, 0], [1, 0, 1], [0, 1, 2], [1, 1, 3]].forEach(([a, b2, k]) => blockCell(x, c - s + a * s, c - s + b2 * s, s, PIECE_COL[k])); }
       else if (id === "cons") { const pts = [[-0.9, 0.5], [-0.3, -0.2], [0.35, 0.1], [0.9, -0.6], [0.4, 0.8]]; x.strokeStyle = "#7FD4D8"; x.lineWidth = px * 0.03; x.beginPath(); pts.slice(0, 4).forEach(([a, b2], i) => i ? x.lineTo(c + a * r, c + b2 * r) : x.moveTo(c + a * r, c + b2 * r)); x.moveTo(c + 0.35 * r, c + 0.1 * r); x.lineTo(c + 0.4 * r, c + 0.8 * r); x.stroke(); x.fillStyle = "#FFF6E0"; pts.forEach(([a, b2]) => { x.beginPath(); x.arc(c + a * r, c + b2 * r, px * 0.045, 0, TAU); x.fill(); }); }
       else if (id === "lander") { x.fillStyle = "#8E8A86"; x.fillRect(c - r * 1.5, c + r * 0.75, r * 3, r * 0.5); x.fillStyle = "#FFC46B"; x.fillRect(c - r * 0.6, c + r * 0.7, r * 1.2, r * 0.12); x.fillStyle = "#E8B84A"; x.fillRect(c - r * 0.45, c - r * 0.15, r * 0.9, r * 0.4); x.fillStyle = "#D8DCE4"; x.beginPath(); x.moveTo(c - r * 0.35, c - r * 0.15); x.lineTo(c - r * 0.25, c - r * 0.6); x.lineTo(c + r * 0.25, c - r * 0.6); x.lineTo(c + r * 0.35, c - r * 0.15); x.closePath(); x.fill(); x.strokeStyle = "#D9D2C2"; x.lineWidth = px * 0.03; x.beginPath(); x.moveTo(c - r * 0.4, c + r * 0.2); x.lineTo(c - r * 0.7, c + r * 0.62); x.moveTo(c + r * 0.4, c + r * 0.2); x.lineTo(c + r * 0.7, c + r * 0.62); x.stroke(); x.fillStyle = "#FFC46B"; x.beginPath(); x.moveTo(c - r * 0.15, c + r * 0.27); x.lineTo(c + r * 0.15, c + r * 0.27); x.lineTo(c, c + r * 0.62); x.closePath(); x.fill(); }
-      else if (id === "dock") { x.strokeStyle = "#D8DEEA"; x.lineWidth = px * 0.06; x.beginPath(); x.arc(c, c - r * 0.2, r * 0.75, 0, TAU); x.stroke(); x.fillStyle = "#2A3B6E"; x.fillRect(c - r * 1.6, c - r * 0.32, r * 0.7, r * 0.24); x.fillRect(c + r * 0.9, c - r * 0.32, r * 0.7, r * 0.24); x.fillStyle = "#9FE0A0"; x.fillRect(c - r * 0.15, c + r * 0.5, r * 0.3, r * 0.18); x.fillStyle = "#E4E8F0"; x.fillRect(c - r * 0.18, c + r * 0.9, r * 0.36, r * 0.42); }
       else if (id === "belt") { x.fillStyle = "#7A6E62"; for (const [a, b2, rr] of [[-0.8, -0.6, 0.32], [0.7, -0.3, 0.42], [-0.3, 0.15, 0.24], [0.9, 0.7, 0.2]]) { x.beginPath(); x.arc(c + a * r, c + b2 * r, rr * r, 0, TAU); x.fill(); } x.fillStyle = "#E8B84A"; x.fillRect(c - r * 0.14, c + r * 0.55, r * 0.28, r * 0.36); x.fillStyle = "#3E6FD0"; x.fillRect(c - r * 0.5, c + r * 0.68, r * 0.3, r * 0.14); x.fillRect(c + r * 0.2, c + r * 0.68, r * 0.3, r * 0.14); x.fillStyle = "#FFC46B"; x.beginPath(); x.moveTo(c - r * 0.1, c + r * 0.92); x.lineTo(c + r * 0.1, c + r * 0.92); x.lineTo(c, c + r * 1.25); x.closePath(); x.fill(); }
       else if (id === "sling") { x.drawImage(bodySprite("jupiter", 160), c - r * 0.2, c - r * 0.6, r * 1.6, r * 1.6); x.strokeStyle = "#F0D394"; x.setLineDash([px * 0.04, px * 0.04]); x.lineWidth = px * 0.025; x.beginPath(); x.moveTo(c - r * 1.2, c + r * 1.0); x.quadraticCurveTo(c - r * 0.3, c - r * 0.2, c + r * 1.2, c - r * 1.1); x.stroke(); x.setLineDash([]); }
     }
@@ -273,15 +273,15 @@
         if (!e) return { big: L("우주 탐사의 역사"), line: L("우리 우주선 개발로 넘어가요"), frac: 1, next: "" };
         const prevAt = e.i ? VOY_HIST[e.i - 1].at : 0, got = Math.max(0, v.hi - prevAt);
         const yr = new Date(Date.UTC(2000, 0, 1, 12) + voyClock() * 86400000).getUTCFullYear();
-        const what = e.kind === "L" ? L`${e.p.name} 발사` : L`${e.p.name}의 소식`, left = Math.max(1, e.cost - got);
-        return { big: L`${yr}년`, line: L`다음: ${what}까지 ${left}판`, frac: Math.min(1, v.hi / VOY_H_TOTAL), next: left === 1 ? (e.kind === "L" ? L`${e.p.name} 발사 장면` : L`${e.p.name} 소식`) : "" };
+        const what = voyWhat(e), left = Math.max(1, e.cost - got);
+        return { big: L`${yr}년`, line: L`다음: ${what}까지 ${left}판`, frac: Math.min(1, v.hi / VOY_H_TOTAL), next: left === 1 ? (e.kind === "L" ? L`${e.p.name} 발사 장면` : e.p.key === "apollo11" ? voyWhat(e) : L`${e.p.name} 소식`) : "" };
       }
       if (v.act === 2) {
         const nm = SHIP_PARTS[v.part] || "", left = Math.max(1, PART_LV - v.done);
         return { big: L`부품 ${v.part}/${SHIP_PARTS.length}`, line: L`${nm} 완성까지 ${left}판`, frac: Math.min(1, v.done / PART_LV), next: left === 1 ? L`${nm} 완성` : "" };
       }
       const c = voyCh(), d = DEST_MAP[c.dest];
-      if (!voyComplete()) { const left = Math.max(1, c.n - v.done); return { big: d.name, line: L`${d.name} 탐사 완료까지 ${left}판`, frac: Math.min(1, v.done / Math.max(1, c.n)), next: left === 1 ? L("탐사 완료") : "" }; }
+      if (!voyComplete()) { const cn = voyN(c), left = Math.max(1, cn - v.done); return { big: d.name, line: L`${d.name} 탐사 완료까지 ${left}판`, frac: Math.min(1, v.done / Math.max(1, cn)), next: left === 1 ? L("탐사 완료") : "" }; }
       const nx = voyNext();
       return nx ? { big: L("출항 준비"), line: L`다음 목적지 ${DEST_MAP[nx.dest].name}`, frac: 1, next: "" } : { big: L("대항해"), line: L("모든 목적지를 지났어요"), frac: 1, next: "" };
     }

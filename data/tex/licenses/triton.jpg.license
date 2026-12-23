@@ -1,4 +1,4 @@
-SPDX-FileCopyrightText: 2018 Askaniy Anpilogov
-SPDX-FileCopyrightText: NASA/JPL-Caltech/ASI/USGS
+SPDX-FileCopyrightText: NASA/JPL-Caltech (Voyager 2)
 
-SPDX-License-Identifier: CC-BY-3.0
+SPDX-License-Identifier: LicenseRef-NASA-media
+Note: resized from data/maps/triton (replaces the earlier CC-BY map); colour added from tone; the unseen north is filled with a smooth average tone

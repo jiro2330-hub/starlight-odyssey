@@ -73,6 +73,9 @@
       metrics = { size, pad, cell: (size - pad * 2) / GRID };
     }
 
+    // the header grows and shrinks with its goals and the hint line with its text: the board follows the room that is left
+    if (window.ResizeObserver) new ResizeObserver(() => { const b = boardCanvas.parentElement.getBoundingClientRect(); if (b.width > 0 && Math.abs(Math.max(240, Math.floor(Math.min(b.width, b.height, 480))) - metrics.size) > 1) resizeBoard(); }).observe(boardCanvas.parentElement);
+
     function newTile(kind, gemId, r, c) {
       return { kind, gemId, special: null, hp: 1, locked: false, seed: (Math.random() * 1e9) | 0, x: c, y: r, vy: 0, scaleX: 1, scaleY: 1, alpha: 1, highlight: 0, falling: false, delay: 0, hopT: 0, hop: 0 };
     }
@@ -106,7 +109,7 @@
       if (fastFwd) setFast(false);
       fxSeenFlush();
       spawnedProbes = 0; binaryActive = 0; bossBonus = 0; flashT = 0;
-      boss = cfg.boss ? { ...cfg.boss, max: cfg.boss.hp, turn: 0, flash: 0, alive: 1 } : null;
+      boss = cfg.boss ? { ...cfg.boss, thrown: new Set(), left: null, max: cfg.boss.hp, turn: 0, flash: 0, alive: 1 } : null;
       moveNo = 0; cfg._turnMark = 0; drones = []; swapPick = null; cfg._cloudHit = 0;
       for (const [r, c, l] of cfg.ice) ice[r][c] = l;
       mark = Array.from({ length: GRID }, () => Array(GRID).fill(0));
@@ -216,7 +219,7 @@
       const body = lobbyBody;
 
       // tray (union of playable cells)
-      bCtx.fillStyle = "rgba(10,17,42,0.78)";
+      bCtx.fillStyle = "rgba(6,10,22,0.9)";
       for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
         if (!mask[r][c]) continue;
         bCtx.beginPath(); bCtx.roundRect(pad + c * cell - 3, pad + r * cell - 3, cell + 6, cell + 6, 10); bCtx.fill();
@@ -224,7 +227,7 @@
       for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
         if (!mask[r][c]) continue;
         const x = pad + c * cell, y = pad + r * cell;
-        bCtx.fillStyle = (r + c) % 2 ? "rgba(242,234,214,0.035)" : body.a1 + "1c";
+        bCtx.fillStyle = "rgba(128,160,232,0.1)";
         bCtx.beginPath(); bCtx.roundRect(x + 1.5, y + 1.5, cell - 3, cell - 3, 8); bCtx.fill();
         const isSel = selected && selected.r === r && selected.c === c;
         const isHint = hintPair.some(p => p.r === r && p.c === c);
@@ -355,7 +358,7 @@
       try { fxDrawOver(bCtx, now); } catch (err) { cine = []; shards = []; console.warn(err); }   // one bad frame must never stop the game
       if (cfg && cfg.mission && cfg.mission.kind === "beep") try { beepDrawOver(bCtx, pad, cell, now); } catch (_) {}
       try { dronesDraw(bCtx, pad, cell, now); } catch (_) { drones = []; }
-      if (flashT > 0) { bCtx.fillStyle = `rgba(255,248,230,${(flashT * 0.45).toFixed(3)})`; bCtx.fillRect(0, 0, size, size); }
+      if (flashT > 0) { bCtx.save(); bCtx.globalCompositeOperation = "source-atop"; bCtx.fillStyle = `rgba(255,248,230,${(flashT * 0.45).toFixed(3)})`; bCtx.fillRect(0, 0, size, size);  bCtx.restore(); }
       for (const bn of banners) {
         const k = 1 - bn.life, pop = k < 0.15 ? easeOutBack(k / 0.15, 2) : 1;
         bCtx.save(); bCtx.globalAlpha = Math.min(1, bn.life * 3); bCtx.translate(size / 2, size * 0.42); bCtx.scale(pop, pop);
@@ -532,6 +535,9 @@
       grid[r][c] = null; progress.cloud = (progress.cloud || 0) + 1; cfg._cloudHit = 1; score += 50;
       sfx.crack(); spawnParticles(c, r, "#D8E070", 10); spawnFloat(c, r, "+50", "#E6EC9A");
     }
+    // ice the comet has thrown that is still on the board; more than three pieces cost a star, more than seven cost two
+    const bossIceLeft = () => { let n = 0; if (boss) for (const k of boss.thrown) { const [r, c] = k.split(",").map(Number); if (ice[r] && ice[r][c]) n++; } return n; };
+    const bossPenalty = () => { const n = !boss || boss.kind !== "comet" ? 0 : boss.left == null ? bossIceLeft() : boss.left; return n > 7 ? 2 : n > 3 ? 1 : 0; };
     function hurtBoss(n) {
       boss.hp = Math.max(0, boss.hp - n); progress.boss = (progress.boss || 0) + n; boss.flash = 1; score += n * 25;
       const bx = boss.c + 0.5, by = boss.r + 0.5;
@@ -540,6 +546,10 @@
       if (boss.hp <= 0) {
         sfx.win(); shakeT = 0.35; flashT = 1; spawnRing(bx + 0.5, by + 0.5, "#FFFFFF", 4);
         banner(boss.kind === "blackhole" ? L("블랙홀 봉인!") : L("혜성 격파!"), "#F0D394");
+        // the ice it threw goes with it, all at once; what was still lying about costs stars (see bossPenalty)
+        boss.left = bossIceLeft();
+        for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (ice[r][c] && boss.thrown.has(K(r, c))) { ice[r][c] = 0; spawnParticles(c, r, "#E3F5FF", 12); spawnRing(c + 0.5, r + 0.5, "#DDF0FF", 1.2); }
+        if (boss.left) sfx.crack();
       }
     }
     const banner = (text, color = "#F0D394") => banners.push({ text, color, life: 1 });
@@ -721,7 +731,7 @@
 
     async function resolveCascade(initialKeys = null, pref = [], initialPlanes = [], twoStep = false, noWorld = false) {
       let combo = 0, active = initialKeys, pending = initialPlanes, first = true, idle = 0;
-      const feverMul = fleetBonus().warpMul;
+      const feverMul = save.perks && save.perks.warp3 ? 1.03 : 1;
       while (combo < 30 && idle < 40) {
         const natural = !(first && active);
         const matches = natural ? findMatches() : active;
@@ -952,8 +962,8 @@
         if (boss.turn % 3 === 0) {
           const cands = []; for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) { const t = inBoard(r, c) ? grid[r][c] : null; if (isMatchable(t) && !t.locked && !ice[r][c] && !t.falling) cands.push({ r, c, d: Math.hypot(r - boss.r - 0.5, c - boss.c - 0.5) }); }
           if (boss.kind === "comet") {
-            for (const p of shuffled(cands).slice(0, 3)) { ice[p.r][p.c] = 1; spawnBeam(boss.r + 0.5, boss.c + 0.5, "ray", p.r, p.c, "#BFE8FF"); spawnParticles(p.c, p.r, "#E3F5FF", 8); }
-            sfx.crack(); boss.flash = 0.6; notes.push(L("혜성 꼬리가 보석 3개를 얼렸어요."));
+            for (const p of shuffled(cands).slice(0, 3)) { ice[p.r][p.c] = 1; boss.thrown.add(K(p.r, p.c)); spawnBeam(boss.r + 0.5, boss.c + 0.5, "ray", p.r, p.c, "#BFE8FF"); spawnParticles(p.c, p.r, "#E3F5FF", 8); }
+            sfx.crack(); boss.flash = 0.6; notes.push(L("혜성 꼬리가 천체 3개를 얼렸어요."));
           } else {
             const pick = cands.sort((a, b) => a.d - b.d).slice(0, 3);
             const cx = boss.c + 0.5, cy = boss.r + 0.5, tiles = pick.map(p => grid[p.r][p.c]);
@@ -962,9 +972,9 @@
             for (const p of pick) grid[p.r][p.c] = null;
             const heal = Math.min(2, boss.max - boss.hp); boss.hp += heal; progress.boss = Math.max(0, (progress.boss || 0) - heal);
             if (heal) spawnFloat(cx + 0.5, cy, `+${heal}`, "#9FE8A8");
-            notes.push(L("블랙홀이 보석을 삼키고 회복했어요.")); if (pick.length) moved = true;
+            notes.push(L("블랙홀이 천체를 삼키고 회복했어요.")); if (pick.length) moved = true;
           }
-        } else if (boss.turn % 3 === 2) notes.push(boss.kind === "comet" ? L("혜성이 꼬리를 휘두르려 해요. 다음 수에 얼음이 날아옵니다.") : L("블랙홀이 꿈틀거려요. 다음 수에 주변 보석을 삼킵니다."));
+        } else if (boss.turn % 3 === 2) notes.push(boss.kind === "comet" ? L("혜성이 꼬리를 휘두르려 해요. 다음 수에 얼음이 날아옵니다.") : L("블랙홀이 꿈틀거려요. 다음 수에 주변 천체를 삼킵니다."));
       }
       // binary stars: the light swaps sides
       if (cfg.binary) { binaryActive ^= 1; selected = null; notes.push(binaryActive === 0 ? L("왼쪽 별이 빛나요. 왼쪽 절반에서 옮기세요.") : L("오른쪽 별이 빛나요. 오른쪽 절반에서 옮기세요.")); }
@@ -1112,7 +1122,7 @@
       if (!isMovable(ta) || !isMovable(tb)) {
         sfx.invalid(); home();
         const blocker = !isMovable(ta) ? ta : tb;
-        setStatus(blocker.kind === "cloud" ? L("산성 구름은 옮길 수 없어요. 바로 옆에서 매치해 걷어 내세요.") : blocker.kind === "rock" ? L("운석은 움직일 수 없어요. 바로 옆에서 매치해 부숴 보세요.") : L("사슬에 묶인 보석은 옮길 수 없어요. 그 보석으로 매치하면 풀립니다."));
+        setStatus(blocker.kind === "cloud" ? L("산성 구름은 옮길 수 없어요. 바로 옆에서 매치해 걷어 내세요.") : blocker.kind === "rock" ? L("운석은 움직일 수 없어요. 바로 옆에서 매치해 부숴 보세요.") : L("사슬에 묶인 천체는 옮길 수 없어요. 그 천체로 매치하면 풀립니다."));
         const t = blocker; t.scaleX = 1.12; t.scaleY = 0.9;
         return;
       }
@@ -1121,7 +1131,7 @@
       await animateSwap(a, b);
       if (!findMatches().size) {
         sfx.invalid(); haptic(12);
-        setStatus(L("같은 보석 3개를 한 줄로, 또는 2×2로 모아 보세요."));
+        setStatus(L("같은 천체 3개를 한 줄로, 또는 2×2로 모아 보세요."));
         await wait(dur(60)); await animateSwap(a, b, true);
         busy = false; resetHintTimer(); return;
       }
@@ -1172,7 +1182,7 @@
           if (isMatchable(t) && !t.locked && litCell(r, c)) { t.special = "row"; r = GRID; break; }
         }
       }
-      if (!silent) setStatus(L("더 이상 맞출 수 있는 곳이 없어 보석을 다시 섞었어요."));
+      if (!silent) setStatus(L("더 이상 맞출 수 있는 곳이 없어 천체를 다시 섞었어요."));
     }
 
     function clearHint() { hintPair = []; if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; } }
@@ -1372,7 +1382,7 @@
       if (t && t.special && t.special !== "rainbow" && isMovable(t)) { tapSpecial(r, c); return; }
       sfx.click();
       selected = { r, c };
-      if (t && t.special === "rainbow") setStatus(L("초신성은 옆 칸과 바꿔야 터져요. 바꾼 보석과 같은 색을 모두 부숩니다."));
+      if (t && t.special === "rainbow") setStatus(L("초신성은 옆 칸과 바꿔야 터져요. 바꾼 천체와 같은 색을 모두 부숩니다."));
     }
     boardCanvas.addEventListener("pointerup", finishPointer);
     boardCanvas.addEventListener("pointercancel", () => { probePreview = null; if (drag) { restTile(drag.r, drag.c); if (drag.nb) restTile(drag.nb.r, drag.nb.c); } drag = null; });

@@ -20,9 +20,11 @@
       let R; try { R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) { return null; }
       R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.setClearColor(0x000000, 0);
       const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.05, 4000);
-      scene.add(new T.HemisphereLight(0xC8D8FF, 0x2a2018, 1.1));
-      const key = new T.DirectionalLight(0xFFF1DC, 2.0); key.position.set(-3, 4, 5); scene.add(key);
-      const rim = new T.DirectionalLight(0x7FD4D8, 0.9); rim.position.set(4, 2, -4); scene.add(rim);
+      R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.4;
+      try { scene.environment = CraftFile.env(R); } catch (e) { /* plain lighting */ }
+      scene.add(new T.HemisphereLight(0xC8D8FF, 0x2a2018, 0.7));
+      const key = new T.DirectionalLight(0xFFF1DC, 2.6); key.position.set(-3, 4, 5); scene.add(key);
+      const rim = new T.DirectionalLight(0xD8E4FF, 1.0); rim.position.set(4, 2, -4); scene.add(rim);
       VW = { T, R, cv, scene, cam, obj: null, yaw: 0.6, pitch: 0.12, dist: 10, center: new T.Vector3(), raf: 0, drag: null, auto: true, thumbs: {} };
       cv.addEventListener("pointerdown", (e) => { VW.drag = { x: e.clientX, y: e.clientY, yaw: VW.yaw, pitch: VW.pitch }; VW.auto = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
       cv.addEventListener("pointermove", (e) => { if (!VW.drag) return; VW.yaw = VW.drag.yaw - (e.clientX - VW.drag.x) * 0.01; VW.pitch = Math.max(-0.6, Math.min(1.2, VW.drag.pitch + (e.clientY - VW.drag.y) * 0.006)); });
@@ -44,10 +46,12 @@
         rig.flames.forEach(f => f.visible = false); rig.stages.forEach(s => s.flame.visible = false);
         obj.userData.h = rig.H + (rig.lift || 0); obj.userData.w = Math.max(rig.R * 6, 4);
       } else {
-        let m = null; try { m = Space3D.craftModel ? Space3D.craftModel(probeModelKey(item)) : null; } catch (e) { m = null; }
-        obj = new T.Group(); if (m) obj.add(m);
+        const mk = probeModelKey(item), vw = CraftFile.view(mk); let m = null; try { m = Space3D.craftModel ? Space3D.craftModel(mk) : null; } catch (e) { m = null; }
+        obj = new T.Group(); if (m) { if (vw.flip && m.userData.hd) m.rotation.x = Math.PI; obj.add(m); }
         const box = new T.Box3().setFromObject(obj), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
-        if (m) m.position.sub(c); const k = 4 / Math.max(1e-6, Math.max(sz.x, sz.y, sz.z)); obj.scale.setScalar(k);
+        // a craft with a long thin boom is centred nearer its body
+        if (m && vw.zoom) { const mid = new T.Vector3(), q = new T.Vector3(); let n = 0; obj.updateMatrixWorld(true); obj.traverse(x => { const a = x.isMesh && x.geometry.attributes.position; if (a) for (let i = 0; i < a.count; i += 17) { mid.add(q.fromBufferAttribute(a, i).applyMatrix4(x.matrixWorld)); n++; } }); if (n) c.lerp(mid.divideScalar(n), 0.6); }
+        if (m) m.position.sub(c); const k = 4 * (vw.zoom || 1) / Math.max(1e-6, Math.max(sz.x, sz.y, sz.z)); obj.scale.setScalar(k);
         obj.userData.h = 4; obj.userData.w = 4; obj.userData.probe = 1;
       }
       VW.scene.add(obj); VW.obj = obj;
@@ -58,7 +62,7 @@
     function viewerPlace(w, h) {
       const cam = VW.cam; cam.aspect = w / h; cam.updateProjectionMatrix();
       const S = VW.size, vfit = S * 0.62 / Math.tan(cam.fov * Math.PI / 360), hfit = S * 0.45 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect);
-      const d = Math.max(vfit, hfit) * (VW.obj && VW.obj.userData.probe ? 1.25 : 1.0), cp = Math.cos(VW.pitch);
+      const d = Math.max(vfit, hfit) * (VW.obj && VW.obj.userData.probe ? 1.08 : 1.0), cp = Math.cos(VW.pitch);
       cam.position.set(VW.center.x + Math.sin(VW.yaw) * cp * d, VW.center.y + Math.sin(VW.pitch) * d, VW.center.z + Math.cos(VW.yaw) * cp * d);
       cam.near = d * 0.01; cam.far = d * 20; cam.updateProjectionMatrix(); cam.lookAt(VW.center);
     }
@@ -87,7 +91,10 @@
       const nm = document.createElement("b"); nm.textContent = open ? title : "???"; card.appendChild(nm);
       const sm = document.createElement("small"); sm.className = "vyear tnum"; sm.textContent = sub; card.appendChild(sm);
       card.addEventListener("click", () => { if (!open) { toast(kind === "rocket" ? L("탐사의 역사가 그 해에 닿으면 열려요.") : L("아직 발사하지 않은 탐사선이에요.")); return; } sfx.click(); openVehicle(kind, item); });
-      if (open) card._thumb = () => { const u = vehicleThumb(kind, item); if (u) { const im = document.createElement("img"); im.className = "vthumb"; im.alt = ""; im.src = u; ph.replaceWith(im); } };
+      if (open) card._thumb = () => {
+        // probes have ready-made pictures of the detailed models; without the file, one is drawn here from the light model
+        if (kind === "probe" && !card._nopic) { const im = document.createElement("img"); im.className = "vthumb"; im.alt = ""; im.onerror = () => { card._nopic = 1; im.replaceWith(ph); card._thumb(); }; im.src = `data/craft/t_${probeModelKey(item)}.webp`; ph.replaceWith(im); return; }
+        const u = vehicleThumb(kind, item); if (u) { const im = document.createElement("img"); im.className = "vthumb"; im.alt = ""; im.src = u; ph.replaceWith(im); } };
       return card;
     }
     // pictures are drawn a few at a time so the list opens at once
@@ -139,6 +146,8 @@
       openModal("vehicle-modal");
       VW.auto = true; VW.yaw = 0.6; VW.pitch = kind === "rocket" ? 0.1 : 0.3;
       viewerBuild(kind, item);
+      // the detailed model arrives a moment later and takes the light one's place
+      if (kind === "probe") { const k = probeModelKey(item); if (!CraftFile.has(k)) CraftFile.load(k).then(ok => { if (ok && vhItem && vhItem.item === item && $("vehicle-modal").classList.contains("show")) viewerBuild(kind, item); }); }
       if (!VW.raf) VW.raf = requestAnimationFrame(viewerLoop);
     }
     function catalogInit() {

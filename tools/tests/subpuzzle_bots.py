@@ -35,19 +35,6 @@ BOT_LANDER = """async (n)=>{ __so.startSubGame('lander', n, {test:1}); await new
     if (s.vy < tvy) k.add('E'); return k; };
   """ + PILOT_RUN + """
   return { n, won, fuel: Math.round(D.s.fuel), stars: g.stars(), msg: won ? '' : g.failMsg }; }"""
-BOT_DOCK = """async (n)=>{ __so.startSubGame('dock', n, {test:1}); await new Promise(r=>setTimeout(r,300));
-  const g=__so.SG.game, D=g.dbg; let plan=null, left=0;
-  // cruise at vc, then brake (1.1 m/s²) to vf so that we touch at vf; pick the pair that meets the port and misses debris
-  const sim=(s,vc,vf)=>{ let a=s.a, d=s.d, t=s.t, v=s.v, hit=false; const dt=0.05; const dB=(vc*vc-vf*vf)/2.2+0.4;
-    while(d>0 && t-s.t<240){ const tgt = d>dB ? vc : vf; if(v<tgt) v=Math.min(tgt,v+1.1*dt); else if(v>tgt) v=Math.max(tgt,v-1.1*dt); a+=D.spinAt(t)*dt; d-=v*dt; t+=dt;
-      for(const q of D.debris) if(Math.abs(d-q.at)<q.r+0.4 && Math.abs(D.debrisX(q,t))<0.16) hit=true; }
-    return hit?9:Math.abs(Math.atan2(Math.sin(a),Math.cos(a))); };
-  D.auto=(s)=>{ const k=new Set(); if(left<=0){ let best=null; for(let i=0;i<14;i++) for(let j=0;j<5;j++){ const vc=0.4+i*0.14, vf=D.vmax*(0.45+0.1*j), o=(Math.max(0,vc-s.v)+(vc-vf))/1.1*D.burnRate>s.fuel*0.85?9:sim(s,vc,vf); if(!best||o<best.o) best={vc,vf,o}; }
-      plan = best.o>=9 ? {vc:0,vf:0} : best; left=0.4; } left-=1/60;
-    const dB=(plan.vc*plan.vc-plan.vf*plan.vf)/2.2+0.4, tgt = s.d>dB ? plan.vc : plan.vf;
-    if(s.v<tgt-0.015) k.add('F'); else if(s.v>tgt+0.015) k.add('B'); return k; };
-  """ + PILOT_RUN + """
-  return { n, won, fuel: Math.round(D.s.fuel), stars: g.stars(), msg: won ? '' : g.failMsg }; }"""
 BOT_BELT = """async (n)=>{ __so.startSubGame('belt', n, {test:1}); await new Promise(r=>setTimeout(r,300));
   const g=__so.SG.game, D=g.dbg;
   D.auto=(s,w,h,py)=>{ let best=null; for(let i=0;i<=24;i++){ const cx=0.06+0.88*i/24; let d=Math.abs(cx-s.x)*0.6;
@@ -63,7 +50,7 @@ async def main():
         pg=await (await b.new_context(viewport={'width':390,'height':844},device_scale_factor=1,locale='ko-KR')).new_page(); errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto(ROOT+'index_테스트용.html?debug'); await pg.wait_for_timeout(2500)
-        bot={'blocks':BOT_BLOCKS,'capture':BOT_CAPTURE,'cons':BOT_CONS,'lander':BOT_LANDER,'dock':BOT_DOCK,'belt':BOT_BELT,'sling':BOT_SLING}[which]
+        bot={'blocks':BOT_BLOCKS,'capture':BOT_CAPTURE,'cons':BOT_CONS,'lander':BOT_LANDER,'belt':BOT_BELT,'sling':BOT_SLING}[which]
         for n in stages:
             for _ in range(reps):
                 r=await pg.evaluate(bot, n); print(json.dumps(r, ensure_ascii=False))

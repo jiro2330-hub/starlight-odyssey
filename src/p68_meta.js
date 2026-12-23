@@ -11,7 +11,7 @@
     })();
     const RARITY_NAME = [L("보통"), L("유명"), L("전설")];
     function luckyChance(stars, ev) {
-      return Math.min(0.3, 0.12 + (stars === 3 ? 0.08 : 0) + 0.04 * save.ship.scanner) + (ev ? 0.1 : 0);
+      return 0.12 + (stars === 3 ? 0.08 : 0) + 0.02 * modLv("scope") + (ev ? 0.1 : 0);
     }
     function luckyPick(d, from) {
       const pool = [];
@@ -157,17 +157,44 @@
       }
       return list.sort((a, b) => b.alt - a.alt).slice(0, 3).map(x => x.d);
     }
+    const evMul = () => 2 + 0.2 * modLv("antenna"), evMulText = () => String(Math.round(evMul() * 10) / 10);
+    // find the next n names of a place; returns the names found (.bonus = points paid when that completes the place)
+    function addNames(d, n) {
+      const f = foundCount(d), got = d.cards.slice(f, f + n); if (!got.length) return got;
+      save.foundN[d.id] = f + got.length; markNew(d, f, f + got.length); starSetCache = null; setFoundCache = null;
+      const sc = got.filter(c => c.s).length, rare = got.filter(c => c.r).length;
+      if (sc) track("setcard", sc); if (rare) track("rare", rare);
+      if (!save.completed[d.id] && save.foundN[d.id] >= d.cards.length) { save.completed[d.id] = 1; const b = Math.round(20 + Math.min(400, Math.sqrt(d.cards.length) * 12)); save.tp += b; save.lifetimeTp += b; got.bonus = b; }
+      return got;
+    }
+    // names found by a module; where none are left, a few exploration points instead
+    function moduleNames(d, n) { const got = addNames(d, n), k = got.length, tp = (n - k) * SPARE_TP; save.tp += tp; save.lifetimeTp += tp; return { k, tp, bonus: got.bonus || 0 }; }
+    const bonusText = (r) => (r.bonus ? L` · 탐사 완료 보너스 +${r.bonus}` : "") + (r.k && r.tp ? L` · 탐사 포인트 +${r.tp}` : "");
+    // the exploration robot works once a day, on the first level cleared: this place first, then anywhere already visited
+    function robotTrip() {
+      const l = modLv("robot"); if (!l || save.robotDay >= todayStr()) return null;
+      save.robotDay = todayStr();
+      const open = (d) => d && foundCount(d) < d.cards.length, here = curDest();
+      const d = open(here) ? here : save.visited.map(id => DEST_MAP[id]).find(open) || here, r = moduleNames(d, l);
+      return r.k ? L`탐사 로봇이 ${d.name}에서 이름 ${r.k}개를 찾아왔어요` + bonusText(r) : L`탐사 로봇이 돌아왔어요 · 탐사 포인트 +${r.tp}`;
+    }
+    // solar panels: the first few clears of the day count double
+    function solarMul() {
+      const l = modLv("solar"); if (!l) return 1;
+      if (!save.solar || save.solar.d < todayStr()) save.solar = { d: todayStr(), n: 0 };
+      if (save.solar.n >= l) return 1; save.solar.n++; return 2;
+    }
     function observe(d) {
       if (save.observed === todayStr()) return;
       save.observed = todayStr();
       if (!save.obsCons || typeof save.obsCons !== "object") save.obsCons = {};
       save.obsCons[d.id] = 1;
       if (isVisited(d) && foundCount(d) < d.cards.length) {
-        const f = foundCount(d); save.foundN[d.id] = f + 1; markNew(d, f, f + 1);
-        if (d.cards[f].s) track("setcard"); if (d.cards[f].r) track("rare");
+        const f = foundCount(d), got = addNames(d, 1 + modLv("antenna")), k = got.length;
         const msgs = checkSets(); persistSave();
-        toast(L`${d.name} 관측: '${cardName(d.cards[f])}'을(를) 발견했어요.`);
-        msgs.forEach((m, i) => setTimeout(() => toast(L`컬렉션 '${m.set.name}' ${m.last ? L("완성") : m.pct + "%"} · ${m.text}`), 1600 * (i + 1)));
+        toast(k > 1 ? L`${d.name} 관측: '${cardName(d.cards[f])}' 외 ${k - 1}개를 발견했어요.` : L`${d.name} 관측: '${cardName(d.cards[f])}'을(를) 발견했어요.`);
+        if (got.bonus) setTimeout(() => toast(L`${d.name} 탐사 완료 보너스 +${got.bonus}`), 1600);
+        msgs.forEach((m, i) => setTimeout(() => toast(L`컬렉션 '${m.set.name}' ${m.last ? L("완성") : m.pct + "%"} · ${m.text}`), 1600 * (i + 1 + (got.bonus ? 1 : 0))));
       } else {
         save.wallet += 10; persistSave();
         toast(isVisited(d) ? L`${d.name}의 이름은 모두 찾았어요. 별빛 에너지 +10` : L`${d.name}은(는) '${zoneOf(d).name}' 구간에 있어요. 별빛 에너지 +10`);
@@ -177,6 +204,7 @@
 
     // ---- the one "next goal" for the lobby ----
     function nextGoal() {
+      if (upgradeReady()) return { icon: "ship", label: L("모듈 10개 완성"), text: L("다음 우주선으로 업그레이드할 수 있어요"), btn: L("격납고"), act: () => openShop("hangar"), hot: true };
       // 0) the voyage: history, building the ship, or this place's levels / the next place to fly to
       const vg = voyGoal();
       if (!vg.done) {
@@ -184,7 +212,7 @@
         if (!nd) return { icon: save.voy.act === 3 ? "compass" : save.voy.act === 2 ? "engine" : "map", label: vg.label, text: vg.text, btn: L("출발"), act: () => openPreLevel() };
         if (canReach(nd)) return { icon: "map", label: vg.label, text: vg.text, btn: L("출발"), act: () => startTravel(nd), hot: true };
         if (nd.zi > save.ship.engine) return { icon: "engine", label: L`${nd.name}에 가려면`, text: L`엔진 ${nd.zi}단계 · ${ZONES[nd.zi].engine}`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
-        return { icon: "engine", label: L`${nd.name}에 가려면`, text: L`연료 탱크 ${nd.range}단계`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
+        return { icon: "engine", label: L`${nd.name}에 가려면`, text: L`항속 거리 ${nd.range}단계`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
       }
       const F = setFound();
       // 1) a set that is almost done
@@ -206,7 +234,7 @@
       // 4) the old recommendation / blocker
       const rec = recommendDest(), blk = nextBlocker();
       if (rec) return { icon: "map", label: L`추천 목적지 · ${zoneOf(rec).name}`, text: isVisited(rec) ? rec.name : L("미확인 천체"), btn: L("출발"), act: () => startTravel(rec) };
-      if (blk) return { icon: "engine", label: L("다음 목적지로 가려면"), text: blk.part === "engine" ? L`엔진 ${blk.need}단계 · ${ZONES[blk.need].engine}` : L`연료 탱크 ${blk.need}단계`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
+      if (blk) return { icon: "engine", label: L("다음 목적지로 가려면"), text: blk.part === "engine" ? L`엔진 ${blk.need}단계 · ${ZONES[blk.need].engine}` : L`항속 거리 ${blk.need}단계`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
       if (left > 0) return { icon: "compass", label: L("이곳의 남은 이름"), text: L`${d.name} · ${left.toLocaleString()}개`, btn: L("출발"), act: () => openPreLevel() };
       return { icon: "map", label: L("대항해 완료"), text: L("모든 목적지를 다녀왔어요"), btn: L("지도"), act: () => openMap() };
     }
@@ -223,7 +251,7 @@
       const b = document.createElement("button"); b.type = "button"; b.className = "sky-line";
       b.innerHTML = `<span class="ev-dot"></span><span class="sl-t"></span><span class="sl-go" aria-hidden="true">›</span>`;
       // home v8: the event is written under the space-map button (that is where it happens); this line keeps tonight's sky
-      const mev = $("map-ev"); if (mev) { mev.hidden = !e; mev.textContent = e ? (ed && ed === here ? L`${e.name} · 이곳 발견 2배` : e.name) : ""; }
+      const mev = $("map-ev"); if (mev) { mev.hidden = !e; mev.textContent = e ? (ed && ed === here ? L`${e.name} · 이곳 발견 ${evMulText()}배` : e.name) : ""; }
       if (!sky.length) return;
       b.querySelector(".sl-t").innerHTML = "";
       { const k = document.createElement("b"); k.textContent = L("오늘 밤"); const t = document.createElement("span"); t.textContent = sky.length > 1 ? L`${sky[0].name} 외 ${sky.length - 1}` : sky[0].name; b.querySelector(".sl-t").append(k, " ", t); }
@@ -341,22 +369,40 @@
       box.appendChild(mk(m.weekly, true));
     }
 
-    // ---- puzzle backdrop: the current world hangs over the board ----
-    function drawGameSky(d, ev) {
+    // ---- puzzle backdrop: the same black sky as the home, with the current world small at the upper right ----
+    // a lit globe worked out from the body's own surface map: one light from the upper left, dark on the far side
+    const discCache = {};
+    function worldDisc(d, px) {
+      const id = d.id + ":" + px; if (discCache[id]) return discCache[id];
+      const im = Space3D.texImage && Space3D.texImage(d.id); if (!im) { Space3D.preload && Space3D.textured && Space3D.textured(d.id) && Space3D.preload([d.id]); return null; }
+      const W = Math.min(1024, im.naturalWidth), H = W >> 1, m = document.createElement("canvas"); m.width = W; m.height = H; const mx = m.getContext("2d", { willReadFrequently: true }); mx.drawImage(im, 0, 0, W, H); const T = mx.getImageData(0, 0, W, H).data;
+      const c = document.createElement("canvas"); c.width = c.height = px; const x = c.getContext("2d"), O = x.createImageData(px, px), o = O.data, R = px / 2 - 1, L = [-0.62, 0.56, 0.55], n0 = Math.hypot(...L), ca = Math.cos(0.2), sa = Math.sin(0.2), lon = (hashStr(d.id) % 100) / 100;
+      for (let j = 0, k = 0; j < px; j++) for (let i = 0; i < px; i++, k += 4) {
+        const X = (i + 0.5 - px / 2) / R, Y = -(j + 0.5 - px / 2) / R, r2 = X * X + Y * Y; if (r2 > 1.02) continue;
+        const Z = Math.sqrt(Math.max(0, 1 - r2)), u0 = X * ca - Y * sa, v0 = X * sa + Y * ca, u = ((lon + Math.atan2(u0, Z) / TAU) % 1 + 1) % 1, v = 0.5 - Math.asin(Math.max(-1, Math.min(1, v0))) / Math.PI, q = (Math.min(H - 1, Math.floor(v * H)) * W + Math.floor(u * W)) * 4;
+        const lam = Math.max(0, ((X * L[0] + Y * L[1] + Z * L[2]) / n0 + 0.1) / 1.1), g = 0.16 + 0.98 * Math.pow(lam, 0.62);
+        o[k] = T[q] * g; o[k + 1] = T[q + 1] * g; o[k + 2] = T[q + 2] * g; o[k + 3] = 255 * Math.max(0, Math.min(1, (1 - Math.sqrt(r2)) * R + 0.5));
+      }
+      x.putImageData(O, 0, 0); return (discCache[id] = c);
+    }
+    function drawGameSky(d, ev, again) {
       const cv = $("game-sky"); if (!cv) return;
       $("game-screen").classList.toggle("meteors", !!(ev && ev.kind === "meteor"));
       requestAnimationFrame(() => {
         const s = sizeCanvas(cv); if (!s) return;
         const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h);
-        const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0A1230"); g.addColorStop(0.55, "#0B1638"); g.addColorStop(1, "#070C22");
-        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#03050B"; ctx.fillRect(0, 0, w, h);
         const rnd = seeded("sky" + d.id);
-        for (let i = 0; i < 140; i++) { const x = rnd() * w, y = rnd() * h, r = rnd() * 1.1 + 0.2; ctx.globalAlpha = 0.25 + rnd() * 0.6; ctx.fillStyle = "#EAF0FF"; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+        for (let i = 0; i < 120; i++) { const x = rnd() * w, y = rnd() * h, r = rnd() * 0.9 + 0.2; ctx.globalAlpha = 0.2 + rnd() * 0.55; ctx.fillStyle = "#EAF0FF"; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
         ctx.globalAlpha = 1;
-        const R = Math.min(w * 0.62, h * 0.42);
-        ctx.save(); ctx.globalAlpha = 0.92; drawCelestial(ctx, w * 0.5, -R * 0.28, R, d, 1000); ctx.restore();
-        const fade = ctx.createLinearGradient(0, R * 0.2, 0, R * 0.95);
-        fade.addColorStop(0, "rgba(10,18,48,0)"); fade.addColorStop(1, "rgba(10,18,48,0.85)");
-        ctx.fillStyle = fade; ctx.fillRect(0, 0, w, R * 0.95);
+        // the world sits inside the orbit line of the header
+        const a = $("warp-orbit").getBoundingClientRect(), b = cv.getBoundingClientRect(), k = a.width / 200, X = a.left - b.left + 104 * k, Y = a.top - b.top + 66 * k, R = 54 * k, dpr = Math.min(3, window.devicePixelRatio || 1);
+        ctx.save(); ctx.translate(X, Y);
+        const disc = !PC["p_" + d.id] && d.render !== "star" && worldDisc(d, Math.round(R * 2 * dpr));
+        if (d.id === "saturn" && pic(ctx, "p_saturn", R * 1.2)) { /* drawn */ }
+        else if (PC["p_" + d.id] && pic(ctx, "p_" + d.id, R, 1.02)) { /* drawn */ }
+        else if (disc) { ctx.imageSmoothingQuality = "high"; ctx.drawImage(disc, -R, -R, R * 2, R * 2); }
+        else { drawCelestial(ctx, 0, 0, R * (d.render === "constellation" ? 1.05 : 0.96), d, 1000); if ((again || 0) < 8 && Space3D.textured && Space3D.textured(d.id)) setTimeout(() => { if ($("game-screen").classList.contains("active")) drawGameSky(d, ev, (again || 0) + 1); }, 500); }
+        ctx.restore();
       });
     }

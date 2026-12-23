@@ -41,7 +41,9 @@
       ["L", "sputnik1"], ["L", "vostok1"],
       ["L", "mariner2"], ["F", "mariner2", [1962, 12, 14], ["venus"], L("카메라가 없어서 사진 대신, 금성 표면이 납도 녹을 만큼 뜨겁다는 자료를 보냈어요.")],
       ["L", "mariner4"], ["F", "mariner4", [1965, 7, 15], ["mars"], L("화성 표면을 처음 가까이 찍은 사진 21장을 보냈어요. 구덩이투성이 땅이었어요.")],
-      ["L", "apollo11"], ["F", "apollo11", [1969, 7, 20], ["moon"], L("착륙선 이글이 고요의 바다에 내려앉았어요. 사람이 처음으로 다른 천체에 발을 디뎠어요.")],
+      // Apollo 11 is followed the whole way: two levels to the Moon, the landing level, and two levels home
+      ["L", "apollo11"], ["F", "apollo11", [1969, 7, 20], ["moon"], L("착륙선 이글이 고요의 바다에 내려앉았어요. 몇 시간 뒤 사람이 처음으로 다른 천체에 발을 디뎠어요."), 3],
+      ["R", "apollo11", [1969, 7, 24], [], L("사령선 컬럼비아가 태평양에 내려앉았어요. 세 사람 모두 무사히 돌아왔어요."), 2],
       ["L", "mariner9"], ["F", "mariner9", [1971, 11, 14], ["phobos", "deimos"], L("다른 행성의 궤도를 돈 첫 탐사선이에요. 화성의 두 위성을 처음 가까이 찍었어요.")],
       ["L", "pioneer10"], ["F", "pioneer10", [1972, 7, 15], ["belt"], L("처음으로 소행성대에 들어섰어요. 부딪히지 않고 무사히 건너갔어요.")],
       ["L", "pioneer11"], ["L", "mariner10"],
@@ -85,7 +87,7 @@
       ["L", "lucy"], ["L", "dart"], ["L", "jwst"],
       ["F", "jwst", [2022, 7, 12], ["carina", "pillars", "ring"], L("적외선으로 성운 속에 숨은 아기 별들을 찍은 첫 사진들을 공개했어요.")],
       ["F", "dart", [2022, 9, 26], ["didymos"], L("소행성의 위성 디모르포스에 일부러 부딪혀 궤도를 바꾸는 데 성공했어요.")]
-    ].map(e => ({ kind: e[0], p: VOY_PROBES[e[1]], date: e[0] === "L" ? VOY_PROBES[e[1]].launch : e[2], to: e[3] || [], note: e[4] || "", cost: e[0] === "L" ? 2 : 1 }));
+    ].map(e => ({ kind: e[0], p: VOY_PROBES[e[1]], date: e[0] === "L" ? VOY_PROBES[e[1]].launch : e[2], to: e[3] || [], note: e[4] || "", cost: e[5] || (e[0] === "L" ? 2 : 1) }));
     // the constellations all arrive together with the star catalogue
     for (const e of VOY_HIST) e.to = e.to.flatMap(id => id === "*con" ? DESTS.filter(d => d.render === "constellation").map(d => d.id) : [id]).filter(id => DEST_MAP[id]);
     let _c = 0; VOY_HIST.forEach((e, i) => { _c += e.cost; e.at = _c; e.i = i; });
@@ -135,10 +137,22 @@
       } else v.hi = Math.min(4, Math.max(0, (save.level || 1) - 1));
       save.voy = v;
     })();
+    // 2026-12-23: Apollo 11 now takes five levels (two to the Moon, the landing, two home) instead of one; a voyage already past the landing moves on with it
+    if (!save.voy.apv) {
+      const iF = VOY_HIST.findIndex(e => e.kind === "F" && e.p.key === "apollo11"), oldAtF = VOY_HIST[iF].at - 2;
+      if (save.voy.act === 1 ? save.voy.hi >= oldAtF : save.voy.hi > 0) save.voy.hi = Math.min(VOY_H_TOTAL, save.voy.hi + (save.voy.act === 1 && save.voy.hi === oldAtF ? 2 : 4));   // just landed: fly home with the new levels
+      save.voy.apv = 1;
+    }
     for (const k of ["sig"]) if (!Array.isArray(save.voy[k])) save.voy[k] = [];
     for (const k of ["seen", "launched"]) if (!save.voy[k] || typeof save.voy[k] !== "object") save.voy[k] = {};
     const voyAct = () => save.voy.act;
     const voyFired = () => VOY_HIST.filter(e => e.at <= save.voy.hi).length;
+    // what the next beat is called
+    function voyWhat(e) {
+      if (e.p.key === "apollo11" && e.kind === "F") return L("아폴로 11호 달 착륙");
+      if (e.kind === "R") return L`${e.p.name} 지구 귀환`;
+      return e.kind === "L" ? L`${e.p.name} 발사` : L`${e.p.name}의 소식`;
+    }
     const daysOf = (d) => jdToDays(d[0], d[1], d[2]);
     // the story clock (days since J2000): it reaches each event's date as that event happens, and moves between them level by level
     function voyClockAt(hi) {
@@ -160,8 +174,12 @@
 
     // ---- act 3: chapters ----
     const voyCh = () => SPINE[Math.min(save.voy.ch, SPINE.length - 1)];
-    const voyComplete = () => save.voy.act === 3 && save.voy.done >= voyCh().n;
+    // levels needed at a stop; the ship's engine module shortens it, never below half
+    const voyN = (c) => c.n ? Math.max(Math.ceil(c.n / 2), c.n - modLv("engine")) : 0;
+    const voyComplete = () => save.voy.act === 3 && save.voy.done >= voyN(voyCh());
     function voyNext() { if (save.voy.act !== 3) return null; const c = voyCh(); for (let i = c.i + 1; i < SPINE.length; i++) if (SPINE[i].dest !== c.dest) return SPINE[i]; return null; }
+    // the Solar System counts as finished once its last stop (Pluto) is done, or the ship is already beyond it
+    const solarDone = () => TEST_BUILD || save.visited.some(id => DEST_MAP[id] && DEST_MAP[id].zi > 6) || (save.voy.act === 3 && (voyCh().i >= SPINE_OF.alphacen || (voyCh().i === SPINE_OF.alphacen - 1 && voyComplete())));
     const voyAfter = () => SPINE[voyCh().i + 1] || null;
     // shown on the map: the Earth and the Moon, every place the ship has been, and the signals the probes sent back
     const voySignal = (d) => save.voy.sig.includes(d.id);
@@ -191,12 +209,16 @@
         for (let k = f0; k < f1; k++) {
           const e = VOY_HIST[k];
           if (e.kind === "L") { v.launched[e.p.key] = 1; ev.push({ kind: "launch", e }); }
+          else if (e.kind === "R") { ev.push({ kind: "apollo", stage: "splash", e }); ev.push({ kind: "photo", e }); }
           else {
+            if (e.p.key === "apollo11") ev.push({ kind: "apollo", stage: "landing", e });
             e.to.forEach(voyAddSig);
             if (e.to.includes("moon")) { if (!save.visited.includes("moon")) save.visited.push("moon"); save.loc = "moon"; }
             ev.push({ kind: "photo", e });
           }
         }
+        // the levels in between: Apollo 11 a step further along its way
+        const ap = apolloLeg(v.hi); if (ap) ev.push(ap);
         if (f1 >= VOY_HIST.length) { v.act = 2; v.part = 0; v.done = 0; ev.push({ kind: "act2" }); }
       } else if (v.act === 2) {
         v.done++;
@@ -206,7 +228,10 @@
           if (v.part >= SHIP_PARTS.length) { v.act = 3; v.ch = 0; v.done = 0; ev.push({ kind: "shipdone" }); }
         }
       } else {
-        const was = voyComplete(); v.done++;
+        const was = voyComplete(), at = voyCh(); v.done++;
+        // a black hole on the way, half way through some long stops
+        const bk = { stars: "gaiabh1", south: "a0620", galaxy: "sgrA", deep: "m87" }[at.key];
+        if (bk && !v.seen["bh_" + bk] && v.done >= Math.ceil(voyN(at) / 2)) ev.push({ kind: "bh", key: bk });
         if (!was && voyComplete()) {
           const steps = voyNormalize();
           for (const k of steps) ev.push({ kind: "enter", key: k });
@@ -229,15 +254,15 @@
     const HIST_MISSIONS = {
       sputnik1: { kind: "L", year: L("1957년 10월 4일"), title: L("스푸트니크 1호"), body: "earth",
         text: L("사람이 만든 첫 인공위성이 96분마다 지구를 한 바퀴 돌며 '삐-삐' 전파를 보냈어요. 세계 곳곳의 사람들이 라디오로 이 소리를 들었어요."),
-        tip: L("판 위를 도는 위성 칸의 보석을 터뜨려 신호를 잡으세요. 위성은 한 번 움직일 때마다 궤도를 따라 한 칸씩 가요."),
+        tip: L("판 위를 도는 위성 칸의 천체를 터뜨려 신호를 잡으세요. 위성은 한 번 움직일 때마다 궤도를 따라 한 칸씩 가요."),
         done: L("스푸트니크의 신호를 다 잡았어요!") },
       vostok1: { kind: "L", year: L("1961년 4월 12일"), title: L("보스토크 1호"), body: "earth",
         text: L("유리 가가린이 사람으로는 처음 우주에 나가 지구를 한 바퀴 돌았어요. 108분 비행 뒤 공 모양의 귀환 캡슐이 내려왔고, 가가린은 낙하산을 타고 따로 내렸어요."),
-        tip: L("공 모양 귀환 캡슐을 맨 아래 칸까지 내려보내세요. 캡슐 아래 칸의 보석을 터뜨리면 한 칸씩 내려와요."),
+        tip: L("공 모양 귀환 캡슐을 맨 아래 칸까지 내려보내세요. 캡슐 아래 칸의 천체를 터뜨리면 한 칸씩 내려와요."),
         done: L("가가린의 캡슐이 무사히 돌아왔어요!") },
       apollo11: { kind: "F", year: L("1969년 7월 20일"), title: L("아폴로 11호 · 이글 착륙"), art: "moon",
         text: L("닐 암스트롱은 큰 바위가 흩어진 곳을 피해 직접 조종하며 내려앉았어요. 연료 경고등이 켜질 만큼 아슬아슬한 착륙이었어요."),
-        tip: L("착륙 지점 칸의 보석을 터뜨려 자리를 고르고, 이글을 맨 아래까지 내려보내세요."),
+        tip: L("착륙 지점 칸의 천체를 터뜨려 자리를 고르고, 이글을 맨 아래까지 내려보내세요."),
         done: L("이글이 고요의 바다에 내려앉았어요!") }
     };
     function histMissionNow() {
@@ -296,23 +321,23 @@
       if (v.act === 1) {
         const e = VOY_HIST[voyFired()], prevAt = e.i ? VOY_HIST[e.i - 1].at : 0, got = v.hi - prevAt;
         const yr = new Date(Date.UTC(2000, 0, 1, 12) + voyClock() * 86400000).getUTCFullYear();
-        const what = e.kind === "L" ? L`${e.p.name} 발사` : L`${e.p.name}의 소식`;
+        const what = voyWhat(e);
         return { label: L`${yr}년 · 우주 탐사의 역사`, text: L`다음: ${what} · ${got}/${e.cost}판`, sub: L`${what}까지 ${got}/${e.cost}판`, short: `${what} ${got}/${e.cost}`, line: L`${yr}년 · ${what}까지 ${got}/${e.cost}판` };
       }
       if (v.act === 2) {
         const nm = SHIP_PARTS[v.part] || "";
         return { label: L`우리 우주선 개발 · 부품 ${v.part}/${SHIP_PARTS.length}`, text: L`${nm} ${v.done}/${PART_LV}판`, short: `${nm} ${v.done}/${PART_LV}`, sub: L`${nm} 만드는 중 ${v.done}/${PART_LV}판`, line: L`우리 우주선 · ${nm} ${v.done}/${PART_LV}판` };
       }
-      const c = voyCh(), d = DEST_MAP[c.dest], nx = voyNext();
+      const c = voyCh(), cn = voyN(c), d = DEST_MAP[c.dest], nx = voyNext();
       const name = L`${d.name} 탐사`;
-      if (!voyComplete()) return { label: name, text: L`${Math.min(v.done, c.n)}/${c.n}판`, short: `${d.name} ${Math.min(v.done, c.n)}/${c.n}`, sub: L`${name} ${Math.min(v.done, c.n)}/${c.n}판`, line: L`${name} ${Math.min(v.done, c.n)}/${c.n}판` };
+      if (!voyComplete()) return { label: name, text: L`${Math.min(v.done, cn)}/${cn}판`, short: `${d.name} ${Math.min(v.done, cn)}/${cn}`, sub: L`${name} ${Math.min(v.done, cn)}/${cn}판`, line: L`${name} ${Math.min(v.done, cn)}/${cn}판` };
       if (!nx) return { label: L("대항해"), text: L("모든 목적지를 지났어요"), line: "" , done: 1 };
       const nd = DEST_MAP[nx.dest];
       return { label: L("다음 목적지"), text: nd.name, nextDest: nd, line: c.n ? L`${name} 완료 · 다음 목적지 ${nd.name}` : L`다음 목적지 ${nd.name}` };
     }
     function voyBlockMsg(dest) {
       if (save.voy.act !== 3) return L("우리 우주선이 아직 없어요. 메인 퍼즐을 풀어 탐사의 역사를 이어가세요.");
-      if (spineOK(dest)) return dest.zi > save.ship.engine ? L`엔진 ${dest.zi}단계가 있어야 갈 수 있어요. 정비소에서 강화하세요.` : L("연료 탱크를 키워야 갈 수 있어요. 정비소에서 강화하세요.");
+      if (spineOK(dest)) return dest.zi > save.ship.engine ? L`엔진 ${dest.zi}단계가 있어야 갈 수 있어요. 정비소에서 강화하세요.` : L("항속 거리를 늘려야 갈 수 있어요. 정비소에서 강화하세요.");
       return voySignal(dest) ? L("앞선 목적지의 탐사를 먼저 마쳐야 갈 수 있어요.") : L("아직 신호가 잡히지 않은 곳이에요. 메인 퍼즐을 풀어 항해를 이어가세요.");
     }
     const voyDate = (d) => L`${d[0]}년 ${d[1]}월 ${d[2]}일`;
@@ -376,10 +401,21 @@
       if (n >= SHIP_PARTS.length) { ctx.fillStyle = "rgba(246,181,60,0.85)"; ctx.beginPath(); ctx.moveTo(-30, -4); ctx.lineTo(-30, 4); ctx.lineTo(-44 - Math.random() * 8, 0); ctx.fill(); }
       ctx.restore();
     }
+    // where Apollo 11 is after this many levels of history: the two levels out to the Moon and the one level back
+    function apolloLeg(hi) {
+      const iL = VOY_HIST.findIndex(e => e.kind === "L" && e.p.key === "apollo11"), L0 = VOY_HIST[iL].at, F0 = VOY_HIST[iL + 1].at;
+      if (hi === L0 + 1) return { kind: "apollo", stage: "coast", out: true, k0: 0, k1: 0.5, left: F0 - hi, date: [1969, 7, 17] };
+      if (hi === L0 + 2) return { kind: "apollo", stage: "coast", out: true, k0: 0.5, k1: 1, left: F0 - hi, date: [1969, 7, 19] };
+      if (hi === F0 + 1) return { kind: "apollo", stage: "ascent", left: 1, date: [1969, 7, 21] };
+      return null;
+    }
     async function voyPlay(events) {
       for (const x of events) {
+        if (x.kind === "apollo") { await playApollo(x); continue; }
+        if (x.kind === "bh") { await playBlackHole(x.key); continue; }
         if (x.kind === "photo") {
           const e = x.e, d = DEST_MAP[e.to[0]], more = e.to.length - 1;
+          if (e.kind === "R") { await showStory({ year: voyDate(e.date), title: voyWhat(e), art: "moon", text: e.note }); continue; }
           const nm = d ? d.name : "";
           if (e.to.includes("moon")) { await showStory({ year: voyDate(e.date), title: L("달 착륙"), art: "moon", text: e.note, extra: L("이제 달에서 퍼즐을 풀며 탐사를 이어가요.") }); continue; }
           const title = e.p.scope ? (more ? L`${e.p.name}이(가) ${nm} 외 ${more}곳을 관측했어요` : L`${e.p.name}이(가) ${nm}을(를) 관측했어요`) : (more ? L`${nm} 외 ${more}곳의 첫 모습이 도착했어요` : L`${nm}의 첫 모습이 도착했어요`);
@@ -412,6 +448,7 @@
           const x = ls[i], fam = (rocketFor(x.e.p.key) || {}).base || x.e.p.key, fresh = !save.voy.rkSeen[fam], short = mode === "short" || !fresh || (i > 0 && ls.slice(0, i).some(y => !rkWas[(rocketFor(y.e.p.key) || {}).base || y.e.p.key]));
           save.voy.rkSeen[fam] = 1; persistSave();   // seen now, full or short (a new rocket that came second in a row is not shown in full later)
           await playLaunch({ name: x.e.p.name, date: voyDate(x.e.date), p: x.e.p, short });
+          if (x.e.p.key === "apollo11") await playApollo({ stage: "dock", date: [1969, 7, 16] });
         }
       }
       const last = ls.length ? ls[ls.length - 1].e.p : null;

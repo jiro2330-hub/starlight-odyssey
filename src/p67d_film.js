@@ -102,7 +102,7 @@
         pm.add(new T.Mesh(new T.BoxGeometry(1.4, 1.2, 1.4), gold)); for (const s of [-1, 1]) { const p = new T.Mesh(new T.BoxGeometry(3.2, 0.06, 1.1), panel); p.position.x = s * 2.4; pm.add(p); } }
       const g = new T.Group(); g.add(pm);
       const box = new T.Box3().setFromObject(pm), sz = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
-      pm.position.sub(c); const k = (fitR * 1.7) / Math.max(1e-6, Math.max(sz.x, sz.y, sz.z)); g.scale.setScalar(k); g.userData.k = k;
+      pm.position.sub(c); const k = (fitR * 1.7) * (CraftFile.view(key).zoom || 1) / Math.max(1e-6, Math.max(sz.x, sz.y, sz.z)); g.scale.setScalar(k); g.userData.k = k; g.userData.r = sz.length() * 0.5 * k / (CraftFile.view(key).zoom || 1);
       return g;
     }
     // ----- the stage: where and when each launch really happened -----
@@ -187,7 +187,23 @@
       ours: { utc: [2026, 12, 1, 15, 0], site: "starbase", pad: "", story: "" },
     };
     // ----- the film -----
-    function playLaunch(o) {
+    const lxModelKey = (o) => o.p ? (o.p.craft ? (craft[o.p.craft] && craft[o.p.craft].info.model) || o.p.key : o.p.key === "apollo11" ? "apollolm" : o.p.key) : null;
+    // the detailed model is fetched first; a slow connection never holds the film up for more than a moment
+    async function playLaunch(o) {
+      const mk = lxModelKey(o);
+      // one film at a time: a second launch waits for the first to end (they share one stage)
+      const run = AP_BUSY.then(async () => {
+        if (mk && !storyOff() && !o.ours && !o.demo && CraftFile.KEYS.includes(mk) && !CraftFile.has(mk)) {
+          const ov = $("launch-ov"); let skip = null; const skipped = new Promise(r => { skip = () => r("skip"); });
+          if (LX) LX.R.clear(); ov.style.setProperty("--lx-fade", "1"); ov.classList.add("show"); const sk = ov.querySelector(".lx-skip"); sk.onclick = () => { sfx.click(); skip(); };
+          const how = await Promise.race([CraftFile.load(mk), new Promise(r => setTimeout(r, 1500)), skipped]);
+          if (how === "skip") { ov.classList.remove("show"); return; }
+        }
+        return lxFilm(o);
+      });
+      AP_BUSY = run.catch(() => {}); return run;
+    }
+    function lxFilm(o) {
       return new Promise((res) => {
         const ov = $("launch-ov");
         if (!ov || storyOff()) { res(); return; }
@@ -200,7 +216,7 @@
         const H = rig.H, Rr = Math.max(rig.R, 0.35), lift = rig.lift || 0;
         X.scene.add(pad.g); X.scene.add(rig.root); rig.root.position.set(0, lift, 0);
         // the payload (the real craft's model) sits in the nose; our ship is the Starship itself
-        const mk = o.p ? (o.p.craft ? (craft[o.p.craft] && craft[o.p.craft].info.model) || o.p.key : o.p.key === "apollo11" ? "apollolm" : o.p.key) : null;
+        const mk = lxModelKey(o);
         const topR = rig.stages[rig.stages.length - 1].r;
         const payload = (o.ours || rig.noseKind === "ship" || o.demo) ? null : lxPayload(T, mk, rig.noseKind === "orbiter" ? Rr * 0.5 : topR * 0.85);
         if (payload) { payload.position.set(0, rig.slotY, rig.noseKind === "orbiter" ? Rr + Rr * 0.5 * 1.05 : 0); payload.visible = rig.noseKind === "capsule" ? false : false; rig.root.add(payload); }
@@ -220,6 +236,9 @@
         // reset the set
         X.earth.visible = false; X.ground.visible = true; X.sea.visible = false; X.dsh.visible = false; X.lz.visible = false; X.sky.visible = true; X.chutes.forEach(c => c.visible = false);
         lxStage(X, RD, lf);
+        // reflections for metal parts (they render black without them) and the real Earth map once it has loaded
+        try { X.scene.environment = apEnv(X); } catch (e) { /* plain lighting */ }
+        apPreload(); if (!X.earthMapped) { const em = apTex("earth"); if (em) { X.earth.material.map = em; X.earth.material.color.set(0xffffff); X.earth.material.emissive.set(0x000000); X.earth.material.needsUpdate = true; X.earthMapped = true; } }
         X.parts.forEach(p => p.on = false); X.smoke.visible = true; X.smoke.material.size = 4 + H * 0.16; X.smoke.material.opacity = 0.28;
         for (const f of rig.flames) f.material.uniforms.uP.value = 0;
         rig.stages.forEach(s => { s.flame.material.uniforms.uP.value = 0; });
@@ -273,7 +292,7 @@
         const frame = (now) => {
           if (done) return;
           const rdt = window.__lxDt || Math.min(0.06, Math.max(0.005, (now - (lastNow || now)) / 1000)); lastNow = now;
-          if (window.__lxHold && ft >= window.__lxHold) { X.R.render(X.scene, X.cam); raf = requestAnimationFrame(frame); return; }
+          if (window.__lxHold && ft >= window.__lxHold) { lxDraw(X, X.scene, X.cam); raf = requestAnimationFrame(frame); return; }
           const dt = rdt * rate(ft) * (hold ? 3 : 1); ft += dt;
           if (story && lf.story) story.classList.toggle("show", short ? ft > (keyEv ? keyEv.t - 0.2 : T_LIFT) && ft < T_END - 0.8 : ft > T_LIFT + 1.2 && ft < T_END - 0.6); window.__lxFt = ft; window.__lxEnd = T_END;
           const lt = ft - T_LIFT;
@@ -430,6 +449,12 @@
             if (SH.orbit === 1) { cam.position.set(look.x + D * 0.9, look.y + D * 0.15, look.z - SH.side * D * 0.5); cam.fov = 40; }
             else if (SH.orbit === 2) { cam.position.set(look.x - D * 0.6, look.y - D * 0.05, look.z + SH.side * D * 1.8); cam.fov = 28; }
             else { cam.position.set(look.x - D * 0.25, look.y + D * 0.3, look.z + SH.side * D); cam.fov = 45; }
+            // then the camera glides over to the craft itself: it is what the whole flight was for
+            if (payload && k > 1.2) {
+              const e = ease(clamp01((k - 1.2) / 2.2)) * 0.94, o1 = rig.root.localToWorld(new T.Vector3(0, 0, 0)), ahead = rig.root.localToWorld(rig.orbiter ? new T.Vector3(0, 0.25, 1) : new T.Vector3(0.15, 1, 0.2)).sub(o1).normalize();
+              const to = cam.position.clone().sub(look).normalize().addScaledVector(ahead, rig.orbiter ? 1.2 : 0.45).normalize().multiplyScalar(payload.userData.r * 2.5 / Math.tan(cam.fov * Math.PI / 360) / Math.min(1, cam.aspect * 1.9));
+              cam.position.lerp(to.add(payload.position), e); look.lerp(payload.position, e);
+            }
             cam.lookAt(look);
             // the Earth goes where the camera can see it: its bright limb across the lower part of the frame, the payload above it in the dark
             { cam.updateMatrixWorld(); const fw = look.clone().sub(cam.position).normalize(), upv = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), dE = 1350, aR = Math.asin(400 / dE), a = aR + cam.fov * Math.PI / 180 * 0.2;
@@ -439,7 +464,7 @@
           cam.updateProjectionMatrix();
           const fade = clamp01((ft - (T_END - 1)) / 1); ov.style.setProperty("--lx-fade", fade.toFixed(3));
           X.seaU.uT.value = now / 1000;
-          X.R.render(X.scene, cam);
+          lxDraw(X, X.scene, cam, rdt);
           if (ft >= T_END) { X.orbInit = false; X.recInit = false; finish(); return; }
           raf = requestAnimationFrame(frame);
         };

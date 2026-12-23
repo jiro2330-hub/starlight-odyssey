@@ -573,6 +573,15 @@
     // =====================================================
     // 8. DRAWING — gems, specials, obstacles
     // =====================================================
+    // pictures baked once from the real surface maps (data/pieces.js). One light from the upper left, no outlines.
+    // Until they are decoded, or without the file, the drawn shapes below stand in.
+    const PC = {}; let pcReady = false;
+    const pcLoad = Promise.all(Object.keys(PICS).map(k => new Promise(r => { const i = new Image(); i.onload = () => { PC[k] = i; r(); }; i.onerror = r; i.src = PICS[k]; })))
+      .then(() => { pcReady = !!PC.g0; stampCache.clear(); for (const f of pcThen) { try { f(); } catch (e) { /* cosmetic */ } } });
+    const pcThen = [];
+    // draw picture k so that its unit circle has radius r
+    function pic(ctx, k, r, ext = 1.35) { const i = PC[k]; if (!pcReady || !i) return false; ctx.imageSmoothingQuality = "high"; const d = r * ext * 2; ctx.drawImage(i, -d / 2, -d / 2, d, d); return true; }
+    const GEM_SIZE = [1.34, 1.34, 1.2, 1.18, 1.16, 1.14];   // so that all six weigh the same to the eye
     function gemPath(ctx, shape, rad) {
       ctx.beginPath();
       if (shape === "star") {
@@ -612,6 +621,7 @@
     function drawGemGlow(ctx, gemId, rad) { stamp(ctx, "gg" + gemId, rad, (g, r) => { g.shadowColor = "#FFFFFF"; g.shadowBlur = 14; drawGem(g, gemId, r); }, true); }   // coarse sizes: a blurred stamp is costly to make, so not one per animation step
     function drawGem(ctx, gemId, rad) {
       const g = GEMS[gemId]; if (!g) return;
+      if (pic(ctx, "g" + gemId, rad * GEM_SIZE[gemId])) return;
       // drop shadow
       ctx.save(); ctx.translate(0, rad * 0.1); gemPath(ctx, g.shape, rad); ctx.fillStyle = "rgba(4,8,22,0.35)"; ctx.fill(); ctx.restore();
       const grad = ctx.createLinearGradient(-rad, -rad, rad, rad);
@@ -654,6 +664,20 @@
       const pulse = 1 + Math.sin(now * 0.007) * 0.05;
       ctx.save(); ctx.scale(pulse, pulse);
       const tint = gemId >= 0 && GEMS[gemId] ? GEMS[gemId].color : "#7FD4D8";
+      if (pcReady) {
+        // a soft glow in the colour of the piece it grew from, then the object itself
+        stamp(ctx, "sg" + tint, rad, (g, r) => { const h = g.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.36); h.addColorStop(0, tint + "B0"); h.addColorStop(0.55, tint + "55"); h.addColorStop(1, tint + "00"); g.fillStyle = h; g.beginPath(); g.arc(0, 0, r * 1.36, 0, TAU); g.fill(); });
+        if (special === "row" || special === "column") {
+          if (special === "column") ctx.rotate(Math.PI / 2);
+          const s = rad * (1.24 + 0.05 * Math.sin(now * 0.006)); ctx.fillStyle = "#FFFFFF";
+          for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * s, 0); ctx.lineTo(sx * (s - rad * 0.24), -rad * 0.2); ctx.lineTo(sx * (s - rad * 0.24), rad * 0.2); ctx.closePath(); ctx.fill(); }
+          pic(ctx, "probe", rad * 1.14);
+        } else if (special === "plane") { ctx.rotate(Math.sin(now * 0.002) * 0.06); pic(ctx, "sat", rad * 1.26); }
+        else if (special === "bomb") pic(ctx, "meteor", rad * 1.3);
+        else if (special === "rainbow") { ctx.rotate(now * 0.00025); pic(ctx, "nova", rad * 1.2 * (1 + 0.05 * Math.sin(now * 0.006))); }
+        else pic(ctx, "hole", rad * 1.22);
+        ctx.restore(); return;
+      }
       if (special === "row" || special === "column") {
         // probe, pointing along the line it will fly
         stamp(ctx, "pp" + tint, rad, (g, r) => { g.shadowColor = "#7FD4D8"; g.shadowBlur = 10; plateCircle(g, r, tint); });
@@ -709,6 +733,13 @@
     }
 
     function drawRock(ctx, rad, hp, seed) {
+      if (pcReady) {
+        ctx.save(); ctx.rotate((seed % 7) * 0.9); pic(ctx, hp > 1 ? "rock" : "rock2", rad * 1.12);
+        if (hp <= 1) {   // one hit left: it is split
+          ctx.lineCap = ctx.lineJoin = "round"; for (const [w, c] of [[rad * 0.15, "#0A0B10"], [rad * 0.05, "#FFB067"]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(-rad * 0.62, -rad * 0.34); ctx.lineTo(-rad * 0.18, -rad * 0.02); ctx.lineTo(rad * 0.12, -rad * 0.22); ctx.lineTo(rad * 0.6, rad * 0.24); ctx.moveTo(-rad * 0.18, -rad * 0.02); ctx.lineTo(-rad * 0.08, rad * 0.52); ctx.stroke(); }
+        }
+        ctx.restore(); return;
+      }
       const rng = mulberry32(seed);
       ctx.save(); ctx.translate(0, rad * 0.08);
       ctx.fillStyle = "rgba(4,8,22,0.4)";
@@ -728,6 +759,7 @@
       ctx.restore();
     }
     function drawProbe(ctx, rad, now) {
+      if (pcReady) { ctx.save(); ctx.translate(0, Math.sin(now * 0.004) * rad * 0.05); pic(ctx, "lander", rad * 1.1); ctx.restore(); return; }
       ctx.save(); ctx.translate(0, Math.sin(now * 0.004) * rad * 0.05);
       ctx.strokeStyle = "#D9DEEA"; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.moveTo(0, -rad * 0.4); ctx.lineTo(0, -rad * 0.85); ctx.stroke();
@@ -785,7 +817,7 @@
       } else if (kind === "starseed") {   // gas puff with a faint star core
         ctx.fillStyle = `rgba(255,230,250,${0.35 + 0.25 * Math.sin(now * 0.003 + seed)})`; ctx.beginPath(); ctx.arc(0, 0, s * 0.28, 0, TAU); ctx.fill();
       }
-      if (hp > 1) { ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.roundRect(-s * 0.86, -s * 0.86, s * 1.72, s * 1.72, size * 0.1); ctx.stroke(); }
+      if (hp > 1) { ctx.strokeStyle = "rgba(255,255,255,0.32)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.roundRect(-s * 0.86, -s * 0.86, s * 1.72, s * 1.72, size * 0.1); ctx.stroke(); }
       ctx.restore();
     }
     // the buried rover on Mars: faint while covered, bright once dug out
@@ -803,27 +835,27 @@
     function drawIce(ctx, size, layers, seed) {
       const s = size * 0.46;
       ctx.save();
-      ctx.fillStyle = layers > 1 ? "rgba(188,226,246,0.42)" : "rgba(188,226,246,0.26)";
-      ctx.strokeStyle = "rgba(232,248,255,0.85)"; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.roundRect(-s, -s, s * 2, s * 2, size * 0.16); ctx.fill(); ctx.stroke();
-      if (layers > 1) { ctx.strokeStyle = "rgba(232,248,255,0.55)"; ctx.beginPath(); ctx.roundRect(-s * 0.78, -s * 0.78, s * 1.56, s * 1.56, size * 0.12); ctx.stroke(); }
+      // a slab of clear ice: frost gathers at the edge, brighter towards the light; two layers are thicker and whiter
+      ctx.beginPath(); ctx.roundRect(-s, -s, s * 2, s * 2, size * 0.18); ctx.clip();
+      const fg = ctx.createRadialGradient(0, 0, s * 0.35, 0, 0, s * 1.42), a = layers > 1 ? 1 : 0.72; fg.addColorStop(0, `rgba(190,220,245,${0.16 * a + (layers > 1 ? 0.14 : 0)})`); fg.addColorStop(0.6, `rgba(196,226,248,${0.34 * a})`); fg.addColorStop(1, `rgba(228,243,255,${0.95 * a})`);
+      ctx.fillStyle = fg; ctx.fillRect(-s, -s, s * 2, s * 2);
+      const lg = ctx.createLinearGradient(-s, -s, s, s); lg.addColorStop(0, "rgba(255,255,255,0.42)"); lg.addColorStop(0.4, "rgba(255,255,255,0)"); lg.addColorStop(1, "rgba(20,50,100,0.28)"); ctx.fillStyle = lg; ctx.fillRect(-s, -s, s * 2, s * 2);
       const rng = mulberry32(seed);
       ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 0.9;
       for (let i = 0; i < 3; i++) { ctx.beginPath(); const x = (rng() - 0.5) * s * 1.6, y = (rng() - 0.5) * s * 1.6; ctx.moveTo(x, y); ctx.lineTo(x + (rng() - 0.5) * s, y + (rng() - 0.5) * s); ctx.stroke(); }
-      ctx.fillStyle = "rgba(255,255,255,0.4)"; ctx.beginPath(); ctx.moveTo(-s * 0.9, -s * 0.9); ctx.lineTo(-s * 0.2, -s * 0.9); ctx.lineTo(-s * 0.9, -s * 0.2); ctx.closePath(); ctx.fill();
       ctx.restore();
     }
     function drawLock(ctx, rad, now) {
       ctx.save();
-      ctx.strokeStyle = "rgba(240,211,148,0.95)"; ctx.lineWidth = Math.max(2, rad * 0.13);
+      ctx.strokeStyle = "#DCE6F8"; ctx.lineWidth = Math.max(1.8, rad * 0.11);
       ctx.rotate(0.6 + Math.sin(now * 0.002) * 0.05);
       ctx.beginPath(); ctx.ellipse(0, 0, rad * 1.08, rad * 0.42, 0, 0, TAU); ctx.stroke();
       ctx.rotate(-1.2);
       ctx.beginPath(); ctx.ellipse(0, 0, rad * 1.08, rad * 0.42, 0, 0, TAU); ctx.stroke();
       ctx.restore();
-      ctx.fillStyle = "#D9B26A"; ctx.strokeStyle = "#6E4E1C"; ctx.lineWidth = 1;
+      ctx.fillStyle = "#DCE6F8"; ctx.strokeStyle = "#0B1328"; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.roundRect(rad * 0.38, rad * 0.38, rad * 0.5, rad * 0.42, 3); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = "#D9B26A"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(rad * 0.63, rad * 0.38, rad * 0.15, Math.PI, TAU); ctx.stroke();
+      ctx.strokeStyle = "#DCE6F8"; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(rad * 0.63, rad * 0.38, rad * 0.15, Math.PI, TAU); ctx.stroke();
     }
 
     // goal icon painted into a tiny canvas
@@ -831,7 +863,7 @@
     function drawAcidCloud(ctx, rad, now, seed) {
       const t = now * 0.0015 + (seed % 100);
       const g = ctx.createRadialGradient(-rad * 0.2, -rad * 0.25, rad * 0.1, 0, 0, rad * 1.1);
-      g.addColorStop(0, "#F4F2B8"); g.addColorStop(0.55, "#C9C45A"); g.addColorStop(1, "#7E7A2C");
+      g.addColorStop(0, "#EFE6C2"); g.addColorStop(0.5, "#C2AC6C"); g.addColorStop(1, "rgba(98,80,40,0.55)");
       ctx.fillStyle = g;
       ctx.beginPath();
       for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, rr = rad * (0.62 + 0.12 * Math.sin(t + i * 1.7)); ctx.moveTo(Math.cos(a) * rad * 0.42 + rr, Math.sin(a) * rad * 0.42); ctx.arc(Math.cos(a) * rad * 0.42, Math.sin(a) * rad * 0.42, rr, 0, TAU); }
@@ -859,7 +891,9 @@
       ctx.save(); ctx.translate(x, y); ctx.globalAlpha = b.alive;
       const R = cell * 0.95, hit = b.flash;
       if (hit > 0) ctx.translate((Math.random() - 0.5) * hit * 5, (Math.random() - 0.5) * hit * 5);
-      if (b.kind === "comet") {
+      const flash = (k, r) => { if (hit > 0) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = Math.min(1, hit) * 0.8; pic(ctx, k, r); ctx.restore(); } };
+      if (pcReady) { const k = b.kind === "comet" ? "g1" : "hole", r = R * (b.kind === "comet" ? 1.42 : 1.12) * (1 + 0.02 * Math.sin(now * 0.003)), o = b.kind === "comet" ? r * 0.26 : 0; ctx.save(); ctx.translate(o, -o); pic(ctx, k, r); flash(k, r); ctx.restore(); }
+      else if (b.kind === "comet") {
         const ta = now * 0.0006;
         for (let i = 0; i < 3; i++) {
           ctx.save(); ctx.rotate(-0.6 + Math.sin(ta + i) * 0.05 + i * 0.12);
@@ -895,9 +929,9 @@
     }
     function goalIcon(g) {
       const cv = document.createElement("canvas");
-      cv.width = 40; cv.height = 40;
-      const ctx = cv.getContext("2d"); ctx.translate(20, 20);
-      if (g.type === "gem") drawGem(ctx, g.gemId, 15);
+      cv.width = 112; cv.height = 112;
+      const ctx = cv.getContext("2d"); ctx.scale(2.8, 2.8); ctx.translate(20, 20);
+      if (g.type === "gem") drawGem(ctx, g.gemId, pcReady ? 11.5 : 15);
       else if (g.type === "ice") drawIce(ctx, 36, 1, 3);
       else if (g.type === "rock") drawRock(ctx, 15, 1, 11);
       else if (g.type === "lock") { drawGem(ctx, 3, 11); drawLock(ctx, 12, 0); }
@@ -905,7 +939,10 @@
       else if (g.type === "cloud") drawAcidCloud(ctx, 14, 0, 3);
       else if (g.type === "fog") drawNebulaFog(ctx, 34, 0, 4);
       else if (g.type === "mission") { drawMissionMark(ctx, 34, g.kind, 1, 0, 5); if (g.kind === "rover") drawRover(ctx, 34, false, 0); if (g.kind === "beep") drawSputnik(ctx, 3, -2, 6.5, 0); }
-      else if (g.type === "boss") drawBoss(ctx, 0, 0, 16, { kind: cfg && cfg.boss ? cfg.boss.kind : "comet", hp: 0, max: 1, alive: 1, flash: 0 }, 0);
-      else { ctx.fillStyle = "#F0D394"; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? 6 : 17; i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); }
+      else if (g.type === "boss") drawBoss(ctx, 0, 0, 9.5, { kind: cfg && cfg.boss ? cfg.boss.kind : "comet", hp: 0, max: 1, alive: 1, flash: 0 }, 0);
+      else {   // starlight energy: the same little sun as its icon
+        ctx.fillStyle = ctx.strokeStyle = "#FFDf9A"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, TAU); ctx.fill();
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r1 = i % 2 ? 14 : 16; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 11.5, Math.sin(a) * 11.5); ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.stroke(); }
+      }
       return cv;
     }

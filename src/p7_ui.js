@@ -49,10 +49,14 @@
         const cur = Math.min(g.target, goalCurrent(g)), done = cur >= g.target;
         gb.appendChild(goalChip(g, "goal-pill" + (done ? " done" : ""), done ? L("완료") : `${g.target - cur}`));
       }
+      if (boss && boss.kind === "comet" && boss.hp > 0) {   // the comet's ice: a warning once it starts to cost stars
+        const n = bossIceLeft(), pn = bossPenalty(); if (n) gb.appendChild(goalChip({ type: "ice" }, "goal-pill" + (pn ? " cost" : ""), pn ? `${n} · ★−${pn}` : String(n)));
+      }
       $("moves-left").textContent = Math.max(0, movesLeft);
-      if (cfg) { cfg._mvMax = Math.max(cfg._mvMax || cfg.moves || 1, movesLeft); const arc = $("moves-arc"), C = 2 * Math.PI * 32; arc.style.strokeDasharray = C; arc.style.strokeDashoffset = C * (1 - Math.max(0, movesLeft) / cfg._mvMax); }
       $("moves-box").classList.toggle("low", movesLeft <= 4);
-      $("warp-fill").style.width = Math.round(fever) + "%";
+      { // warp charge: the craft goes round the front of the world from left to right
+        const f = Math.max(0, Math.min(100, fever)), A = $("warp-arc"), q = A.getPointAtLength(A.getTotalLength() * f / 100);
+        $("warp-pct").textContent = Math.round(f) + "%"; A.style.strokeDashoffset = 100 - f; $("warp-ship").style.transform = `translate(${q.x}px, ${q.y}px)`; }
       $("score-tag").textContent = L`${score.toLocaleString()}점`;
     }
 
@@ -101,14 +105,14 @@
     function discoverCards(d, stars, scanChance) {
       const base = perLevel(d), ev = eventFor(d);
       let n = base + (stars === 3 ? Math.max(1, Math.round(base * 0.5)) : 0) + (Math.random() < scanChance ? Math.max(1, Math.round(base * 0.3)) : 0);
-      if (ev) n *= 2;
+      if (ev) { n *= evMul(); n = Math.floor(n + 1e-6) + (Math.random() < n - Math.floor(n + 1e-6) ? 1 : 0); }   // a fraction is the chance of one more
       const f = foundCount(d);
       n = Math.min(n, d.cards.length - f);
-      // lucky find: a famous or legendary card jumps the queue (guaranteed after 10 dry levels at this place)
+      // lucky find: a famous or legendary card jumps the queue (guaranteed by the 10th level at this place, fewer with the navigation computer)
       let lucky = null;
       if (f + n < d.cards.length) {
         const miss = save.luckMiss[d.id] || 0;
-        if (miss >= 10 || Math.random() < luckyChance(stars, ev)) {
+        if (miss >= 9 - modLv("nav") || Math.random() < luckyChance(stars, ev)) {
           const j = luckyPick(d, f + n);
           if (j >= 0) { moveCard(d, j, f + n); lucky = d.cards[f + n]; n += 1; save.luckMiss[d.id] = 0; }
           else save.luckMiss[d.id] = miss + 1;
@@ -506,7 +510,7 @@
       const t = sim.days - JREF, out = [];
       for (const id in craft) {
         const c = craft[id], vis = !hide && voyCraftShown(id), pos = vis ? craftWorld(id, t) : null, show = !!pos;
-        Space3D.mapCraft(id, c.info.model, pos || [0, 0, 0], show, c.info.color, pos && id === "iss" ? craftAttitude(id) : null);
+        Space3D.mapCraft(id, c.info.model, pos || [0, 0, 0], show, c.info.color, pos && id === "iss" ? craftAttitude(id) : null, hiId === id);
         if ((c.d || c.info.synth) && !c.info.orbit) {
           // a probe's path is drawn only while it is selected (tap it on the map, or open it from the catalog);
           // in the history act only the part already flown, not where it is going
@@ -644,6 +648,73 @@
     const mapCanvas = $("map-canvas"), mapGL = $("map-gl");
     const D0 = 2.6;
     const use3D = () => mapState.scale === "solar" && Space3D.ok && !Space3D.mapFailed && Space3D.mapReady(mapGL);
+    // one continuous map: solar system → neighbour stars → Milky Way → deep space. Each view sits as a dot at `at` in the next, wider one.
+    // zooming out below `out` hands over to the wider view at zoom `enter`; zooming in there past `back` around that dot returns.
+    const CHAIN = ["solar", "stars", "galaxy", "deep"], LINK = { solar: { out: 0.17, at: [0, 0] }, stars: { out: 0.32, at: [0, 0.53] }, galaxy: { out: 0.32, at: [0, 0] } };
+    const LINK_ENTER = 9, LINK_BACK = 11, LOCK_MIN = 0.34;
+    const scaleLocked = (key) => key !== "solar" && key !== "sky" && !solarDone();
+    LINK.stars.home = LINK.solar.at; LINK.galaxy.home = LINK.stars.at; LINK.deep = { home: LINK.galaxy.at };
+    const chainOn = () => use3Dcam();
+    const zMin = () => !chainOn() ? ZMIN : mapState.scale === "deep" ? 0.35 : mapState.scale === "solar" && scaleLocked("stars") ? LOCK_MIN : LINK[mapState.scale].out * 0.9;
+    // the dot of the narrower view is near the middle of the screen
+    // (and nearer than any place found so far: zooming in on a star must stay with that star)
+    const nearHome = () => {
+      const H = LINK[mapState.scale] && LINK[mapState.scale].home; if (!H || mapState.sel) return null;
+      const T = mapState.target, dh = Math.hypot(T[0] - H[0], T[1] - H[1]); if (dh >= D0 / mapState.zoom * 0.45) return null;
+      for (const d of DESTS) if (scaleOfDest(d) === mapState.scale && isDetected(d)) { const p = worldPos(d); if (Math.hypot(T[0] - p[0], T[1] - p[1]) < dh) return null; }
+      return H;
+    };
+    // while zooming, drift gently towards the point the next view opens from
+    function zoomDrift(z0, z1) {
+      if (!chainOn() || mapState.follow) return;
+      const i = CHAIN.indexOf(mapState.scale), T = mapState.target;
+      let P = null, k = 0;
+      if (z1 < z0 && z1 < 1 && i < 3) { P = LINK[mapState.scale].at; if (mapState.scale !== "solar") P = [0, 0]; k = 1 - Math.pow(z1 / z0, 2); }
+      else if (z1 > z0 && z1 > 2.5 && i > 0 && (P = nearHome())) k = 1 - Math.pow(z0 / z1, 1.6);
+      if (P) { mapState.target = [T[0] + (P[0] - T[0]) * k, T[1] + (P[1] - T[1]) * k]; mapState.targetH = (mapState.targetH || 0) * (1 - k); }
+    }
+    // the last picture of the old view stays on top for a moment, shrinking (or growing) with the zoom around the shared dot, and melts away
+    const linkCv = document.createElement("canvas"); let linkFx = null, linkTab = null;
+    function linkSnap(w, h, x, y, z, dir) {
+      const r = mapCanvas.width / w; linkCv.width = mapCanvas.width; linkCv.height = mapCanvas.height; const c = linkCv.getContext("2d");
+      c.fillStyle = "#03060f"; c.fillRect(0, 0, linkCv.width, linkCv.height);
+      if (!mapGL.hidden) c.drawImage(mapGL, 0, 0, linkCv.width, linkCv.height); c.drawImage(mapCanvas, 0, 0);
+      c.globalCompositeOperation = "destination-in"; const g = c.createRadialGradient(x * r, y * r, Math.min(w, h) * r * 0.3, x * r, y * r, Math.max(w, h) * r * 0.62); g.addColorStop(0, "#000"); g.addColorStop(1, "rgba(0,0,0,0)");
+      if (dir) { c.fillStyle = g; c.fillRect(0, 0, linkCv.width, linkCv.height); } c.globalCompositeOperation = "source-over";
+      linkFx = { t0: performance.now(), x, y, z, dir };
+    }
+    function linkDraw(ctx, w, h, now, proj) {
+      const f = linkFx; if (!f) return;
+      const k = (now - f.t0) / (f.dir ? 620 : 260); if (k >= 1) { linkFx = null; return; }
+      const s = f.dir ? mapState.zoom / f.z : 1, H = f.dir > 0 ? LINK[mapState.scale].home : f.dir < 0 ? [0, 0] : null, p = H && proj([H[0], H[1], 0]), x = p && p[2] ? p[0] : f.x, y = p && p[2] ? p[1] : f.y;
+      ctx.save(); ctx.globalAlpha = 1 - k * k * (3 - 2 * k); ctx.translate(x, y); ctx.scale(s, s); ctx.drawImage(linkCv, -f.x, -f.y, w, h); ctx.restore();
+    }
+    // called after a frame is drawn: is it time to pass into the neighbouring view?
+    function linkCheck(w, h, proj, now) {
+      if (!chainOn() || linkFx && linkFx.dir) return;
+      const i = CHAIN.indexOf(mapState.scale), z = mapState.zoom; let to = null, dir = 0, home = null;
+      if (i < 3 && z <= LINK[mapState.scale].out * 1.02 && !scaleLocked(CHAIN[i + 1])) { to = CHAIN[i + 1]; dir = 1; home = LINK[mapState.scale].at; }
+      else if (i > 0 && z >= LINK_BACK && nearHome()) { to = CHAIN[i - 1]; dir = -1; home = to === "galaxy" ? [0, 0.53] : [0, 0]; }   // coming back in, the Milky Way is centred on our own Sun
+      if (!to) { if (i < 3 && z < LINK[mapState.scale].out * 4 && !scaleLocked(CHAIN[i + 1])) Space3D.deepWarm(CHAIN[i + 1]); return; }
+      const c = proj(dir > 0 ? [0, 0, 0] : [LINK[mapState.scale].home[0], LINK[mapState.scale].home[1], 0]);
+      const nz = dir > 0 ? LINK_ENTER : LINK[to].out * 1.18;
+      linkSnap(w, h, c[2] ? c[0] : w / 2, c[2] ? c[1] : h / 2, nz, dir);
+      Object.assign(mapState, { scale: to, sel: null, anim: null, follow: null, trackOut: null, target: home.slice(), targetH: 0, zoom: nz });
+      if (mapState.gest) mapState.gest.moved = true;
+      else animMap({ zoom: dir > 0 ? nz / 1.7 : nz * 1.7 }, 700);   // nobody is pinching: glide on by itself
+      if (to === "solar" && !Space3D.has("sun")) Space3D.preload(["sun", "mercury", "venus", "earth", "moon", "mars", "jupiter", "saturn", "uranus", "neptune", "milkyway"]);
+      const rb = $("map-real"); if (rb) rb.hidden = to !== "solar";
+      $("map-ground").hidden = true; renderScaleTabs(); showMapInfo(null); sync3dButton();
+    }
+    // still locked: beyond the last planets there is only mist
+    function drawLockMist(ctx, w, h, proj) {
+      if (mapState.scale !== "solar" || !scaleLocked("stars") || !use3D()) return;
+      const a = Math.min(1, Math.max(0, (0.72 - mapState.zoom) / 0.34)); if (a <= 0) return;
+      const c = proj([0, 0, 0]), x = c[2] ? c[0] : w / 2, y = c[2] ? c[1] : h / 2, R = Math.hypot(w, h), g = ctx.createRadialGradient(x, y, Math.min(w, h) * 0.4, x, y, R * 0.62);
+      g.addColorStop(0, "rgba(44,58,96,0)"); g.addColorStop(0.45, `rgba(44,58,96,${0.72 * a})`); g.addColorStop(1, `rgba(30,42,78,${0.96 * a})`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      if (a > 0.6) { ctx.globalAlpha = (a - 0.6) / 0.4; ctx.fillStyle = "#F2EAD6"; ctx.font = "600 13px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillText(L("태양계 탐사를 마치면 열려요"), w / 2, h * 0.3); ctx.textAlign = "start"; ctx.globalAlpha = 1; }
+    }
     const zMax = () => use3D() ? D0 / (mapState.follow ? Space3D.r3(mapState.follow.id) * 2.1 : 0.006) : 14;
     const flyZoom = (d) => D0 / (Space3D.r3(d.id) * (d.craft ? 3.2 : d.id === "saturn" ? 9 : 6.5 * Math.max(1, Space3D.extent ? Space3D.extent(d.id) : 1)));
     function flyTo(d, close = true) {
@@ -722,7 +793,7 @@
       if (a.goal.target) mapState.target = [lerp1(a.from.target[0], a.goal.target[0]), lerp1(a.from.target[1], a.goal.target[1])];
       if (a.goal.yaw != null) mapState.yaw = lerp1(a.from.yaw, a.goal.yaw);
       if (a.goal.pitch != null) mapState.pitch = lerp1(a.from.pitch, a.goal.pitch);
-      if (a.goal.zoom != null) mapState.zoom = a.from.zoom * Math.pow(a.goal.zoom / a.from.zoom, e);
+      if (a.goal.zoom != null) { const z0 = mapState.zoom; mapState.zoom = a.from.zoom * Math.pow(a.goal.zoom / a.from.zoom, e); if (!a.goal.target) zoomDrift(z0, mapState.zoom); }
       if (a.goal.targetH != null) mapState.targetH = lerp1(a.from.targetH, a.goal.targetH);
       if (a.goal.target && mapState.follow && t > 0.6) { const p = worldPos(mapState.follow); a.goal.target = [p[0], p[1]]; }
       if (t >= 1) mapState.anim = null;
@@ -762,10 +833,13 @@
       const host = $("scale-tabs"); host.replaceChildren();
       for (const s of SCALES) {
         const b = document.createElement("button"); b.type = "button"; b.textContent = s.name;
-        const any = DESTS.some(d => s.zones.includes(d.zi) && isDetected(d));
-        b.disabled = !any; b.classList.toggle("active", s.key === mapState.scale);
+        const dark = s.key === "sky" && !DESTS.some(d => scaleOfDest(d) === "sky" && isDetected(d)), any = !scaleLocked(s.key) && !dark, why = dark ? L("별자리 신호를 처음 받으면 열려요") : L("태양계 탐사를 마치면 열려요");
+        if (!any) { b.classList.add("locked"); b.insertAdjacentHTML("afterbegin", ICONS.lock); b.setAttribute("aria-label", s.name + ", " + why); }
+        b.classList.toggle("active", s.key === mapState.scale);
         b.addEventListener("click", () => {
-          if (!any) return; sfx.click(); setScaleView(s.key);
+          sfx.click(); if (!any) { toast(why); return; }
+          if (s.key !== mapState.scale) { linkTab = s.key; return; }
+          setScaleView(s.key);
           renderScaleTabs(); showMapInfo(null);
         });
         host.appendChild(b);
@@ -1006,6 +1080,10 @@
           $("mt-slow").disabled = (sim.idx || sim.resume) <= 1; $("mt-fast").disabled = (sim.idx || sim.resume) >= SIM_SPEEDS.length - 1;
         }
       } else if (!tb.hidden) { tb.hidden = true; $("map-body").classList.remove("has-time"); }
+      drawLockMist(ctx, w, h, proj);
+      linkDraw(ctx, w, h, now, proj);
+      if (linkTab) { const to = linkTab; linkTab = null; linkSnap(w, h, w / 2, h / 2, 1, 0); setScaleView(to); renderScaleTabs(); showMapInfo(null); }   // a tab: a short dissolve
+      else linkCheck(w, h, proj, now);
     }
     // ---- lobby: close-up of the current body inside the same 3D space ----
     const lobbyCam = { zoom: 1, target: [0, 0], targetH: 0, yaw: 0.5, pitch: 1.2, offY: 0, follow: null };
@@ -1049,8 +1127,8 @@
         if (!Space3D.photoRender(d.id, w, h, now, h / 2 - cy, avail)) return false;
         glHome("lobby"); lobbyGL = true;
         drawHomeOrbit(ctx, w, h, cx, cy, Math.min(w * 0.3, avail * 0.3), now, 0);   // the photograph has no hard edge: nothing is hidden behind it
-        const cr = d.id === "cmb" ? L("우주 배경 복사: 실제 측정과 같은 통계로 만든 지도") : d.id === "cygx1" ? L("그림: 실제 사진이 아닌 상상도") : PHOTO_CREDIT[d.id];
-        if (cr) { ctx.font = "500 9.5px Pretendard Variable, sans-serif"; ctx.textAlign = "right"; ctx.fillStyle = "rgba(242,234,214,0.5)"; ctx.fillText((d.id === "cmb" || d.id === "cygx1" ? "" : L("사진: ")) + cr, w - 10, Math.min(h - 6, avail - 4)); ctx.textAlign = "start"; }
+        const cr = d.id === "cmb" ? L("우주 배경 복사: 실제 측정과 같은 통계로 만든 지도") : ["cygx1", "sgrA", "m87"].includes(d.id) ? L("그림: 빛이 휘는 정도를 계산해 그린 모습") : PHOTO_CREDIT[d.id];
+        if (cr) { ctx.font = "500 9.5px Pretendard Variable, sans-serif"; ctx.textAlign = "right"; ctx.fillStyle = "rgba(242,234,214,0.5)"; ctx.fillText((["cmb", "cygx1", "sgrA", "m87"].includes(d.id) ? "" : L("사진: ")) + cr, w - 10, Math.min(h - 6, avail - 4)); ctx.textAlign = "start"; }
         return true;
       }
       if (Space3D.ok && Space3D.real) setRealScale(false);
@@ -1144,13 +1222,15 @@
       const sub = document.createElement("div"); sub.className = "mi-sub";
       if (v) sub.textContent = L`${z.name} · ${d.catLabel} · 이름 ${foundCount(d)}/${d.cards.length} 발견`;
       else if (canReach(d)) sub.textContent = L`${z.name} · 가 보면 정체가 드러나요`;
-      else sub.textContent = `${z.name} · ${d.zi > save.ship.engine ? L`엔진 ${d.zi}단계(${ZONES[d.zi].engine}) 필요` : L`연료 탱크 ${d.range}단계 필요`}`;
+      else sub.textContent = `${z.name} · ${d.zi > save.ship.engine ? L`엔진 ${d.zi}단계(${ZONES[d.zi].engine}) 필요` : L`항속 거리 ${d.range}단계 필요`}`;
       box.appendChild(sub);
       const inf = v && ((LANG === "en" ? window.DEST_INFO_EN : window.DEST_INFO) || {})[d.id];
       if (inf && inf.f) { const f = document.createElement("div"); f.className = "mi-found"; f.textContent = (d.cat === "constellation" ? L("기원: ") : L("발견: ")) + inf.f; box.appendChild(f); }
       const row = document.createElement("div"); row.className = "btn-row";
       if (v && use3D() && d.zi <= 6) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = L("가까이 보기"); b.addEventListener("click", () => { sfx.click(); flyTo(d); }); row.appendChild(b); }
       if (v) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = L("기록 보기"); b.addEventListener("click", () => { sfx.click(); openDetail(d); }); row.appendChild(b); }
+      if (v && skyJoinHas(d)) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.wordBreak = "keep-all"; b.textContent = L("별 이어 보기"); b.addEventListener("click", () => { sfx.click(); skyJoin(d); }); row.appendChild(b); }
+      if (v && flyInHas(d)) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.wordBreak = "keep-all"; b.textContent = L("들어가 보기"); b.addEventListener("click", () => { sfx.click(); playFlyIn(d); }); row.appendChild(b); }
       const go = document.createElement("button"); go.type = "button"; go.className = "btn primary";
       if (here) { go.textContent = L("지금 여기 있어요"); go.disabled = true; }
       else if (canReach(d)) { go.textContent = L("출발"); go.addEventListener("click", () => { sfx.click(); startTravel(d); }); }
@@ -1169,9 +1249,10 @@
     }
     function zoomAt(f, sx, sy) {
       const r = mapRect(); if (sx == null) { const c = camera(r.width, r.height); sx = c.cx; sy = c.cy; }
-      const nz = Math.max(ZMIN, Math.min(zMax(), mapState.zoom * f));
+      const z0 = mapState.zoom, nz = Math.max(zMin(), Math.min(zMax(), z0 * f));
       if (use3D() && mapState.follow) { mapState.zoom = nz; if (nz < 1.6) mapState.follow = null; return; }
-      keepUnder(sx, sy, () => { mapState.zoom = nz; });
+      if (chainOn() && nz < z0 && nz < 1) mapState.zoom = nz; else keepUnder(sx, sy, () => { mapState.zoom = nz; });
+      zoomDrift(z0, nz);
     }
     function panBy(dx, dy) {
       if (Math.abs(dx) + Math.abs(dy) > 0.5) mapState.follow = null;
@@ -1246,7 +1327,7 @@
       if (e.shiftKey && !isFlat()) { const r = mapRect(), c = camera(r.width, r.height); keepUnder(c.cx, c.cy, () => { mapState.yaw += e.deltaY * 0.003; }); return; }
       zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), x, y);
     }, { passive: false });
-    function zoomMap(f) { const nz = Math.max(ZMIN, Math.min(zMax(), mapState.zoom * f)); if (mapState.follow && nz < 1.6) mapState.follow = null; animMap({ zoom: nz }, 260); }
+    function zoomMap(f) { const nz = Math.max(zMin(), Math.min(zMax(), mapState.zoom * f)); if (mapState.follow && nz < 1.6) mapState.follow = null; animMap({ zoom: nz }, 260); }
     function sync3dButton() {
       const b = $("map-3d"); if (!b) return;
       b.hidden = isFlat();
@@ -1340,12 +1421,17 @@
       const first = !isVisited(dest);
       save.loc = dest.id;
       if (first) { save.visited.push(dest.id); track("newdest"); }
+      const lt = first && modLv("lander") ? moduleNames(dest, 2 * modLv("lander")) : null;
       const va = voyOnArrive(dest), vSteps = va.entered ? [va.entered.key, ...voyNormalize()] : [];
       persistSave();
       travel = null;
       const after = async () => {
+        if (first && BH_FILM[dest.id] && !(save.voy.seen || {})["bh_" + dest.id]) await playBlackHole(dest.id, true);
+        else if (first && flyInHas(dest) && save.launchFilm !== "off" && !(save.voy.seen || {})["fly_" + dest.id]) await playFlyIn(dest, true);
+        else if (first && skyJoinHas(dest) && !storyOff()) await skyJoin(dest);
         openLobby();
         for (const k of vSteps) await voyStoryFor(k);
+        if (lt) toast(lt.k ? L`착륙 장치로 ${dest.name}에서 이름 ${lt.k}개를 찾았어요` + bonusText(lt) : L`착륙 탐사 완료 · 탐사 포인트 +${lt.tp}`);
         if (va.added.length) toast(L`${dest.name} 주변에서 신호 ${va.added.length}곳이 잡혔어요`);
         updateLobby();
       };
@@ -1578,7 +1664,7 @@
       $("pre-title").textContent = L`레벨 ${level.toLocaleString()}` + (c.hist ? L(" · 역사 임무") : c.isBoss ? L(" · 보스") : c.shower ? L(" · 유성우 보너스") : c.hard ? L(" · 어려운 판") : "");
       const pg = $("pre-goals"); pg.replaceChildren();
       c.goals.forEach(g => pg.appendChild(goalChip(g)));
-      const mv = document.createElement("span"); mv.className = "goal-chip moves tnum"; mv.textContent = L`이동 ${c.moves + save.ship.hull + fleetBonus().moves}회`; pg.appendChild(mv);
+      const mv = document.createElement("span"); mv.className = "goal-chip moves tnum"; mv.textContent = L`이동 ${c.moves}회`; pg.appendChild(mv);
       $("pre-best").textContent = c.intro ? MECH_TIPS[c.intro] : (foundCount(d) < d.cards.length ? L`깨면 ${d.name}의 이름 붙은 천체를 ${perLevel(d) > 1 ? L`약 ${perLevel(d).toLocaleString()}개` : L("하나")} 발견해요.` : L("이곳의 이름은 모두 찾았어요. 탐사 포인트를 모아 다음 목적지로 가 보세요."));
       const g = $("booster-grid"); g.replaceChildren();
       for (const [key, label, icon] of [["laser", L("탐사선 2개"), "laser"], ["plusMoves", L("이동 +3"), "plus"], ["blackhole", L("초신성"), "hole"]]) {
@@ -1627,11 +1713,10 @@
       cfg = getLevelConfig(save.level, d);
       lobbyBody = d; applySkyMood(d);
       showScreen("game-screen");
-      const fb = fleetBonus();
       // win streak: a few extra moves (the board itself always starts without special blocks)
       if (save.lastRes === "fail") save.streak = 0;
       const sk = save.streak || 0, skMoves = Math.min(3, Math.floor(sk / 2));
-      movesTotal = cfg.moves + save.ship.hull + fb.moves + (boosters.plusMoves ? 3 : 0) + skMoves; movesLeft = movesTotal;
+      movesTotal = cfg.moves + (boosters.plusMoves ? 3 : 0) + skMoves; movesLeft = movesTotal;
       progress = { energy: 0, gems: {}, ice: 0, rock: 0, lock: 0, probe: 0, cloud: 0, fog: 0, boss: 0, mission: 0 };
       fever = 0; score = 0; selected = null; drag = null; busy = false; roundEnded = false; hintPair = []; armedTool = null; contCount = 0;
       resizeBoard(); buildBoard();
@@ -1640,13 +1725,12 @@
       const pickFree = () => free.splice(Math.floor(Math.random() * free.length), 1)[0];
       if (boosters.laser) for (let i = 0; i < 2 && free.length; i++) pickFree().special = i ? "column" : "row";
       if (boosters.blackhole && free.length) pickFree().special = "rainbow";
-      if (fb.laserP > 0 && free.length && Math.random() < fb.laserP) pickFree().special = Math.random() < 0.5 ? "row" : "column";
       const ev = eventFor(d);
       if (ev && ev.kind === "meteor") for (let i = 0; i < 4 && free.length; i++) { const t = pickFree(); t.kind = "rock"; t.hp = 1; t.special = null; }
       drawGameSky(d, ev);
       updateHUD(); syncTools();
       let tip = L`${d.name} 궤도에서 탐사 중이에요. 같은 색 3개를 맞추세요.`;
-      if (cfg.level === 1) tip = L("보석을 옆 칸으로 밀어 같은 색 3개를 맞추세요. 4개는 탐사선, 2×2는 인공위성이 됩니다.");
+      if (cfg.level === 1) tip = L("천체를 옆 칸으로 밀어 같은 색 3개를 맞추세요. 4개는 탐사선, 2×2는 인공위성이 됩니다.");
       else if (cfg.intro) tip = MECH_TIPS[cfg.intro];
       else if (cfg.level === 6) tip = MECH_TIPS.shape;
       else if (cfg.isBoss) tip = L("보스 레벨이에요. 특수 블록을 서로 바꾸면 훨씬 강해집니다.");
@@ -1705,14 +1789,14 @@
       roundEnded = true; busy = false;
       sfx.win();
       const lv = cfg.level, d = curDest();
-      const stars = starsFor(movesLeft, movesTotal);
+      const iceCost = bossPenalty(), full = starsFor(movesLeft, movesTotal), stars = Math.max(1, full - iceCost);
       save.stars[lv] = stars; save.best[lv] = score;
-      const tp = Math.round((10 + stars * 6 + (cfg.isBoss ? 12 : 0) + Math.floor(lv / 40)) * (1 + 0.2 * save.ship.cargo + fleetBonus().tp) * tpMul());
+      const sun = solarMul(), tp = Math.round((10 + stars * 6 + (cfg.isBoss ? 12 : 0) + Math.floor(lv / 40)) * (1 + 0.05 * modLv("cargo")) * tpMul() * sun);
       const energy = 8 + stars * 4 + (cfg.isBoss ? 15 : 0);
-      const scanChance = Math.min(0.9, ([0, 0.2, 0.35, 0.5][save.ship.scanner] || 0) + fleetBonus().scanP);
+      const scanChance = 0.08 * modLv("scanner");
       const { got, completedNow, lucky, ev } = discoverCards(d, stars, scanChance);
       track("clear"); if (stars === 3) track("star3");
-      const setMsgs = checkSets();
+      const robot = robotTrip(), setMsgs = checkSets();
       const evNow = activeEvents(), newBadges = evNow.filter(e => !save.badges[e.key]);
       for (const e of newBadges) save.badges[e.key] = 1;
       let bonus = 0;
@@ -1729,16 +1813,19 @@
       for (let i = 0; i < 3; i++) starBox.insertAdjacentHTML("beforeend", STAR_SVG(false));
       $("result-title").textContent = L`레벨 ${lv.toLocaleString()} 클리어`;
       $("result-copy").textContent = L`남은 이동 ${bonusMoves}회가 불꽃놀이로 바뀌었어요. 총 ${score.toLocaleString()}점.` + (save.streak >= 2 ? L` · ${save.streak}연승! 다음 판은 이동 +${Math.min(3, Math.floor(save.streak / 2))}` : "");
+      if (full > stars) $("result-copy").textContent += " " + L`치우지 않은 얼음 ${boss.left}개 때문에 별이 ${full - stars}개 줄었어요.`;
       $("result-reward").innerHTML = L`<span class="reward-line" style="color:var(--teal);background:rgba(127,212,216,0.1);">${ICONS.compass}<span class="tnum">탐사 포인트 +${tp + bonus}</span></span> <span class="reward-line">${ICONS.energy}<span class="tnum">+${energy}</span></span> <span class="reward-line" style="color:#C8B8FF;background:rgba(168,139,232,0.12);">${ICONS.anti}<span class="tnum">반물질 +${rw.am}</span></span> <span class="reward-line">${ICONS.chip}<span class="tnum">항법 칩 +${rw.chips}</span></span>` + ` <span class="reward-line" style="color:#D8C8FF;background:rgba(168,139,232,0.12);">${ICONS.ticket}<span class="tnum">${pa.after > pa.before ? L`패스 ${pa.after}단계 열림!` : L`패스 +${pa.pts}점`}</span></span>`;
       const rc = $("result-cards"); rc.replaceChildren();
       if (got.length) {
-        const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = L`${d.name}에서 새로 발견 ${got.length.toLocaleString()}개` + (ev ? L(" · 이벤트 2배") : ""); rc.appendChild(tt);
+        const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = L`${d.name}에서 새로 발견 ${got.length.toLocaleString()}개` + (ev ? L` · 이벤트 ${evMulText()}배` : ""); rc.appendChild(tt);
         rc.appendChild(revealCards(got, lucky));
         if (got.length > 5) { const more = document.createElement("div"); more.className = "rc-more"; more.textContent = L`외 ${(got.length - 5).toLocaleString()}개는 도감에서 볼 수 있어요`; rc.appendChild(more); }
       }
       for (const msg of setMsgs) { const tt = document.createElement("div"); tt.className = "rc-title set"; tt.textContent = L`컬렉션 '${msg.set.name}' ${msg.last ? L("완성!") : msg.pct + "%"} · ${msg.text}`; rc.appendChild(tt); }
       for (const e of newBadges) { const tt = document.createElement("div"); tt.className = "rc-title set"; tt.textContent = L`기념 배지: ${e.name}`; rc.appendChild(tt); }
       if (completedNow) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.style.color = "var(--brass-hi)"; tt.textContent = L`${d.name} 탐사 완료 보너스 +${bonus}${d.render === "constellation" ? L(" · 별자리 선이 이어졌어요") : ""}`; rc.appendChild(tt); }
+      if (sun > 1) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = L("태양 전지판 · 이번 판 탐사 포인트 2배"); rc.appendChild(tt); }
+      if (robot) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = robot; rc.appendChild(tt); }
       if (cfg.hist || cfg.mission) { const mm = document.createElement("div"); mm.className = "rc-title"; mm.style.color = cfg.mission ? MISSION_COL[cfg.mission.kind] : "#F0D394"; mm.textContent = cfg.hist ? HIST_MISSIONS[cfg.hist].done : MISSION_DONE[cfg.mission.kind]; rc.appendChild(mm); }
       const vg = voyGoal(), vline = document.createElement("div"); vline.className = "rc-title voy";
       vline.textContent = vg.line || ""; if (vg.line) rc.appendChild(vline);
@@ -2053,20 +2140,19 @@
     // 18. SHOP
     // =====================================================
     let shopTab = "upgrade";
-    // ---- 격납고: 우주선 5단계 + 모듈 50종 ----
+    // ---- 격납고: 우주선 5단계 + 모듈 10개 ----
     let hangarSel = null, hangarPreview = -1, HG = null;
     function hangarInit() {
       if (HG || !window.THREE || !ShipLab) return HG;
       const T = THREE, cv = document.createElement("canvas");
       let R;
       try { R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (_) { return null; }
-      R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.15;
+      R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
       const scene = new T.Scene(), cam = new T.PerspectiveCamera(36, 1, 0.05, 500);
-      const key = new T.DirectionalLight(0xfff4e0, 3.2); key.position.set(6, 4, -5); scene.add(key);
-      const bounce = new T.DirectionalLight(0x38bdf8, 1.1); bounce.position.set(-4, -5, -2); scene.add(bounce);
-      const rim = new T.DirectionalLight(0x7dd3fc, 1.5); rim.position.set(-5, 2, 6); scene.add(rim);
-      scene.add(new T.AmbientLight(0x64748b, 0.35));
-      HG = { R, cv, scene, cam, model: null, key: "", yaw: 0.7, pitch: 0.32, dist: 5, auto: true, drag: null, t0: performance.now(), running: false };
+      const key = new T.DirectionalLight(0xfff0dc, 2.2); key.position.set(4, 7, 5); scene.add(key);
+      const rim = new T.DirectionalLight(0x86b8ff, 1.6); rim.position.set(-5, 2, -6); scene.add(rim);
+      scene.add(new T.HemisphereLight(0xcfe0ff, 0x3a5a90, 0.7));
+      HG = { R, cv, scene, cam, model: null, key: "", yaw: 0.7, pitch: 0.32, dist: 5, auto: !matchMedia("(prefers-reduced-motion: reduce)").matches, drag: null, t0: performance.now(), running: false };
       cv.addEventListener("pointerdown", (e) => { HG.drag = { x: e.clientX, y: e.clientY, yaw: HG.yaw, pitch: HG.pitch }; HG.auto = false; cv.setPointerCapture(e.pointerId); });
       cv.addEventListener("pointermove", (e) => { if (!HG.drag) return; HG.yaw = HG.drag.yaw - (e.clientX - HG.drag.x) * 0.01; HG.pitch = Math.max(-0.9, Math.min(1.2, HG.drag.pitch + (e.clientY - HG.drag.y) * 0.008)); });
       const end = () => { HG.drag = null; }; cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
@@ -2077,19 +2163,24 @@
       const k = tier + ":" + mods.join(",") + ":" + save.skin;
       if (HG.key !== k) {
         if (HG.model) { HG.scene.remove(HG.model); HG.model.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
-        const m = ShipLab.build(tier, mods, HG.R, { envI: 0.9 }); ShipLab.paint(m, getSkin()); const box = new THREE.Box3().setFromObject(m), sph = box.getBoundingSphere(new THREE.Sphere());
+        const m = ShipLab.build(tier, mods, HG.R, { envI: 1 }); ShipLab.paint(m, getSkin());
+        // frame what is actually shown: visible solid meshes, not hidden upgrade parts, plumes or shields
+        const box = new THREE.Box3(); m.updateMatrixWorld(true); m.traverseVisible(o => { if (o.isMesh && o.geometry && o.material && !(o.material.transparent && o.material.blending === THREE.AdditiveBlending)) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
+        if (box.isEmpty()) box.setFromObject(m); const sph = m.userData.view || box.getBoundingSphere(new THREE.Sphere());
         m.position.sub(sph.center); const g = new THREE.Group(); g.add(m); HG.scene.add(g);
-        HG.model = g; HG.inner = m; HG.dist = sph.radius / Math.sin(36 * Math.PI / 360) * 1.05; HG.key = k;
+        HG.model = g; HG.inner = m; HG.rad = sph.radius; HG.tall = sph.tall || sph.radius; HG.dist = sph.radius / Math.sin(36 * Math.PI / 360) * 1.05; HG.key = k;
       }
       if (!HG.running) { HG.running = true; requestAnimationFrame(hangarLoop); }
     }
     function hangarLoop(now) {
       if (!HG) return;
-      const open = HG.cv.isConnected && $("shop-modal").classList.contains("show") && shopTab === "hangar";
+      const open = HG.cv.isConnected && (upgrading || $("shop-modal").classList.contains("show") && shopTab === "hangar");
       if (!open) { HG.running = false; return; }
       const w = HG.cv.clientWidth, h = HG.cv.clientHeight;
       if (w && h && (HG.w !== w || HG.h !== h)) { HG.R.setSize(w, h, false); HG.cam.aspect = w / h; HG.cam.updateProjectionMatrix(); HG.w = w; HG.h = h; }
-      if (HG.auto) HG.yaw += 0.004;
+      if (HG.spin) { HG.spin = Math.min(60, HG.spin * 1.035); HG.yaw += 0.004 * HG.spin; } else if (HG.auto) HG.yaw += 0.004;
+      // fit the ship in whichever of the two view angles is narrower (a tall phone screen is narrow across)
+      if (HG.rad) { const vh = HG.cam.fov * Math.PI / 360, hh = Math.atan(Math.tan(vh) * HG.cam.aspect); HG.dist = Math.max(HG.tall * 0.95 / Math.sin(vh), HG.rad * 1.04 / Math.sin(hh)); }
       const d = HG.dist, cp = Math.cos(HG.pitch);
       HG.cam.position.set(Math.sin(HG.yaw) * cp * d, Math.sin(HG.pitch) * d, Math.cos(HG.yaw) * cp * d); HG.cam.lookAt(0, 0, 0);
       HG.cam.near = d * 0.02; HG.cam.far = d * 20; HG.cam.updateProjectionMatrix();
@@ -2097,79 +2188,86 @@
       HG.R.render(HG.scene, HG.cam);
       requestAnimationFrame(hangarLoop);
     }
-    function tierPerk(t) {
-      const out = [];
-      if (t > 1) out.push(L`탐사 포인트 +${5 * (t - 1)}%`);
-      const mv = (t >= 3 ? 1 : 0) + (t >= 5 ? 1 : 0);
-      if (mv) out.push(L`이동 +${mv}`);
-      return out.length ? out.join(" · ") : L("기본 우주선");
-    }
+    const hangarTop = () => { const v = document.querySelector("#shop-list .hangar-view"); if (v) v.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
     function renderHangar(list, row) {
       const F = save.fleet, TI = ShipLab ? ShipLab.TIERS : [];
       if (!ShipLab) { const p = document.createElement("p"); p.className = "shop-zone"; p.textContent = L("이 기기에서는 3D 격납고를 열 수 없어요."); list.appendChild(p); return; }
       if (!hangarSel) hangarSel = F.tier;
-      const t = hangarSel, td = TI[t - 1], owned = F.owned.includes(t), mods = F.mods[t];
+      const t = hangarSel, td = TI[t - 1], owned = F.owned.includes(t), mods = F.mods[t], top = topShip(), n = mods.length, full = owned && shipFull(t);
       list.style.setProperty("--tier-ac", td.accentHex);
-      // viewer
       const view = document.createElement("div"); view.className = "hangar-view";
       const hg = hangarInit();
       if (hg) { view.appendChild(hg.cv); view.insertAdjacentHTML("beforeend", L`<span class="hv-tag">${td.code}</span><span class="hv-hint">끌어서 돌려 보기</span>`); }
+      else { view.style.height = "auto"; view.innerHTML = `<p class="shop-zone" style="padding:14px">${L("이 기기에서는 3D 격납고를 열 수 없어요.")}</p>`; }
       list.appendChild(view);
-      // tier chips
       const tr = document.createElement("div"); tr.className = "tier-row";
       TI.forEach((x, i) => {
-        const n = i + 1, b = document.createElement("button"); b.type = "button";
-        const own = F.owned.includes(n);
-        b.className = (n === t ? "sel " : "") + (own ? "" : "locked");
-        b.innerHTML = `<span class="tn">${x.name}</span>${F.tier === n ? L('<span class="on">탑승 중</span>') : own ? L("보유") : FLEET_COST[n].toLocaleString()}`;
-        b.addEventListener("click", () => { sfx.click(); hangarSel = n; hangarPreview = -1; renderShop(); });
+        const k = i + 1, b = document.createElement("button"), own = F.owned.includes(k); b.type = "button";
+        b.className = (k === t ? "sel " : "") + (own ? "" : "locked");
+        b.innerHTML = `<span class="tn">${x.name}</span>${F.tier === k ? L('<span class="on">탑승 중</span>') : own ? L("보유") : L("잠김")}`;
+        b.addEventListener("click", () => { sfx.click(); hangarSel = k; hangarPreview = -1; renderShop(); });
         tr.appendChild(b);
       });
       list.appendChild(tr);
-      // info + action
       const info = document.createElement("div"); info.className = "hangar-info";
-      info.innerHTML = L`<h3>${td.name}<small>${LANG === "en" ? "" : td.enName}</small></h3><p>${td.propulsion}</p><p>${td.description}</p><p class="perk">기본 능력: ${tierPerk(t)}</p>`;
-      const act = document.createElement("div"); act.className = "act";
-      if (!owned) {
-        const prevOwned = F.owned.includes(t - 1), cost = FLEET_COST[t];
-        const b = costBtn(cost, !prevOwned || save.tp < cost, "compass"); act.appendChild(b);
-        const s = document.createElement("small"); s.style.cssText = "color:var(--mist);font-size:0.75rem;";
-        s.textContent = prevOwned ? L("사면 바로 이 우주선을 탑니다") : L`먼저 ${TI[t - 2].name}이 필요해요`; act.appendChild(s);
-        b.addEventListener("click", () => {
-          if (!prevOwned || save.tp < cost) return;
-          save.tp -= cost; F.owned.push(t); F.tier = t; persistSave(); sfx.coin(); haptic(30);
-          toast(L`${td.name}을(를) 손에 넣었어요. 지금부터 이 우주선으로 항해합니다.`); renderShop(); updateLobby();
-        });
-      } else if (F.tier !== t) {
-        const b = document.createElement("button"); b.type = "button"; b.className = "pill"; b.textContent = L("이 우주선 타기"); act.appendChild(b);
-        b.addEventListener("click", () => { sfx.click(); F.tier = t; persistSave(); toast(L`${td.name}에 탑승했어요.`); renderShop(); updateLobby(); });
-      } else {
-        const s = document.createElement("span"); s.className = "pill ghost"; s.style.cssText = "display:inline-flex;align-items:center;"; s.textContent = L("탑승 중"); act.appendChild(s);
+      info.innerHTML = `<h3>${td.name}<small>${LANG === "en" ? "" : td.enName}</small></h3><p>${td.description}</p>`;
+      if (owned) {   // ten slots filling up
+        const sl = document.createElement("div"); sl.className = "mod-slots"; sl.setAttribute("role", "img"); sl.setAttribute("aria-label", L`모듈 ${n}/10`);
+        for (const i of FULL_MODS) sl.insertAdjacentHTML("beforeend", `<i class="${mods.includes(i) ? "on" : ""}"></i>`); info.appendChild(sl);
       }
+      const act = document.createElement("div"); act.className = "act"; const say = document.createElement("span"); say.className = "say";
+      if (!owned) say.textContent = L`${TI[t - 2].name}에 모듈 10개를 모두 달면 이 우주선으로 업그레이드할 수 있어요`;
+      else if (t === top && full && t < 5) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "pill up"; b.textContent = L`${TI[t].name}(으)로 업그레이드`;
+        b.addEventListener("click", () => { sfx.click(); shipUpgrade(); }); act.appendChild(b);
+      } else if (t === top && !full) say.textContent = t < 5 ? L`모듈 ${10 - n}개를 더 달면 ${TI[t].name}(으)로 업그레이드` : L`모듈 ${10 - n}개를 더 달면 완성`;
+      else say.textContent = L("모듈 10개 완성");
+      if (owned && F.tier !== t) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "pill ghost"; b.textContent = L("이 우주선 타기"); act.appendChild(b);
+        b.addEventListener("click", () => { sfx.click(); F.tier = t; persistSave(); toast(L`${td.name}에 탑승했어요.`); renderShop(); updateLobby(); });
+      }
+      if (say.textContent) act.prepend(say);
       info.appendChild(act); list.appendChild(info);
-      // modules
-      const ups = ShipLab.UPGRADES[t];
-      ups.forEach((m, i) => {
-        const have = mods.includes(i), eff = MOD_EFFECT[m.cat];
-        const it = row(ICONS[{ "추진": "engine", "선체": "hull", "방어": "hull", "화력": "laser", "특수": "scan" }[m.cat]] || ICONS.engine, `<span class="mod-cat">${L(m.cat)}</span>${m.name}`, (eff ? eff.text : "") + (have ? "" : L(" · 눌러서 미리 보기")));
+      MODS.forEach((m, i) => {
+        const have = mods.includes(i), lv = modLv(m.key);
+        const it = row(ICONS[m.icon] || ICONS.engine, m.name, m.fx(t) + (!have && lv ? `<br>` + L`지금 단 모듈: ${m.fx(lv)}` : ""));
         if (hangarPreview === i) it.classList.add("preview");
-        it.addEventListener("click", (e) => { if (e.target.closest("button")) return; if (have) return; hangarPreview = hangarPreview === i ? -1 : i; renderShop(); });
+        it.addEventListener("click", (ev) => { if (ev.target.closest("button") || have) return; hangarPreview = hangarPreview === i ? -1 : i; renderShop(); if (hangarPreview === i) hangarTop(); });
         if (have) { const b = document.createElement("span"); b.className = "buy owned"; b.textContent = L("장착됨"); it.appendChild(b); }
-        else {
-          const cost = modCost(t, i), b = costBtn(cost, !owned || save.tp < cost, "compass");
-          if (!owned) b.title = L("우주선을 먼저 사야 해요");
+        else if (owned) {
+          const cost = modCost(t), b = costBtn(cost, save.tp < cost, "compass");
           b.addEventListener("click", () => {
-            if (!owned || save.tp < cost) return;
-            save.tp -= cost; mods.push(i); hangarPreview = -1; persistSave(); sfx.coin(); toast(L`${m.name} 장착 완료`); renderShop();
+            if (mods.includes(i) || save.tp < cost) return;
+            const was = voyComplete(); save.tp -= cost; mods.push(i); hangarPreview = -1; persistSave(); sfx.coin(); haptic(30);
+            toast(shipFull(t) && t < 5 ? L("모듈 10개를 모두 달았어요. 이제 업그레이드할 수 있어요!") : L`${m.name} 장착 · ${m.fx(t)}`); renderShop(); updateLobby();
+            hangarTop();   // see it appear on the ship
+            if (m.key === "engine" && !was && voyComplete()) { const ev = voyNormalize().map(k => ({ kind: "enter", key: k })); if (!ev.length && voyNext()) ev.push({ kind: "open", ch: voyNext() }); persistSave(); setTimeout(() => voyPlay(ev), 1600); }
           });
           it.appendChild(b);
         }
       });
-      const fb = fleetBonus(), note = document.createElement("p"); note.className = "shop-zone";
-      note.textContent = L`지금 탑승한 ${TI[F.tier - 1].name}의 효과: 이동 +${fb.moves} · 워프 충전 +${fb.warp * 4}% · 탐사선 시작 ${Math.round(fb.laserP * 100)}% · 카드 추가 발견 +${Math.round(fb.scanP * 100)}% · 탐사 포인트 +${Math.round(fb.tp * 100)}%. 모듈 효과는 탑승한 우주선에만 적용돼요.`;
+      const note = document.createElement("p"); note.className = "shop-zone";
+      note.textContent = L("모듈을 누르면 단 모습을 미리 볼 수 있어요. 하나씩 달 때마다 다음 모듈 값이 올라가요. 효과는 퍼즐이 아니라 탐사에만 쓰이고, 다음 우주선으로 바꿔도 사라지지 않아요.");
       list.appendChild(note);
-      const showMods = hangarPreview >= 0 ? [...mods, hangarPreview] : mods;
-      if (hg) hangarShow(t, showMods);
+      if (hg) hangarShow(t, hangarPreview >= 0 ? [...mods, hangarPreview] : mods);
+    }
+    // the upgrade: the finished ship spins up, vanishes in light, and the next one stands in its place
+    let upgrading = false;
+    async function shipUpgrade() {
+      const F = save.fleet, t = topShip(); if (upgrading || t >= 5 || !shipFull(t)) return;
+      upgrading = true;
+      F.owned.push(t + 1); F.tier = t + 1; hangarSel = t + 1; hangarPreview = -1; persistSave();   // saved first: closing the game midway loses nothing
+      const td = ShipLab.TIERS[t], ov = $("ship-up"), done = $("su-go"), stage = ov.querySelector(".su-stage"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      ov.querySelector("small").textContent = ""; ov.querySelector("b").textContent = ""; ov.querySelector("p").textContent = ""; done.hidden = true;
+      ov.className = "ship-up show"; ov.style.setProperty("--tier-ac", td.accentHex);
+      if (HG) { stage.appendChild(HG.cv); hangarShow(t, [...FULL_MODS]); HG.auto = !calm; HG.pitch = 0.28; if (!calm) HG.spin = 1; }
+      sfx.warp(); await wait(calm ? 300 : 1900);
+      ov.classList.add("flash"); haptic(60, 3); await wait(calm ? 100 : 380);
+      if (HG) { HG.spin = 0; HG.yaw = 0.7; hangarShow(t + 1, []); }
+      sfx.win(); ov.classList.remove("flash"); ov.classList.add("new");
+      ov.querySelector("small").textContent = L`${t + 1}번째 우주선`; ov.querySelector("b").textContent = td.name; ov.querySelector("p").textContent = td.description;
+      await wait(calm ? 100 : 900); done.hidden = false; done.focus();
+      done.onclick = () => { done.onclick = null; sfx.click(); ov.className = "ship-up"; upgrading = false; if ($("shop-modal").classList.contains("show")) renderShop(); updateLobby(); };
     }
     function costBtn(cost, disabled, icon = "energy") {
       const b = document.createElement("button"); b.type = "button"; b.className = "buy tnum";
@@ -2355,6 +2453,8 @@
     }
     const openSettings = () => { sfx.click(); syncSettings(); openModal("settings-modal"); };
     $("settings-btn").addEventListener("click", openSettings);
+    // the baked pictures arrive a moment after the first screen: repaint what was drawn without them
+    pcThen.push(() => { try { syncSideIcons(); } catch (e) { /* not on the home */ } if (cfg && $("game-screen").classList.contains("active")) { updateHUD(); drawGameSky(curDest(), null); } });
     $("game-settings").addEventListener("click", openSettings);
     $("set-music").addEventListener("click", () => { save.music = !save.music; persistSave(); save.music ? music.start() : music.stop(); syncSettings(); });
     $("set-sound").addEventListener("click", () => { save.sound = !save.sound; persistSave(); sfx.click(); syncSettings(); });
@@ -2370,10 +2470,10 @@
     document.querySelectorAll("#set-film button").forEach(b => b.addEventListener("click", () => { save.launchFilm = b.dataset.film; persistSave(); sfx.click(); syncSettings(); }));
     document.querySelectorAll("#set-speed button").forEach(b => b.addEventListener("click", () => { save.speed = b.dataset.speed; speedScale = SPEED_MAP[save.speed] || 1; persistSave(); sfx.click(); syncSettings(); }));
     const HELP = [
-      ["row", L("탐사선"), L("보석 4개를 한 줄로 맞추면 생겨요. 한 줄을 날아가며 부수고, 끝에서 스윙바이로 꺾여 최대 3칸을 더 부숩니다. 누르고 있으면 날아갈 길이 보여요.")],
+      ["row", L("탐사선"), L("천체 4개를 한 줄로 맞추면 생겨요. 한 줄을 날아가며 부수고, 끝에서 스윙바이로 꺾여 최대 3칸을 더 부숩니다. 누르고 있으면 날아갈 길이 보여요.")],
       ["plane", L("인공위성"), L("2×2로 맞추면 생겨요. 목표 칸으로 날아가 그 주위를 돌며 십자 5칸을 부숩니다.")],
       ["bomb", L("유성"), L("ㄱ자나 ㅜ자로 맞추면 생겨요. 하늘에서 떨어져 주변 9칸을 부숩니다.")],
-      ["rainbow", L("초신성"), L("5개를 한 줄로 맞추면 생겨요. 옆 보석과 바꾸면 폭발해서 그 색 보석을 모두 부숩니다.")],
+      ["rainbow", L("초신성"), L("5개를 한 줄로 맞추면 생겨요. 옆 천체와 바꾸면 폭발해서 그 색 천체를 모두 부숩니다.")],
       ["blackhole", L("블랙홀"), L("6개 이상 이어 맞추거나 워프 게이지를 채우면 생겨요. 주변 12칸(마름모 모양)을 빨아들입니다.")],
       ["ice", L("성간 얼음"), MECH_TIPS.ice.split(": ")[1]],
       ["rock", L("운석"), MECH_TIPS.rock.split(": ")[1]],
@@ -2398,10 +2498,11 @@
       }
       const cr = document.createElement("div"); cr.className = "atlas-note";
       cr.innerHTML = L("<b>자료 출처</b><br>태양·행성·달 표면 지도, 토성 고리, 은하수 배경: Solar System Scope (CC BY 4.0, NASA 자료 기반)")
-        + L("<br>위성 지도(Celestia 프로젝트): 이오 CC BY 4.0 (ItzImcool, AstroChara, NASA/JPL-Caltech/ASI/USGS 등) · 가니메데·타이탄·트리톤 CC BY 3.0 (Askaniy Anpilogov 외, NASA/JPL-Caltech/ASI/USGS) · 포보스 CC BY 3.0 (Askaniy Anpilogov, Phil Stooke) · 데이모스 CC0 (Phil Stooke) · 미란다·아리엘·엄브리엘·티타니아·오베론 CC BY-SA 4.0 (ItzImcool, Paul Schenk, NASA/JPL/Ted Stryk 외)")
+        + L("<br>위성 지도(Celestia 프로젝트): 이오 CC BY 4.0 (ItzImcool, AstroChara, NASA/JPL-Caltech/ASI/USGS 등) · 가니메데·타이탄 CC BY 3.0 (Askaniy Anpilogov 외, NASA/JPL-Caltech/ASI/USGS) · 포보스 CC BY 3.0 (Askaniy Anpilogov, Phil Stooke) · 데이모스 CC0 (Phil Stooke) · 미란다·아리엘·엄브리엘·티타니아·오베론 CC BY-SA 4.0 (ItzImcool, Paul Schenk, NASA/JPL/Ted Stryk 외)")
+        + L("<br>달·유로파·칼리스토·미마스·엔켈라두스·테티스·디오네·레아·이아페투스·트리톤·명왕성 지도: NASA (LRO, 보이저, 갈릴레오, 카시니, 뉴허라이즌스). 관측하지 못한 곳은 평균 색으로 채움")
         + L("<br>우리은하 지도: NASA/JPL-Caltech/R. Hurt(SSC/Caltech) · 은하 사진: 안드로메다·삼각형자리 은하 NASA/JPL-Caltech(GALEX), 대마젤란은하 NASA/JPL-Caltech/STScI(Spitzer), 소용돌이·솜브레로·더듬이 은하 NASA/ESA 허블 · M87은 빛 분포로 그린 그림 · 우주 배경 복사는 실제 측정과 같은 통계로 만든 지도(실제 하늘 지도 아님) · 은하단 위치: 실제 방향과 거리")
         + L("<br>궤도: 행성 NASA JPL Horizons, 소행성·혜성 국제천문연맹 소행성센터(MPC) · 크기·자전·분광형: NASA JPL 소천체 데이터베이스")
-        + L("<br>탐사선 경로: NASA JPL Horizons · 탐사선 3D 모델: NASA 3D Resources(보이저, 파이어니어, 주노, 카시니, 제임스 웹, 던, 로제타, 파커). 모델이 없는 탐사선은 단순한 모양")
+        + L("<br>탐사선 경로: NASA JPL Horizons · 탐사선 3D 모델: NASA 3D Resources(보이저, 파이어니어, 갈릴레오, 카시니, 주노, 허블, 제임스 웹, 국제우주정거장 등 19기, 로고와 국기는 지움). 나머지 탐사선은 공개된 크기를 바탕으로 직접 만든 모형")
         + L("<br>3D 엔진: three.js (MIT) · 천체 이름: 국제천문연맹, 미국 지질조사국 행성 명명 사전, 소행성센터");
       list.appendChild(cr);
       openModal("help-modal");
@@ -2486,7 +2587,7 @@
       window.__so = {
         subState, probePath, gameWait: wait, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
-        craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, voyClock, spineOK, showStory, voyStoryFor, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
+        craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, playApollo, playBlackHole, playFlyIn, solarDone, zoomAt, CraftFile, hurtBoss, bossPenalty, bossIceLeft, get iceGrid() { return ice; }, skyJoin, skyJoinHas, subWeekPair, flyTo, voyClock, spineOK, showStory, voyStoryFor, MODS, modLv, voyN, shipUpgrade, observe, robotTrip, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
       };
     }
@@ -2500,6 +2601,7 @@
     syncTools();
     setTimeout(voyBoot, 700);
     if (migratedFromOld) setTimeout(() => toast(L("새 항해가 시작됐어요. 모아 둔 에너지와 도구는 그대로 옮겼어요.")), 800);
+    else if (shipRefund) setTimeout(() => toast(L`우주선 방식이 바뀌어 탐사 포인트 ${shipRefund.toLocaleString()}을 돌려드렸어요.`), 900);
     else if (speedMoved) { persistSave(); setTimeout(() => toast(L("연출 속도를 '보통'으로 바꿨어요. 설정에서 바꿀 수 있어요.")), 900); }
     fpsShow(/[?&](debug|fps)/.test(location.search) || !!save.fpsMeter);
     requestAnimationFrame(loop);

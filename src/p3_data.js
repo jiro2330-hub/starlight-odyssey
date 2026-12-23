@@ -45,10 +45,10 @@
       ticket: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M15 6v12" stroke-dasharray="2 2"/><path d="M8 12.2l1.4 1.4L11.8 10"/></svg>`,
       bag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>`,
       user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6"/></svg>`,
-      anti: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="2.4" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="3.6"/><ellipse cx="12" cy="12" rx="9.5" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.6" transform="rotate(-60 12 12)"/></svg>`,
+      anti: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none"/><path d="M7.6 4.2a9 9 0 0 0 0 15.6M16.4 4.2a9 9 0 0 1 0 15.6"/></svg>`,
       heart: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.8-4.6-9.3-9.6C1.6 7.2 4 4 7.3 4c2 0 3.6 1.1 4.7 2.7C13.1 5.1 14.7 4 16.7 4 20 4 22.4 7.2 21.3 10.9c-1.5 5-9.3 9.6-9.3 9.6z"/></svg>`,
       chip: I(`<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="0.6"/><path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3"/>`),
-      energy: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l2.5 7.7 7.7 2.5-7.7 2.5L12 22.2l-2.5-7.7L1.8 12l7.7-2.5z"/></svg>`,
+      energy: `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path transform="rotate(${i * 45} 12 12)" d="M12 ${i % 2 ? 3.6 : 2.2}V4.6"/>`).join("")}</g></svg>`,
       gear: I(`<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>`),
       map: I(`<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>`),
       atlas: I(`<circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3.4"/><path d="M12 3.5v17"/>`),
@@ -97,6 +97,10 @@
       oshop: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 3c3.5 3 5 7 5 11l-2 6h-6l-2-6c0-4 1.5-8 5-11z"/><circle cx="14" cy="12" r="2"/><path d="M9 16l-3 4 3 1M19 16l3 4-3 1M12 23l2 2 2-2"/></svg>`,
       ohist: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 4h12M8 24h12M9 4c0 6 10 6 10 10s-10 4-10 10M19 4c0 6-10 6-10 10s10 4 10 10"/></svg>`,
     };
+    // the five puzzle tools are small pictures (data/pieces.js); wrapped in an svg so that every place that sizes an icon keeps working
+    const PICS = window.PIECES || {};
+    for (const [k, p] of [["hammer", "i_hammer"], ["flip", "i_flip"], ["meteor", "i_meteor"], ["drone", "i_drone"], ["swap", "i_swap"]])
+      if (PICS[p]) ICONS[k] = `<svg class="pic" viewBox="0 0 24 24" overflow="visible"><image href="${PICS[p]}" x="${k === "flip" || k === "swap" ? -1.5 : -3}" y="${k === "flip" || k === "swap" ? -1.5 : -3}" width="${k === "flip" || k === "swap" ? 27 : 30}" height="${k === "flip" || k === "swap" ? 27 : 30}"/></svg>`;
     function fillIcons(root = document) {
       root.querySelectorAll("[data-icon]").forEach(el => { el.innerHTML = ICONS[el.dataset.icon] || ""; });
     }
@@ -111,12 +115,12 @@
     const OLD_SAVE_KEY = "starlightOdysseySave_v4";
 
     const GEMS = [
-      { id: 0, name: L("태양석"),   color: "#F2C45A", light: "#FFF3C9", dark: "#A8701C", shape: "star" },
-      { id: 1, name: L("얼음 수정"), color: "#5CB8E8", light: "#E3F5FF", dark: "#1F5E95", shape: "diamond" },
-      { id: 2, name: L("붉은 행성"), color: "#EA6F6A", light: "#FFE1DC", dark: "#97302E", shape: "orb" },
-      { id: 3, name: L("성운 결정"), color: "#A88BE8", light: "#F0E8FF", dark: "#5A3BA0", shape: "hex" },
-      { id: 4, name: L("오로라 조각"), color: "#4FCB9C", light: "#DDFBEF", dark: "#1D7B5A", shape: "drop" },
-      { id: 5, name: L("초승달 은빛"), color: "#D9DEEA", light: "#FFFFFF", dark: "#7A849E", shape: "moon" }
+      { id: 0, name: L("태양"),   color: "#F2C45A", light: "#FFF3C9", dark: "#A8701C", shape: "star" },
+      { id: 1, name: L("혜성"), color: "#8CC8F0", light: "#E3F5FF", dark: "#1F5E95", shape: "diamond" },
+      { id: 2, name: L("붉은 행성"), color: "#D8683F", light: "#FFE1DC", dark: "#97302E", shape: "orb" },
+      { id: 3, name: L("은하"), color: "#A88BE8", light: "#F0E8FF", dark: "#5A3BA0", shape: "hex" },
+      { id: 4, name: L("고리 행성"), color: "#6FC4A2", light: "#DDFBEF", dark: "#1D7B5A", shape: "drop" },
+      { id: 5, name: L("초승달"), color: "#D9DEEA", light: "#FFFFFF", dark: "#7A849E", shape: "moon" }
     ];
 
     // =====================================================
@@ -498,41 +502,61 @@
     // 4. SHIP & SHOP CATALOG
     // =====================================================
     // engine level n opens zone n
-    const ENGINE_COST = [0, 80, 160, 260, 400, 600, 850, 1150, 1500, 1900, 2400, 3000, 3700, 4500];
+    const ENGINE_COST = [0, 80, 160, 260, 400, 600, 850, 575, 750, 950, 1200, 1500, 1850, 2250];
     const PARTS = {
-      tank: { name: L("연료 탱크"), icon: "fuel", max: 3, min: 1, cost: [0, 0, 120, 380],
-        desc: (l) => L`구간 안에서 ${["", L("가까운 곳만"), L("중간 거리까지"), L("구간 끝까지")][l]} 갈 수 있음` },
-      scanner: { name: L("스캐너"), icon: "scan", max: 3, min: 0, cost: [120, 500, 1500],
-        desc: (l) => l ? L`지도의 안개를 ${l}단계 걷어 내고, 레벨마다 ${[0, 20, 35, 50][l]}% 확률로 이름 카드를 하나 더 발견` : L("아직 장착 안 됨: 갈 수 있는 곳만 지도에 보임") },
-      hull: { name: L("보강 선체"), icon: "hull", max: 3, min: 0, cost: [200, 600, 1400], desc: (l) => L`매 레벨 이동 횟수 +${l}` },
-      cargo: { name: L("대형 화물칸"), icon: "cargo", max: 3, min: 0, cost: [200, 700, 1600], desc: (l) => L`탐사 포인트 획득량 +${20 * l}%` }
+      tank: { name: L("항속 거리"), icon: "fuel", max: 3, min: 1, cost: [0, 0, 120, 380],
+        desc: (l) => L`구간 안에서 ${["", L("가까운 곳만"), L("중간 거리까지"), L("구간 끝까지")][l]} 갈 수 있음` }
     };
-    // ---- fleet: five ship types bought with exploration points, ten modules each ----
-    const FLEET_COST = [0, 0, 1000, 2500, 5000, 9000];
-    const MOD_BASE = [0, 30, 70, 150, 300, 550];
-    const modCost = (tier, i) => Math.round(MOD_BASE[tier] * (1 + i * 0.1) / 5) * 5;
-    // small puzzle effects by module category (원본 분류: 추진·선체·방어·화력·특수)
-    const MOD_EFFECT = {
-      "추진": { key: "warp", text: L("워프 게이지 충전 +4%") },
-      "선체": { key: "moves", text: L("선체·방어 모듈 2개마다 이동 +1") },
-      "방어": { key: "moves", text: L("선체·방어 모듈 2개마다 이동 +1") },
-      "화력": { key: "laser", text: L("레벨 시작 때 6% 확률로 탐사선 블록 1개") },
-      "특수": { key: "scan", text: L("이름 카드 추가 발견 확률 +3%") }
-    };
-    function fleetBonus() {
-      const f = save.fleet, t = f.tier, list = (ShipLab && ShipLab.UPGRADES[t]) || [], b = { warp: 0, moves: 0, laser: 0, scan: 0, tp: 0.05 * (t - 1) };
-      let mv = 0;
-      for (const i of f.mods[t] || []) { const u = list[i]; if (!u) continue; const e = MOD_EFFECT[u.cat]; if (!e) continue; if (e.key === "moves") mv++; else b[e.key]++; }
-      b.moves = Math.floor(mv / 2) + (t >= 3 ? 1 : 0) + (t >= 5 ? 1 : 0);
-      b.warpMul = 1 + 0.04 * b.warp + (save.perks && save.perks.warp3 ? 0.03 : 0); b.laserP = Math.min(0.6, 0.06 * b.laser); b.scanP = 0.03 * b.scan;
-      return b;
+    // ---- fleet: five ships, the same ten modules on each. A ship with all ten becomes the next one, free of charge.
+    // Modules help exploring, never the puzzle itself. A module's level is the highest ship that carries it, so an upgrade never takes anything away.
+    const FULL_MODS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const MODS = [
+      { key: "antenna", name: L("안테나"), icon: "scan", fx: (l) => L`밤하늘 관측 때 이름 +${l} · 천문 이벤트 발견 +${20 * l}%` },
+      { key: "fuel", name: L("연료통"), icon: "fuel", fx: (l) => L`하트 충전 시간 ${8 * l}% 단축` },
+      { key: "solar", name: L("태양 전지판"), icon: "energy", fx: (l) => L`매일 처음 깨는 ${l}판은 탐사 포인트 2배` },
+      { key: "scope", name: L("망원경"), icon: "compass", fx: (l) => L`유명·전설 이름 확률 +${2 * l}%` },
+      { key: "cargo", name: L("화물칸"), icon: "cargo", fx: (l) => L`판을 깰 때 탐사 포인트 +${5 * l}%` },
+      { key: "scanner", name: L("스캐너"), icon: "ruler", fx: (l) => L`이름을 더 발견할 확률 +${8 * l}%` },
+      { key: "nav", name: L("항법 컴퓨터"), icon: "chip", fx: (l) => L`유명한 이름이 늦어도 ${10 - l}판 안에 나옴` },
+      { key: "lander", name: L("착륙 장치"), icon: "down", fx: (l) => L`새로운 곳에 처음 도착하면 이름 ${2 * l}개 발견` },
+      { key: "robot", name: L("탐사 로봇"), icon: "drone", fx: (l) => L`하루 한 번, 다녀온 곳에서 이름 ${l}개를 찾아옴` },
+      { key: "engine", name: L("보조 엔진"), icon: "engine", fx: (l) => L`다음 목적지까지 필요한 판 -${l} (많아도 절반까지)` }
+    ];
+    // the price depends on how many modules the ship already carries, not on which one: cheap to begin with, dear at the end,
+    // so a ship fills up over a good stretch of the voyage instead of in one shopping trip
+    const MOD_COST = [
+      [140, 170, 230, 300, 390, 500, 610, 740, 880, 1030],
+      [140, 170, 230, 300, 390, 500, 610, 740, 880, 1030],
+      [150, 180, 240, 320, 410, 520, 640, 770, 910, 1070],
+      [170, 200, 270, 350, 460, 580, 710, 860, 1020, 1190],
+      [210, 260, 340, 450, 580, 740, 910, 1100, 1300, 1520]
+    ];
+    const modCost = (tier) => MOD_COST[tier - 1][Math.min(9, save.fleet.mods[tier].length)];
+    const topShip = () => Math.max(...save.fleet.owned);
+    const shipFull = (t) => FULL_MODS.every(i => save.fleet.mods[t].includes(i));
+    const upgradeReady = () => save.voy && save.voy.act >= 3 && topShip() < 5 && shipFull(topShip());
+    function modLv(key) { const i = MODS.findIndex(m => m.key === key); let l = 0; for (let t = 1; t <= 5; t++) if (save.fleet.mods[t].includes(i)) l = t; return l; }
+    const SPARE_TP = 3;   // a name a module would have found where none are left is worth a few exploration points instead
+    // 2026-12-23: ships used to be bought, and some parts gave extra moves. Every ship before the newest counts as finished,
+    // and what was spent on the removed parts (and on the engines that became cheaper) comes back as exploration points.
+    let shipRefund = 0;
+    if (!save.fleetV2) {
+      if (Array.isArray(save.fleet)) save.fleet = { tier: 1, owned: [1], mods: { 1: [], 2: [], 3: [], 4: [], 5: [] } };
+      save.tp = Number(save.tp) || 0;
+      const f = save.fleet; f.owned = [...new Set(f.owned.map(Number))].filter(t => t >= 1 && t <= 5).sort((a, b) => a - b); if (!f.owned.length) f.owned = [1];
+      const top = Math.max(...f.owned); f.owned = FULL_MODS.slice(1, top + 1); if (!f.owned.includes(f.tier)) f.tier = top;
+      for (let t = 1; t <= 5; t++) f.mods[t] = t < top ? [...FULL_MODS] : [...new Set(f.mods[t].map(Number))].filter(i => FULL_MODS.includes(i));
+      const old = { scanner: [120, 500, 1500], hull: [200, 600, 1400], cargo: [200, 700, 1600] };
+      for (const k in old) { for (let l = 0; l < Math.min(3, Number(save.ship[k]) || 0); l++) shipRefund += old[k][l]; save.ship[k] = 0; }
+      [1150, 1500, 1900, 2400, 3000, 3700, 4500].forEach((c, k) => { if (save.ship.engine >= k + 7) shipRefund += c - ENGINE_COST[k + 7]; });
+      save.tp += shipRefund; save.fleetV2 = 1; if (shipRefund) persistSave();
     }
     const SUPPLIES = [
       { key: "hammer", kind: "tools", name: L("망치"), icon: "hammer", cost: 60, desc: L("블록 하나나 장애물 한 겹을 이동 없이 부숩니다.") },
       { key: "drone", kind: "tools", name: L("탐사 드론"), icon: "drone", cost: 80, desc: L("드론 5대가 날아가 얼음·운석·사슬·산성 구름 같은 장애물만 골라 부숩니다. 이동 횟수는 그대로예요.") },
       { key: "swap", kind: "tools", name: L("궤도 교체"), icon: "swap", cost: 70, desc: L("판에서 아무 블록 두 개를 골라 자리를 바꿉니다. 떨어져 있어도 돼요. 이동 횟수는 그대로예요.") },
       { key: "meteor", kind: "tools", name: L("유성우"), icon: "meteor", cost: 80, desc: L("고른 칸에 큰 유성이 떨어져 둘레 9칸을 부수고, 작은 유성 4개가 근처에 쏟아집니다. 이동 횟수는 그대로예요.") },
-      { key: "shuffle", kind: "tools", name: L("중력 반전"), icon: "flip", cost: 45, desc: L("판 전체의 위아래를 뒤집습니다. 위에 있던 보석이 아래로 가고, 맞춰지는 줄은 바로 터져요. 이동 횟수는 그대로예요.") },
+      { key: "shuffle", kind: "tools", name: L("중력 반전"), icon: "flip", cost: 45, desc: L("판 전체의 위아래를 뒤집습니다. 위에 있던 천체가 아래로 가고, 맞춰지는 줄은 바로 터져요. 이동 횟수는 그대로예요.") },
       { key: "laser", kind: "boosters", name: L("탐사선 2개로 출발"), icon: "laser", cost: 70, desc: L("레벨 시작 때 탐사선 블록 2개가 놓입니다.") },
       { key: "plusMoves", kind: "boosters", name: L("이동 +3"), icon: "plus", cost: 80, desc: L("레벨 시작 때 이동 횟수가 3회 늘어납니다.") },
       { key: "blackhole", kind: "boosters", name: L("초신성으로 출발"), icon: "hole", cost: 120, desc: L("레벨 시작 때 초신성 블록 1개가 놓입니다.") }

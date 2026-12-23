@@ -29,6 +29,7 @@ TESTS = [
     ("map_fullscreen.py", [], "우주 지도 전체 화면", True),
     ("iphone_fullheight.py", [], "아이폰 홈 화면 앱 높이 보정", True),
     ("start_no_specials.py", [], "퍼즐이 특수 블록 없이 시작 + 3막 전 격납고·도장 숨김", True),
+    ("fleet_modules.py", ["ko"], "우주선 모듈 10개: 퍼즐에 영향 없음 · 업그레이드 · 기존 저장 환불", True),
     ("sub_carousel.py", [], "서브퍼즐 단계 카드·나가기 버튼", True),
     ("capture_limit.py", [], "반물질 포획 회전 횟수 초과 시 실패", True),
     ("fx_lab.py", [], "특수 블록 5종·조합 10종 연출: 오류·멈춤 없음", True),
@@ -46,7 +47,8 @@ TESTS = [
     ("subpuzzle_bots.py", ["blocks", "1,10,20", "3"], "자동 풀이: 블록 (단순 봇이라 3번 중 1번만 깨도 통과, 30단계는 봇이 못 깸 → 확인 과제)", False),
     ("subpuzzle_bots.py", ["cons", "1,15,30", "1"], "자동 풀이: 별자리", False),
     ("subpuzzle_bots.py", ["lander", "1,15,30", "1"], "자동 풀이: 착륙선", False),
-    ("subpuzzle_bots.py", ["dock", "1,15,30", "2"], "자동 풀이: 도킹 (단순 봇이라 2번 중 1번만 깨도 통과)", False),
+    ("boss_ice.py", [], "보스 혜성의 얼음과 별 · 작은 화면에서 판이 글과 겹치지 않음", False),
+    ("sky_join.py", [], "밤하늘 별 잇기: 모든 별자리 완성 · 칩과 선물 없음 · 서브 퍼즐 3주 순환", False),
     ("subpuzzle_bots.py", ["belt", "1,15,30", "2"], "자동 풀이: 소행성대 (2번 중 1번만 깨도 통과)", False),
     ("subpuzzle_bots.py", ["sling", "1,15,30", "1"], "자동 풀이: 스윙바이", False),
 ]

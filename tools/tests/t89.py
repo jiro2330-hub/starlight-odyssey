@@ -8,7 +8,7 @@ async def main():
         pg=await (await b.new_context(viewport={'width':400,'height':860},locale='ko-KR')).new_page(); errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto(ROOT+'index.html?debug'); await pg.wait_for_timeout(2500)
-        for g,n in [('blocks',3),('cons',5),('lander',12),('dock',12),('belt',12),('sling',10)]:
+        for g,n in [('blocks',3),('cons',5),('lander',12),('belt',12),('sling',10)]:
             await pg.evaluate(f"()=>__so.startSubGame('{g}',{n})"); await pg.wait_for_timeout(700)
             if g=='blocks':
                 box=await pg.evaluate("()=>{const r=document.getElementById('sg-canvas').getBoundingClientRect();return [r.x,r.y,r.width,r.height]}")

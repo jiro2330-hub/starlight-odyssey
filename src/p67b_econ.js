@@ -5,7 +5,7 @@
     // They refill one at a time, also while the game is closed. The first levels are free.
     const HEART_REGEN = 25 * 60 * 1000, FREE_LV = 15;
     const heartMax = () => save.perks && save.perks.captain ? 8 : 5;
-    const regenMs = () => save.perks && save.perks.captain ? HEART_REGEN / 2 : HEART_REGEN;
+    const regenMs = () => (save.perks && save.perks.captain ? HEART_REGEN / 2 : HEART_REGEN) * (1 - 0.08 * modLv("fuel"));
     if (!save.hearts || typeof save.hearts !== "object") save.hearts = { n: heartMax(), t: 0 };
     save.am = Number(save.am) || 0; save.chips = Number(save.chips) || 0;
     function heartsTick() {

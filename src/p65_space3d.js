@@ -13,7 +13,8 @@
       const TEX_FILES = { sun: ["sun"], mercury: ["mercury"], venus: ["venus"], earth: ["earth", "earth_night", "earth_clouds"], moon: ["moon"],
         mars: ["mars"], jupiter: ["jupiter"], saturn: ["saturn", "saturn_ring"], uranus: ["uranus"], neptune: ["neptune"],
         io: ["io"], ganymede: ["ganymede"], titan: ["titan"], triton: ["triton"], phobos: ["phobos"], deimos: ["deimos"],
-        ariel: ["ariel"], miranda: ["miranda"], oberon: ["oberon"], titania: ["titania"], umbriel: ["umbriel"] };
+        ariel: ["ariel"], miranda: ["miranda"], oberon: ["oberon"], titania: ["titania"], umbriel: ["umbriel"],
+        europa: ["europa"], callisto: ["callisto"], mimas: ["mimas"], enceladus: ["enceladus"], tethys: ["tethys"], dione: ["dione"], rhea: ["rhea"], iapetus: ["iapetus"], pluto: ["pluto"] };
       api.addTexture = (id) => { if (!TEX_FILES[id]) TEX_FILES[id] = [id]; };
       const LINEAR = { earth_clouds: 1 };
       const texURL = {}, texObj = {}, requested = {};
@@ -31,14 +32,17 @@
         const img = new Image(), t = new T.Texture(img);
         t.ready = false; t.colorSpace = LINEAR[name] ? T.NoColorSpace : T.SRGBColorSpace;
         t.anisotropy = 4;
+        if (TEX_FILES[name] || LINEAR[name] || name === "shape:vesta") t.wrapS = T.RepeatWrapping;   // globe maps meet themselves at the date line
         img.onload = () => { t.needsUpdate = true; t.ready = true; };
         img.src = texURL[name]; texObj[name] = t;
         return null;
       }
       const has = (id) => !!TEX_FILES[id] && TEX_FILES[id].every(n => tex(n));
       api.has = has;
+      api.texImage = (id) => { if (!has(id)) return null; const t = tex(id), i = t && t.image; return i && i.naturalWidth ? i : null; };
       api.preload = (ids) => ids.forEach(id => (TEX_FILES[id] || [id]).forEach(n => tex(n)));
       api.textured = (id) => !!TEX_FILES[id];
+      api.tex = (name) => tex(name);   // a loaded map (or null while it is still loading), for the films
 
       // ---------- body sizes / tilts (sizes compressed so everything stays visible on the map) ----------
       const R_KM = { sun: 696000, mercury: 2440, venus: 6052, earth: 6371, moon: 1737, mars: 3390, jupiter: 69911, saturn: 58232, uranus: 25362, neptune: 24622,
@@ -78,7 +82,10 @@
         const q = dec(sm.v, Int16Array), pos = new Float32Array(q.length);
         for (let i = 0; i < q.length; i++) pos[i] = q[i] / 32767 * sm.lim;
         const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3));
-        if (sm.uv) { const uq = dec(sm.uv, Uint16Array), uv = new Float32Array(uq.length); for (let i = 0; i < uq.length; i++) uv[i] = uq[i] / 65535; g.setAttribute("uv", new T.BufferAttribute(uv, 2)); }
+        if (sm.uv) { const uq = dec(sm.uv, Uint16Array), uv = new Float32Array(uq.length); for (let i = 0; i < uq.length; i++) uv[i] = uq[i] / 65535;
+          // Vesta's file lost the west-east position of nearly half its points (stored as 0, which smeared the photo into stripes): work it out from the shape itself
+          if (id === "vesta") for (let i = 0; i < uv.length / 2; i++) if (uv[i * 2] < 0.0005) uv[i * 2] = Math.atan2(pos[i * 3 + 2], -pos[i * 3]) / TAU + 0.5992 - 1;
+          g.setAttribute("uv", new T.BufferAttribute(uv, 2)); }
         g.setIndex(new T.BufferAttribute(sm.w === 4 ? dec(sm.i, Uint32Array) : dec(sm.i, Uint16Array), 1));
         g.computeVertexNormals();
         return (shapeGeoCache[id] = g);
@@ -93,21 +100,146 @@
       // ---------- materials ----------
       const geo = new T.SphereGeometry(1, 64, 32);
       const geoLow = new T.SphereGeometry(1, 32, 16);
-      const earthVS = `varying vec2 vUv; varying vec3 vN; void main(){ vUv = uv; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
-      const earthFS = `uniform sampler2D dayMap; uniform sampler2D nightMap; uniform vec3 lightDir; varying vec2 vUv; varying vec3 vN;
-        void main(){ float d = dot(normalize(vN), normalize(lightDir));
-          vec3 day = texture2D(dayMap, vUv).rgb; vec3 night = texture2D(nightMap, vUv).rgb;
-          vec3 col = day * (0.03 + 1.15 * max(d, 0.0)) + night * smoothstep(0.12, -0.18, d) * 1.4;
-          gl_FragColor = vec4(col, 1.0);
+      // One shader for every globe and shape model. All shading is done in view space; uL is the direction to the Sun.
+      //  uLunar  0 = soft (Lambert) ground .. 1 = dusty airless ground, which looks flat and evenly bright when full (Lommel-Seeliger)
+      //  uRelief slope taken from the map's own light and dark (two extra lookups): shows mostly near the day/night line
+      //  uGas    limb darkening of cloud-covered giants;  uSoft  how far daylight creeps past the day/night line;  uHaze  bright air at the lit edge
+      const planetVS = `varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vO; varying vec3 vC;
+        void main(){ vUv = uv; vO = position; vN = normalMatrix * normal; vec4 mv = modelViewMatrix * vec4(position, 1.0); vP = mv.xyz;
+          vC = (mv.xyz - (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz) / length(modelViewMatrix[0].xyz); gl_Position = projectionMatrix * mv; }`;
+      const planetFS = `uniform sampler2D map; uniform vec3 lightDir; uniform vec3 uTint; uniform float uSat, uGain, uLunar, uRelief, uGas, uSoft, uAmb, uGrain, uTexel; uniform vec4 uHaze;
+        varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vO; varying vec3 vC;
+        #ifdef EARTH
+        uniform sampler2D nightMap; uniform sampler2D cloudMap; uniform float uCloud;
+        #endif
+        #ifdef RINGED
+        uniform sampler2D ringMap; uniform mat3 normalMatrix;
+        #endif
+        const vec3 LW = vec3(0.3, 0.55, 0.15);
+        float h31(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+        vec4 noised(vec3 x){ vec3 i = floor(x), w = fract(x), u = w * w * (3.0 - 2.0 * w), du = 6.0 * w * (1.0 - w);   // value and slope
+          float a = h31(i), b = h31(i + vec3(1,0,0)), c = h31(i + vec3(0,1,0)), d = h31(i + vec3(1,1,0)), e = h31(i + vec3(0,0,1)), f = h31(i + vec3(1,0,1)), g = h31(i + vec3(0,1,1)), h = h31(i + vec3(1,1,1));
+          float k1 = b - a, k2 = c - a, k3 = e - a, k4 = a - b - c + d, k5 = a - c - e + g, k6 = a - b - e + f, k7 = -a + b + c - d + e - f - g + h;
+          return vec4(a + k1*u.x + k2*u.y + k3*u.z + k4*u.x*u.y + k5*u.y*u.z + k6*u.z*u.x + k7*u.x*u.y*u.z - 0.5,
+            du * vec3(k1 + k4*u.y + k6*u.z + k7*u.y*u.z, k2 + k5*u.z + k4*u.x + k7*u.z*u.x, k3 + k6*u.x + k5*u.y + k7*u.x*u.y)); }
+        void main(){
+          vec3 L = normalize((viewMatrix * vec4(lightDir, 0.0)).xyz), V = normalize(-vP), N0 = normalize(vN), N = N0;
+          vec3 col = texture2D(map, vUv).rgb;
+          vec3 slope = vec3(0.0);
+          #ifdef RELIEF
+            vec3 n0 = normalize(vO), E = normalize(vec3(n0.z, 0.0, -n0.x) + vec3(1e-5, 0.0, 0.0)), Q = cross(n0, E); float cl = max(0.12, length(n0.xz));
+            float l0 = dot(col, LW), lu = dot(texture2D(map, vUv + vec2(uTexel, 0.0)).rgb, LW), lv = dot(texture2D(map, vUv + vec2(0.0, uTexel * 2.0)).rgb, LW);
+            slope = clamp((lu - l0) / (uTexel * 6.2832 * cl) * uRelief, -0.7, 0.7) * E + clamp((lv - l0) / (uTexel * 6.2832) * uRelief, -0.7, 0.7) * Q;
+          #endif
+          // close up, where the map runs out of pixels, a fine neutral grain keeps the ground from turning to blur (texture only, not mapped features)
+          float px = length(fwidth(vO)), nearK = uGrain * (1.0 - smoothstep(uTexel * 1.6, uTexel * 5.0, px));
+          if (nearK > 0.01) { vec4 g1 = noised(vO * 0.16 / uTexel), g2 = noised(vO * 0.47 / uTexel);
+            col *= 1.0 + nearK * (g1.x * 0.22 + g2.x * 0.2); slope += nearK * (g1.yzw * 0.16 + g2.yzw * 0.14); }
+          N = normalize(N0 - normalMatrixV(slope));
+          float gl = dot(col, LW); col = max(vec3(0.0), mix(vec3(gl), col, uSat)) * uTint;
+          float m0g = dot(N0, L), mu = max(dot(N0, V), 0.0), m0 = dot(N, L);
+          float day = smoothstep(-0.02 - uSoft, 0.06, m0g);
+          float lam = max(0.0, (m0 + uSoft) / (1.0 + uSoft));
+          float ls = min(1.25, 2.0 * max(m0, 0.0) / (max(m0, 0.0) + mu + 0.04));
+          float lit = mix(lam, ls * (0.55 + 0.45 * smoothstep(0.0, 0.5, m0)), uLunar) * day;
+          lit *= mix(1.0, 1.12 * pow(mu + 0.02, 0.42), uGas);
+          #ifdef RINGED   // the rings' shadow across the clouds
+            vec3 rn = normalize(normalMatrix * vec3(0.0, 1.0, 0.0)); float k = -dot(vC, rn) / dot(L, rn);
+            if (k > 0.0) { float r = length(vC + L * k); if (r > 1.24 && r < 2.27) lit *= 1.0 - 0.82 * texture2D(ringMap, vec2((r - 1.24) / 1.03, 0.5)).a; }
+          #endif
+          vec3 outc;
+          #ifdef EARTH
+            float water = smoothstep(0.02, 0.07, col.b - col.r) * (1.0 - smoothstep(0.12, 0.3, col.r));
+            vec2 cuv = vUv + vec2(uCloud, 0.0); float cl0 = texture2D(cloudMap, cuv).g;
+            vec3 on = normalize(vO), oe = normalize(vec3(on.z, 0.0, -on.x) + vec3(1e-5, 0.0, 0.0)), Lo = L * mat3(vMat0, vMat1, vMat2);
+            float sh = texture2D(cloudMap, cuv + vec2(dot(Lo, oe) / max(0.2, length(on.xz)), dot(Lo, cross(on, oe)) * 2.0) * 0.0016 / max(0.3, m0g)).g;
+            vec3 sun = mix(vec3(1.0, 0.5, 0.25), vec3(1.0), smoothstep(-0.02, 0.3, m0g));
+            vec3 ground = col * (1.0 - 0.55 * sh) * lit * sun * 1.08;
+            vec3 H = normalize(L + V); float nh = max(dot(N0, H), 0.0);
+            ground += water * day * sun * (0.42 * pow(nh, 90.0) + 0.1 * pow(nh, 14.0)) * (1.0 - cl0) * (0.6 + 0.4 * (1.0 - mu));
+            float cb = pow(cl0, 1.1) * 0.94; vec3 cloud = vec3(0.93, 0.95, 0.98) * (0.86 + 0.14 * cl0) * lit * sun;
+            vec3 lights = texture2D(nightMap, vUv).rgb; lights = max(lights - vec3(0.012, 0.014, 0.03), 0.0) * vec3(1.9, 1.5, 1.0);
+            outc = mix(ground, cloud, cb) + lights * smoothstep(0.08, -0.16, m0g) * (1.0 - 0.75 * cb) + col * uAmb;
+          #else
+            outc = col * (lit * uGain + uAmb);
+          #endif
+          // air: blue (or dusty) light added toward the edge of the disc, only where the Sun reaches it
+          float rim = pow(1.0 - mu, 3.0), airDay = smoothstep(-0.18, 0.35, m0g);
+          outc = mix(outc, uHaze.rgb * airDay, clamp(uHaze.a * (0.1 + 0.9 * rim) * mix(0.35, 1.0, airDay), 0.0, 1.0));
+          gl_FragColor = vec4(outc, 1.0);
           #include <colorspace_fragment>
         }`;
-      const atmoVS = `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`;
-      const atmoFS = `uniform vec3 color; uniform float power; varying vec3 vN; varying vec3 vV;
-        void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), power); gl_FragColor = vec4(color * f, f); }`;
-      function atmosphere(color, scale, power) {
-        const m = new T.Mesh(geoLow, new T.ShaderMaterial({ vertexShader: atmoVS, fragmentShader: atmoFS, uniforms: { color: { value: new T.Color(color) }, power: { value: power } },
+      // the matrix columns travel as varyings-free helpers: object -> view for slopes, view -> object for the cloud shadow
+      const planetVS2 = planetVS.replace("varying vec3 vC;", "varying vec3 vC; varying vec3 vMat0; varying vec3 vMat1; varying vec3 vMat2;")
+        .replace("void main(){", "void main(){ vMat0 = normalize(modelViewMatrix[0].xyz); vMat1 = normalize(modelViewMatrix[1].xyz); vMat2 = normalize(modelViewMatrix[2].xyz);");
+      const planetFS2 = planetFS.replace("uniform mat3 normalMatrix;", "").replace("varying vec3 vC;", "varying vec3 vC; varying vec3 vMat0; varying vec3 vMat1; varying vec3 vMat2;")
+        .replace("normalize(normalMatrix * vec3(0.0, 1.0, 0.0))", "normalize(vMat1)").replace("normalMatrixV(slope)", "mat3(vMat0, vMat1, vMat2) * slope");
+      // look of each world. Colours follow published natural-colour views; where a source map is over-coloured it is toned down here.
+      const LOOK = {
+        mercury: { relief: 0.012, lunar: 0.85, tint: [1.0, 0.95, 0.89] }, moon: { relief: 0.012, lunar: 0.9, tint: [1.02, 0.98, 0.96] },
+        venus: { gas: 0.55, soft: 0.16, haze: [1.0, 0.9, 0.68, 0.35], sat: 0.8, grain: 0 },
+        earth: { haze: [0.26, 0.5, 1.0, 0.36], sat: 1.12, soft: 0.03, grain: 0.35, amb: 0.012 },
+        mars: { relief: 0.007, lunar: 0.35, sat: 0.8, tint: [1.0, 1.14, 0.8], gain: 1.12, haze: [0.8, 0.6, 0.45, 0.35] },
+        jupiter: { gas: 1, soft: 0.05, grain: 0, sat: 0.92 }, saturn: { gas: 1, soft: 0.06, grain: 0, gain: 1.08 },
+        uranus: { gas: 0.8, soft: 0.08, grain: 0, sat: 0.85, haze: [0.62, 0.86, 0.9, 0.22] },
+        neptune: { gas: 0.8, soft: 0.08, grain: 0, sat: 0.55, tint: [0.88, 1.25, 1.05], gain: 1.35, haze: [0.4, 0.62, 0.85, 0.25] },
+        titan: { gas: 0.7, soft: 0.2, sat: 1.25, tint: [1.25, 0.98, 0.62], gain: 1.45, haze: [0.95, 0.62, 0.26, 0.6], grain: 0 },
+        io: { relief: 0.004, lunar: 0.6, sat: 1.1, tint: [1.12, 0.99, 0.74] }, europa: { relief: 0.004, lunar: 0.5 }, ganymede: { relief: 0.006, lunar: 0.7, tint: [1.0, 0.95, 0.88] }, callisto: { relief: 0.008, lunar: 0.8, gain: 1.15 },
+        mimas: { relief: 0.004, lunar: 0.6 }, enceladus: { relief: 0.004, lunar: 0.45 }, tethys: { relief: 0.004, lunar: 0.6 }, dione: { relief: 0.004, lunar: 0.6 }, rhea: { relief: 0.004, lunar: 0.65 }, iapetus: { relief: 0.004, lunar: 0.7 },
+        miranda: { relief: 0.01, lunar: 0.7 }, ariel: { relief: 0.01, lunar: 0.7 }, umbriel: { relief: 0.01, lunar: 0.75, gain: 0.8 }, titania: { relief: 0.01, lunar: 0.7, tint: [1.0, 0.96, 0.92] }, oberon: { relief: 0.01, lunar: 0.7, tint: [1.0, 0.95, 0.9] },
+        triton: { relief: 0.006, lunar: 0.5, haze: [0.7, 0.75, 0.85, 0.08] }, pluto: { relief: 0.006, lunar: 0.5, haze: [0.45, 0.6, 0.85, 0.14] } };
+      const whiteTex = (() => { const t = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; })();
+      function planetMat(id, map, o = {}) {
+        const k = Object.assign({}, LOOK[id], o), defs = {};
+        if (k.relief) defs.RELIEF = 1; if (id === "earth") defs.EARTH = 1; if (id === "saturn") defs.RINGED = 1;
+        const w = map && map.image && map.image.width || 512, v3 = (a) => new T.Vector3(a[0], a[1], a[2]);
+        const u = { map: { value: map || whiteTex }, lightDir: { value: new T.Vector3(1, 0, 0) }, uTint: { value: v3(k.tint || [1, 1, 1]) }, uSat: { value: k.sat != null ? k.sat : 1 }, uGain: { value: k.gain || 1.04 },
+          uLunar: { value: k.lunar || 0 }, uRelief: { value: k.relief || 0 }, uGas: { value: k.gas || 0 }, uSoft: { value: k.soft || 0 }, uAmb: { value: k.amb != null ? k.amb : 0.013 }, uGrain: { value: k.grain != null ? k.grain : 1 },
+          uTexel: { value: 1 / w }, uHaze: { value: new T.Vector4(...(k.haze || [0, 0, 0, 0])) } };
+        if (defs.EARTH) { u.nightMap = { value: tex("earth_night") }; u.cloudMap = { value: tex("earth_clouds") }; u.uCloud = { value: 0 }; }
+        if (defs.RINGED) u.ringMap = { value: tex("saturn_ring") };
+        return new T.ShaderMaterial({ vertexShader: planetVS2, fragmentShader: planetFS2, uniforms: u, defines: defs });
+      }
+      // the thin glowing line of air just outside the disc: brightness falls off with height above the edge and follows the sunlight
+      const atmoVS = `varying vec3 vP; varying vec3 vC; varying float vR; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vP = mv.xyz; vC = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; vR = length(modelViewMatrix[0].xyz); gl_Position = projectionMatrix * mv; }`;
+      const atmoFS = `uniform vec3 color; uniform vec3 lightDir; uniform float uH, uTop, uA; varying vec3 vP; varying vec3 vC; varying float vR;
+        void main(){ vec3 d = normalize(vP), q = d * dot(d, vC) - vC; float b = length(q) * uTop / vR; if (b < 0.985) discard;
+          vec3 L = normalize((viewMatrix * vec4(lightDir, 0.0)).xyz); float s = dot(q / max(length(q), 1e-9), L);
+          float a = uA * smoothstep(0.985, 1.0, b) * exp(-max(b - 1.0, 0.0) / uH) * (1.0 - smoothstep(1.0 + (uTop - 1.0) * 0.6, 1.0 + (uTop - 1.0) * 0.97, b)) * smoothstep(-0.28, 0.4, s);
+          gl_FragColor = vec4(color * a, a);
+          #include <colorspace_fragment>
+        }`;
+      function atmosphere(o, color, top, H, A) {
+        const m = new T.Mesh(geo, new T.ShaderMaterial({ vertexShader: atmoVS, fragmentShader: atmoFS, uniforms: { color: { value: new T.Color(color) }, lightDir: { value: new T.Vector3(1, 0, 0) }, uH: { value: H }, uTop: { value: top }, uA: { value: A } },
           transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.FrontSide }));
-        m.scale.setScalar(scale); return m;
+        m.scale.setScalar(top); o.lights.push(m.material.uniforms.lightDir); return m;
+      }
+      // rings: the planet's shadow falls across them; seen from the side the Sun does not light, dense parts go dark and thin parts glow through
+      const ringVS = `varying vec3 vC; varying vec3 vP; varying vec3 vRn; varying float vRr; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vP = mv.xyz; vRr = length(position.xy);
+          vC = (mv.xyz - (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz) / length(modelViewMatrix[0].xyz); vRn = normalize(normalMatrix * vec3(0.0, 0.0, 1.0)); gl_Position = projectionMatrix * mv; }`;
+      const ringFS = `uniform vec3 lightDir; varying vec3 vC; varying vec3 vP; varying vec3 vRn; varying float vRr;
+        #ifdef THIN
+        float line(float r0, float w){ float px = max(fwidth(vRr), 1e-5), ww = max(w, px * 0.7); return clamp(w / ww, 0.12, 1.0) * exp(-pow((vRr - r0) / ww, 2.0)); }
+        #else
+        uniform sampler2D map;
+        #endif
+        void main(){ vec3 L = normalize((viewMatrix * vec4(lightDir, 0.0)).xyz), n = normalize(vRn), V = normalize(-vP);
+          #ifdef THIN   // Uranus: ten narrow charcoal-dark rings, the outermost (epsilon) the widest
+            float a = 0.75 * line(2.0, 0.004) + 0.3 * (line(1.637, 0.0012) + line(1.652, 0.0012) + line(1.666, 0.0012) + line(1.75, 0.0014) + line(1.786, 0.0014) + line(1.834, 0.0012) + line(1.863, 0.0012) + line(1.9, 0.0014) + line(1.957, 0.001));
+            vec3 c = vec3(0.17, 0.17, 0.18);
+          #else
+            vec4 t = texture2D(map, vec2((vRr - 1.24) / 1.03, 0.5)); float a = t.a; vec3 c = t.rgb * vec3(1.5, 1.4, 1.22);
+          #endif
+          float sl = dot(n, L), sv = dot(n, V), same = smoothstep(-0.02, 0.02, sl * sv);
+          float front = 0.62 + 0.38 * smoothstep(0.0, 0.35, abs(sl)), back = 0.1 + 1.1 * a * (1.0 - a);
+          float along = dot(vC, L), off = length(vC - L * along); float shade = along < 0.0 ? smoothstep(0.985, 1.02, off) : 1.0;
+          gl_FragColor = vec4(c * mix(back, front, same) * mix(0.03, 1.0, shade), a);
+          #include <colorspace_fragment>
+        }`;
+      function ringMesh(o, r0, r1, thin) {
+        const u = { lightDir: { value: new T.Vector3(1, 0, 0) } }; if (!thin) u.map = { value: tex("saturn_ring") };
+        const m = new T.Mesh(new T.RingGeometry(r0, r1, 160, 1), new T.ShaderMaterial({ vertexShader: ringVS, fragmentShader: ringFS, uniforms: u, defines: thin ? { THIN: 1 } : {}, transparent: true, side: T.DoubleSide, depthWrite: false }));
+        m.rotation.x = -Math.PI / 2; o.lights.push(u.lightDir); return m;
       }
       let glowTex = null;
       function glowTexture() {
@@ -119,6 +251,7 @@
         glowTex = new T.CanvasTexture(c); glowTex.colorSpace = T.SRGBColorSpace; return glowTex;
       }
       // procedural map for bodies without a real surface map (until one is added)
+      const UNSEEN = { eris: "#D9D6D0", makemake: "#C99B7C", haumea: "#DAD9D6", sedna: "#A8583C", quaoar: "#8F6A55", gonggong: "#8A4F3C", orcus: "#8E8E90" };
       const procCache = {};
       function procTexture(d) {
         if (procCache[d.id]) return procCache[d.id];
@@ -129,6 +262,11 @@
         const gas = d.render === "exoplanet";
         if (gas) { for (let y = 0; y < 256; y += 8 + rnd() * 18) { g.fillStyle = (rnd() < 0.5 ? p1 : p3) + "88"; g.fillRect(0, y, 512, 6 + rnd() * 14); } }
         else {
+          if (UNSEEN[d.id]) {   // no spacecraft has been there: its measured overall colour with faint, soft mottling, no made-up craters
+            g.fillStyle = UNSEEN[d.id]; g.fillRect(0, 0, 512, 256); g.filter = "blur(14px)";
+            for (let i = 0; i < 60; i++) { g.fillStyle = rnd() < 0.5 ? "#ffffff12" : "#00000014"; g.beginPath(); g.ellipse(rnd() * 512, rnd() * 256, 20 + rnd() * 60, 10 + rnd() * 26, 0, 0, TAU); g.fill(); }
+            g.filter = "none"; const t0 = new T.CanvasTexture(c); t0.colorSpace = T.SRGBColorSpace; return (procCache[d.id] = t0);
+          }
           for (let i = 0; i < 90; i++) { g.fillStyle = (rnd() < 0.5 ? p1 : p3) + (rnd() < 0.5 ? "55" : "33"); g.beginPath(); g.ellipse(rnd() * 512, rnd() * 256, 10 + rnd() * 60, 6 + rnd() * 30, rnd() * 3, 0, TAU); g.fill(); }
           if (d.render !== "titan" && d.render !== "venus" && d.render !== "europa") for (let i = 0; i < 140; i++) {
             const x = rnd() * 512, y = 20 + rnd() * 216, r = 1.5 + Math.pow(rnd(), 3) * 16;
@@ -200,7 +338,8 @@
         const tiltDeg = TILT[id] || 0;
         // Earth's pole leans the way it really does (away from the Sun in December), so seasons and day/night match the date
         if (id === "earth") tilt.rotation.x = -tiltDeg * Math.PI / 180; else tilt.rotation.z = -tiltDeg * Math.PI / 180;
-        const o = { grp, tilt, spin, id, lightUniform: null, clouds: null, sunGlow: null };
+        const o = { grp, tilt, spin, id, lights: [], cloudU: null, sunGlow: null };
+        const ground = (map, k) => { const m = planetMat(id, map, k); o.lights.push(m.uniforms.lightDir); return m; };
         if (id === "sun") {
           // granulated surface, warm tint and limb darkening (the edge of the disk is darker and redder)
           const sunMat = new T.ShaderMaterial({ uniforms: { map: { value: tex("sun") } },
@@ -219,27 +358,21 @@
           const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTexture(), blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
           sp.scale.setScalar(6.5); sp.material.opacity = 0.75; grp.add(sp); o.sunGlow = sp;
         } else if (id === "earth") {
-          const mat = new T.ShaderMaterial({ vertexShader: earthVS, fragmentShader: earthFS,
-            uniforms: { dayMap: { value: tex("earth") }, nightMap: { value: tex("earth_night") }, lightDir: { value: new T.Vector3(1, 0, 0) } } });
-          spin.add(new T.Mesh(geo, mat)); o.lightUniform = mat.uniforms.lightDir;
-          const cl = new T.Mesh(geo, new T.MeshStandardMaterial({ color: 0xffffff, alphaMap: tex("earth_clouds"), transparent: true, depthWrite: false, roughness: 1, metalness: 0 }));
-          cl.scale.setScalar(1.012); spin.add(cl); o.clouds = cl;
-          grp.add(atmosphere(0x3F7FD0, 1.045, 3.2));
+          const mat = ground(tex("earth")); o.cloudU = mat.uniforms.uCloud;
+          spin.add(new T.Mesh(geo, mat));
+          grp.add(atmosphere(o, 0x5B9BFF, 1.05, 0.011, 0.75));
         } else if (SHAPES[id]) {
-          spin.add(new T.Mesh(nasaShape(id), new T.MeshStandardMaterial({ map: tex("shape:" + id), roughness: 1, metalness: 0 })));
+          spin.add(new T.Mesh(nasaShape(id), ground(tex("shape:" + id), { lunar: 0.7, grain: 0.8, gain: 1.1 })));
           if (id === "didymos") { /* no NASA model; handled below */ }
         } else if (TEX_FILES[id]) {
-          spin.add(new T.Mesh(geo, new T.MeshStandardMaterial({ map: tex(id), roughness: 1, metalness: 0 })));
-          if (id === "venus") grp.add(atmosphere(0xF3D9A8, 1.05, 3.0));
-          if (id === "mars") grp.add(atmosphere(0xF0A070, 1.03, 4.0));
-          if (id === "uranus" || id === "neptune") grp.add(atmosphere(id === "uranus" ? 0x9FE8F0 : 0x6A8CFF, 1.04, 3.2));
-          if (id === "titan") grp.add(atmosphere(0xE0A050, 1.06, 2.4));
-          if (id === "saturn") {
-            const rg = new T.RingGeometry(1.24, 2.27, 128, 1), pos = rg.attributes.position, uv = rg.attributes.uv, v = new T.Vector3();
-            for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); uv.setXY(i, (v.length() - 1.24) / (2.27 - 1.24), 0.5); }
-            const ring = new T.Mesh(rg, new T.MeshBasicMaterial({ map: tex("saturn_ring"), color: 0xd8d0c0, transparent: true, side: T.DoubleSide, depthWrite: false }));
-            ring.rotation.x = -Math.PI / 2; tilt.add(ring);
-          }
+          spin.add(new T.Mesh(geo, ground(tex(id))));
+          if (id === "venus") grp.add(atmosphere(o, 0xFFE9B8, 1.04, 0.008, 0.6));
+          if (id === "mars") grp.add(atmosphere(o, 0xE0B090, 1.03, 0.006, 0.35));
+          if (id === "uranus" || id === "neptune") grp.add(atmosphere(o, id === "uranus" ? 0xA8E4EA : 0x7FB0F0, 1.025, 0.005, 0.4));
+          if (id === "titan") grp.add(atmosphere(o, 0xF0A040, 1.09, 0.022, 0.75));
+          if (id === "pluto") grp.add(atmosphere(o, 0x7FA8E8, 1.05, 0.012, 0.22));
+          if (id === "saturn") tilt.add(ringMesh(o, 1.24, 2.27, false));
+          if (id === "uranus" && ctxName !== "globe") tilt.add(ringMesh(o, 1.6, 2.03, true));
         } else if (GROUPS[id]) {
           // a loose swarm of rocks (the flyby targets, the Trojan clouds)
           const rnd = seeded(hashStr(id) + 11);
@@ -253,7 +386,8 @@
         } else {
           const big = (R_KM[id] || 0) > 400 && SPHERE_RENDERS[d.render] && !/egg|duck|cigar|irregular|comet/.test(d.render);
           const col = rockColor(d);
-          const mat = new T.MeshStandardMaterial({ map: big || !col ? procTexture(d) : null, color: col && !big ? col : 0xffffff, roughness: 1, metalness: 0 });
+          const plain = !(big || !col);
+          const mat = ground(plain ? null : procTexture(d), { lunar: d.render === "exoplanet" ? 0 : 0.6, tint: plain ? [col.r, col.g, col.b] : [1, 1, 1], grain: d.render === "exoplanet" ? 0 : 1 });
           const m = new T.Mesh(big ? geoLow : shapeGeometry(id), mat);
           if (id === "haumea" && PHYS.haumea && PHYS.haumea.ext) { const e = PHYS.haumea.ext, mm = Math.cbrt(e[0] * e[1] * e[2]); m.scale.set(e[0] / mm, e[2] / mm, e[1] / mm); }
           spin.add(m);
@@ -266,8 +400,8 @@
           const rot = PHYS[id] && PHYS[id].rot;
           spin.rotation.y = api.spinSet[id] != null ? api.spinSet[id] : (SPIN[id] != null ? SPIN[id] : rot ? Math.max(0.01, Math.min(0.7, 0.12 * Math.sqrt(24 / rot))) : 0.05) * t;
           if (o.moonlet) { const a = t * 0.35; o.moonlet.position.set(Math.cos(a) * 3, 0, Math.sin(a) * 3); }
-          if (o.clouds) o.clouds.rotation.y = 0.012 * t;
-          if (o.lightUniform && lightDirWorld) o.lightUniform.value.copy(lightDirWorld);
+          if (o.cloudU) o.cloudU.value = -(0.012 * t / TAU) % 1;
+          if (lightDirWorld) for (const l of o.lights) l.value.copy(lightDirWorld);
         };
         return o;
       }
@@ -473,16 +607,38 @@
         g.scale.setScalar(0.9);
         return g;
       }
+      // normals for the NASA meshes: smooth across gentle curves, sharp across real edges (over ~35°), and blind to which way each
+      // triangle is wound (the files mix both), so no corner averages to nothing and shows as a black shard
+      function creaseNormals(g0) {
+        const g = g0.index ? g0.toNonIndexed() : g0, pos = g.attributes.position, n = pos.count, cosC = Math.cos(35 * Math.PI / 180);
+        const fn = []; const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
+        for (let i = 0; i < n; i += 3) { a.fromBufferAttribute(pos, i); b.fromBufferAttribute(pos, i + 1); c.fromBufferAttribute(pos, i + 2);
+          const v = new T.Vector3().subVectors(c, b).cross(new T.Vector3().subVectors(a, b)); const L = v.length(); fn.push(L > 1e-12 ? v.multiplyScalar(1 / L) : null); }
+        const key = (i) => `${Math.round(pos.getX(i) * 3000)},${Math.round(pos.getY(i) * 3000)},${Math.round(pos.getZ(i) * 3000)}`;
+        const at = new Map(); for (let i = 0; i < n; i++) { const k = key(i); let l = at.get(k); if (!l) at.set(k, l = []); l.push(i); }
+        const out = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) {
+          const f0 = fn[(i / 3) | 0]; if (!f0) continue; const s2 = new T.Vector3();
+          for (const j of at.get(key(i))) { const f = fn[(j / 3) | 0]; if (!f) continue; const d = f.dot(f0); if (Math.abs(d) >= cosC) s2.addScaledVector(f, d < 0 ? -1 : 1); }
+          if (s2.lengthSq() < 1e-12) s2.copy(f0); s2.normalize(); out[i * 3] = s2.x; out[i * 3 + 1] = s2.y; out[i * 3 + 2] = s2.z;
+        }
+        g.setAttribute("normal", new T.BufferAttribute(out, 3));
+        if (g !== g0) { g0.setIndex(null); g0.setAttribute("position", g.attributes.position); g0.setAttribute("normal", g.attributes.normal); }
+      }
+      const partGeo = {};   // decoded meshes with their normals, kept once per model (working the normals out takes tens of ms)
       function nasaModel(key) {
         const md = window.CRAFT_MODELS && window.CRAFT_MODELS[key]; if (!md) return null;
         const g = new T.Group();
         const dec = (b64, Ctor) => { const bin = atob(b64), buf = new ArrayBuffer(bin.length), u = new Uint8Array(buf); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Ctor(buf); };
-        for (const p of md.parts) {
+        // kept mostly diffuse: views without a reflection map show strong metal as black
+        const kept = partGeo[key] || (partGeo[key] = []);
+        md.parts.forEach((p, pi) => {
+          let geo2 = kept[pi]; if (!geo2) {
           const q = dec(p.v, Int16Array), pos = new Float32Array(q.length); for (let i = 0; i < q.length; i++) pos[i] = q[i] / 32767;
-          const geo2 = new T.BufferGeometry(); geo2.setAttribute("position", new T.BufferAttribute(pos, 3));
-          geo2.setIndex(new T.BufferAttribute(p.w === 4 ? dec(p.i, Uint32Array) : dec(p.i, Uint16Array), 1)); geo2.computeVertexNormals();
-          g.add(new T.Mesh(geo2, new T.MeshStandardMaterial({ color: new T.Color(p.c[0] / 255, p.c[1] / 255, p.c[2] / 255), metalness: Math.min(0.7, p.m * 0.7 + 0.15), roughness: 0.45, side: T.DoubleSide })));
-        }
+          geo2 = new T.BufferGeometry(); geo2.setAttribute("position", new T.BufferAttribute(pos, 3));
+          geo2.setIndex(new T.BufferAttribute(p.w === 4 ? dec(p.i, Uint32Array) : dec(p.i, Uint16Array), 1)); creaseNormals(geo2); kept[pi] = geo2; }
+          { const mesh = new T.Mesh(geo2.clone(), new T.MeshStandardMaterial({ color: new T.Color(Math.max(40, p.c[0]) / 255, Math.max(40, p.c[1]) / 255, Math.max(42, p.c[2]) / 255), metalness: Math.min(0.35, p.m * 0.3 + 0.05), roughness: 0.55, side: T.DoubleSide })); if (p.s) mesh.userData.stage = p.s; g.add(mesh); }
+        });
         return g;
       }
       // simple stand-in models for telescopes without a NASA 3D file (sizes roughly to scale with each other, longest side ~2)
@@ -661,9 +817,23 @@
           for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2, p = new T.Group(); p.rotation.y = a; g.add(p); const w = h.box(0.8, 0.012, 0.36, h.panel); w.position.set(0.72, -0.4, 0); w.rotation.z = -0.25; p.add(w); }
         }
       };
-      api.craftModel = (key, color) => { const m = nasaModel(key) || scopeModel(key) || genericProbe(color || 0xD9B26A); return m; };
+      const handModel = (key) => typeof CraftHD !== "undefined" && CraftHD.keys.includes(key) ? CraftHD.build(key) : null;
+      // the best model at hand: NASA's detailed file if it is loaded, then the finely built one, then the light built-in one
+      api.craftModel = (key, color) => { const m = CraftFile.build(key) || handModel(key) || nasaModel(key) || scopeModel(key) || genericProbe(color || 0xD9B26A); return m; };
       const _ax = new T.Vector3(), _ay = new T.Vector3(), _az = new T.Vector3(), _mx = new T.Matrix4();
-      api.mapCraft = (id, modelKey, pos, show, color, orient) => {
+      // the craft you have picked on the map gets its detailed model; one at a time, the rest stay light
+      let hdOn = null;
+      function mapCraftHD(o, key, on) {
+        if (!on) { if (hdOn === o) { o.grp.remove(o.hd); o.hd.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) m.material.dispose(); }); o.hd = null; o.inner.visible = true; hdOn = null; } return; }
+        if (hdOn === o || o.asked) return; o.asked = 1;
+        CraftFile.load(key).then(() => {
+          o.asked = 0; if (!o.want) return; const g = CraftFile.build(key) || handModel(key); if (!g) { o.asked = 1; return; }
+          if (hdOn) mapCraftHD(hdOn, "", false);
+          const ev = CraftFile.env(M.R); g.traverse(m => { if (m.material && m.material.isMeshStandardMaterial) { m.material.envMap = ev; m.material.envMapIntensity = 1.8; } });
+          o.hd = g; o.grp.add(g); o.inner.visible = false; hdOn = o;
+        });
+      }
+      api.mapCraft = (id, modelKey, pos, show, color, orient, picked) => {
         let o = craftObjs[id];
         if (!o) {
           if (!show) return null;
@@ -672,6 +842,7 @@
           inner.traverse(m => { const mm = m.material; if (!mm || !mm.isMeshStandardMaterial) return; mm.metalness = Math.min(mm.metalness, 0.35); if (mm.emissive && mm.emissive.getHex() === 0) { mm.emissive.copy(mm.color).multiplyScalar(0.12); } });
           grp.add(inner); o = craftObjs[id] = { grp, inner }; M.scene.add(grp);
         }
+        o.want = !!(show && picked); mapCraftHD(o, modelKey, o.want);
         o.grp.visible = show; if (!show) return o;
         o.grp.position.set(pos[0], pos[2] || 0, pos[1]);
         o.grp.scale.setScalar(r3("craft:" + id));
@@ -744,11 +915,11 @@
         const sk = curPaint(), key = tier + ":" + mods.join(",") + ":" + (sk ? sk.key : "");
         if (fleetShip && fleetKey === key) return fleetShip;
         if (fleetShip) { M.scene.remove(fleetShip.g); fleetShip.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
-        const model = ShipLab.build(tier, mods, M.R, { envI: 1.1 }); ShipLab.paint(model, sk);
+        const model = ShipLab.build(tier, mods, M.R, { envI: 1.1, lite: true }); ShipLab.paint(model, sk);
         const g = new T.Group(), body = new T.Group(); g.add(body); body.add(model);
         const c = model.userData.center; model.position.set(-c.x, -c.y, -c.z);
         const glow = new T.Sprite(new T.SpriteMaterial({ map: glowTexture(), color: 0x9FE8FF, blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
-        glow.position.z = -model.userData.len * 0.55; glow.scale.setScalar(model.userData.len * 0.35); body.add(glow);
+        glow.visible = false;
         g.visible = false; M.scene.add(g);
         fleetShip = { g, body, model, glow, len: model.userData.len }; fleetKey = key;
         return fleetShip;
@@ -984,11 +1155,11 @@
         const sk = skin || curPaint(), key = tier + ":" + (mods || []).join(",") + ":" + (sk ? sk.key : "");
         if (!fl2 || fl2Key !== key) {
           if (fl2) { gScene.remove(fl2.g); fl2.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
-          let model; try { model = ShipLab.build(tier, mods || [], gR, { envI: 1.1 }); ShipLab.paint(model, sk); } catch (_) { api.drawFleet = () => false; return false; }
+          let model; try { model = ShipLab.build(tier, mods || [], gR, { envI: 1.1, lite: true }); ShipLab.paint(model, sk); } catch (_) { api.drawFleet = () => false; return false; }
           const g = new T.Group(), body = new T.Group(); g.add(body); body.add(model);
           const c = model.userData.center; model.position.set(-c.x, -c.y, -c.z);
           const glow = new T.Sprite(new T.SpriteMaterial({ map: glowTexture(), color: 0x9FE8FF, blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
-          glow.position.z = -model.userData.len * 0.55; glow.scale.setScalar(model.userData.len * 0.35); body.add(glow);
+          glow.visible = false;
           g.scale.setScalar(1 / model.userData.len); g.up.set(0, 0, 1);
           gScene.add(g); fl2 = { g, body, model, glow }; fl2Key = key;
         }
@@ -1222,6 +1393,11 @@
           } else { const s = glowSprite(it.color, it.size, it.visited ? 0.7 : 0.3); s.position.copy(W3(it.pos)); S.marks.add(s); }
         }
       }
+      // a flat observatory photograph for the fly-in film (null while it loads)
+      api.photoTex = (id) => PHOTO[id] ? tex("ph_" + id) : null;
+      // build the next, wider view ahead of time so that passing into it does not stutter
+      const warmed = {};
+      api.deepWarm = (key) => { if (warmed[key] || !M) return; warmed[key] = 1; const S = deepScene(key); if (key === "deep") Object.keys(GAL_PHOTO).forEach(id => tex("gal_" + id)); try { M.R.compile(S.scene, M.cam); } catch (e) { /* it will compile on first sight */ } };
       api.deepRender = (key, st, w, h, D0, opt = {}) => {
         const cam = api.mapCamera(st, w, h, D0);
         const S = deepScene(key);
@@ -1247,7 +1423,10 @@
         omegacen: { t: "glob" }, m87: { t: "sph" },
         lmc: { t: "disk", i: 35, pa: 8 }, andromeda: { t: "disk", i: 77, pa: -28 }, m33: { t: "disk", i: 55, pa: 75 }, whirlpool: { t: "disk", i: 22, pa: 10 }, sombrero: { t: "disk", i: 84, pa: -4 } };
       const PH = { id: null, S: null, cam: null };
-      api.photoHas = (id) => !!PHOTO[id] || id === "cygx1" || id === "cmb";
+      api.photoHas = (id) => !!PHOTO[id] || !!BHV[id] || id === "cmb";
+      // black holes: traced light instead of a photograph (the discs are far too small on the sky for a sharp real picture)
+      const BHV = { cygx1: { o: { disc: 1, outer: 11, jet: 0.6, tint: "#d5e4ff", star: { r: 0.26, color: "#a9c6ff" } }, r: 27, el: 0.13, roll: 0.2 }, sgrA: { o: { disc: 0.75, outer: 12, inner: 3, tint: "#ffcf9a", sky: 1.7 }, r: 28, el: 0.3, roll: -0.25 }, m87: { o: { disc: 1.1, outer: 15, inner: 2.8, jet: 1.2, tint: "#ffd9b0", sky: 0.55 }, r: 36, el: 0.24, roll: 0.3 } };
+      function bhScene(id) { const scene = new T.Scene(), m = BlackHole.make(BHV[id].o); scene.add(m); return { scene, W: 2, H: 2, spin: [], bh: m, bg: m }; }
       function phDispose() {
         if (!PH.S) return;
         PH.S.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== PH.keep) o.material.dispose(); });
@@ -1323,29 +1502,6 @@
         return S;
       }
       // Cygnus X-1: a blue supergiant feeding a black hole's accretion disc (an illustration, not a photograph)
-      function cygScene() {
-        const scene = new T.Scene(), S = { scene, W: 2.2, H: 1.2, spin: [] };
-        S.bg = bgStars(1400, "photocyg"); scene.add(S.bg);
-        if (!tex("sun")) return null;
-        const sb = starBody({ id: "cygstar", p1: "#B8CCFF", p2: "#7F9CF0", p3: "#3F5FD0" }); sb.grp.scale.setScalar(0.3); sb.grp.scale.x *= 1.1; sb.grp.position.set(-0.6, 0.08, 0); scene.add(sb.grp); S.upd = sb.update;
-        const sg = glowSprite("#9FB8FF", 1.2, 0.45); sg.position.copy(sb.grp.position); scene.add(sg);
-        const bh = new T.Group(); bh.position.set(0.55, -0.05, 0); bh.rotation.x = 1.15; bh.rotation.z = 0.25; scene.add(bh);
-        const rnd = rngOf(seedOf("cygdisc")), dp = [], dc = [];
-        for (let i = 0; i < 16000; i++) { const r = 0.05 + Math.pow(rnd(), 1.6) * 0.42, a = rnd() * TAU, hot = 1 - (r - 0.05) / 0.42;
-          dp.push(Math.cos(a) * r, (rnd() - 0.5) * 0.012, Math.sin(a) * r); dc.push(1, 0.55 + 0.45 * hot, 0.25 + 0.75 * hot * hot); }
-        const disc = pointsOf(dp, dc, 0.012, true, 0.7); bh.add(disc); S.spin.push([disc, 0.9]);
-        const ring = new T.Mesh(new T.RingGeometry(0.05, 0.48, 96, 1), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
-          vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-          fragmentShader: `varying vec2 vP; void main(){ float r = length(vP); float h = 1.0 - smoothstep(0.05, 0.48, r); float a = atan(vP.y, vP.x); float swirl = 0.75 + 0.25 * sin(a * 3.0 + r * 40.0); gl_FragColor = vec4(vec3(1.0, 0.55 + 0.45 * h, 0.3 + 0.7 * h * h) * h * h * swirl * 1.1, 1.0); }` }));
-        ring.rotation.x = -Math.PI / 2; bh.add(ring); S.spin.push([ring, 0.9]);
-        bh.add(new T.Mesh(new T.SphereGeometry(0.045, 24, 16), new T.MeshBasicMaterial({ color: 0x000000 })));
-        const jet = (sgn) => { const jp = [], jc = []; for (let i = 0; i < 1500; i++) { const t2 = rnd(); jp.push((rnd() - 0.5) * 0.02 * t2, sgn * t2 * 0.6, (rnd() - 0.5) * 0.02 * t2); jc.push(0.5, 0.65, 1); } return pointsOf(jp, jc, 0.022, true, 0.5); };
-        bh.add(jet(1)); bh.add(jet(-1));
-        // the stream of gas pulled from the star to the disc
-        const sp = [], sc = []; for (let i = 0; i < 3000; i++) { const t2 = rnd(); const x = -0.3 + t2 * 0.62, y = 0.06 - t2 * 0.08 + Math.sin(t2 * Math.PI) * 0.12; sp.push(x + (rnd() - 0.5) * 0.03, y + (rnd() - 0.5) * 0.03, (rnd() - 0.5) * 0.03 + Math.sin(t2 * 3) * 0.05); sc.push(0.6, 0.75, 1); }
-        scene.add(pointsOf(sp, sc, 0.02, true, 0.55));
-        return S;
-      }
       // the cosmic microwave background as the whole sky around us (statistically real map)
       function cmbScene() {
         const t = tex("cmb_map"); if (!t) return null;
@@ -1363,8 +1519,8 @@
       api.photoRender = (id, w, h, now, offY, availH) => {
         if (!M) return false;
         if (PH.id !== id) {
-          if (PHOTO[id]) tex("ph_" + id);
-          const S = PHOTO[id] ? photoScene(id) : id === "cygx1" ? cygScene() : id === "cmb" ? cmbScene() : null;
+          if (PHOTO[id] && !BHV[id]) tex("ph_" + id);
+          const S = BHV[id] ? bhScene(id) : PHOTO[id] ? photoScene(id) : id === "cmb" ? cmbScene() : null;
           if (!S) return false;
           phDispose(); PH.S = S; PH.id = id;
         }
@@ -1373,6 +1529,12 @@
         const cam = PH.cam, tanH = Math.tan(19 * Math.PI / 180);
         if (PH.w !== w || PH.h !== h || M.w !== -1) { M.R.setSize(w, h, false); PH.w = w; PH.h = h; M.w = -1; }
         cam.aspect = w / h;
+        if (S.bh) {
+          const v = BHV[id], t = now / 1000, az = 0.35 * Math.sin(t * 0.06), el = v.el + 0.05 * Math.sin(t * 0.045), fov = 2 * Math.atan(Math.tan(24 * Math.PI / 180) * Math.max(1, h / w * 0.62)) * 180 / Math.PI;
+          S.bh.userData.look([Math.sin(az) * Math.cos(el) * v.r, Math.sin(el) * v.r, Math.cos(az) * Math.cos(el) * v.r], [0, 0, 0], fov, w / h, t, v.roll, 2 * offY / h);
+          if (v.o.star) S.bh.userData.u.uStarP.value.set(-0.5, 0.32, -1).normalize();
+          BlackHole.draw(M.R, S.scene, cam, 700, 34); return true;
+        }
         const upp = Math.max(S.W / (w * 0.9), S.H / (availH * 0.86)), dist = upp * h / (2 * tanH);
         const P = PHOTO[id] || {}, amp = P.t === "disk" ? 0.28 : P.t === "sph" ? 0.6 : 0.42;
         const yaw = amp * Math.sin(now * 0.00011), pitch = 0.14 * Math.sin(now * 0.00007 + 1);

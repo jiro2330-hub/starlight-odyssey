@@ -35,7 +35,7 @@
     function setDelay(key, ms) { const o = cineDelay.get(key); if (o == null || ms < o) cineDelay.set(key, ms); cineHold = Math.max(cineHold, ms + 240); }
 
     // ---------- shards ----------
-    const gemSprites = {};
+    const gemSprites = {}; pcThen.push(() => { for (const k in gemSprites) delete gemSprites[k]; });
     function gemSprite(id) {
       const cell = metrics.cell, dpr = Math.min(devicePixelRatio || 1, 2), key = id + ":" + Math.round(cell * dpr);
       if (gemSprites[key]) return gemSprites[key];
