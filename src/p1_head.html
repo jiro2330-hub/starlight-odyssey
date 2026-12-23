@@ -457,11 +457,13 @@
     @keyframes fcFlip { from { transform: rotateY(180deg); } to { transform: rotateY(0deg); } }
     .result-cards .rc-title.set { color: var(--brass-hi); }
     .rc-more { width: 100%; font-size: 0.6875rem; color: var(--mist); text-align: center; }
-    .launch-ov { position: fixed; inset: 0; z-index: 95; display: none; background: #000; --lx-fade: 0; }
+    .launch-ov { position: fixed; inset: 0; z-index: 95; display: none; background: #000; --lx-fade: 0; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
     .launch-ov.show { display: block; }
     .launch-ov canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .launch-ov::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--lx-fade); pointer-events: none; }
     .launch-ov .lx-bars { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 9vh 0 #000, inset 0 -9vh 0 #000; }
+    /* a soft lens vignette: the eye goes to the middle of the frame (one static layer, no blur) */
+    .launch-ov .lx-bars::before { content: ""; position: absolute; inset: 9vh 0; background: radial-gradient(120% 85% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.42) 100%); }
     .launch-ov .lx-cap { position: absolute; left: 0; right: 0; bottom: 9vh; padding: 40px 0 18px; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0.65)); text-align: center; color: #F2EAD6; display: flex; flex-direction: column; gap: 2px; text-shadow: 0 1px 6px rgba(0,0,0,0.8); }
     .launch-ov .lx-cap small { color: var(--brass-hi); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; }
     .launch-ov .lx-cap b { font-family: var(--serif); font-size: 1.375rem; }
@@ -469,7 +471,14 @@
     .launch-ov .lx-count.pop { animation: lxPop 0.95s ease-out both; }
     @keyframes lxPop { 0% { opacity: 0; transform: scale(1.4); } 20% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
     .launch-ov .lx-sub { position: absolute; left: 0; right: 0; top: calc(9vh + 16px); text-align: center; color: #E8DFC6; font-size: 0.875rem; }
-    .launch-ov .lx-skip { position: absolute; right: 14px; top: calc(9vh + 10px); background: rgba(10,16,34,0.6); color: #E8DFC6; border: 1px solid rgba(217,178,106,0.4); border-radius: 999px; padding: 6px 14px; font-size: 0.8125rem; cursor: pointer; }
+    .launch-ov .lx-skip { position: absolute; right: 14px; top: calc(9vh + 10px); background: rgba(10,16,34,0.6); color: #E8DFC6; border: 1px solid rgba(217,178,106,0.4); border-radius: 999px; padding: 6px 14px; min-height: 44px; min-width: 44px; font-size: 0.8125rem; cursor: pointer; }
+    /* a true line about this launch, above the title, in plain readable type */
+    .launch-ov .lx-story { position: absolute; left: 24px; right: 24px; bottom: calc(9vh + 84px); margin: 0; text-align: center; color: #F4F8FF; font-size: 0.9375rem; font-weight: 600; line-height: 1.45; text-shadow: 0 1px 8px rgba(0,0,0,0.9); opacity: 0; transform: translateY(6px); transition: opacity 0.6s ease, transform 0.6s ease; pointer-events: none; }
+    .launch-ov .lx-story.show { opacity: 1; transform: none; }
+    .launch-ov .lx-cap small { color: #C3CBD8; }
+    .launch-ov .lx-ff { position: absolute; left: 16px; top: calc(9vh + 14px); color: #F4F8FF; font-size: 0.8125rem; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+    .launch-ov.ff .lx-ff { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { .launch-ov .lx-story { transition: none; transform: none; } }
     .story-ov { position: fixed; inset: 0; z-index: 92; display: none; align-items: center; justify-content: center; padding: 20px;
       background: radial-gradient(circle at 50% 35%, rgba(19,34,74,0.985), rgba(3,6,15,0.995)); }
     .story-ov.show { display: flex; }

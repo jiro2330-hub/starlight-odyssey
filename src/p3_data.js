@@ -439,7 +439,7 @@
       skin: "classic", skinsOwned: ["classic"],
       daily: { last: "", streak: 0 },
       loc: "earth", visited: ["earth"], foundN: {}, completed: {},
-      tips: {}, sound: true, music: true, vibrate: true, speed: "cozy",
+      tips: {}, sound: true, music: true, vibrate: true, speed: "normal",
       fleet: { tier: 1, owned: [1], mods: { 1: [], 2: [], 3: [], 4: [], 5: [] } },
       am: 0, chips: 0, hearts: { n: 5, t: 0 },
       swaps: {}, luckMiss: {}, newCards: {}, sets: {}, title: "", perks: {}, missions: null, badges: {}, observed: "", stats: {}, seenWorld: {}, obsCons: {}
@@ -461,10 +461,14 @@
           if (Array.isArray(old.skinsOwned)) save.skinsOwned = old.skinsOwned;
           if (old.skin) save.skin = old.skin;
           if (old.daily) save.daily = { ...save.daily, ...old.daily };
-          save.sound = old.sound !== false; save.music = old.music !== false; save.speed = old.speed || "cozy";
+          save.sound = old.sound !== false; save.music = old.music !== false; save.speed = old.speed || "normal";
         }
       }
     } catch (_) {}
+    // 2026-12-22: "느긋하게" (the slowest pace) was the default and felt sluggish; move everyone who never changed it to "보통" once
+    if (!["auto", "short", "off"].includes(save.launchFilm)) save.launchFilm = "auto";   // launch films: full the first time a rocket flies, short after
+    let speedMoved = false;
+    if (!save.speedV2) { if (save.speed === "cozy" && (save.level || 1) > 1) speedMoved = true; if (!save.speed || save.speed === "cozy") save.speed = "normal"; save.speedV2 = 1; }
     save.level = Math.max(1, Number(save.level) || 1);
     for (const k of ["stars", "best", "foundN", "completed", "tips"]) if (!save[k] || typeof save[k] !== "object") save[k] = {};
     if (save.found && typeof save.found === "object") { // v5.0 id-based records -> per-destination counts

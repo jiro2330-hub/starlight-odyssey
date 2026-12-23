@@ -998,3 +998,61 @@ GPS는 적어도 24대의 위성이 여러 궤도에 나뉘어 지구를 돌기 
 {0} 외 {1}	{0} +{1} more
 다음 보상	Next reward
 {0}판 남음	{0} levels to go
+달의 약한 중력: 보석이 내려앉을 때 둥실 튀어 올라요. 군데군데 운석 구덩이가 파여 있어요.	Moon's weak gravity: gems bounce up softly as they land, and craters dot the board.
+연출 속도를 '보통'으로 바꿨어요. 설정에서 바꿀 수 있어요.	Animation speed is now set to Normal. You can change it in Settings.
+톈궁 우주정거장	Tiangong Space Station
+L2 · 150만 km	L2 · 1.5 million km
+지구 뒤 태양 궤도	Trailing Earth round the Sun
+(종료)	(retired)
+'삐-삐' 신호를 세계 곳곳에서 라디오로 들을 수 있었다.	Its 'beep-beep' signal could be picked up by listeners around the world.
+사이트 1/5	Site 1/5
+가가린이 발사 순간 '포예할리!(갑시다!)'라고 외쳤다.	At liftoff Gagarin called out 'Poyekhali!' (Let's go!).
+한 달 전 쌍둥이 매리너 1호는 항로를 벗어나 폭파됐다.	A month earlier its twin, Mariner 1, veered off course and was destroyed.
+쌍둥이 3호는 덮개가 안 벗겨져 실패했고, 4호가 처음 화성을 찍었다.	Twin Mariner 3 failed when its shroud stuck; Mariner 4 took the first close-up photos of Mars.
+해변과 도로에서 약 100만 명(추정)이 발사를 지켜봤다.	An estimated one million people watched from beaches and roads.
+쌍둥이 8호가 바다에 추락한 뒤 홀로 떠나, 처음 다른 행성 궤도를 돌았다.	After twin Mariner 8 fell into the ocean, it flew alone and became the first craft to orbit another planet.
+11시간도 안 돼 달 궤도를 지나 당시 가장 빠른 인공 물체가 됐다.	It passed the Moon's orbit in under 11 hours, the fastest human-made object of its time.
+10호의 쌍둥이로, 처음으로 토성 곁을 지나갔다.	Pioneer 10's twin, it became the first probe to fly past Saturn.
+처음으로 금성의 중력을 빌려 수성으로 갔다.	It was the first to use one planet's gravity (Venus) to reach another (Mercury).
+쌍둥이 1호보다 16일 먼저 지구를 떠났다.	It left Earth 16 days before its twin, Voyager 1.
+2호보다 늦게 떠났지만 더 빠른 길로 2호를 앞질렀다.	It launched after Voyager 2 but overtook it on a faster path.
+처음으로 혜성 핵(핼리 혜성)을 가까이서 자세히 찍었다.	It returned the first detailed pictures of a comet's nucleus (Halley's).
+원지점 모터가 불발해 계획 궤도에 못 갔지만 임무를 해냈다.	Its apogee motor failed, leaving it short of its planned orbit, yet the mission succeeded.
+핵전지 반대 단체가 법원에 발사 중지를 요청했다.	Anti-nuclear groups went to court to try to stop the launch over its plutonium power source.
+챌린저 사고로 셔틀 대신 델타 로켓으로 바꿔 탔다.	After the Challenger accident it switched from the Shuttle to a Delta rocket.
+디스커버리호가 셔틀 사상 가장 높은 궤도까지 올라갔다.	Discovery climbed higher than any Shuttle orbiter had ever flown.
+처음으로 소행성 궤도를 돌고, 그 위에 내려앉았다.	It became the first spacecraft to orbit an asteroid, then land on one.
+플루토늄 전지를 두고 발사 반대 시위와 소송이 이어졌다.	Protests and lawsuits over its plutonium power source ran up to launch day.
+아일린 콜린스가 첫 여성 셔틀 선장으로 지휘했다.	Eileen Collins commanded it as the first woman Shuttle commander.
+처음으로 소행성 표본을 지구로 가져왔다.	It was the first to bring an asteroid sample back to Earth.
+우치노우라 우주공간관측소	Uchinoura Space Center
+NASA 대형 관측소 넷 가운데 마지막으로 떠났다.	It was the last of NASA's four Great Observatories to launch.
+로켓 사고로 발사가 1년 늦어져 목표 혜성이 바뀌었다.	A rocket failure delayed launch by a year, so its target comet changed.
+명왕성 발견자 톰보의 유골 일부를 싣고 떠났다.	It carried some of the ashes of Clyde Tombaugh, who discovered Pluto.
+처음으로 두 천체(베스타·세레스)의 궤도를 돌았다.	It became the first spacecraft to orbit two worlds beyond Earth (Vesta and Ceres).
+은퇴할 때까지 외계행성 2,600여 개를 확인했다.	By retirement it had confirmed more than 2,600 exoplanets.
+류구에 인공 충돌구를 만들고 그 자리의 표본을 가져왔다.	It blasted an artificial crater on Ryugu and collected material from it.
+요시노부 발사장(LA-Y)	Yoshinobu Launch Complex (LA-Y)
+미국 최초로 소행성 표본을 가져온 탐사선이다.	It became the first U.S. spacecraft to return a sample from an asteroid.
+화석 '루시'에서 이름을 딴 첫 목성 트로이 소행성 탐사선이다.	Named for the 'Lucy' fossil, it is the first mission to Jupiter's Trojan asteroids.
+소행성에 부딪혀 공전 주기를 32분 줄인 첫 행성 방어 시험이다.	The first planetary-defense test: its impact shortened an asteroid's orbit by 32 minutes.
+정확한 발사로 연료를 아껴, 20년 가까이 쓸 수 있을 것으로 기대된다.	A precise launch saved fuel; it is expected to work for close to 20 years.
+바이코누르	Baikonur
+케이프커내버럴	Cape Canaveral
+반덴버그	Vandenberg
+쿠루	Kourou
+다네가시마	Tanegashima
+우치노우라	Uchinoura
+스타베이스	Starbase
+발사 영상	Launch films
+처음만 길게	Full the first time
+늘 짧게	Always short
+끄기	Off
+7년 가까이 날아 2004년에 토성 궤도에 들어갔다.	After nearly seven years in flight it entered orbit around Saturn in 2004.
+정확한 발사 덕분에 연료가 남아, 계획한 10년보다 훨씬 오래 쓸 수 있게 됐다.	A precise launch left fuel to spare, enough for far longer than the planned ten years.
+디스커버리호가 화물칸에 싣고 올라가 로봇 팔로 궤도에 내려놓았다.	Discovery carried it up in its cargo bay and set it in orbit with the robot arm.
+셔틀 아틀란티스가 화물칸에 싣고 올라가 궤도에서 내보냈다.	The shuttle Atlantis carried it up in its cargo bay and released it in orbit.
+처음으로 소행성대를 건너 목성까지 간 탐사선이다.	The first probe to cross the asteroid belt and reach Jupiter.
+핼리 혜성 핵에 약 600km까지 다가가 사진을 찍었다.	It came within about 600 km of Halley's nucleus and photographed it.
+소행성에 부딪혀 공전 주기를 약 33분 줄인 첫 행성 방어 시험이다.	The first planetary-defence test: it struck an asteroid and shortened its orbit by about 33 minutes.
+케네디 우주센터	Kennedy Space Center

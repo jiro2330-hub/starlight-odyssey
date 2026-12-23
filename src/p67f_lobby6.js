@@ -359,6 +359,63 @@
       }
       ctx.restore();
     }
+    // famous craft that live around the home body go round it on their own tilted rings, with their names
+    // (not to scale: the ISS really skims 420 km above Earth, one lap in 92 minutes; here a lap takes 40 s so that you can watch it).
+    // [id, ring tilt in degrees, ms per lap, start phase, ring width and height in body radii]
+    const HOME_ORBITERS = { earth: [["iss", 22, 40000, 0.2, 1.1, 0.3], ["tiangong", -8, 44000, 3.4, 1.12, 0.26], ["hubble", -30, 52000, 2.6, 1.16, 0.34], ["chandra", 34, 80000, 4.4, 1.36, 0.56], ["tess", -16, 96000, 1.3, 1.46, 0.62]] };
+    // the Chinese station is not one of the map's 3D craft; it is drawn here only (core module launched 29 Apr 2021, crewed since)
+    const HOME_EXTRA = { tiangong: { name: L("톈궁 우주정거장"), launch: [2021, 4, 29] } };
+    // telescopes far beyond the home body: a marker at the edge of the view pointing the real way to them, with their names.
+    // L2 is straight away from the Sun, 1.5 million km out; Spitzer, Kepler and the retired Gaia trail behind Earth on their own paths round the Sun.
+    const HOME_FAR = { earth: [["l2", ["jwst", "euclid"], L("L2 · 150만 km")], ["trail", ["spitzer", "kepler", "gaia"], L("지구 뒤 태양 궤도")]] };
+    const HOME_SHORT = { jwst: L("제임스 웹"), euclid: L("유클리드"), spitzer: L("스피처"), kepler: L("케플러"), gaia: L("가이아") };
+    function homeCraftShown(id) {
+      if (HOME_EXTRA[id]) return save.voy && save.voy.act >= 3;
+      return !!craft[id] && voyCraftShown(id);
+    }
+    function homeCraftEnded(id) { const c = craft[id], e = c && c.info.end; return !!e && Date.now() >= new Date(e[0], e[1] - 1, e[2]).getTime(); }
+    function homeCraftLabel(ctx, name, x, y, dim) { ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,0.75)"; ctx.strokeText(name, x, y); ctx.fillStyle = dim ? "#C3CBD8" : "#E4E9F1"; ctx.fillText(name, x, y); }
+    const homeFarSide = {};
+    function drawHomeOrbiters(ctx, cx, cy, R, d, now, far) {
+      const list = HOME_ORBITERS[d.id]; if (!(R > 8)) return;
+      const W = ctx.canvas.clientWidth || 390;
+      ctx.save(); ctx.font = "600 12px Pretendard Variable, sans-serif"; ctx.textBaseline = "middle";
+      for (const [id, tiltDeg, per, ph, kx, ky] of list || []) {
+        if (!homeCraftShown(id)) continue;
+        const tl = tiltDeg * Math.PI / 180, rx = R * kx, ry = R * ky, t = (HOME_CALM ? ph : now * TAU / per + ph) % TAU;
+        const pt = u => { const x = rx * Math.cos(u), y = ry * Math.sin(u); return [cx + x * Math.cos(tl) - y * Math.sin(tl), cy + x * Math.sin(tl) + y * Math.cos(tl)]; };
+        const q = pt(t), q2 = pt(t + 0.02), back = Math.sin(t) < 0;
+        if (back && Math.hypot(q[0] - cx, q[1] - cy) < R + 3) continue;   // behind the body
+        ctx.globalAlpha = back ? 0.7 : 1;
+        drawSatellite(ctx, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), R * 0.075, now);
+        const nm = HOME_EXTRA[id] ? HOME_EXTRA[id].name : craft[id].info.name, wr = ctx.measureText(nm).width, right = q[0] + R * 0.1 + wr < W - 6;
+        ctx.textAlign = right ? "left" : "right"; homeCraftLabel(ctx, nm, right ? q[0] + R * 0.1 : q[0] - R * 0.1, q[1] - R * 0.06); ctx.textAlign = "left";   // flip to the left near the screen edge
+      }
+      ctx.globalAlpha = 1;
+      // far groups: a small arrow at the edge of the view in the true direction, the place, and the names (an ended mission says so)
+      const groups = HOME_FAR[d.id] || [], used = [];
+      for (const [key, ids, title] of groups) {
+        const dir = far && far[key]; if (!dir) continue;
+        const shown = ids.filter(homeCraftShown); if (!shown.length) continue;
+        // keep a side until the direction clearly crosses over (when it points almost along the line of sight it would flicker)
+        if (homeFarSide[key] === undefined || Math.abs(dir[0]) > 0.25) homeFarSide[key] = dir[0] < 0;
+        const left = homeFarSide[key], ax = left ? 12 : W - 12;
+        // stay in the band beside the body, clear of the four notes above and below
+        const lo = cy - R * 0.62, hi = cy + R * 0.22;
+        let ay = Math.max(lo, Math.min(hi, cy + dir[1] * R * 0.8));
+        for (const u of used) if (u[0] === left && Math.abs(u[1] - ay) < 66) ay = ay >= u[1] ? u[1] + 66 : u[1] - 66;
+        used.push([left, ay]);
+        ctx.fillStyle = "#86B6FF"; ctx.beginPath();
+        if (left) { ctx.moveTo(ax - 6, ay); ctx.lineTo(ax, ay - 5); ctx.lineTo(ax, ay + 5); } else { ctx.moveTo(ax + 6, ay); ctx.lineTo(ax, ay - 5); ctx.lineTo(ax, ay + 5); }
+        ctx.fill();
+        ctx.textAlign = left ? "left" : "right"; const tx = left ? ax + 6 : ax - 6;
+        ctx.font = "600 11px Pretendard Variable, sans-serif"; ctx.fillStyle = "#86B6FF"; homeCraftLabel(ctx, title, tx, ay - 16, true);
+        ctx.font = "600 12px Pretendard Variable, sans-serif";
+        shown.forEach((id, i) => homeCraftLabel(ctx, (HOME_SHORT[id] || craft[id].info.name) + (homeCraftEnded(id) ? " " + L("(종료)") : ""), tx, ay + i * 15, homeCraftEnded(id)));
+        ctx.textAlign = "left";
+      }
+      ctx.restore();
+    }
     const HOME_CALM = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } })();
     // turn the planet by hand (it keeps spinning a little after you let go); hold to open its card
     function homeGestures() {

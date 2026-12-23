@@ -428,7 +428,13 @@
           return craftMapEcl(P, t, true, null);
         }
         if (o.kind === "l2") {
-          if (t > c.tOff) return null;
+          if (t > c.tOff) {
+            // retired (Gaia, March 2025): pushed off L2 onto its own path round the Sun, it slowly falls behind Earth.
+            // The drift rate is a rough picture, not a published orbit.
+            const yrs = (t - c.tOff) / 365.25, th = -(o.retireDeg || 4) * yrs * Math.PI / 180;
+            const E0 = eclPos(elemOf("earth"), t), k = 1.01, E = [E0[0] * k, E0[1] * k, E0[2]];
+            return craftMapEcl([E[0] * Math.cos(th) - E[1] * Math.sin(th), E[0] * Math.sin(th) + E[1] * Math.cos(th), E[2]], t, true, null);
+          }
           // the Sun-Earth L2 point straight out from Earth (about 1.5 million km), with a slow halo loop around it;
           // in the first weeks after launch the telescope climbs out to it
           const e = worldPos(DEST_MAP.earth), n = V.norm(e), R = Space3D.r3("earth");
@@ -554,6 +560,7 @@
         const o = Space3D.mapBody(d, worldPos(d), (home ? d === hiD || d.id === "sun" : isVisited(d) || d.id === "moon" || (forceShow && forceShow.has(d.id))) && Space3D.isSphere(d));
         if (o && o.grp.visible) meshed.add(d.id);
       }
+      // home: only the craft that live around this body (the ISS and Hubble around Earth) keep going round it, no trails
       const crafts = CP ? syncCraft3D(hiD && hiD.craft, camState === mapState && D0 / camState.zoom > 0.12, home) : [];
       if (Space3D.mapBeltShow) Space3D.mapBeltShow(!home && save.visited.includes("belt"));
       const cam = camState.look ? Space3D.mapCameraLook(camState.pos, camState.look, camState.up, camState.fov || 42, w, h) : Space3D.mapCamera(camState, w, h, D0);
@@ -1069,6 +1076,16 @@
       if (!meshed.has(d.id)) return false;
       glHome("lobby"); lobbyGL = true;
       const sc0 = cam.proj(p), bodyPx = cam.pxR(r, sc0);
+      if (sc0[2]) {
+        // which way, on screen, lies L2 (straight away from the Sun) and the path behind Earth (against its motion round the Sun)
+        let far = null;
+        if (d.id === "earth") {
+          const dirOf = v => { const q = cam.proj([p[0] + v[0], p[1] + v[1], (p[2] || 0) + v[2]]), dx = q[0] - sc0[0], dy = q[1] - sc0[1], m = Math.hypot(dx, dy); return m > 1 ? [dx / m, dy / m] : null; };
+          const n = Math.hypot(p[0], p[1]) || 1, s0 = r * 3;
+          far = { l2: dirOf([p[0] / n * s0, p[1] / n * s0, 0]), trail: dirOf([p[1] / n * s0, -p[0] / n * s0, 0]) };
+        }
+        drawHomeOrbiters(ctx, sc0[0], sc0[1], bodyPx, d, now, far);
+      }
       if (sc0[2]) { const lg = HOME_LONG.has(d.id) || d.render === "comet"; drawHomeOrbit(ctx, w, h, sc0[0], sc0[1], d.id === "saturn" ? bodyPx * 2.1 : lg ? bodyPx / 0.6 : bodyPx, now, lg ? bodyPx * 1.5 : bodyPx); }
       ctx.textAlign = "start";
       return true;
@@ -2333,6 +2350,7 @@
       $("set-vibrate").classList.toggle("on", !!save.vibrate); $("set-vibrate").setAttribute("aria-pressed", String(!!save.vibrate));
       $("set-fxshort").classList.toggle("on", !!save.fxShort); $("set-fxshort").setAttribute("aria-pressed", String(!!save.fxShort));
       document.querySelectorAll("#set-speed button").forEach(b => b.classList.toggle("active", b.dataset.speed === save.speed));
+      document.querySelectorAll("#set-film button").forEach(b => b.classList.toggle("active", b.dataset.film === (save.launchFilm || "auto")));
       document.querySelectorAll("#set-lang button").forEach(b => b.classList.toggle("active", b.dataset.lang === LANG));
     }
     const openSettings = () => { sfx.click(); syncSettings(); openModal("settings-modal"); };
@@ -2349,6 +2367,7 @@
       try { localStorage.setItem("starlightLang", b.dataset.lang); } catch (_) {}
       location.reload();
     }));
+    document.querySelectorAll("#set-film button").forEach(b => b.addEventListener("click", () => { save.launchFilm = b.dataset.film; persistSave(); sfx.click(); syncSettings(); }));
     document.querySelectorAll("#set-speed button").forEach(b => b.addEventListener("click", () => { save.speed = b.dataset.speed; speedScale = SPEED_MAP[save.speed] || 1; persistSave(); sfx.click(); syncSettings(); }));
     const HELP = [
       ["row", L("탐사선"), L("보석 4개를 한 줄로 맞추면 생겨요. 한 줄을 날아가며 부수고, 끝에서 스윙바이로 꺾여 최대 3칸을 더 부숩니다. 누르고 있으면 날아갈 길이 보여요.")],
@@ -2432,7 +2451,7 @@
       if (now - fpsS.t >= 1000) { fpsEl.textContent = L`${Math.round(1000 * fpsS.n / (now - fpsS.t))} fps · 가장 긴 프레임 ${Math.round(fpsS.worst)}ms`; fpsS.n = 0; fpsS.worst = 0; fpsS.t = now; }
     }
     function loop(now) {
-      const ms = now - last, dt = Math.min(0.05, ms / 1000); last = now;
+      const ms = now - last, dt = Math.min(0.07, ms / 1000); last = now;   // a slow phone frame (down to ~14 fps) no longer makes the game itself run slow
       if (fpsEl) fpsTick(ms, now);
       if (!travel && covered()) {
         if ($("detail-modal").classList.contains("show") && detailBody) {
@@ -2481,6 +2500,7 @@
     syncTools();
     setTimeout(voyBoot, 700);
     if (migratedFromOld) setTimeout(() => toast(L("새 항해가 시작됐어요. 모아 둔 에너지와 도구는 그대로 옮겼어요.")), 800);
+    else if (speedMoved) { persistSave(); setTimeout(() => toast(L("연출 속도를 '보통'으로 바꿨어요. 설정에서 바꿀 수 있어요.")), 900); }
     fpsShow(/[?&](debug|fps)/.test(location.search) || !!save.fpsMeter);
     requestAnimationFrame(loop);
   })();

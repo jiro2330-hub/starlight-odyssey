@@ -170,7 +170,8 @@
       if (!grid.length) return;
       dt *= vRate;
       const sp = Math.max(0.55, speedScale), low = cfg && cfg.lowgrav;
-      const gAcc = (low ? 15 : 44) / sp, vMax = (low ? 7.5 : 21) / sp;
+      // the Moon falls only a little slower than elsewhere (it used to be about three times slower, which felt broken); its lightness shows in a higher, floatier hop on landing
+      const gAcc = (low ? 34 : 44) / sp, vMax = (low ? 17 : 21) / sp;
       const vert = !cfg || !cfg.gravity || cfg.gravity === "down";
       for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
         const t = grid[r][c]; if (!t) continue;
@@ -185,11 +186,11 @@
               const imp = t.vy; t.x = c; t.y = r; t.vy = 0; t.falling = false;
               const k = Math.min(0.17, 0.04 + imp * 0.007);
               if (vert) { t.scaleX = 1 + k; t.scaleY = 1 - k; } else { t.scaleX = 1 - k; t.scaleY = 1 + k; }
-              t.hop = Math.min(0.13, imp * 0.0065); t.hopT = 1;
+              t.hop = low ? Math.min(0.26, 0.08 + imp * 0.011) : Math.min(0.13, imp * 0.0065); t.hopT = 1;
             } else { t.x += dx / d * step; t.y += dy / d * step; }
           }
         }
-        if (t.hopT > 0) t.hopT = Math.max(0, t.hopT - dt * 6);
+        if (t.hopT > 0) t.hopT = Math.max(0, t.hopT - dt * (low ? 3.2 : 6));   // on the Moon the hop hangs a moment longer
         t.scaleX += (1 - t.scaleX) * Math.min(1, dt * 15);
         t.scaleY += (1 - t.scaleY) * Math.min(1, dt * 15);
         if (t.highlight > 0 && !busy) t.highlight = Math.max(0, t.highlight - dt * 4);
@@ -685,7 +686,7 @@
     }
     // wait for tiles to land; with early=true stop as soon as settled tiles already make a match
     async function settle(early) {
-      const t0 = performance.now(), until = t0 + (cfg && cfg.lowgrav ? 3600 : 2000);
+      const t0 = performance.now(), until = t0 + (cfg && cfg.lowgrav ? 2400 : 2000);
       while (performance.now() < until) {
         if (!anyFalling()) return true;
         if (early && performance.now() - t0 > 70 && findMatches().size) return false;
