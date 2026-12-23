@@ -154,7 +154,20 @@
     }
     function passState() {
       const s = passSeason();
-      if (!save.pass || save.pass.season !== s) save.pass = { season: s, pts: 0, free: {}, prem: {}, bought: false };
+      if (!save.pass || (save.pass.season !== s && save.pass.season !== s + 1)) {   // one season ahead: the clock went back a little; keep it
+        subState();   // the new week trims leftover chips first, so chips given below are not cut
+        const old = save.pass; save.pass = { season: s, pts: 0, free: {}, prem: {}, bought: false };
+        // a season never ends with rewards lost: whatever was earned and not collected is handed over now, once
+        let n = 0; const top = old ? passTier(old.pts || 0) : 0;
+        for (let i = 1; i <= top; i++) {
+          let [k, v] = PASS_FREE[i - 1];
+          if (k === "inf") { k = "heart"; v = Math.max(1, Math.round(v / 30)); }   // free-heart time would start running unasked: hearts instead
+          if (!(old.free || {})[i]) { passGrant(k, v); n++; }
+          if (old.bought && !(old.prem || {})[i]) { passGrant(k, v * 3); n++; }
+        }
+        persistSave();
+        if (n) noteLater(L`지난 시즌에 받지 않은 보상 ${n}개를 모두 넣어 드렸어요`);
+      }
       return save.pass;
     }
     const passTier = (pts) => { let n = 0; while (n < PASS_TIERS && pts >= passNeed(n + 1)) n++; return n; };

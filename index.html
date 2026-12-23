@@ -9,27 +9,26 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="은하수 항해선" />
   <script>
-    (function () {   // full-height fix for the iPhone home-screen app (see html.fullh in the styles)
-      // iOS can lay the page out one status-bar height short of the screen while innerHeight already claims the full height,
-      // and it can change its mind after launch without a resize event: so measure what really was laid out, and look again a few times.
-      var de = document.documentElement, probe = null;
-      var laid = function () {
-        if (!document.body) return window.innerHeight;
-        if (!probe) { probe = document.createElement("div"); probe.style.cssText = "position:fixed;top:0;bottom:0;left:0;width:0;visibility:hidden;pointer-events:none"; probe.id = "fit-probe"; }
-        if (!probe.isConnected) document.body.appendChild(probe);
-        return Math.min(window.innerHeight, probe.getBoundingClientRect().height || window.innerHeight);
-      };
+    (function () {   // iPhone home-screen app: iOS can hand the page a window one status bar shorter than the screen (WebKit bug 313800).
+      // Nothing can be drawn in the strip that is left over, so never stretch a layer into it: that only cuts off the bottom buttons.
+      // html.alone  = asks iOS for the whole screen (a 100vh page makes some versions give the window back its full height)
+      // html.short  = still short: the strip already clears the home bar, so the buttons do not leave room for it a second time
+      var de = document.documentElement, probe = null, last = 0;
+      var alone = function () { return !!(navigator.standalone || (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches))); };
+      if (alone()) de.classList.add("alone");
       var fit = function () {
-        var st = navigator.standalone || (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches));
-        if (!st) { if (de.classList.contains("fullh")) { de.classList.remove("fullh"); } return; }
-        var port = window.innerHeight >= window.innerWidth, H = port ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width), gap = H - laid(), was = de.classList.contains("fullh") + de.style.getPropertyValue("--app-h");
-        // only a gap the size of a status bar is this fault; anything bigger is a real smaller window (iPad split view, a computer)
-        if (gap > 8 && gap < 110) { de.style.setProperty("--app-h", H + "px"); de.classList.add("fullh"); } else de.classList.remove("fullh");
-        if (was !== de.classList.contains("fullh") + de.style.getPropertyValue("--app-h")) { try { window.dispatchEvent(new Event("resize")); } catch (e) { /* old browser */ } }
+        if (!probe) return;
+        var h = probe.getBoundingClientRect().height, port = window.innerWidth <= h;
+        var gap = (port ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width)) - h;
+        de.classList.toggle("alone", alone()); de.classList.toggle("short", !!navigator.standalone && port && gap > 36 && gap < 110);
+        if (last && Math.abs(h - last) > 1) { last = h; window.dispatchEvent(new Event("resize")); } last = h;   // the window grew without telling: redraw the canvases
       };
-      var soon = function () { fit(); [60, 300, 900, 2000, 4000].forEach(function (t) { setTimeout(fit, t); }); };
-      window.__fit = fit; fit(); setInterval(function () { if (!document.hidden) fit(); }, 1500); window.addEventListener("resize", fit); if (window.visualViewport) visualViewport.addEventListener("resize", fit);
-      window.addEventListener("orientationchange", soon); window.addEventListener("pageshow", soon); document.addEventListener("DOMContentLoaded", soon);
+      var soon = function () { fit(); [60, 400, 1200, 3000].forEach(function (t) { setTimeout(fit, t); }); };
+      document.addEventListener("DOMContentLoaded", function () {
+        probe = document.createElement("div"); probe.style.cssText = "position:fixed;top:0;bottom:0;left:0;width:0;visibility:hidden;pointer-events:none"; document.body.appendChild(probe);
+        if (window.ResizeObserver) new ResizeObserver(fit).observe(probe); soon();
+      });
+      window.addEventListener("resize", fit); window.addEventListener("orientationchange", soon); window.addEventListener("pageshow", soon);
       document.addEventListener("visibilitychange", function () { if (!document.hidden) soon(); });
     })();
   </script>
@@ -72,7 +71,7 @@
       margin: 0; padding: 0; width: 100%; height: 100%;
       background: var(--night-2); color: var(--ivory);
       overflow: hidden; overscroll-behavior: none;
-      -webkit-user-select: none; user-select: none;
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
     }
     button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
     button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: 2px; }
@@ -99,7 +98,7 @@
     .screen {
       position: absolute; inset: 0;
       display: none; flex-direction: column;
-      padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
+      padding: max(12px, env(safe-area-inset-top)) 16px max(12px, var(--sab));
     }
     .screen.active { display: flex; }
 
@@ -201,7 +200,7 @@
     .sc-stars i.on { color: #FFD66E; text-shadow: 0 0 8px rgba(255,200,90,0.6); }
     .sc-gift { margin-top: auto; font-size: 0.6875rem; font-weight: 600; line-height: 1.35; color: #F3EBD6; }
     .sub-next { color: #F3EBD6; font-size: 0.8125rem; text-align: center; margin: 0 0 2px; }
-    .sub-game { position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column; background: radial-gradient(circle at 50% 30%, #16245a, #050a1c); padding: max(14px, calc(env(safe-area-inset-top) + 6px)) 14px max(14px, env(safe-area-inset-bottom)); }
+    .sub-game { position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column; background: radial-gradient(circle at 50% 30%, #16245a, #050a1c); padding: max(14px, calc(env(safe-area-inset-top) + 6px)) 14px max(14px, var(--sab)); }
     .sub-game.show { display: flex; }
     .sub-game .sg-head { display: flex; align-items: center; gap: 12px; position: relative; z-index: 3; }
     .sg-back { flex: none; display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 14px 0 8px; border-radius: 999px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22); color: #fff; font-size: 0.8125rem; font-weight: 700; }
@@ -340,14 +339,18 @@
       width: 100%; max-width: 480px; max-height: 88vh; overflow: auto;
       background: linear-gradient(180deg, #1A295A 0%, #121E45 100%);
       border: 1px solid var(--line); border-bottom: 0;
-      border-radius: 24px 24px 0 0; padding: 20px 18px max(20px, env(safe-area-inset-bottom));
+      border-radius: 24px 24px 0 0; padding: 20px 18px max(20px, var(--sab));
       animation: sheetUp 0.26s cubic-bezier(.2, .8, .2, 1) both;
     }
     .modal.center .sheet { border-radius: 24px; border-bottom: 1px solid var(--line); width: calc(100% - 32px); max-width: 400px; animation: popIn 0.24s cubic-bezier(.2, .8, .2, 1) both; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes sheetUp { from { transform: translateY(40px); opacity: 0.4; } to { transform: none; opacity: 1; } }
     @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: none; opacity: 1; } }
-    .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+    /* the title and the close button stay in view while a long sheet scrolls under them */
+    .sheet-head { position: sticky; top: -20px; z-index: 6; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin: -20px -18px 4px; padding: 20px 18px 10px; background: #1A295A; border-radius: 24px 24px 0 0; }
+    .sheet-head .icon-btn { flex: none; width: 44px; height: 44px; color: var(--ivory); }
+    .hangar-view { scroll-margin-top: 116px; }
+    .pre-stars { margin-top: 10px; color: #F4F0E4; font-size: 0.875rem; font-weight: 600; }
     .sheet-head h2 { font-family: var(--serif); font-size: 1.5rem; margin: 0; letter-spacing: -0.02em; }
     .sheet-head p { margin: 4px 0 0; color: var(--mist); font-size: 0.8125rem; line-height: 1.5; }
     .btn {
@@ -626,7 +629,7 @@
     .ship-up .su-stage canvas { width: 100%; height: 100%; display: block; }
     .ship-up .su-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 0.9s ease-out; }
     .ship-up.flash .su-flash { opacity: 1; transition: opacity 0.3s ease-in; }
-    .ship-up .su-cap { position: absolute; left: 24px; right: 24px; bottom: max(32px, env(safe-area-inset-bottom)); min-height: 26%; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: var(--ivory); }
+    .ship-up .su-cap { position: absolute; left: 24px; right: 24px; bottom: max(32px, var(--sab)); min-height: 26%; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: var(--ivory); }
     .ship-up .su-cap small { color: var(--tier-ac, var(--brass-hi)); font-size: 0.875rem; font-weight: 700; }
     .ship-up .su-cap b { font-family: var(--serif); font-size: 1.75rem; }
     .ship-up .su-cap p { margin: 0; font-size: 0.875rem; line-height: 1.55; max-width: 34em; word-break: keep-all; }
@@ -697,7 +700,7 @@
 
     .arrival {
       position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column; align-items: center; justify-content: flex-end;
-      background: #070C20; padding: 24px 24px max(28px, env(safe-area-inset-bottom));
+      background: #070C20; padding: 24px 24px max(28px, var(--sab));
     }
     .arrival.show { display: flex; }
     .arrival canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -798,11 +801,16 @@
     .travel { position: fixed; inset: 0; z-index: 85; display: none; background: #03060F; }
     .travel.show { display: block; }
     .travel canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .travel-hud { position: absolute; left: 0; right: 0; bottom: max(70px, calc(env(safe-area-inset-bottom) + 60px)); text-align: center; pointer-events: none; }
+    .travel-hud { position: absolute; left: 0; right: 0; bottom: max(70px, calc(var(--sab) + 60px)); text-align: center; pointer-events: none; }
     .travel-hud small { display: block; color: var(--brass); font-size: 0.8125rem; font-weight: 600; }
     .travel-hud b { display: block; font-family: var(--serif); font-size: 2rem; margin: 4px 0; color: var(--ivory); }
     .travel-hud span { color: var(--mist); font-size: 0.875rem; }
     .travel-skip { position: absolute; right: 16px; top: max(16px, env(safe-area-inset-top)); height: 34px; padding: 0 14px; border-radius: 99px; background: rgba(242, 234, 214, 0.1); color: var(--ivory); font-size: 0.8125rem; font-weight: 600; }
+
+    /* shown while a held finger is running a scene faster */
+    .ff-mark { position: absolute; left: 50%; top: 10px; z-index: 5; transform: translateX(-50%); padding: 5px 14px; border-radius: 999px; background: rgba(3,5,11,0.78); color: #FFFFFF; font-size: 0.9375rem; line-height: 1.2; visibility: hidden; pointer-events: none; }
+    .travel .ff-mark { top: max(20px, env(safe-area-inset-top)); }
+    #game-screen.ff .ff-mark, .travel.ff .ff-mark { visibility: visible; }
 
     .result-cards { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
     .result-cards .rc { padding: 7px 11px; border-radius: 10px; background: rgba(127, 212, 216, 0.1); border: 1px solid rgba(127, 212, 216, 0.3); font-size: 0.8125rem; text-align: left; max-width: 100%; }
@@ -868,7 +876,7 @@
     .sv-toggles button.on { color: var(--ivory); border-color: rgba(240,211,148,0.5); }
     .sv-arrow { position: absolute; transform: translate(-50%, -50%); padding: 4px 10px 4px 22px; border-radius: 14px; background: rgba(240,211,148,0.92); color: #26190A; font-size: 0.75rem; font-weight: 700; white-space: nowrap; pointer-events: none; }
     .sv-arrow::before { content: ""; position: absolute; left: 7px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; background: #26190A; clip-path: polygon(0 0, 100% 50%, 0 100%); transform: rotate(var(--a)); }
-    .sv-bottom { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 8px; padding: 18px 14px max(14px, env(safe-area-inset-bottom)); background: linear-gradient(0deg, rgba(4,8,23,0.92), rgba(4,8,23,0)); }
+    .sv-bottom { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 8px; padding: 18px 14px max(14px, var(--sab)); background: linear-gradient(0deg, rgba(4,8,23,0.92), rgba(4,8,23,0)); }
     .sv-info { text-align: center; font-size: 0.8125rem; color: var(--ivory); min-height: 1.2em; text-shadow: 0 1px 3px #000; }
     .sv-observe { height: 44px; }
     .sv-timebar { display: flex; align-items: center; gap: 6px; }
@@ -908,7 +916,7 @@
     .pv-bar { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px 16px; background: linear-gradient(rgba(0,0,0,0.72), rgba(0,0,0,0)); color: var(--ivory); }
     .pv-cap { flex: 1; min-width: 0; font-size: 0.8125rem; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pv-btn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); background: rgba(10,14,30,0.6); color: var(--ivory); font: inherit; font-size: 1.125rem; cursor: pointer; }
-    .pv-hint { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 7px 14px; border-radius: 99px; background: rgba(10,14,30,0.7); color: var(--mist); font-size: 0.75rem; white-space: nowrap; pointer-events: none; transition: opacity 0.4s; }
+    .pv-hint { position: absolute; left: 50%; bottom: calc(18px + var(--sab)); transform: translateX(-50%); padding: 7px 14px; border-radius: 99px; background: rgba(10,14,30,0.7); color: var(--mist); font-size: 0.75rem; white-space: nowrap; pointer-events: none; transition: opacity 0.4s; }
     .pv.zoomed .pv-hint { opacity: 0; }
     .hg-nav { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 56px; border-radius: 12px; font-size: 1.75rem; color: var(--ivory); background: rgba(5,9,24,0.45); }
     .hg-nav.right { left: auto; right: 6px; }
@@ -919,7 +927,7 @@
     .hg-text p { margin: 0; font-size: 0.875rem; line-height: 1.6; color: rgba(242,234,214,0.88); }
     .hg-text .btn { height: 40px; justify-self: start; font-size: 0.8125rem; }
     .hg-credit { font-size: 0.6875rem; color: var(--mist-2); }
-    .hg-strip { display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px max(14px, env(safe-area-inset-bottom)); }
+    .hg-strip { display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px max(14px, var(--sab)); }
     .hg-strip button { flex: none; width: 54px; height: 54px; border-radius: 10px; background-size: cover; background-position: center; border: 2px solid transparent; opacity: 0.65; }
     .hg-strip button.on { border-color: var(--brass); opacity: 1; }
     .hg-strip button.locked { background: rgba(242,234,214,0.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239FA9C9' stroke-width='2'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/22px no-repeat; }
@@ -931,12 +939,10 @@
     .hg-lock { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 80%; padding: 10px 14px; border-radius: 14px; background: rgba(5,9,24,0.7); border: 1px solid var(--line-soft); font-size: 0.8125rem; text-align: center; line-height: 1.5; }
     .hg-lock[hidden] { display: none; }
 
-    /* iPhone home-screen app: the browser can report a screen one status-bar shorter than it is, leaving a strip at the bottom.
-       When that happens a script sets --app-h to the real screen height and every full-screen layer uses it. */
-    html.fullh #space-bg, html.fullh .sky-wash, html.fullh .app, html.fullh .sub-game, html.fullh .modal, html.fullh .launch-ov, html.fullh .story-ov,
-    html.fullh .legend-overlay, html.fullh .final-flash, html.fullh .warp, html.fullh .arrival, html.fullh .travel, html.fullh .skyview,
-    html.fullh .hubble-gal, html.fullh .pv { bottom: auto; height: var(--app-h); }
-    html.fullh, html.fullh body { height: var(--app-h); }
+    /* iPhone home-screen app, see the script at the top. --sab = room to leave for the home bar */
+    :root { --sab: env(safe-area-inset-bottom, 0px); }
+    html.short { --sab: 6px; }
+    html.alone, html.alone body { height: 100vh; }
 
     /* first-time science card for a special block or combination: slides down over the top of the game without pausing it;
        sits under dialogs (z 50) so the result card always covers it, and a tap closes it */
@@ -954,8 +960,8 @@
     .hist-ev.phen-ev.locked b, .hist-ev.phen-ev.locked small { color: #E2DACA; }
     .hist-ev.phen-ev em { display: block; font-style: normal; font-size: 0.75rem; margin-top: 4px; color: #D8D0BC; }
     /* effects lab (test build) */
-    #lab-btn { position: fixed; z-index: 9997; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); height: 36px; padding: 0 14px; border-radius: 999px; background: #C0392B; color: #fff; font-size: 0.8125rem; font-weight: 700; border: 0; }
-    #lab-panel { position: fixed; z-index: 9997; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); width: min(86vw, 330px); display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; border-radius: 16px; background: rgba(10,14,34,0.97); border: 1px solid rgba(255,255,255,0.2); }
+    #lab-btn { position: fixed; z-index: 9997; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: calc(var(--sab) + 22px); height: 36px; padding: 0 14px; border-radius: 999px; background: #C0392B; color: #fff; font-size: 0.8125rem; font-weight: 700; border: 0; }
+    #lab-panel { position: fixed; z-index: 9997; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: calc(var(--sab) + 64px); width: min(86vw, 330px); display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; border-radius: 16px; background: rgba(10,14,34,0.97); border: 1px solid rgba(255,255,255,0.2); }
     #lab-panel[hidden], #lab-btn[hidden] { display: none; }
     #lab-panel .lab-h { grid-column: 1 / -1; font-size: 0.75rem; color: #F0EADB; }
     #lab-panel button { height: 36px; border-radius: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); color: #fff; font-size: 0.8125rem; font-weight: 600; }
@@ -1032,7 +1038,7 @@
     .lobby6 .launch strong { font-family: var(--serif); font-size: 1.3125rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
     .lobby6 .launch #launch-sub { font-size: 0.75rem; font-weight: 600; opacity: 0.7; color: #3A2A10; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .lobby6 .launch:active { transform: translateY(1px) scale(0.99); }
-    .dock5 { grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 12px -12px 0; padding: 6px 8px env(safe-area-inset-bottom, 0px); background: linear-gradient(180deg, rgba(26,36,86,0.96), rgba(16,22,58,0.98)); border-top: 1px solid rgba(217,178,106,0.35); align-items: end; }
+    .dock5 { grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 12px -12px 0; padding: 6px 8px var(--sab); background: linear-gradient(180deg, rgba(26,36,86,0.96), rgba(16,22,58,0.98)); border-top: 1px solid rgba(217,178,106,0.35); align-items: end; }
     .dock5 .dock-btn { height: 56px; background: none; border: 0; border-radius: 12px; font-size: 0.6875rem; }
     .dock5 .dock-btn svg { width: 24px; height: 24px; }
     .dock5 .dock-btn.home { height: 70px; margin-top: -18px; border-radius: 18px 18px 0 0; background: linear-gradient(180deg, #3B4CA6, #26306E); border: 2px solid rgba(240,211,148,0.6); border-bottom: 0; color: var(--ivory); font-size: 0.8125rem; font-weight: 800; }
@@ -1283,7 +1289,7 @@
     .lobby6 .launch strong { font-family: var(--sans); font-size: 2.25rem; font-weight: 800; letter-spacing: -0.02em; color: #0B0D12; text-shadow: none; line-height: 1; }
     .lobby6 .launch:active { transform: scale(0.97); }
     /* tabs: five plain marks, the open one turned into a pale tile */
-    .lobby6 .dock5 { margin: 0 -12px; padding: 0 8px env(safe-area-inset-bottom, 0px); gap: 4px; background: #000; border: 0; box-shadow: none; }
+    .lobby6 .dock5 { margin: 0 -12px; padding: 0 8px var(--sab); gap: 4px; background: #000; border: 0; box-shadow: none; }
     .lobby6 .dock5 .dock-btn { height: 62px; margin: 0; border-radius: 2px; background: none; border: 0; box-shadow: none; color: var(--sub8); font-size: 0.8125rem; font-weight: 600; gap: 3px; }
     .lobby6 .dock5 .dock-btn svg { width: 26px; height: 26px; color: currentColor; }
     .lobby6 .dock5 .dock-btn.home, .lobby6 .dock5 .dock-btn.home svg { width: auto; height: 62px; margin-top: 0; }
@@ -1334,7 +1340,7 @@
     .sub-game .sgr-rule span { display: block; margin-top: 2px; font-size: 0.8125rem; font-weight: 700; color: #F4F8FF; line-height: 1.3; word-break: keep-all; }
     /* result: a sheet rising from the bottom in the puzzle's colour */
     .sub-game .sg-result { place-items: end center; background: rgba(3, 6, 18, 0.6); }
-    .sub-game .sgr-card { width: 100%; max-width: 520px; padding: 22px 18px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 26px 26px 0 0; background: #0B1226; border: 0; border-top: 3px solid var(--sgc); box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45); animation: sgrUp 0.35s cubic-bezier(.2, .9, .3, 1) both; }
+    .sub-game .sgr-card { width: 100%; max-width: 520px; padding: 22px 18px calc(16px + var(--sab)); border-radius: 26px 26px 0 0; background: #0B1226; border: 0; border-top: 3px solid var(--sgc); box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45); animation: sgrUp 0.35s cubic-bezier(.2, .9, .3, 1) both; }
     .sub-game .sgr-stars i { color: #3A4778; }
     .sub-game .sgr-stars i.on { color: #FFD66E; }
     .sub-game .sgr-card b { font-family: var(--sans); font-weight: 800; color: #F4F8FF; }
@@ -1477,6 +1483,7 @@
       <section class="board-stage">
         <div id="tool-tip" class="tutorial-tip"></div>
         <canvas id="board-canvas"></canvas>
+        <span class="ff-mark" aria-hidden="true">▶▶</span>
       </section>
       <div id="status-line" class="status-line" aria-live="polite"></div>
 
@@ -1501,6 +1508,7 @@
         <button class="icon-btn" data-close="pre-modal" type="button" aria-label="닫기" data-icon="close"></button>
       </div>
       <div id="pre-goals" class="pre-goals"></div>
+      <div id="pre-stars" class="pre-stars tnum"></div>
       <div id="pre-best" class="section-label" style="margin-top:8px;"></div>
       <div class="section-label">출발 전 장착할 부스터</div>
       <div id="booster-grid" class="booster-grid"></div>
@@ -1721,7 +1729,7 @@
   <div id="sub-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="sub-title">
     <div class="sheet">
       <div class="sheet-head">
-        <div><h2 id="sub-title">서브 퍼즐</h2><p>메인 퍼즐을 깨면 항법 칩이 모여요. 칩으로 단계를 열고, 깰 때마다 선물을 받아요. 매주 월요일에 두 가지가 새로 열려요.</p></div>
+        <div><h2 id="sub-title">서브 퍼즐</h2><p>메인 퍼즐을 깨면 항법 칩이 모여요. 칩으로 단계를 열고, 깰 때마다 선물을 받아요. 매주 월요일에 두 가지가 새로 열리고, 남은 칩은 300개까지 이어져요.</p></div>
         <button class="icon-btn" data-close="sub-modal" type="button" aria-label="닫기" data-icon="close"></button>
       </div>
       <div class="seg" id="sub-tabs" style="margin-bottom:10px;"></div>
@@ -1788,9 +1796,9 @@
           <button data-speed="fast" type="button">빠르게</button>
         </div>
       </div>
-      <div class="set-row"><span>발사 영상</span>
+      <div class="set-row"><span>발사 영상<small style="display:block;color:#D8D0BC;font-size:0.75rem;margin-top:2px;">누르고 있으면 빨리 감기</small></span>
         <div class="seg" id="set-film">
-          <button data-film="auto" type="button">처음만 길게</button>
+          <button data-film="auto" type="button">전체</button>
           <button data-film="short" type="button">늘 짧게</button>
           <button data-film="off" type="button">끄기</button>
         </div>
@@ -1817,6 +1825,7 @@
 
   <div id="travel" class="travel" aria-hidden="true">
     <canvas id="travel-canvas"></canvas>
+    <span class="ff-mark" aria-hidden="true">▶▶</span>
     <div class="travel-hud">
       <small id="travel-engine">화학 로켓</small>
       <b id="travel-dist" class="tnum">0 km</b>
@@ -5913,9 +5922,10 @@ const ShipLab = (() => {
       tail: L("꼬리 샘플: 판을 가로지르는 혜성 꼬리 위에서 터뜨려 샘플을 담으세요."), starseed: L("아기 별: 성운 가스 덩어리 위에서 터뜨려 아기 별을 깨우세요."), beep: L("삐삐 신호: 판 위를 도는 위성 칸의 천체를 터뜨려 신호를 잡으세요.") };
 
     function starsFor(movesLeft, totalMoves) {
-      const ratio = movesLeft / Math.max(1, totalMoves);
-      return ratio >= 0.3 ? 3 : ratio >= 0.12 ? 2 : 1;
+      return movesLeft >= starNeed(3, totalMoves) ? 3 : movesLeft >= starNeed(2, totalMoves) ? 2 : 1;
     }
+    // moves that must be left over for 2 or 3 stars: a fifth and two fifths of the level's moves
+    function starNeed(n, totalMoves) { return Math.ceil(Math.max(1, totalMoves) * (n === 3 ? 0.4 : 0.2)); }
 
     const SPEED_MAP = { cozy: 1.0, normal: 0.74, fast: 0.52 };
     let speedScale = SPEED_MAP[save.speed] || 1.0;
@@ -7066,7 +7076,7 @@ const ShipLab = (() => {
       return out;
     }
 
-    // game clock: runs at double speed while the player fast-forwards a scene (tap during a special)
+    // game clock: runs at double speed while the player fast-forwards a scene (finger held down, see holdFF)
     let vT = 0, vLast = performance.now(), vRate = 1;
     function vnow() { const r = performance.now(); vT += (r - vLast) * vRate; vLast = r; return vT; }
     const wait = (ms) => tween(ms, () => {});
@@ -7089,12 +7099,20 @@ const ShipLab = (() => {
     const litCell = (r, c) => !cfg || !cfg.binary || ((c < GRID / 2) === (binaryActive === 0));
     const bossCell = (r, c) => boss && r >= boss.r && r <= boss.r + 1 && c >= boss.c && c <= boss.c + 1;
     const nearBoss = (r, c) => boss && boss.hp > 0 && r >= boss.r - 1 && r <= boss.r + 2 && c >= boss.c - 1 && c <= boss.c + 2;
+    // every running tween is stepped at the start of the main loop, so what it moves is drawn in the same frame, not one frame late
+    const tweens = new Set(); let frameT = -1e9;
+    function runTweens() {
+      frameT = vnow();
+      for (const w of [...tweens]) {
+        const k = Math.min(1, (vnow() - w.s) / Math.max(1, w.ms));
+        try { w.step(k); } catch (e) { console.warn(e); }
+        if (k >= 1) { tweens.delete(w); w.res(); }
+      }
+    }
     function tween(ms, step) {
-      return new Promise(res => {
-        const s = vnow();
-        const tick = () => { const k = Math.min(1, (vnow() - s) / Math.max(1, ms)); step(k); k < 1 ? requestAnimationFrame(tick) : res(); };
-        requestAnimationFrame(tick);
-      });
+      // one that follows another counts from the start of the frame, not from when that frame was finished drawing
+      const n = vnow(), s = n - frameT < 34 ? frameT : n;
+      return new Promise(res => { tweens.add({ s, ms, step, res }); });
     }
     const K = (r, c) => r + "," + c;
     const parseK = (k) => k.split(",").map(Number);
@@ -7218,7 +7236,7 @@ const ShipLab = (() => {
       // the Moon falls only a little slower than elsewhere (it used to be about three times slower, which felt broken); its lightness shows in a higher, floatier hop on landing
       const gAcc = (low ? 34 : 44) / sp, vMax = (low ? 17 : 21) / sp;
       const vert = !cfg || !cfg.gravity || cfg.gravity === "down";
-      for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
+      for (let r = GRID - 1; r >= 0; r--) for (let c = 0; c < GRID; c++) {   // from the bottom up: a tile can then keep its distance from the one below
         const t = grid[r][c]; if (!t) continue;
         if (t.falling) {
           if (t.delay > 0) t.delay -= dt;
@@ -7232,7 +7250,11 @@ const ShipLab = (() => {
               const k = Math.min(0.17, 0.04 + imp * 0.007);
               if (vert) { t.scaleX = 1 + k; t.scaleY = 1 - k; } else { t.scaleX = 1 - k; t.scaleY = 1 + k; }
               t.hop = low ? Math.min(0.26, 0.08 + imp * 0.011) : Math.min(0.13, imp * 0.0065); t.hopT = 1;
-            } else { t.x += dx / d * step; t.y += dy / d * step; }
+            } else {
+              const oy = t.y; t.x += dx / d * step; t.y += dy / d * step;
+              const u = vert && r + 1 < GRID ? grid[r + 1][c] : null;   // never closer than one cell to the tile below it in the same column
+              if (u && Math.abs(u.x - t.x) < 0.3 && t.y > u.y - 1) { t.y = Math.max(oy, u.y - 1); t.vy = Math.min(t.vy, Math.max(3, u.vy || 0)); }
+            }
           }
         }
         if (t.hopT > 0) t.hopT = Math.max(0, t.hopT - dt * (low ? 3.2 : 6));   // on the Moon the hop hangs a moment longer
@@ -7240,7 +7262,7 @@ const ShipLab = (() => {
         t.scaleY += (1 - t.scaleY) * Math.min(1, dt * 15);
         if (t.highlight > 0 && !busy) t.highlight = Math.max(0, t.highlight - dt * 4);
       }
-      for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vx *= 0.94; p.vy *= 0.94; p.life -= dt * 2.1; if (p.life <= 0) particles.splice(i, 1); }
+      for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i], f = dt * 60, dk = Math.pow(0.94, f); p.x += p.vx * f; p.y += p.vy * f; p.vx *= dk; p.vy *= dk; p.life -= dt * 2.1; if (p.life <= 0) particles.splice(i, 1); }
       for (let i = rings.length - 1; i >= 0; i--) { const g = rings[i]; g.r += (g.maxR - g.r) * Math.min(1, dt * 8.5); g.life -= dt * 2.4; if (g.life <= 0) rings.splice(i, 1); }
       for (let i = beams.length - 1; i >= 0; i--) { beams[i].life -= dt * 2.8; if (beams[i].life <= 0) beams.splice(i, 1); }
       for (let i = floatTexts.length - 1; i >= 0; i--) { const f = floatTexts[i]; f.y -= dt * 1.1; f.life -= dt * 1.1; if (f.life <= 0) floatTexts.splice(i, 1); }
@@ -7333,7 +7355,7 @@ const ShipLab = (() => {
         if (py < pad - cell * 0.6 || px < pad - cell * 0.6 || px > pad + cell * (GRID + 0.6)) continue;
         bCtx.save(); bCtx.globalAlpha = t.alpha; bCtx.translate(px, py); if (t.rot) bCtx.rotate(t.rot);
         const hl = 1 + t.highlight * 0.14; bCtx.scale(t.scaleX * hl, t.scaleY * hl);
-        if (t.highlight > 0 && (t.special || t.kind)) { bCtx.shadowColor = "#FFFFFF"; bCtx.shadowBlur = 14 * t.highlight; }
+        if (t.highlight > 0 && (t.special || t.kind !== "gem")) { bCtx.shadowColor = "#FFFFFF"; bCtx.shadowBlur = 14 * t.highlight; }
         if (t.kind === "rock") drawRock(bCtx, rad * 1.1, t.hp, t.seed);
         else if (t.kind === "cloud") drawAcidCloud(bCtx, rad * 1.15, now, t.seed);
         else if (t.kind === "probe") { if (cfg && cfg.probeLook === "vostok") drawVostok(bCtx, rad * 1.05, now); else drawProbe(bCtx, rad * 1.05, now); }
@@ -7577,9 +7599,9 @@ const ShipLab = (() => {
       grid[r][c] = null; progress.cloud = (progress.cloud || 0) + 1; cfg._cloudHit = 1; score += 50;
       sfx.crack(); spawnParticles(c, r, "#D8E070", 10); spawnFloat(c, r, "+50", "#E6EC9A");
     }
-    // ice the comet has thrown that is still on the board; more than three pieces cost a star, more than seven cost two
+    // ice the comet has thrown that is still on the board; more than three pieces cost a star
     const bossIceLeft = () => { let n = 0; if (boss) for (const k of boss.thrown) { const [r, c] = k.split(",").map(Number); if (ice[r] && ice[r][c]) n++; } return n; };
-    const bossPenalty = () => { const n = !boss || boss.kind !== "comet" ? 0 : boss.left == null ? bossIceLeft() : boss.left; return n > 7 ? 2 : n > 3 ? 1 : 0; };
+    const bossPenalty = () => { const n = !boss || boss.kind !== "comet" ? 0 : boss.left == null ? bossIceLeft() : boss.left; return n > 3 ? 1 : 0; };
     function hurtBoss(n) {
       boss.hp = Math.max(0, boss.hp - n); progress.boss = (progress.boss || 0) + n; boss.flash = 1; score += n * 25;
       const bx = boss.c + 0.5, by = boss.r + 0.5;
@@ -7719,19 +7741,20 @@ const ShipLab = (() => {
 
     // settle every line toward gravity; tiles already in flight keep their speed
     function collapseLines() {
-      const g = (cfg && cfg.gravity) || "down";
+      const g = (cfg && cfg.gravity) || "down", V0 = cfg && cfg.lowgrav ? 3 : 5;
       for (const line of gravLines()) {
+        let mv = 0;   // the stagger counts only tiles that move, old and new alike, so a new one never overtakes an old one
         const tiles = line.map(([r, c]) => grid[r][c]).filter(Boolean);
         line.forEach(([r, c]) => { grid[r][c] = null; });
         let spawn = 1;
         line.forEach(([r, c], i) => {
           if (i < tiles.length) {
             const t = tiles[i]; grid[r][c] = t;
-            if ((Math.abs(t.x - c) > 0.01 || Math.abs(t.y - r) > 0.01) && !t.falling) { t.falling = true; t.vy = 0; t.delay = Math.min(0.1, i * 0.014); }
+            if ((Math.abs(t.x - c) > 0.01 || Math.abs(t.y - r) > 0.01) && !t.falling) { t.falling = true; t.vy = V0; t.delay = Math.min(0.056, (mv++) * 0.008); }
           } else {
             const t = spawnTile(r, c);
             if (g === "down") t.y = -spawn - c * 0.05; else if (g === "right") t.x = -spawn - r * 0.05; else t.x = GRID - 1 + spawn + r * 0.05;
-            t.falling = true; t.delay = 0; grid[r][c] = t; spawn++;
+            t.falling = true; t.vy = V0; t.delay = Math.min(0.056, (mv++) * 0.008); grid[r][c] = t; spawn++;
           }
         });
       }
@@ -7824,7 +7847,10 @@ const ShipLab = (() => {
         for (const p of pops) { const d = cineDelay.get(K(p.r, p.c)); if (d != null) p.delay = d; }
         const baseMs = dur(fxNow.length ? 420 : 160 + Math.min(200, maxD * 26)), popMs = dur(save.fxShort ? 140 : 230);
         const D = Math.max(baseMs, cineHold, ...pops.map(p => p.delay != null ? p.delay + popMs : 0));
-        await tween(D, k => {
+        // a plain match is out of sight after two thirds of its beat: the fall starts right then instead of waiting for the rest
+        const T = !fxNow.length && !cineHold && pops.length ? D * (1 - 0.34 * (1 - span)) : D;
+        await tween(T, k => {
+          k *= T / D;
           const ms = k * D;
           for (const p of pops) {
             const t = p.t;
@@ -8029,8 +8055,9 @@ const ShipLab = (() => {
       const ta = grid[a.r][a.c], tb = grid[b.r][b.c];
       if (!back) sfx.swap();
       const ax = ta ? ta.x : a.c, ay = ta ? ta.y : a.r, bx = tb ? tb.x : b.c, by = tb ? tb.y : b.r;
+      const pulled = !back && Math.hypot(ax - a.c, ay - a.r) > 0.2;   // already dragged along: go on at the finger's speed instead of starting from rest
       await tween(dur(back ? 230 : 170), raw => {
-        const t = back ? easeOutBack(raw, 1.6) : easeInOutCubic(raw), lift = Math.sin(raw * Math.PI);
+        const t = back ? easeOutBack(raw, 1.6) : pulled ? easeOutCubic(raw) : easeInOutCubic(raw), lift = Math.sin(raw * Math.PI);
         if (ta) { ta.x = ax + (b.c - ax) * t; ta.y = ay + (b.r - ay) * t; ta.scaleX = ta.scaleY = 1 + lift * 0.12; }
         if (tb) { tb.x = bx + (a.c - bx) * t; tb.y = by + (a.r - by) * t; tb.scaleX = tb.scaleY = 1 - lift * 0.08; }
       });
@@ -8369,8 +8396,6 @@ const ShipLab = (() => {
       return inBoard(r, c) ? { r, c } : null;
     }
     boardCanvas.addEventListener("pointerdown", e => {
-      // a tap while a scene plays: the rest of this move runs at double speed
-      if (busy && !roundEnded && !fastFwd) { setFast(true); return; }
       if (busy || roundEnded) return;
       const cell = pointerCell(e.clientX, e.clientY); if (!cell) return;
       if (armedTool === "hammer") { useHammer(cell.r, cell.c); return; }
@@ -8439,7 +8464,7 @@ const ShipLab = (() => {
     let shards = [], cine = [], decals = [];
     let lastSwipe = null;              // {dr, dc} of the player's last swap: aims a probe along its axis
     let probePreview = null;           // path shown while a finger rests on a probe
-    let fastFwd = false;               // tap during a scene: the rest of the move runs at double speed
+    let fastFwd = false;               // while a finger rests on the screen during a scene (holdFF)
     const cineDelay = new Map();       // tile key -> ms after the move starts when it breaks
     let cineHold = 0;                  // the clearing beat must last at least this long (ms)
     const SHARD_MAX = 260;
@@ -8457,7 +8482,7 @@ const ShipLab = (() => {
     }
     function fxSeenMark(kind) { fxPending.add(kind); }
     function fxSeenFlush() { if (!fxPending.size) return; if (!save.fxSeen) save.fxSeen = {}; for (const k of fxPending) save.fxSeen[k] = (save.fxSeen[k] || 0) + 1; fxPending.clear(); }
-    function setFast(on) { vnow(); vRate = on ? 2 : 1; fastFwd = on; }
+    function setFast(on, x = 2) { vnow(); vRate = on ? x : 1; fastFwd = !!on; $("game-screen").classList.toggle("ff", fastFwd); }
     const fxTimers = [];               // like setTimeout, but on the game clock (so fast-forward speeds them up too)
     const fxAt = (ms, fn) => fxTimers.push({ at: vnow() + ms, fn });
     let lastIgnite = 0;
@@ -8936,12 +8961,14 @@ const ShipLab = (() => {
     const DAILY_TPL = [
       { k: "laser", n: 10, t: (n) => L`탐사선 ${n}번 발사` }, { k: "star3", n: 3, t: (n) => L`별 3개로 ${n}판 깨기` },
       { k: "chain5", n: 2, t: (n) => L`5연쇄 이상 ${n}번` }, { k: "hole", n: 3, t: (n) => L`블랙홀 ${n}번 터뜨리기` },
-      { k: "rock", n: 15, t: (n) => L`운석 ${n}개 부수기` }, { k: "clear", n: 5, t: (n) => L`레벨 ${n}판 깨기` },
+      { k: "rock", n: 15, t: (n) => L`운석 ${n}개 부수기`, ok: () => save.level >= 12 }, { k: "clear", n: 5, t: (n) => L`레벨 ${n}판 깨기` },
       { k: "plane", n: 6, t: (n) => L`인공위성 ${n}번 발사` }, { k: "bomb", n: 5, t: (n) => L`유성 ${n}번 떨어뜨리기` }
     ];
+    // ok = can be finished from where the player stands now; dead = has become impossible (then this week's is drawn again)
+    const namesLeft = () => save.voy.act === 3 && !voyGoal().done ? 1e9 : curDest().cards.length - foundCount(curDest());
     const WEEKLY_TPL = [
-      { k: "clear", n: 30, t: (n) => L`레벨 ${n}판 깨기` }, { k: "setcard", n: 15, t: (n) => L`컬렉션 카드 ${n}장 찾기` },
-      { k: "newdest", n: 2, t: (n) => L`새 목적지 ${n}곳 방문` }, { k: "star3", n: 15, t: (n) => L`별 3개로 ${n}판 깨기` }, { k: "rare", n: 3, t: (n) => L`유명·전설 카드 ${n}장 찾기` }
+      { k: "clear", n: 30, t: (n) => L`레벨 ${n}판 깨기` }, { k: "setcard", n: 15, t: (n) => L`컬렉션 카드 ${n}장 찾기`, ok: () => namesLeft() > 300, dead: () => namesLeft() <= 0 },
+      { k: "newdest", n: 2, t: (n) => L`새 목적지 ${n}곳 방문`, ok: () => save.voy.act === 3 && !voyGoal().done, dead: () => save.voy.act !== 3 || !!voyGoal().done }, { k: "star3", n: 15, t: (n) => L`별 3개로 ${n}판 깨기` }, { k: "rare", n: 3, t: (n) => L`유명·전설 카드 ${n}장 찾기`, ok: () => save.voy.act === 3 && !voyGoal().done, dead: () => save.voy.act !== 3 && namesLeft() <= 0 }
     ];
     function seeded(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1e6) / 1e6; }; }
     function weekKey() { const d = new Date(); const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
@@ -8949,11 +8976,13 @@ const ShipLab = (() => {
       const today = todayStr(), wk = weekKey();
       let m = save.missions;
       if (!m || m.day !== today) {
-        const rnd = seeded("d" + today), pool = DAILY_TPL.slice(), list = [];
+        const rnd = seeded("d" + today), pool = DAILY_TPL.filter(t => !t.ok || t.ok()), list = [];
         while (list.length < 3) list.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
         m = { day: today, daily: list.map(t => ({ k: t.k, n: t.n, p: 0, c: 0 })), box: 0, week: m && m.week === wk ? m.week : wk, weekly: m && m.week === wk ? m.weekly : null };
       }
-      if (!m.weekly || m.week !== wk) { const t = WEEKLY_TPL[Math.floor(seeded("w" + wk)() * WEEKLY_TPL.length)]; m.week = wk; m.weekly = { k: t.k, n: t.n, p: 0, c: 0 }; }
+      const cur = m.weekly && WEEKLY_TPL.find(t => t.k === m.weekly.k), gone = cur && cur.dead && !m.weekly.c && m.weekly.p < m.weekly.n && cur.dead(), dead = gone && !m.weekly.p;
+      if (gone && !dead && m.week === wk) m.weekly.p = m.weekly.n;   // begun, then no longer possible: count it as done
+      if (!m.weekly || m.week !== wk || dead) { const pool = WEEKLY_TPL.filter(t => !t.ok || t.ok()), t = pool[Math.floor(seeded("w" + wk)() * pool.length)]; m.week = wk; m.weekly = { k: t.k, n: t.n, p: 0, c: 0 }; }
       save.missions = m; return m;
     }
     function track(k, n = 1) {
@@ -8992,7 +9021,7 @@ const ShipLab = (() => {
     function ymd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
     function activeEvents(date = new Date()) {
       const s = ymd(date), md = s.slice(5), y = date.getFullYear();
-      return EVENTS.filter(e => e.annual ? md >= e.annual[0] && md <= e.annual[1] : s >= e.from && s <= e.to).map(e => ({ ...e, key: e.annual ? `${e.id}-${y}` : e.id }));
+      return EVENTS.filter(e => !(e.kind === "mission" && save.voy.act === 1)).filter(e => e.annual ? md >= e.annual[0] && md <= e.annual[1] : s >= e.from && s <= e.to).map(e => ({ ...e, key: e.annual ? `${e.id}-${y}` : e.id }));
     }
     const eventFor = (d) => d && activeEvents().find(e => e.dest === d.id);
 
@@ -10557,14 +10586,12 @@ const ShipLab = (() => {
     // launches are shown after the result card: the film, then the map with the probe leaving
     async function voyLaunches(events) {
       const ls = events.filter(x => x.kind === "launch");
-      // a rocket's first flight is the whole film; a rocket you have seen before (or a second launch in a row) is the short cut
+      // every launch plays in full at its own pace; holding a finger on the screen runs it faster (the user's decision: nothing
+      // speeds up by itself). The cut with the time-lapse only plays when "always short" is chosen in the settings.
       const mode = save.launchFilm || "auto";
       if (mode !== "off") {
-        save.voy.rkSeen = save.voy.rkSeen || {};
-        const rkWas = Object.assign({}, save.voy.rkSeen);   // only one full film per level: a second new rocket in the same batch is shown short
         for (let i = 0; i < ls.length; i++) {
-          const x = ls[i], fam = (rocketFor(x.e.p.key) || {}).base || x.e.p.key, fresh = !save.voy.rkSeen[fam], short = mode === "short" || !fresh || (i > 0 && ls.slice(0, i).some(y => !rkWas[(rocketFor(y.e.p.key) || {}).base || y.e.p.key]));
-          save.voy.rkSeen[fam] = 1; persistSave();   // seen now, full or short (a new rocket that came second in a row is not shown in full later)
+          const x = ls[i], short = mode === "short";
           await playLaunch({ name: x.e.p.name, date: voyDate(x.e.date), p: x.e.p, short });
           if (x.e.p.key === "apollo11") await playApollo({ stage: "dock", date: [1969, 7, 16] });
         }
@@ -12092,6 +12119,9 @@ const ShipLab = (() => {
     const heartMax = () => save.perks && save.perks.captain ? 8 : 5;
     const regenMs = () => (save.perks && save.perks.captain ? HEART_REGEN / 2 : HEART_REGEN) * (1 - 0.08 * modLv("fuel"));
     if (!save.hearts || typeof save.hearts !== "object") save.hearts = { n: heartMax(), t: 0 };
+    // short news that comes up while the home opens (season, week): gathered into one toast so none hides another
+    const lateNotes = [];
+    function noteLater(m) { lateNotes.push(m); if (lateNotes.length === 1) setTimeout(() => toast(lateNotes.splice(0).join(" · ")), 1300); }
     save.am = Number(save.am) || 0; save.chips = Number(save.chips) || 0;
     function heartsTick() {
       const H = save.hearts, max = heartMax(), now = Date.now();
@@ -12204,8 +12234,14 @@ const ShipLab = (() => {
     const subPair = () => TEST_BUILD ? Object.keys(SUB_DEFS).filter(k => k !== "cons" || subWeekPair().includes(k)) : subWeekPair();
     function subState() {
       const wk = subWeekId();
-      if (!save.sub || save.sub.week !== wk) {
-        if (save.sub) save.chips = Math.min(save.chips, SUB_CARRY);   // leftover chips carry over, up to 300
+      if (!save.sub || (save.sub.week !== wk && save.sub.week !== wk + 1)) {   // one week ahead: the clock went back a little (time zone); keep it
+        if (save.sub) {
+          // leftover chips carry over, up to 300 (said on the sheet); a stage that was paid for but never cleared is paid back in full on top
+          const cut = Math.max(0, save.chips - SUB_CARRY), back = Object.values(save.sub.paid || {}).reduce((a, n) => a + (n > 0 ? subCost(n) : 0), 0);
+          save.chips = Math.min(save.chips, SUB_CARRY) + back;
+          const msg = [back ? L`못 깬 단계의 칩 ${back}개를 돌려받았어요` : "", cut ? L`남은 칩은 ${SUB_CARRY}개까지만 이어졌어요` : ""].filter(Boolean).join(" · ");
+          if (msg) noteLater(msg);
+        }
         save.sub = { week: wk, done: {}, paid: {}, stars: {} }; persistSave();
       }
       if (!save.sub.stars) save.sub.stars = {};
@@ -13066,7 +13102,7 @@ const ShipLab = (() => {
           for (const tp of trails.slice(-2)) { ctx.strokeStyle = "rgba(242,234,214,0.14)"; ctx.lineWidth = 1; ctx.beginPath(); tp.forEach(([a, b2], i) => i ? ctx.lineTo(X(a), Y(b2)) : ctx.moveTo(X(a), Y(b2))); ctx.stroke(); }
           let px = start.x, py = start.y, ang = -0.6;
           if (fly) {
-            const nStep = Math.max(1, Math.min(3, Math.round(dt * 60)));
+            fly.acc = Math.min(3, (fly.acc || 0) + dt * 60); const nStep = Math.floor(fly.acc + 1e-6); fly.acc -= nStep;   // 1/60 s steps, whatever the screen's refresh rate
             for (let s = 0; s < nStep && fly; s++) {
               const [ax, ay, hit] = accel(fly.x, fly.y, fly.t); fly.vx += ax; fly.vy += ay; fly.x += fly.vx; fly.y += fly.vy; fly.t += 1 / 60; fly.steps++;
               fly.pts.push([fly.x, fly.y]); clock = fly.t;
@@ -13495,7 +13531,20 @@ const ShipLab = (() => {
     }
     function passState() {
       const s = passSeason();
-      if (!save.pass || save.pass.season !== s) save.pass = { season: s, pts: 0, free: {}, prem: {}, bought: false };
+      if (!save.pass || (save.pass.season !== s && save.pass.season !== s + 1)) {   // one season ahead: the clock went back a little; keep it
+        subState();   // the new week trims leftover chips first, so chips given below are not cut
+        const old = save.pass; save.pass = { season: s, pts: 0, free: {}, prem: {}, bought: false };
+        // a season never ends with rewards lost: whatever was earned and not collected is handed over now, once
+        let n = 0; const top = old ? passTier(old.pts || 0) : 0;
+        for (let i = 1; i <= top; i++) {
+          let [k, v] = PASS_FREE[i - 1];
+          if (k === "inf") { k = "heart"; v = Math.max(1, Math.round(v / 30)); }   // free-heart time would start running unasked: hearts instead
+          if (!(old.free || {})[i]) { passGrant(k, v); n++; }
+          if (old.bought && !(old.prem || {})[i]) { passGrant(k, v * 3); n++; }
+        }
+        persistSave();
+        if (n) noteLater(L`지난 시즌에 받지 않은 보상 ${n}개를 모두 넣어 드렸어요`);
+      }
       return save.pass;
     }
     const passTier = (pts) => { let n = 0; while (n < PASS_TIERS && pts >= passNeed(n + 1)) n++; return n; };
@@ -14116,8 +14165,8 @@ const ShipLab = (() => {
       juice: { name: L("주스(JUICE)"), en: "JUICE", model: null, launch: [2023, 4, 14], color: 0xA8C8F0, desc: L("유럽우주국의 목성 얼음 위성 탐사선입니다. 가니메데 궤도에 들어갈 계획이며, 앞부분 경로는 예측입니다.") },
       lucy: { name: L("루시"), en: "Lucy", model: "lucy", launch: [2021, 10, 16], color: 0xE0C8F0, desc: L("목성 트로이 소행성들을 처음으로 찾아가는 탐사선입니다. 가는 길에 딘키네시와 도널드조핸슨을 지나갔습니다.") },
       psyche: { name: L("프시케"), en: "Psyche", model: null, launch: [2023, 10, 13], color: 0xC0C0D0, desc: L("금속으로 이루어졌을 것으로 보이는 소행성 16 프시케로 가는 탐사선입니다. 앞부분 경로는 예측입니다.") },
-      bepi: { name: L("베피콜롬보"), en: "BepiColombo", model: null, launch: [2018, 10, 20], color: 0xD8B890, desc: L("유럽과 일본이 함께 보낸 수성 탐사선입니다. 지구·금성·수성 곁을 여러 번 지나며 속도를 줄였습니다.") },
-      hera: { name: L("헤라"), en: "Hera", model: null, launch: [2024, 10, 7], color: 0xF0A890, desc: L("다트(DART) 탐사선이 충돌해 궤도를 바꾼 디모르포스를 조사하러 디디모스로 가는 유럽우주국 탐사선입니다.") },
+      bepi: { name: L("베피콜롬보"), en: "BepiColombo", model: null, launch: [2018, 10, 20], color: 0xD8B890, desc: L("유럽과 일본이 함께 보낸 수성 탐사선입니다. 지구·금성·수성 곁을 여러 번 지나며 속도를 줄였고, 2026년 11월 수성 궤도에 들어갔습니다.") },
+      hera: { name: L("헤라"), en: "Hera", model: null, launch: [2024, 10, 7], color: 0xF0A890, desc: L("다트(DART) 탐사선이 충돌해 궤도를 바꾼 디모르포스를 조사하는 유럽우주국 탐사선입니다. 2026년 11월 디디모스에 도착했습니다.") },
       cassini: { name: L("카시니"), en: "Cassini", model: "cassini", launch: [1997, 10, 15], color: 0xE8D8A0, desc: L("2004년부터 13년 동안 토성을 돌며 고리와 위성을 관측했고, 2017년 9월 토성 대기로 뛰어들어 임무를 마쳤습니다.") },
       rosetta: { name: L("로제타"), en: "Rosetta", model: "rosetta", launch: [2004, 3, 2], color: 0xA0B8E0, desc: L("67P 혜성을 2년 동안 따라다니며 착륙선 필레를 내려보냈고, 2016년 혜성 표면에 내려앉으며 임무를 마쳤습니다.") },
       dawn: { name: L("던"), en: "Dawn", model: "dawn", launch: [2007, 9, 27], color: 0x9FD0C0, desc: L("소행성 베스타와 왜소행성 세레스를 차례로 돈 탐사선입니다. 2018년 연료가 다해 세레스 궤도에 남아 있습니다.") },
@@ -14215,6 +14264,8 @@ const ShipLab = (() => {
       const dq = [-Math.sin(u) * Math.cos(N) - Math.cos(u) * Math.cos(inc) * Math.sin(N), -Math.sin(u) * Math.sin(N) + Math.cos(u) * Math.cos(inc) * Math.cos(N), Math.cos(u) * Math.sin(inc)];
       return { up: eqToWorld(q), fwd: eqToWorld(dq) };
     }
+    // probes that are circling the body they reached: when their path data runs out they stay with it instead of vanishing
+    const CRAFT_STAYS = { hera: "didymos", bepi: "mercury" };
     function craftWorld(id, t) {
       const c = craft[id]; if (!c) return null;
       if (c.info.synth) { const q = voyProbeEcl(c.info.synth, t + JREF); return q ? craftMapEcl(q, t, true, null) : null; }
@@ -14262,6 +14313,7 @@ const ShipLab = (() => {
         const m = worldPos(DEST_MAP.moon), r = Space3D.r3("moon") * (Space3D.real ? 1.08 : 1.6), a = sim.vis * 2.2;
         return [m[0] + Math.cos(a) * r, m[1], (m[2] || 0) + Math.sin(a) * r];
       }
+      if (c.d && t > c.tEnd && CRAFT_STAYS[id]) { const B = CRAFT_STAYS[id], m = worldPos(DEST_MAP[B]), r = Space3D.r3(B) * 1.35, a = sim.vis * 2.2; return [m[0] + Math.cos(a) * r, m[1], (m[2] || 0) + Math.sin(a) * r]; }
       if (!c.d || t < c.d[0] || t > c.tEnd) return null;
       let lo = 0, hi = c.n - 1;
       while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (c.d[mid * 5] <= t) lo = mid; else hi = mid; }
@@ -14966,6 +15018,7 @@ const ShipLab = (() => {
     };
     function craftEcl(c, t) {
       if (c.info.synth) return voyProbeEcl(c.info.synth, t + JREF);
+      if (c.d && t > c.tEnd && CRAFT_STAYS[c.id]) { const E = elemOf(CRAFT_STAYS[c.id]); return E ? eclPos(E, t) : null; }
       if (!c.d || t < c.d[0] || t > c.tEnd) return null;
       let lo = 0, hi = c.n - 1;
       while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (c.d[mid * 5] <= t) lo = mid; else hi = mid; }
@@ -15018,6 +15071,7 @@ const ShipLab = (() => {
       const sub = document.createElement("div"); sub.className = "mi-sub";
       if (v) sub.textContent = L`${z.name} · ${d.catLabel} · 이름 ${foundCount(d)}/${d.cards.length} 발견`;
       else if (canReach(d)) sub.textContent = L`${z.name} · 가 보면 정체가 드러나요`;
+      else if (!spineOK(d)) sub.textContent = `${z.name} · ${voyBlockMsg(d)}`;   // no ship yet, or not its turn: an upgrade would not help
       else sub.textContent = `${z.name} · ${d.zi > save.ship.engine ? L`엔진 ${d.zi}단계(${ZONES[d.zi].engine}) 필요` : L`항속 거리 ${d.range}단계 필요`}`;
       box.appendChild(sub);
       const inf = v && ((LANG === "en" ? window.DEST_INFO_EN : window.DEST_INFO) || {})[d.id];
@@ -15030,6 +15084,7 @@ const ShipLab = (() => {
       const go = document.createElement("button"); go.type = "button"; go.className = "btn primary";
       if (here) { go.textContent = L("지금 여기 있어요"); go.disabled = true; }
       else if (canReach(d)) { go.textContent = L("출발"); go.addEventListener("click", () => { sfx.click(); startTravel(d); }); }
+      else if (!spineOK(d)) { go.textContent = L("퍼즐 풀기"); go.addEventListener("click", () => { sfx.click(); openLobby(); openPreLevel(); }); }
       else { go.textContent = L("정비소로"); go.addEventListener("click", () => { sfx.click(); openShop("upgrade"); }); }
       row.appendChild(go); box.appendChild(row);
       requestAnimationFrame(() => paintBodyThumb(cv, v ? d : null, 0.3, !v));
@@ -15190,7 +15245,21 @@ const ShipLab = (() => {
     // 14. TRAVEL CINEMATIC
     // =====================================================
     const TRAVEL_COL = { chem: "#F6B53C", ion: "#7FD4D8", nuclear: "#A88BE8", fusion: "#FFFFFF", warp: "#9FD8FF", wormhole: "#C8A8FF" };
-    let travel = null;
+    let travel = null, travelFF = false;
+    // One rule for every scene: it runs faster only while a finger rests on the screen, and goes back to normal when it lifts.
+    // A tap never jumps ahead; only the skip button does that.
+    function holdFF(el, set, when, not) {
+      let id = null, timer = 0;
+      const off = () => { if (id == null) return; id = null; clearTimeout(timer); set(false); };
+      el.addEventListener("pointerdown", e => {
+        if (id != null || !when() || (not && e.target.closest && e.target.closest(not))) return;
+        id = e.pointerId; timer = setTimeout(() => { if (id != null && when()) set(true); }, 180);
+      }, true);
+      const up = e => { if (e.pointerId === id) off(); };
+      addEventListener("pointerup", up, true); addEventListener("pointercancel", up, true); addEventListener("blur", off);
+      document.addEventListener("visibilitychange", () => { if (document.hidden) off(); });
+      return off;
+    }
     const travelStars = Array.from({ length: 200 }, () => ({ a: Math.random() * TAU, d: Math.random(), s: 0.4 + Math.random() }));
     function startTravel(dest) {
       const from = curDest();
@@ -15203,7 +15272,7 @@ const ShipLab = (() => {
       const span = travelSpan(from, dest);
       const in3 = Space3D.ok && !Space3D.mapFailed && from.zi <= 6 && dest.zi <= 6 && Space3D.mapReady(mapGL);
       if (in3 && Space3D.real) setRealScale(false);
-      travel = { from, to: dest, start: performance.now(), dur: in3 ? 11000 : 4300, style, span, done: false, in3 };
+      travel = { from, to: dest, start: performance.now(), dur: in3 ? 11000 : 4300, el: 0, last: 0, style, span, done: false, in3 };
       $("travel-engine").textContent = engineZone.engine;
       $("travel-to").textContent = `${from.name} → ${isVisited(dest) ? dest.name : L("미확인 천체")}`;
       $("travel").classList.add("show");
@@ -15235,7 +15304,7 @@ const ShipLab = (() => {
       else { after(); toast(L`${dest.name}에 도착했어요.`); }
     }
     $("travel-skip").addEventListener("click", () => { sfx.click(); finishTravel(); });
-    $("travel").addEventListener("click", e => { if (e.target.id !== "travel-skip" && travel && performance.now() - travel.start > 900) finishTravel(); });
+    holdFF($("travel"), (on) => { travelFF = on; $("travel").classList.toggle("ff", on); }, () => !!travel, "#travel-skip");
     // ---- cinematic 3D flight: zoom in on the departure body, swing behind the ship, warp, arrive and enter orbit ----
     const travelCam = { look: null, pos: null, up: null, fov: 42, ship: null, follow: null, zoom: 1 };
     const smooth01 = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
@@ -15356,7 +15425,8 @@ const ShipLab = (() => {
     function renderTravel(now) {
       const s = sizeCanvas($("travel-canvas")); if (!s) return;
       const { ctx, w, h } = s;
-      const T = travel, t = T.frozen != null ? T.frozen : Math.min(1, (now - T.start) / T.dur);
+      const T = travel; T.el += Math.min(100, Math.max(0, now - (T.last || now))) * (travelFF ? 3 : 1); T.last = now;
+      const t = T.frozen != null ? T.frozen : Math.min(1, T.el / T.dur);
       const col = TRAVEL_COL[T.style] || "#FFFFFF";
       const speed = t < 0.2 ? t / 0.2 : t > 0.78 ? Math.max(0, (1 - t) / 0.22) : 1;
       if (T.in3) {
@@ -15461,7 +15531,9 @@ const ShipLab = (() => {
       const pg = $("pre-goals"); pg.replaceChildren();
       c.goals.forEach(g => pg.appendChild(goalChip(g)));
       const mv = document.createElement("span"); mv.className = "goal-chip moves tnum"; mv.textContent = L`이동 ${c.moves}회`; pg.appendChild(mv);
-      $("pre-best").textContent = c.intro ? MECH_TIPS[c.intro] : (foundCount(d) < d.cards.length ? L`깨면 ${d.name}의 이름 붙은 천체를 ${perLevel(d) > 1 ? L`약 ${perLevel(d).toLocaleString()}개` : L("하나")} 발견해요.` : L("이곳의 이름은 모두 찾았어요. 탐사 포인트를 모아 다음 목적지로 가 보세요."));
+      $("pre-best").textContent = c.intro ? MECH_TIPS[c.intro] : (foundCount(d) < d.cards.length ? L`깨면 ${d.name}의 이름 붙은 천체를 ${perLevel(d) > 1 ? L`약 ${perLevel(d).toLocaleString()}개` : L("하나")} 발견해요.` : save.voy.act === 3 ? L("이곳의 이름은 모두 찾았어요. 탐사 포인트를 모아 다음 목적지로 가 보세요.") : L("이곳의 이름은 모두 찾았어요. 깨면 탐사 포인트를 받아요."));
+      const skM = save.lastRes === "fail" ? 0 : Math.min(3, Math.floor((save.streak || 0) / 2));   // the same moves the level will start with (see launchLevel)
+      $("pre-stars").textContent = L`별 3개: 이동 ${starNeed(3, c.moves + skM + (preSel.plusMoves ? 3 : 0))}회 이상 남기기`;
       const g = $("booster-grid"); g.replaceChildren();
       for (const [key, label, icon] of [["laser", L("탐사선 2개"), "laser"], ["plusMoves", L("이동 +3"), "plus"], ["blackhole", L("초신성"), "hole"]]) {
         const n = save.boosters[key] || 0;
@@ -15514,7 +15586,7 @@ const ShipLab = (() => {
       const sk = save.streak || 0, skMoves = Math.min(3, Math.floor(sk / 2));
       movesTotal = cfg.moves + (boosters.plusMoves ? 3 : 0) + skMoves; movesLeft = movesTotal;
       progress = { energy: 0, gems: {}, ice: 0, rock: 0, lock: 0, probe: 0, cloud: 0, fog: 0, boss: 0, mission: 0 };
-      fever = 0; score = 0; selected = null; drag = null; busy = false; roundEnded = false; hintPair = []; armedTool = null; contCount = 0;
+      fever = 0; score = 0; selected = null; drag = null; busy = false; roundEnded = false; askDone(); hintPair = []; armedTool = null; contCount = 0;
       resizeBoard(); buildBoard();
       const free = [];
       for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (inBoard(r, c) && isMatchable(grid[r][c]) && !grid[r][c].locked) free.push(grid[r][c]);
@@ -15547,12 +15619,12 @@ const ShipLab = (() => {
       else if (cfg.hard && !cfg.isBoss) setTimeout(() => banner(L("어려운 판"), "#EE8A7A"), 900);
     }
 
-    let finaleOn = false, finaleAll = false;
-    // during the fireworks, a tap anywhere sets off everything that is left at once
-    addEventListener("pointerdown", () => { if (finaleOn) finaleAll = true; }, true);
+    let finaleOn = false, gameFF = false;
+    // holding a finger anywhere on the puzzle screen runs a move's scenes (2x) and the closing fireworks (3x) faster
+    holdFF($("game-screen"), (on) => { gameFF = on; setFast(on, finaleOn ? 3 : 2); }, () => finaleOn || (busy && !roundEnded));
     async function finaleFireworks() {
       const n = Math.min(movesLeft, 8); if (n <= 0) return;
-      finaleOn = true; finaleAll = false; banner(L("남은 이동 → 불꽃놀이! 화면을 누르면 한 번에 터져요"), "#F0D394");
+      finaleOn = true; if (gameFF) setFast(true, 3); banner(L("남은 이동 → 불꽃놀이! 누르고 있으면 빨리 감기"), "#F0D394");
       const pick = (k) => {
         const cand = [];
         for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) { const t = grid[r][c]; if (t && inBoard(r, c) && isMatchable(t) && !t.locked && !t.special) cand.push([r, c]); }
@@ -15563,16 +15635,14 @@ const ShipLab = (() => {
       await wait(dur(500));
       let left = n;
       while (left > 0) {
-        const cells = pick(finaleAll ? left : 1);
+        const cells = pick(Math.min(3, left));   // three at a time: the same speed, a third of the waiting
         if (!cells.length) break;
-        const all = finaleAll;
         arm(cells); left -= cells.length;
-        if (all) { sfx.warp(); haptic(30, 2); }
-        await wait(dur(all ? 220 : 140));
+        await wait(dur(140));
         try { await resolveCascade(new Set(cells.map(([r, c]) => K(r, c))), [], [], false, true); } catch (e) {}
-        busy = true;
+        busy = true; if (gameFF) setFast(true, 3);   // the end of each cascade puts the clock back to normal
       }
-      finaleOn = false; finaleAll = false;
+      finaleOn = false; setFast(false);
     }
     async function onLevelClear() {
       if (finaleOn) return;
@@ -15585,10 +15655,10 @@ const ShipLab = (() => {
       roundEnded = true; busy = false;
       sfx.win();
       const lv = cfg.level, d = curDest();
-      const iceCost = bossPenalty(), full = starsFor(movesLeft, movesTotal), stars = Math.max(1, full - iceCost);
+      const iceCost = bossPenalty(), full = starsFor(bonusMoves, movesTotal), stars = Math.max(1, full - iceCost);
       save.stars[lv] = stars; save.best[lv] = score;
-      const sun = solarMul(), tp = Math.round((10 + stars * 6 + (cfg.isBoss ? 12 : 0) + Math.floor(lv / 40)) * (1 + 0.05 * modLv("cargo")) * tpMul() * sun);
-      const energy = 8 + stars * 4 + (cfg.isBoss ? 15 : 0);
+      const sun = solarMul(), tp = Math.round((7 + stars * 6 + (cfg.isBoss ? 12 : 0) + Math.floor(lv / 40)) * (1 + 0.05 * modLv("cargo")) * tpMul() * sun);
+      const energy = 6 + stars * 4 + (cfg.isBoss ? 15 : 0);
       const scanChance = 0.08 * modLv("scanner");
       const { got, completedNow, lucky, ev } = discoverCards(d, stars, scanChance);
       track("clear"); if (stars === 3) track("star3");
@@ -15630,7 +15700,7 @@ const ShipLab = (() => {
       const launches = vEv.filter(x => x.kind === "launch");
       if (launches.length) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.style.color = "var(--brass-hi)"; tt.textContent = L`발사 준비 완료 · ${launches.map(x => x.e.p.name).join(", ")}`; rc.appendChild(tt); }
       const eng = save.ship.engine + 1;
-      if (eng < ZONES.length && save.tp >= ENGINE_COST[eng] && !recommendDest()) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = L`엔진을 ${ZONES[eng].engine}(으)로 강화할 수 있어요`; rc.appendChild(tt); }
+      if (save.voy.act === 3 && eng < ZONES.length && save.tp >= ENGINE_COST[eng] && !recommendDest()) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = L`엔진을 ${ZONES[eng].engine}(으)로 강화할 수 있어요`; rc.appendChild(tt); }
       const prim = $("result-primary"), sec = $("result-secondary");
       sec.textContent = L("항해선"); sec.onclick = () => { sfx.click(); closeModal("result-modal"); openLobby(); };
       prim.textContent = L`레벨 ${(lv + 1).toLocaleString()} 준비`;
@@ -16091,7 +16161,7 @@ const ShipLab = (() => {
       if (shopTab === "upgrade") {
         const e = save.ship.engine, nx = e + 1;
         const cur = ZONES[e];
-        const desc = nx < ZONES.length ? L`지금: ${cur.engine} · 다음: ${ZONES[nx].engine} → '${ZONES[nx].name}' 구간 개방` : L`${cur.engine} · 모든 구간 개방`;
+        const desc = nx < ZONES.length ? L`지금: ${cur.engine} · 다음: ${ZONES[nx].engine} → '${ZONES[nx].name}' 구간 개방` : L`${cur.engine} · 모든 구간 개방`, early = save.voy.act !== 3;
         // engine: one big panel with the 14 stages and progress toward the next
         const ep = document.createElement("div"); ep.className = "engine-panel";
         ep.innerHTML = `<div class="ep-top"><span class="ep-icon">${ICONS.engine}</span><div class="ep-name"><small></small><b></b></div></div><div class="ep-steps"></div><div class="ep-next"></div>`;
@@ -16099,7 +16169,7 @@ const ShipLab = (() => {
         ep.querySelector("b").textContent = cur.engine;
         const steps = ep.querySelector(".ep-steps");
         for (let i = 0; i < ZONES.length; i++) { const s = document.createElement("i"); if (i <= e) s.className = "on"; s.title = ZONES[i].name; steps.appendChild(s); }
-        ep.querySelector(".ep-next").textContent = desc;
+        ep.querySelector(".ep-next").textContent = desc + (early ? " · " + L("우리 우주선이 완성된 뒤부터 쓰여요") : "");
         if (nx >= ZONES.length) { const b = document.createElement("span"); b.className = "buy owned"; b.textContent = L("최대"); ep.querySelector(".ep-top").appendChild(b); }
         else {
           const cost = ENGINE_COST[nx];
@@ -16110,7 +16180,7 @@ const ShipLab = (() => {
           b.addEventListener("click", () => {
             if (save.tp < cost) return;
             save.tp -= cost; save.ship.engine = nx; persistSave(); sfx.coin(); haptic(40, 2);
-            toast(L`${ZONES[nx].engine} 장착 완료. '${ZONES[nx].name}' 구간이 열렸어요.`); renderShop(); updateLobby();
+            toast(save.voy.act === 3 ? L`${ZONES[nx].engine} 장착 완료. '${ZONES[nx].name}' 구간까지 날 수 있어요.` : L`${ZONES[nx].engine} 장착 완료. 우리 우주선이 완성되면 쓰여요.`); renderShop(); updateLobby();
           });
           act.append(lab, b); ep.appendChild(act);
         }
@@ -16313,7 +16383,19 @@ const ShipLab = (() => {
       if (save.tools.hammer <= 0) { toast(L("망치가 없어요. 정비소에서 살 수 있어요.")); return; }
       sfx.click(); armedTool = "hammer"; selected = null; syncTools(); setStatus(L("부술 칸을 누르세요. 다시 누르면 취소됩니다."));
     });
-    $("tool-shuffle").addEventListener("click", () => { sfx.click(); useFlip(); });
+    // gravity flip and the drones act the moment they are pressed: the very first press only says what they do, the next one uses them
+    let askTool = null;
+    const askDone = () => { askTool = null; for (const k of ["shuffle", "drone"]) $("tool-" + k).classList.remove("armed"); };
+    const firstAsk = (k, text, run) => {
+      if (busy || roundEnded) return;
+      sfx.click(); const first = (save.tools[k] || 0) > 0 && !(save.toolSeen && save.toolSeen[k]) && askTool !== k;
+      askDone(); if (!first) { if ((save.tools[k] || 0) > 0) save.toolSeen = Object.assign({}, save.toolSeen, { [k]: 1 }); run(); return; }
+      if (armedTool) { armedTool = null; swapPick = null; selected = null; syncTools(); }
+      askTool = k; $("tool-" + k).classList.add("armed"); setStatus(text);
+    };
+    boardCanvas.addEventListener("pointerdown", askDone, true);
+    for (const k of ["hammer", "meteor", "swap"]) $("tool-" + k).addEventListener("click", askDone, true);
+    $("tool-shuffle").addEventListener("click", () => firstAsk("shuffle", L("중력 반전: 판 전체를 위아래로 뒤집어요. 한 번 더 누르면 써요."), useFlip));
     // aimed tools: tap the button to pick it up, tap again to put it down
     const armTool = (k, have, none, ask) => {
       if (busy || roundEnded) return;
@@ -16323,7 +16405,7 @@ const ShipLab = (() => {
     };
     $("tool-meteor").addEventListener("click", () => armTool("meteor", 0, L("유성우가 없어요. 정비소에서 살 수 있어요."), L("큰 유성이 떨어질 칸을 누르세요. 작은 유성 4개가 그 둘레에 쏟아져요.")));
     $("tool-swap").addEventListener("click", () => armTool("swap", 0, L("궤도 교체가 없어요. 정비소에서 살 수 있어요."), L("자리를 바꿀 첫 번째 블록을 누르세요. 떨어져 있어도 돼요.")));
-    $("tool-drone").addEventListener("click", () => { sfx.click(); useDrones(); });
+    $("tool-drone").addEventListener("click", () => firstAsk("drone", L("탐사 드론: 얼음·운석 같은 장애물을 5개까지 부숴요. 한 번 더 누르면 써요."), useDrones));
 
     // =====================================================
     // 20. MAIN LOOP
@@ -16348,7 +16430,7 @@ const ShipLab = (() => {
       if (now - fpsS.t >= 1000) { fpsEl.textContent = L`${Math.round(1000 * fpsS.n / (now - fpsS.t))} fps · 가장 긴 프레임 ${Math.round(fpsS.worst)}ms`; fpsS.n = 0; fpsS.worst = 0; fpsS.t = now; }
     }
     function loop(now) {
-      const ms = now - last, dt = Math.min(0.07, ms / 1000); last = now;   // a slow phone frame (down to ~14 fps) no longer makes the game itself run slow
+      const ms = now - last, dt = Math.min(0.07, ms / 1000); last = now; runTweens();   // a slow phone frame (down to ~14 fps) no longer makes the game itself run slow
       if (fpsEl) fpsTick(ms, now);
       if (!travel && covered()) {
         if ($("detail-modal").classList.contains("show") && detailBody) {
@@ -16381,7 +16463,7 @@ const ShipLab = (() => {
 
     if (/[?&]debug/.test(location.search)) {
       window.__so = {
-        subState, probePath, gameWait: wait, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
+        subState, probePath, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
         craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, playApollo, playBlackHole, playFlyIn, solarDone, zoomAt, CraftFile, hurtBoss, bossPenalty, bossIceLeft, get iceGrid() { return ice; }, skyJoin, skyJoinHas, subWeekPair, flyTo, voyClock, spineOK, showStory, voyStoryFor, MODS, modLv, voyN, shipUpgrade, observe, robotTrip, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }

@@ -24,8 +24,14 @@
     const subPair = () => TEST_BUILD ? Object.keys(SUB_DEFS).filter(k => k !== "cons" || subWeekPair().includes(k)) : subWeekPair();
     function subState() {
       const wk = subWeekId();
-      if (!save.sub || save.sub.week !== wk) {
-        if (save.sub) save.chips = Math.min(save.chips, SUB_CARRY);   // leftover chips carry over, up to 300
+      if (!save.sub || (save.sub.week !== wk && save.sub.week !== wk + 1)) {   // one week ahead: the clock went back a little (time zone); keep it
+        if (save.sub) {
+          // leftover chips carry over, up to 300 (said on the sheet); a stage that was paid for but never cleared is paid back in full on top
+          const cut = Math.max(0, save.chips - SUB_CARRY), back = Object.values(save.sub.paid || {}).reduce((a, n) => a + (n > 0 ? subCost(n) : 0), 0);
+          save.chips = Math.min(save.chips, SUB_CARRY) + back;
+          const msg = [back ? L`못 깬 단계의 칩 ${back}개를 돌려받았어요` : "", cut ? L`남은 칩은 ${SUB_CARRY}개까지만 이어졌어요` : ""].filter(Boolean).join(" · ");
+          if (msg) noteLater(msg);
+        }
         save.sub = { week: wk, done: {}, paid: {}, stars: {} }; persistSave();
       }
       if (!save.sub.stars) save.sub.stars = {};
@@ -886,7 +892,7 @@
           for (const tp of trails.slice(-2)) { ctx.strokeStyle = "rgba(242,234,214,0.14)"; ctx.lineWidth = 1; ctx.beginPath(); tp.forEach(([a, b2], i) => i ? ctx.lineTo(X(a), Y(b2)) : ctx.moveTo(X(a), Y(b2))); ctx.stroke(); }
           let px = start.x, py = start.y, ang = -0.6;
           if (fly) {
-            const nStep = Math.max(1, Math.min(3, Math.round(dt * 60)));
+            fly.acc = Math.min(3, (fly.acc || 0) + dt * 60); const nStep = Math.floor(fly.acc + 1e-6); fly.acc -= nStep;   // 1/60 s steps, whatever the screen's refresh rate
             for (let s = 0; s < nStep && fly; s++) {
               const [ax, ay, hit] = accel(fly.x, fly.y, fly.t); fly.vx += ax; fly.vy += ay; fly.x += fly.vx; fly.y += fly.vy; fly.t += 1 / 60; fly.steps++;
               fly.pts.push([fly.x, fly.y]); clock = fly.t;

@@ -24,7 +24,7 @@
       return out;
     }
 
-    // game clock: runs at double speed while the player fast-forwards a scene (tap during a special)
+    // game clock: runs at double speed while the player fast-forwards a scene (finger held down, see holdFF)
     let vT = 0, vLast = performance.now(), vRate = 1;
     function vnow() { const r = performance.now(); vT += (r - vLast) * vRate; vLast = r; return vT; }
     const wait = (ms) => tween(ms, () => {});
@@ -47,12 +47,20 @@
     const litCell = (r, c) => !cfg || !cfg.binary || ((c < GRID / 2) === (binaryActive === 0));
     const bossCell = (r, c) => boss && r >= boss.r && r <= boss.r + 1 && c >= boss.c && c <= boss.c + 1;
     const nearBoss = (r, c) => boss && boss.hp > 0 && r >= boss.r - 1 && r <= boss.r + 2 && c >= boss.c - 1 && c <= boss.c + 2;
+    // every running tween is stepped at the start of the main loop, so what it moves is drawn in the same frame, not one frame late
+    const tweens = new Set(); let frameT = -1e9;
+    function runTweens() {
+      frameT = vnow();
+      for (const w of [...tweens]) {
+        const k = Math.min(1, (vnow() - w.s) / Math.max(1, w.ms));
+        try { w.step(k); } catch (e) { console.warn(e); }
+        if (k >= 1) { tweens.delete(w); w.res(); }
+      }
+    }
     function tween(ms, step) {
-      return new Promise(res => {
-        const s = vnow();
-        const tick = () => { const k = Math.min(1, (vnow() - s) / Math.max(1, ms)); step(k); k < 1 ? requestAnimationFrame(tick) : res(); };
-        requestAnimationFrame(tick);
-      });
+      // one that follows another counts from the start of the frame, not from when that frame was finished drawing
+      const n = vnow(), s = n - frameT < 34 ? frameT : n;
+      return new Promise(res => { tweens.add({ s, ms, step, res }); });
     }
     const K = (r, c) => r + "," + c;
     const parseK = (k) => k.split(",").map(Number);
@@ -176,7 +184,7 @@
       // the Moon falls only a little slower than elsewhere (it used to be about three times slower, which felt broken); its lightness shows in a higher, floatier hop on landing
       const gAcc = (low ? 34 : 44) / sp, vMax = (low ? 17 : 21) / sp;
       const vert = !cfg || !cfg.gravity || cfg.gravity === "down";
-      for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
+      for (let r = GRID - 1; r >= 0; r--) for (let c = 0; c < GRID; c++) {   // from the bottom up: a tile can then keep its distance from the one below
         const t = grid[r][c]; if (!t) continue;
         if (t.falling) {
           if (t.delay > 0) t.delay -= dt;
@@ -190,7 +198,11 @@
               const k = Math.min(0.17, 0.04 + imp * 0.007);
               if (vert) { t.scaleX = 1 + k; t.scaleY = 1 - k; } else { t.scaleX = 1 - k; t.scaleY = 1 + k; }
               t.hop = low ? Math.min(0.26, 0.08 + imp * 0.011) : Math.min(0.13, imp * 0.0065); t.hopT = 1;
-            } else { t.x += dx / d * step; t.y += dy / d * step; }
+            } else {
+              const oy = t.y; t.x += dx / d * step; t.y += dy / d * step;
+              const u = vert && r + 1 < GRID ? grid[r + 1][c] : null;   // never closer than one cell to the tile below it in the same column
+              if (u && Math.abs(u.x - t.x) < 0.3 && t.y > u.y - 1) { t.y = Math.max(oy, u.y - 1); t.vy = Math.min(t.vy, Math.max(3, u.vy || 0)); }
+            }
           }
         }
         if (t.hopT > 0) t.hopT = Math.max(0, t.hopT - dt * (low ? 3.2 : 6));   // on the Moon the hop hangs a moment longer
@@ -198,7 +210,7 @@
         t.scaleY += (1 - t.scaleY) * Math.min(1, dt * 15);
         if (t.highlight > 0 && !busy) t.highlight = Math.max(0, t.highlight - dt * 4);
       }
-      for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vx *= 0.94; p.vy *= 0.94; p.life -= dt * 2.1; if (p.life <= 0) particles.splice(i, 1); }
+      for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i], f = dt * 60, dk = Math.pow(0.94, f); p.x += p.vx * f; p.y += p.vy * f; p.vx *= dk; p.vy *= dk; p.life -= dt * 2.1; if (p.life <= 0) particles.splice(i, 1); }
       for (let i = rings.length - 1; i >= 0; i--) { const g = rings[i]; g.r += (g.maxR - g.r) * Math.min(1, dt * 8.5); g.life -= dt * 2.4; if (g.life <= 0) rings.splice(i, 1); }
       for (let i = beams.length - 1; i >= 0; i--) { beams[i].life -= dt * 2.8; if (beams[i].life <= 0) beams.splice(i, 1); }
       for (let i = floatTexts.length - 1; i >= 0; i--) { const f = floatTexts[i]; f.y -= dt * 1.1; f.life -= dt * 1.1; if (f.life <= 0) floatTexts.splice(i, 1); }
@@ -291,7 +303,7 @@
         if (py < pad - cell * 0.6 || px < pad - cell * 0.6 || px > pad + cell * (GRID + 0.6)) continue;
         bCtx.save(); bCtx.globalAlpha = t.alpha; bCtx.translate(px, py); if (t.rot) bCtx.rotate(t.rot);
         const hl = 1 + t.highlight * 0.14; bCtx.scale(t.scaleX * hl, t.scaleY * hl);
-        if (t.highlight > 0 && (t.special || t.kind)) { bCtx.shadowColor = "#FFFFFF"; bCtx.shadowBlur = 14 * t.highlight; }
+        if (t.highlight > 0 && (t.special || t.kind !== "gem")) { bCtx.shadowColor = "#FFFFFF"; bCtx.shadowBlur = 14 * t.highlight; }
         if (t.kind === "rock") drawRock(bCtx, rad * 1.1, t.hp, t.seed);
         else if (t.kind === "cloud") drawAcidCloud(bCtx, rad * 1.15, now, t.seed);
         else if (t.kind === "probe") { if (cfg && cfg.probeLook === "vostok") drawVostok(bCtx, rad * 1.05, now); else drawProbe(bCtx, rad * 1.05, now); }
@@ -535,9 +547,9 @@
       grid[r][c] = null; progress.cloud = (progress.cloud || 0) + 1; cfg._cloudHit = 1; score += 50;
       sfx.crack(); spawnParticles(c, r, "#D8E070", 10); spawnFloat(c, r, "+50", "#E6EC9A");
     }
-    // ice the comet has thrown that is still on the board; more than three pieces cost a star, more than seven cost two
+    // ice the comet has thrown that is still on the board; more than three pieces cost a star
     const bossIceLeft = () => { let n = 0; if (boss) for (const k of boss.thrown) { const [r, c] = k.split(",").map(Number); if (ice[r] && ice[r][c]) n++; } return n; };
-    const bossPenalty = () => { const n = !boss || boss.kind !== "comet" ? 0 : boss.left == null ? bossIceLeft() : boss.left; return n > 7 ? 2 : n > 3 ? 1 : 0; };
+    const bossPenalty = () => { const n = !boss || boss.kind !== "comet" ? 0 : boss.left == null ? bossIceLeft() : boss.left; return n > 3 ? 1 : 0; };
     function hurtBoss(n) {
       boss.hp = Math.max(0, boss.hp - n); progress.boss = (progress.boss || 0) + n; boss.flash = 1; score += n * 25;
       const bx = boss.c + 0.5, by = boss.r + 0.5;
@@ -677,19 +689,20 @@
 
     // settle every line toward gravity; tiles already in flight keep their speed
     function collapseLines() {
-      const g = (cfg && cfg.gravity) || "down";
+      const g = (cfg && cfg.gravity) || "down", V0 = cfg && cfg.lowgrav ? 3 : 5;
       for (const line of gravLines()) {
+        let mv = 0;   // the stagger counts only tiles that move, old and new alike, so a new one never overtakes an old one
         const tiles = line.map(([r, c]) => grid[r][c]).filter(Boolean);
         line.forEach(([r, c]) => { grid[r][c] = null; });
         let spawn = 1;
         line.forEach(([r, c], i) => {
           if (i < tiles.length) {
             const t = tiles[i]; grid[r][c] = t;
-            if ((Math.abs(t.x - c) > 0.01 || Math.abs(t.y - r) > 0.01) && !t.falling) { t.falling = true; t.vy = 0; t.delay = Math.min(0.1, i * 0.014); }
+            if ((Math.abs(t.x - c) > 0.01 || Math.abs(t.y - r) > 0.01) && !t.falling) { t.falling = true; t.vy = V0; t.delay = Math.min(0.056, (mv++) * 0.008); }
           } else {
             const t = spawnTile(r, c);
             if (g === "down") t.y = -spawn - c * 0.05; else if (g === "right") t.x = -spawn - r * 0.05; else t.x = GRID - 1 + spawn + r * 0.05;
-            t.falling = true; t.delay = 0; grid[r][c] = t; spawn++;
+            t.falling = true; t.vy = V0; t.delay = Math.min(0.056, (mv++) * 0.008); grid[r][c] = t; spawn++;
           }
         });
       }
@@ -782,7 +795,10 @@
         for (const p of pops) { const d = cineDelay.get(K(p.r, p.c)); if (d != null) p.delay = d; }
         const baseMs = dur(fxNow.length ? 420 : 160 + Math.min(200, maxD * 26)), popMs = dur(save.fxShort ? 140 : 230);
         const D = Math.max(baseMs, cineHold, ...pops.map(p => p.delay != null ? p.delay + popMs : 0));
-        await tween(D, k => {
+        // a plain match is out of sight after two thirds of its beat: the fall starts right then instead of waiting for the rest
+        const T = !fxNow.length && !cineHold && pops.length ? D * (1 - 0.34 * (1 - span)) : D;
+        await tween(T, k => {
+          k *= T / D;
           const ms = k * D;
           for (const p of pops) {
             const t = p.t;
@@ -987,8 +1003,9 @@
       const ta = grid[a.r][a.c], tb = grid[b.r][b.c];
       if (!back) sfx.swap();
       const ax = ta ? ta.x : a.c, ay = ta ? ta.y : a.r, bx = tb ? tb.x : b.c, by = tb ? tb.y : b.r;
+      const pulled = !back && Math.hypot(ax - a.c, ay - a.r) > 0.2;   // already dragged along: go on at the finger's speed instead of starting from rest
       await tween(dur(back ? 230 : 170), raw => {
-        const t = back ? easeOutBack(raw, 1.6) : easeInOutCubic(raw), lift = Math.sin(raw * Math.PI);
+        const t = back ? easeOutBack(raw, 1.6) : pulled ? easeOutCubic(raw) : easeInOutCubic(raw), lift = Math.sin(raw * Math.PI);
         if (ta) { ta.x = ax + (b.c - ax) * t; ta.y = ay + (b.r - ay) * t; ta.scaleX = ta.scaleY = 1 + lift * 0.12; }
         if (tb) { tb.x = bx + (a.c - bx) * t; tb.y = by + (a.r - by) * t; tb.scaleX = tb.scaleY = 1 - lift * 0.08; }
       });
@@ -1327,8 +1344,6 @@
       return inBoard(r, c) ? { r, c } : null;
     }
     boardCanvas.addEventListener("pointerdown", e => {
-      // a tap while a scene plays: the rest of this move runs at double speed
-      if (busy && !roundEnded && !fastFwd) { setFast(true); return; }
       if (busy || roundEnded) return;
       const cell = pointerCell(e.clientX, e.clientY); if (!cell) return;
       if (armedTool === "hammer") { useHammer(cell.r, cell.c); return; }

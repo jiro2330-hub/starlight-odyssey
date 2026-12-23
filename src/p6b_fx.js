@@ -9,7 +9,7 @@
     let shards = [], cine = [], decals = [];
     let lastSwipe = null;              // {dr, dc} of the player's last swap: aims a probe along its axis
     let probePreview = null;           // path shown while a finger rests on a probe
-    let fastFwd = false;               // tap during a scene: the rest of the move runs at double speed
+    let fastFwd = false;               // while a finger rests on the screen during a scene (holdFF)
     const cineDelay = new Map();       // tile key -> ms after the move starts when it breaks
     let cineHold = 0;                  // the clearing beat must last at least this long (ms)
     const SHARD_MAX = 260;
@@ -27,7 +27,7 @@
     }
     function fxSeenMark(kind) { fxPending.add(kind); }
     function fxSeenFlush() { if (!fxPending.size) return; if (!save.fxSeen) save.fxSeen = {}; for (const k of fxPending) save.fxSeen[k] = (save.fxSeen[k] || 0) + 1; fxPending.clear(); }
-    function setFast(on) { vnow(); vRate = on ? 2 : 1; fastFwd = on; }
+    function setFast(on, x = 2) { vnow(); vRate = on ? x : 1; fastFwd = !!on; $("game-screen").classList.toggle("ff", fastFwd); }
     const fxTimers = [];               // like setTimeout, but on the game clock (so fast-forward speeds them up too)
     const fxAt = (ms, fn) => fxTimers.push({ at: vnow() + ms, fn });
     let lastIgnite = 0;

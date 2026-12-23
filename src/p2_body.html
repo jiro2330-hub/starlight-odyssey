@@ -129,6 +129,7 @@
       <section class="board-stage">
         <div id="tool-tip" class="tutorial-tip"></div>
         <canvas id="board-canvas"></canvas>
+        <span class="ff-mark" aria-hidden="true">▶▶</span>
       </section>
       <div id="status-line" class="status-line" aria-live="polite"></div>
 
@@ -153,6 +154,7 @@
         <button class="icon-btn" data-close="pre-modal" type="button" aria-label="닫기" data-icon="close"></button>
       </div>
       <div id="pre-goals" class="pre-goals"></div>
+      <div id="pre-stars" class="pre-stars tnum"></div>
       <div id="pre-best" class="section-label" style="margin-top:8px;"></div>
       <div class="section-label">출발 전 장착할 부스터</div>
       <div id="booster-grid" class="booster-grid"></div>
@@ -373,7 +375,7 @@
   <div id="sub-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="sub-title">
     <div class="sheet">
       <div class="sheet-head">
-        <div><h2 id="sub-title">서브 퍼즐</h2><p>메인 퍼즐을 깨면 항법 칩이 모여요. 칩으로 단계를 열고, 깰 때마다 선물을 받아요. 매주 월요일에 두 가지가 새로 열려요.</p></div>
+        <div><h2 id="sub-title">서브 퍼즐</h2><p>메인 퍼즐을 깨면 항법 칩이 모여요. 칩으로 단계를 열고, 깰 때마다 선물을 받아요. 매주 월요일에 두 가지가 새로 열리고, 남은 칩은 300개까지 이어져요.</p></div>
         <button class="icon-btn" data-close="sub-modal" type="button" aria-label="닫기" data-icon="close"></button>
       </div>
       <div class="seg" id="sub-tabs" style="margin-bottom:10px;"></div>
@@ -440,9 +442,9 @@
           <button data-speed="fast" type="button">빠르게</button>
         </div>
       </div>
-      <div class="set-row"><span>발사 영상</span>
+      <div class="set-row"><span>발사 영상<small style="display:block;color:#D8D0BC;font-size:0.75rem;margin-top:2px;">누르고 있으면 빨리 감기</small></span>
         <div class="seg" id="set-film">
-          <button data-film="auto" type="button">처음만 길게</button>
+          <button data-film="auto" type="button">전체</button>
           <button data-film="short" type="button">늘 짧게</button>
           <button data-film="off" type="button">끄기</button>
         </div>
@@ -469,6 +471,7 @@
 
   <div id="travel" class="travel" aria-hidden="true">
     <canvas id="travel-canvas"></canvas>
+    <span class="ff-mark" aria-hidden="true">▶▶</span>
     <div class="travel-hud">
       <small id="travel-engine">화학 로켓</small>
       <b id="travel-dist" class="tnum">0 km</b>

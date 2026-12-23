@@ -332,7 +332,7 @@ X선으로 블랙홀 주변의 뜨거운 가스를 보기 시작했어요.	It be
 목표: 탐사선을 고리 안으로 · 남은 발사 {0}번	Goal: get the probe into the ring · {0} launches left
 발사 기회를 모두 썼어요.	You've used all your launches.
 화면을 누른 채 뒤로 당겼다가 놓으면 발사돼요	Press, pull back and let go to launch
-남은 이동 → 불꽃놀이! 화면을 누르면 한 번에 터져요	Moves left → fireworks! Tap the screen to set them all off
+남은 이동 → 불꽃놀이! 누르고 있으면 빨리 감기	Moves left → fireworks! Hold to fast-forward
 1944년 처음으로 고도 100km 우주 경계를 넘은 로켓입니다. 무기로 만들어졌지만, 이후 여러 나라 우주 로켓의 출발점이 되었습니다.	In 1944 this became the first rocket to cross the 100 km edge of space. It was built as a weapon, but it became the starting point for many countries' space rockets.
 이동식 발사 테이블과 화염 분산 원뿔	Mobile launch table with a flame-deflector cone
 R-7 (스푸트니크)	R-7 (Sputnik)
@@ -1045,7 +1045,7 @@ NASA 대형 관측소 넷 가운데 마지막으로 떠났다.	It was the last o
 우치노우라	Uchinoura
 스타베이스	Starbase
 발사 영상	Launch films
-처음만 길게	Full the first time
+전체	Full
 늘 짧게	Always short
 끄기	Off
 7년 가까이 날아 2004년에 토성 궤도에 들어갔다.	After nearly seven years in flight it entered orbit around Saturn in 2004.
@@ -1207,3 +1207,18 @@ NASA 대형 관측소 넷 가운데 마지막으로 떠났다.	It was the last o
 더 이상 맞출 수 있는 곳이 없어 천체를 다시 섞었어요.	No matches left, so the pieces were reshuffled.
 보스 혜성: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 천체를 얼려요. 얼음을 4개 이상 남기고 이기면 별이 줄어요.	Boss comet: match right beside it to wear it down. It freezes pieces every third move. Win with 4 or more frozen and you lose a star.
 치우지 않은 얼음 {0}개 때문에 별이 {1}개 줄었어요.	Ice left on the board ({0}) cost you {1} star(s).
+누르고 있으면 빨리 감기	Hold to fast-forward
+못 깬 단계의 칩 {0}개를 돌려받았어요	{0} chips back for the stage you had not cleared
+남은 칩은 {0}개까지만 이어졌어요	Only {0} leftover chips carried over
+이곳의 이름은 모두 찾았어요. 깨면 탐사 포인트를 받아요.	You have found every name here. Clearing levels still earns exploration points.
+별 3개: 이동 {0}회 이상 남기기	3 stars: finish with {0}+ moves left
+퍼즐 풀기	Play a puzzle
+{0} 장착 완료. '{1}' 구간까지 날 수 있어요.	{0} fitted. It can fly as far as '{1}'.
+{0} 장착 완료. 우리 우주선이 완성되면 쓰여요.	{0} fitted. It will be used once our ship is built.
+우리 우주선이 완성된 뒤부터 쓰여요	used once our ship is built
+중력 반전: 판 전체를 위아래로 뒤집어요. 한 번 더 누르면 써요.	Gravity flip: turns the whole board upside down. Tap again to use it.
+탐사 드론: 얼음·운석 같은 장애물을 5개까지 부숴요. 한 번 더 누르면 써요.	Survey drones: break up to 5 obstacles such as ice and rocks. Tap again to use them.
+메인 퍼즐을 깨면 항법 칩이 모여요. 칩으로 단계를 열고, 깰 때마다 선물을 받아요. 매주 월요일에 두 가지가 새로 열리고, 남은 칩은 300개까지 이어져요.	Clearing main levels earns nav chips. Spend them to open stages and get a gift for each one you clear. Two new puzzles open every Monday, and up to 300 leftover chips carry over.
+지난 시즌에 받지 않은 보상 {0}개를 모두 넣어 드렸어요	{0} rewards you had not collected last season have been added
+다트(DART) 탐사선이 충돌해 궤도를 바꾼 디모르포스를 조사하는 유럽우주국 탐사선입니다. 2026년 11월 디디모스에 도착했습니다.	ESA probe studying Dimorphos, whose orbit the DART impact changed. It reached Didymos in November 2026.
+유럽과 일본이 함께 보낸 수성 탐사선입니다. 지구·금성·수성 곁을 여러 번 지나며 속도를 줄였고, 2026년 11월 수성 궤도에 들어갔습니다.	European-Japanese Mercury probe. It slowed down with many flybys of Earth, Venus and Mercury, and entered Mercury orbit in November 2026.

@@ -7,6 +7,9 @@
     const heartMax = () => save.perks && save.perks.captain ? 8 : 5;
     const regenMs = () => (save.perks && save.perks.captain ? HEART_REGEN / 2 : HEART_REGEN) * (1 - 0.08 * modLv("fuel"));
     if (!save.hearts || typeof save.hearts !== "object") save.hearts = { n: heartMax(), t: 0 };
+    // short news that comes up while the home opens (season, week): gathered into one toast so none hides another
+    const lateNotes = [];
+    function noteLater(m) { lateNotes.push(m); if (lateNotes.length === 1) setTimeout(() => toast(lateNotes.splice(0).join(" · ")), 1300); }
     save.am = Number(save.am) || 0; save.chips = Number(save.chips) || 0;
     function heartsTick() {
       const H = save.hearts, max = heartMax(), now = Date.now();

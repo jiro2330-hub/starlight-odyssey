@@ -439,14 +439,12 @@
     // launches are shown after the result card: the film, then the map with the probe leaving
     async function voyLaunches(events) {
       const ls = events.filter(x => x.kind === "launch");
-      // a rocket's first flight is the whole film; a rocket you have seen before (or a second launch in a row) is the short cut
+      // every launch plays in full at its own pace; holding a finger on the screen runs it faster (the user's decision: nothing
+      // speeds up by itself). The cut with the time-lapse only plays when "always short" is chosen in the settings.
       const mode = save.launchFilm || "auto";
       if (mode !== "off") {
-        save.voy.rkSeen = save.voy.rkSeen || {};
-        const rkWas = Object.assign({}, save.voy.rkSeen);   // only one full film per level: a second new rocket in the same batch is shown short
         for (let i = 0; i < ls.length; i++) {
-          const x = ls[i], fam = (rocketFor(x.e.p.key) || {}).base || x.e.p.key, fresh = !save.voy.rkSeen[fam], short = mode === "short" || !fresh || (i > 0 && ls.slice(0, i).some(y => !rkWas[(rocketFor(y.e.p.key) || {}).base || y.e.p.key]));
-          save.voy.rkSeen[fam] = 1; persistSave();   // seen now, full or short (a new rocket that came second in a row is not shown in full later)
+          const x = ls[i], short = mode === "short";
           await playLaunch({ name: x.e.p.name, date: voyDate(x.e.date), p: x.e.p, short });
           if (x.e.p.key === "apollo11") await playApollo({ stage: "dock", date: [1969, 7, 16] });
         }

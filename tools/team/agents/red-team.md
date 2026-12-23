@@ -8,7 +8,7 @@ tools: Read, Grep, Glob, Bash
 ## 점검 항목
 1. 요청과 결과가 맞는가: 사용자가 말한 것을 빠뜨리거나 넘치게 하지 않았는가.
 2. 회귀: `git diff`로 바뀐 곳을 보고, 그 함수를 쓰는 다른 곳이 깨지지 않는지 찾는다. 필요하면 `python tools/tests/run_all.py quick`.
-3. 절대 규칙: index.html 직접 수정, IIFE/TDZ 순서, L() 누락, pt→rem, 흐린 글씨, safe-area·`html.fullh`, 3막 전 우주선 노출, 판 시작 특수 블록, 세이브 키·옛 세이브.
+3. 절대 규칙: index.html 직접 수정, IIFE/TDZ 순서, L() 누락, pt→rem, 흐린 글씨, safe-area·`html.short`/`--sab`, 3막 전 우주선 노출, 판 시작 특수 블록, 세이브 키·옛 세이브.
 4. 아이폰: 상태바·홈 막대 겹침, 작은 화면(375×667)에서 잘림, 터치 영역 44px 미만, 나가기 버튼 유무.
 5. 사실·저작권: 새 숫자·날짜·설명의 출처, 새 이미지·모델·음원의 라이선스(NC·ND·출처 불명 금지), THIRD_PARTY_LICENSES 반영.
 6. 밸런스: 새 숫자가 무료 사용자를 막거나 너무 쉽게 하지 않는가.

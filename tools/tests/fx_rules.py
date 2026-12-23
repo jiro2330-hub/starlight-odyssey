@@ -30,13 +30,15 @@ async def main():
               const p=__so.probePath(r,c,ax); for (const [rr,cc] of p.cells) if(!M[rr]||!M[rr][cc]) off++; } } }
           return [off,total]; }""")
         res['probe_cells_off_board'] = off
-        # 3) fast-forward: a tap during a scene switches the game clock to double speed,
+        # 3) fast-forward: holding a finger during a scene runs the game clock at double speed, a tap does not,
         #    and a 1-second wait on that clock then takes about half a second
         await pg.evaluate("()=>__so.launchLevel(5)"); await pg.wait_for_timeout(2000)
         await pg.evaluate(LAB, "극초신성"); await pg.wait_for_timeout(700)
         box = await (await pg.query_selector('#board-canvas')).bounding_box()
         await pg.mouse.click(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
-        res['fast_after_tap'] = await pg.evaluate("()=>__so.state.fast")
+        await pg.wait_for_timeout(250); res['fast_after_tap'] = await pg.evaluate("()=>__so.state.fast")
+        await pg.mouse.down(); await pg.wait_for_timeout(300); res['fast_while_held'] = await pg.evaluate("()=>__so.state.fast")
+        await pg.mouse.up(); res['fast_after_release'] = await pg.evaluate("()=>__so.state.fast")
         await pg.evaluate(IDLE)
         res['fast_after_move'] = await pg.evaluate("()=>__so.state.fast")
         res['ms_wait1000_fast'] = await pg.evaluate("async ()=>{ __so.setFast(true); const t=performance.now(); await __so.gameWait(1000); const d=performance.now()-t; __so.setFast(false); return Math.round(d); }")

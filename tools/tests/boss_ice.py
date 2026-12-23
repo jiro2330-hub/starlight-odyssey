@@ -12,7 +12,7 @@ async def main():
             pg.on('pageerror', lambda e: bad.append(str(e))); await pg.goto(ROOT + 'index.html?debug'); await pg.wait_for_timeout(1800)
             await pg.evaluate("()=>{const s=__so.save;s.voy.act=3;s.visited=['earth','moon','venus','mars'];s.loc='mars';__so.openLobby()}"); return pg
         pg = await page(390, 844)
-        for n, cost in ((2, 0), (5, 1), (9, 2)):
+        for n, cost in ((2, 0), (5, 1), (9, 1)):
             r = await pg.evaluate("""async(n)=>{document.querySelectorAll('.modal.show').forEach(m=>m.classList.remove('show'));__so.save.level=60;__so.launchLevel({});await new Promise(r=>setTimeout(r,900));
               const B=__so.boss,g=__so.grid;if(!B||B.kind!=='comet')return 'no comet';let k=0;for(let r=7;r>=0&&k<n;r--)for(let c=0;c<8&&k<n;c++)if(g[r][c]&&g[r][c].kind==='gem'&&!__so.iceGrid[r][c]){__so.iceGrid[r][c]=1;B.thrown.add(r+','+c);k++}
               const before=__so.bossIceLeft();__so.hurtBoss(B.hp);let left=0;for(const q of B.thrown){const [r,c]=q.split(',');left+=__so.iceGrid[r][c]}

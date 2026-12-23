@@ -320,8 +320,8 @@
       juice: { name: L("주스(JUICE)"), en: "JUICE", model: null, launch: [2023, 4, 14], color: 0xA8C8F0, desc: L("유럽우주국의 목성 얼음 위성 탐사선입니다. 가니메데 궤도에 들어갈 계획이며, 앞부분 경로는 예측입니다.") },
       lucy: { name: L("루시"), en: "Lucy", model: "lucy", launch: [2021, 10, 16], color: 0xE0C8F0, desc: L("목성 트로이 소행성들을 처음으로 찾아가는 탐사선입니다. 가는 길에 딘키네시와 도널드조핸슨을 지나갔습니다.") },
       psyche: { name: L("프시케"), en: "Psyche", model: null, launch: [2023, 10, 13], color: 0xC0C0D0, desc: L("금속으로 이루어졌을 것으로 보이는 소행성 16 프시케로 가는 탐사선입니다. 앞부분 경로는 예측입니다.") },
-      bepi: { name: L("베피콜롬보"), en: "BepiColombo", model: null, launch: [2018, 10, 20], color: 0xD8B890, desc: L("유럽과 일본이 함께 보낸 수성 탐사선입니다. 지구·금성·수성 곁을 여러 번 지나며 속도를 줄였습니다.") },
-      hera: { name: L("헤라"), en: "Hera", model: null, launch: [2024, 10, 7], color: 0xF0A890, desc: L("다트(DART) 탐사선이 충돌해 궤도를 바꾼 디모르포스를 조사하러 디디모스로 가는 유럽우주국 탐사선입니다.") },
+      bepi: { name: L("베피콜롬보"), en: "BepiColombo", model: null, launch: [2018, 10, 20], color: 0xD8B890, desc: L("유럽과 일본이 함께 보낸 수성 탐사선입니다. 지구·금성·수성 곁을 여러 번 지나며 속도를 줄였고, 2026년 11월 수성 궤도에 들어갔습니다.") },
+      hera: { name: L("헤라"), en: "Hera", model: null, launch: [2024, 10, 7], color: 0xF0A890, desc: L("다트(DART) 탐사선이 충돌해 궤도를 바꾼 디모르포스를 조사하는 유럽우주국 탐사선입니다. 2026년 11월 디디모스에 도착했습니다.") },
       cassini: { name: L("카시니"), en: "Cassini", model: "cassini", launch: [1997, 10, 15], color: 0xE8D8A0, desc: L("2004년부터 13년 동안 토성을 돌며 고리와 위성을 관측했고, 2017년 9월 토성 대기로 뛰어들어 임무를 마쳤습니다.") },
       rosetta: { name: L("로제타"), en: "Rosetta", model: "rosetta", launch: [2004, 3, 2], color: 0xA0B8E0, desc: L("67P 혜성을 2년 동안 따라다니며 착륙선 필레를 내려보냈고, 2016년 혜성 표면에 내려앉으며 임무를 마쳤습니다.") },
       dawn: { name: L("던"), en: "Dawn", model: "dawn", launch: [2007, 9, 27], color: 0x9FD0C0, desc: L("소행성 베스타와 왜소행성 세레스를 차례로 돈 탐사선입니다. 2018년 연료가 다해 세레스 궤도에 남아 있습니다.") },
@@ -419,6 +419,8 @@
       const dq = [-Math.sin(u) * Math.cos(N) - Math.cos(u) * Math.cos(inc) * Math.sin(N), -Math.sin(u) * Math.sin(N) + Math.cos(u) * Math.cos(inc) * Math.cos(N), Math.cos(u) * Math.sin(inc)];
       return { up: eqToWorld(q), fwd: eqToWorld(dq) };
     }
+    // probes that are circling the body they reached: when their path data runs out they stay with it instead of vanishing
+    const CRAFT_STAYS = { hera: "didymos", bepi: "mercury" };
     function craftWorld(id, t) {
       const c = craft[id]; if (!c) return null;
       if (c.info.synth) { const q = voyProbeEcl(c.info.synth, t + JREF); return q ? craftMapEcl(q, t, true, null) : null; }
@@ -466,6 +468,7 @@
         const m = worldPos(DEST_MAP.moon), r = Space3D.r3("moon") * (Space3D.real ? 1.08 : 1.6), a = sim.vis * 2.2;
         return [m[0] + Math.cos(a) * r, m[1], (m[2] || 0) + Math.sin(a) * r];
       }
+      if (c.d && t > c.tEnd && CRAFT_STAYS[id]) { const B = CRAFT_STAYS[id], m = worldPos(DEST_MAP[B]), r = Space3D.r3(B) * 1.35, a = sim.vis * 2.2; return [m[0] + Math.cos(a) * r, m[1], (m[2] || 0) + Math.sin(a) * r]; }
       if (!c.d || t < c.d[0] || t > c.tEnd) return null;
       let lo = 0, hi = c.n - 1;
       while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (c.d[mid * 5] <= t) lo = mid; else hi = mid; }
@@ -1170,6 +1173,7 @@
     };
     function craftEcl(c, t) {
       if (c.info.synth) return voyProbeEcl(c.info.synth, t + JREF);
+      if (c.d && t > c.tEnd && CRAFT_STAYS[c.id]) { const E = elemOf(CRAFT_STAYS[c.id]); return E ? eclPos(E, t) : null; }
       if (!c.d || t < c.d[0] || t > c.tEnd) return null;
       let lo = 0, hi = c.n - 1;
       while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (c.d[mid * 5] <= t) lo = mid; else hi = mid; }
@@ -1222,6 +1226,7 @@
       const sub = document.createElement("div"); sub.className = "mi-sub";
       if (v) sub.textContent = L`${z.name} · ${d.catLabel} · 이름 ${foundCount(d)}/${d.cards.length} 발견`;
       else if (canReach(d)) sub.textContent = L`${z.name} · 가 보면 정체가 드러나요`;
+      else if (!spineOK(d)) sub.textContent = `${z.name} · ${voyBlockMsg(d)}`;   // no ship yet, or not its turn: an upgrade would not help
       else sub.textContent = `${z.name} · ${d.zi > save.ship.engine ? L`엔진 ${d.zi}단계(${ZONES[d.zi].engine}) 필요` : L`항속 거리 ${d.range}단계 필요`}`;
       box.appendChild(sub);
       const inf = v && ((LANG === "en" ? window.DEST_INFO_EN : window.DEST_INFO) || {})[d.id];
@@ -1234,6 +1239,7 @@
       const go = document.createElement("button"); go.type = "button"; go.className = "btn primary";
       if (here) { go.textContent = L("지금 여기 있어요"); go.disabled = true; }
       else if (canReach(d)) { go.textContent = L("출발"); go.addEventListener("click", () => { sfx.click(); startTravel(d); }); }
+      else if (!spineOK(d)) { go.textContent = L("퍼즐 풀기"); go.addEventListener("click", () => { sfx.click(); openLobby(); openPreLevel(); }); }
       else { go.textContent = L("정비소로"); go.addEventListener("click", () => { sfx.click(); openShop("upgrade"); }); }
       row.appendChild(go); box.appendChild(row);
       requestAnimationFrame(() => paintBodyThumb(cv, v ? d : null, 0.3, !v));
@@ -1394,7 +1400,21 @@
     // 14. TRAVEL CINEMATIC
     // =====================================================
     const TRAVEL_COL = { chem: "#F6B53C", ion: "#7FD4D8", nuclear: "#A88BE8", fusion: "#FFFFFF", warp: "#9FD8FF", wormhole: "#C8A8FF" };
-    let travel = null;
+    let travel = null, travelFF = false;
+    // One rule for every scene: it runs faster only while a finger rests on the screen, and goes back to normal when it lifts.
+    // A tap never jumps ahead; only the skip button does that.
+    function holdFF(el, set, when, not) {
+      let id = null, timer = 0;
+      const off = () => { if (id == null) return; id = null; clearTimeout(timer); set(false); };
+      el.addEventListener("pointerdown", e => {
+        if (id != null || !when() || (not && e.target.closest && e.target.closest(not))) return;
+        id = e.pointerId; timer = setTimeout(() => { if (id != null && when()) set(true); }, 180);
+      }, true);
+      const up = e => { if (e.pointerId === id) off(); };
+      addEventListener("pointerup", up, true); addEventListener("pointercancel", up, true); addEventListener("blur", off);
+      document.addEventListener("visibilitychange", () => { if (document.hidden) off(); });
+      return off;
+    }
     const travelStars = Array.from({ length: 200 }, () => ({ a: Math.random() * TAU, d: Math.random(), s: 0.4 + Math.random() }));
     function startTravel(dest) {
       const from = curDest();
@@ -1407,7 +1427,7 @@
       const span = travelSpan(from, dest);
       const in3 = Space3D.ok && !Space3D.mapFailed && from.zi <= 6 && dest.zi <= 6 && Space3D.mapReady(mapGL);
       if (in3 && Space3D.real) setRealScale(false);
-      travel = { from, to: dest, start: performance.now(), dur: in3 ? 11000 : 4300, style, span, done: false, in3 };
+      travel = { from, to: dest, start: performance.now(), dur: in3 ? 11000 : 4300, el: 0, last: 0, style, span, done: false, in3 };
       $("travel-engine").textContent = engineZone.engine;
       $("travel-to").textContent = `${from.name} → ${isVisited(dest) ? dest.name : L("미확인 천체")}`;
       $("travel").classList.add("show");
@@ -1439,7 +1459,7 @@
       else { after(); toast(L`${dest.name}에 도착했어요.`); }
     }
     $("travel-skip").addEventListener("click", () => { sfx.click(); finishTravel(); });
-    $("travel").addEventListener("click", e => { if (e.target.id !== "travel-skip" && travel && performance.now() - travel.start > 900) finishTravel(); });
+    holdFF($("travel"), (on) => { travelFF = on; $("travel").classList.toggle("ff", on); }, () => !!travel, "#travel-skip");
     // ---- cinematic 3D flight: zoom in on the departure body, swing behind the ship, warp, arrive and enter orbit ----
     const travelCam = { look: null, pos: null, up: null, fov: 42, ship: null, follow: null, zoom: 1 };
     const smooth01 = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
@@ -1560,7 +1580,8 @@
     function renderTravel(now) {
       const s = sizeCanvas($("travel-canvas")); if (!s) return;
       const { ctx, w, h } = s;
-      const T = travel, t = T.frozen != null ? T.frozen : Math.min(1, (now - T.start) / T.dur);
+      const T = travel; T.el += Math.min(100, Math.max(0, now - (T.last || now))) * (travelFF ? 3 : 1); T.last = now;
+      const t = T.frozen != null ? T.frozen : Math.min(1, T.el / T.dur);
       const col = TRAVEL_COL[T.style] || "#FFFFFF";
       const speed = t < 0.2 ? t / 0.2 : t > 0.78 ? Math.max(0, (1 - t) / 0.22) : 1;
       if (T.in3) {
@@ -1665,7 +1686,9 @@
       const pg = $("pre-goals"); pg.replaceChildren();
       c.goals.forEach(g => pg.appendChild(goalChip(g)));
       const mv = document.createElement("span"); mv.className = "goal-chip moves tnum"; mv.textContent = L`이동 ${c.moves}회`; pg.appendChild(mv);
-      $("pre-best").textContent = c.intro ? MECH_TIPS[c.intro] : (foundCount(d) < d.cards.length ? L`깨면 ${d.name}의 이름 붙은 천체를 ${perLevel(d) > 1 ? L`약 ${perLevel(d).toLocaleString()}개` : L("하나")} 발견해요.` : L("이곳의 이름은 모두 찾았어요. 탐사 포인트를 모아 다음 목적지로 가 보세요."));
+      $("pre-best").textContent = c.intro ? MECH_TIPS[c.intro] : (foundCount(d) < d.cards.length ? L`깨면 ${d.name}의 이름 붙은 천체를 ${perLevel(d) > 1 ? L`약 ${perLevel(d).toLocaleString()}개` : L("하나")} 발견해요.` : save.voy.act === 3 ? L("이곳의 이름은 모두 찾았어요. 탐사 포인트를 모아 다음 목적지로 가 보세요.") : L("이곳의 이름은 모두 찾았어요. 깨면 탐사 포인트를 받아요."));
+      const skM = save.lastRes === "fail" ? 0 : Math.min(3, Math.floor((save.streak || 0) / 2));   // the same moves the level will start with (see launchLevel)
+      $("pre-stars").textContent = L`별 3개: 이동 ${starNeed(3, c.moves + skM + (preSel.plusMoves ? 3 : 0))}회 이상 남기기`;
       const g = $("booster-grid"); g.replaceChildren();
       for (const [key, label, icon] of [["laser", L("탐사선 2개"), "laser"], ["plusMoves", L("이동 +3"), "plus"], ["blackhole", L("초신성"), "hole"]]) {
         const n = save.boosters[key] || 0;
@@ -1718,7 +1741,7 @@
       const sk = save.streak || 0, skMoves = Math.min(3, Math.floor(sk / 2));
       movesTotal = cfg.moves + (boosters.plusMoves ? 3 : 0) + skMoves; movesLeft = movesTotal;
       progress = { energy: 0, gems: {}, ice: 0, rock: 0, lock: 0, probe: 0, cloud: 0, fog: 0, boss: 0, mission: 0 };
-      fever = 0; score = 0; selected = null; drag = null; busy = false; roundEnded = false; hintPair = []; armedTool = null; contCount = 0;
+      fever = 0; score = 0; selected = null; drag = null; busy = false; roundEnded = false; askDone(); hintPair = []; armedTool = null; contCount = 0;
       resizeBoard(); buildBoard();
       const free = [];
       for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (inBoard(r, c) && isMatchable(grid[r][c]) && !grid[r][c].locked) free.push(grid[r][c]);
@@ -1751,12 +1774,12 @@
       else if (cfg.hard && !cfg.isBoss) setTimeout(() => banner(L("어려운 판"), "#EE8A7A"), 900);
     }
 
-    let finaleOn = false, finaleAll = false;
-    // during the fireworks, a tap anywhere sets off everything that is left at once
-    addEventListener("pointerdown", () => { if (finaleOn) finaleAll = true; }, true);
+    let finaleOn = false, gameFF = false;
+    // holding a finger anywhere on the puzzle screen runs a move's scenes (2x) and the closing fireworks (3x) faster
+    holdFF($("game-screen"), (on) => { gameFF = on; setFast(on, finaleOn ? 3 : 2); }, () => finaleOn || (busy && !roundEnded));
     async function finaleFireworks() {
       const n = Math.min(movesLeft, 8); if (n <= 0) return;
-      finaleOn = true; finaleAll = false; banner(L("남은 이동 → 불꽃놀이! 화면을 누르면 한 번에 터져요"), "#F0D394");
+      finaleOn = true; if (gameFF) setFast(true, 3); banner(L("남은 이동 → 불꽃놀이! 누르고 있으면 빨리 감기"), "#F0D394");
       const pick = (k) => {
         const cand = [];
         for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) { const t = grid[r][c]; if (t && inBoard(r, c) && isMatchable(t) && !t.locked && !t.special) cand.push([r, c]); }
@@ -1767,16 +1790,14 @@
       await wait(dur(500));
       let left = n;
       while (left > 0) {
-        const cells = pick(finaleAll ? left : 1);
+        const cells = pick(Math.min(3, left));   // three at a time: the same speed, a third of the waiting
         if (!cells.length) break;
-        const all = finaleAll;
         arm(cells); left -= cells.length;
-        if (all) { sfx.warp(); haptic(30, 2); }
-        await wait(dur(all ? 220 : 140));
+        await wait(dur(140));
         try { await resolveCascade(new Set(cells.map(([r, c]) => K(r, c))), [], [], false, true); } catch (e) {}
-        busy = true;
+        busy = true; if (gameFF) setFast(true, 3);   // the end of each cascade puts the clock back to normal
       }
-      finaleOn = false; finaleAll = false;
+      finaleOn = false; setFast(false);
     }
     async function onLevelClear() {
       if (finaleOn) return;
@@ -1789,10 +1810,10 @@
       roundEnded = true; busy = false;
       sfx.win();
       const lv = cfg.level, d = curDest();
-      const iceCost = bossPenalty(), full = starsFor(movesLeft, movesTotal), stars = Math.max(1, full - iceCost);
+      const iceCost = bossPenalty(), full = starsFor(bonusMoves, movesTotal), stars = Math.max(1, full - iceCost);
       save.stars[lv] = stars; save.best[lv] = score;
-      const sun = solarMul(), tp = Math.round((10 + stars * 6 + (cfg.isBoss ? 12 : 0) + Math.floor(lv / 40)) * (1 + 0.05 * modLv("cargo")) * tpMul() * sun);
-      const energy = 8 + stars * 4 + (cfg.isBoss ? 15 : 0);
+      const sun = solarMul(), tp = Math.round((7 + stars * 6 + (cfg.isBoss ? 12 : 0) + Math.floor(lv / 40)) * (1 + 0.05 * modLv("cargo")) * tpMul() * sun);
+      const energy = 6 + stars * 4 + (cfg.isBoss ? 15 : 0);
       const scanChance = 0.08 * modLv("scanner");
       const { got, completedNow, lucky, ev } = discoverCards(d, stars, scanChance);
       track("clear"); if (stars === 3) track("star3");
@@ -1834,7 +1855,7 @@
       const launches = vEv.filter(x => x.kind === "launch");
       if (launches.length) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.style.color = "var(--brass-hi)"; tt.textContent = L`발사 준비 완료 · ${launches.map(x => x.e.p.name).join(", ")}`; rc.appendChild(tt); }
       const eng = save.ship.engine + 1;
-      if (eng < ZONES.length && save.tp >= ENGINE_COST[eng] && !recommendDest()) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = L`엔진을 ${ZONES[eng].engine}(으)로 강화할 수 있어요`; rc.appendChild(tt); }
+      if (save.voy.act === 3 && eng < ZONES.length && save.tp >= ENGINE_COST[eng] && !recommendDest()) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = L`엔진을 ${ZONES[eng].engine}(으)로 강화할 수 있어요`; rc.appendChild(tt); }
       const prim = $("result-primary"), sec = $("result-secondary");
       sec.textContent = L("항해선"); sec.onclick = () => { sfx.click(); closeModal("result-modal"); openLobby(); };
       prim.textContent = L`레벨 ${(lv + 1).toLocaleString()} 준비`;
@@ -2295,7 +2316,7 @@
       if (shopTab === "upgrade") {
         const e = save.ship.engine, nx = e + 1;
         const cur = ZONES[e];
-        const desc = nx < ZONES.length ? L`지금: ${cur.engine} · 다음: ${ZONES[nx].engine} → '${ZONES[nx].name}' 구간 개방` : L`${cur.engine} · 모든 구간 개방`;
+        const desc = nx < ZONES.length ? L`지금: ${cur.engine} · 다음: ${ZONES[nx].engine} → '${ZONES[nx].name}' 구간 개방` : L`${cur.engine} · 모든 구간 개방`, early = save.voy.act !== 3;
         // engine: one big panel with the 14 stages and progress toward the next
         const ep = document.createElement("div"); ep.className = "engine-panel";
         ep.innerHTML = `<div class="ep-top"><span class="ep-icon">${ICONS.engine}</span><div class="ep-name"><small></small><b></b></div></div><div class="ep-steps"></div><div class="ep-next"></div>`;
@@ -2303,7 +2324,7 @@
         ep.querySelector("b").textContent = cur.engine;
         const steps = ep.querySelector(".ep-steps");
         for (let i = 0; i < ZONES.length; i++) { const s = document.createElement("i"); if (i <= e) s.className = "on"; s.title = ZONES[i].name; steps.appendChild(s); }
-        ep.querySelector(".ep-next").textContent = desc;
+        ep.querySelector(".ep-next").textContent = desc + (early ? " · " + L("우리 우주선이 완성된 뒤부터 쓰여요") : "");
         if (nx >= ZONES.length) { const b = document.createElement("span"); b.className = "buy owned"; b.textContent = L("최대"); ep.querySelector(".ep-top").appendChild(b); }
         else {
           const cost = ENGINE_COST[nx];
@@ -2314,7 +2335,7 @@
           b.addEventListener("click", () => {
             if (save.tp < cost) return;
             save.tp -= cost; save.ship.engine = nx; persistSave(); sfx.coin(); haptic(40, 2);
-            toast(L`${ZONES[nx].engine} 장착 완료. '${ZONES[nx].name}' 구간이 열렸어요.`); renderShop(); updateLobby();
+            toast(save.voy.act === 3 ? L`${ZONES[nx].engine} 장착 완료. '${ZONES[nx].name}' 구간까지 날 수 있어요.` : L`${ZONES[nx].engine} 장착 완료. 우리 우주선이 완성되면 쓰여요.`); renderShop(); updateLobby();
           });
           act.append(lab, b); ep.appendChild(act);
         }
@@ -2517,7 +2538,19 @@
       if (save.tools.hammer <= 0) { toast(L("망치가 없어요. 정비소에서 살 수 있어요.")); return; }
       sfx.click(); armedTool = "hammer"; selected = null; syncTools(); setStatus(L("부술 칸을 누르세요. 다시 누르면 취소됩니다."));
     });
-    $("tool-shuffle").addEventListener("click", () => { sfx.click(); useFlip(); });
+    // gravity flip and the drones act the moment they are pressed: the very first press only says what they do, the next one uses them
+    let askTool = null;
+    const askDone = () => { askTool = null; for (const k of ["shuffle", "drone"]) $("tool-" + k).classList.remove("armed"); };
+    const firstAsk = (k, text, run) => {
+      if (busy || roundEnded) return;
+      sfx.click(); const first = (save.tools[k] || 0) > 0 && !(save.toolSeen && save.toolSeen[k]) && askTool !== k;
+      askDone(); if (!first) { if ((save.tools[k] || 0) > 0) save.toolSeen = Object.assign({}, save.toolSeen, { [k]: 1 }); run(); return; }
+      if (armedTool) { armedTool = null; swapPick = null; selected = null; syncTools(); }
+      askTool = k; $("tool-" + k).classList.add("armed"); setStatus(text);
+    };
+    boardCanvas.addEventListener("pointerdown", askDone, true);
+    for (const k of ["hammer", "meteor", "swap"]) $("tool-" + k).addEventListener("click", askDone, true);
+    $("tool-shuffle").addEventListener("click", () => firstAsk("shuffle", L("중력 반전: 판 전체를 위아래로 뒤집어요. 한 번 더 누르면 써요."), useFlip));
     // aimed tools: tap the button to pick it up, tap again to put it down
     const armTool = (k, have, none, ask) => {
       if (busy || roundEnded) return;
@@ -2527,7 +2560,7 @@
     };
     $("tool-meteor").addEventListener("click", () => armTool("meteor", 0, L("유성우가 없어요. 정비소에서 살 수 있어요."), L("큰 유성이 떨어질 칸을 누르세요. 작은 유성 4개가 그 둘레에 쏟아져요.")));
     $("tool-swap").addEventListener("click", () => armTool("swap", 0, L("궤도 교체가 없어요. 정비소에서 살 수 있어요."), L("자리를 바꿀 첫 번째 블록을 누르세요. 떨어져 있어도 돼요.")));
-    $("tool-drone").addEventListener("click", () => { sfx.click(); useDrones(); });
+    $("tool-drone").addEventListener("click", () => firstAsk("drone", L("탐사 드론: 얼음·운석 같은 장애물을 5개까지 부숴요. 한 번 더 누르면 써요."), useDrones));
 
     // =====================================================
     // 20. MAIN LOOP
@@ -2552,7 +2585,7 @@
       if (now - fpsS.t >= 1000) { fpsEl.textContent = L`${Math.round(1000 * fpsS.n / (now - fpsS.t))} fps · 가장 긴 프레임 ${Math.round(fpsS.worst)}ms`; fpsS.n = 0; fpsS.worst = 0; fpsS.t = now; }
     }
     function loop(now) {
-      const ms = now - last, dt = Math.min(0.07, ms / 1000); last = now;   // a slow phone frame (down to ~14 fps) no longer makes the game itself run slow
+      const ms = now - last, dt = Math.min(0.07, ms / 1000); last = now; runTweens();   // a slow phone frame (down to ~14 fps) no longer makes the game itself run slow
       if (fpsEl) fpsTick(ms, now);
       if (!travel && covered()) {
         if ($("detail-modal").classList.contains("show") && detailBody) {
@@ -2585,7 +2618,7 @@
 
     if (/[?&]debug/.test(location.search)) {
       window.__so = {
-        subState, probePath, gameWait: wait, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
+        subState, probePath, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
         craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, playApollo, playBlackHole, playFlyIn, solarDone, zoomAt, CraftFile, hurtBoss, bossPenalty, bossIceLeft, get iceGrid() { return ice; }, skyJoin, skyJoinHas, subWeekPair, flyTo, voyClock, spineOK, showStory, voyStoryFor, MODS, modLv, voyN, shipUpgrade, observe, robotTrip, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }

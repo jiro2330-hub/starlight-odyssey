@@ -286,9 +286,10 @@
       tail: L("꼬리 샘플: 판을 가로지르는 혜성 꼬리 위에서 터뜨려 샘플을 담으세요."), starseed: L("아기 별: 성운 가스 덩어리 위에서 터뜨려 아기 별을 깨우세요."), beep: L("삐삐 신호: 판 위를 도는 위성 칸의 천체를 터뜨려 신호를 잡으세요.") };
 
     function starsFor(movesLeft, totalMoves) {
-      const ratio = movesLeft / Math.max(1, totalMoves);
-      return ratio >= 0.3 ? 3 : ratio >= 0.12 ? 2 : 1;
+      return movesLeft >= starNeed(3, totalMoves) ? 3 : movesLeft >= starNeed(2, totalMoves) ? 2 : 1;
     }
+    // moves that must be left over for 2 or 3 stars: a fifth and two fifths of the level's moves
+    function starNeed(n, totalMoves) { return Math.ceil(Math.max(1, totalMoves) * (n === 3 ? 0.4 : 0.2)); }
 
     const SPEED_MAP = { cozy: 1.0, normal: 0.74, fast: 0.52 };
     let speedScale = SPEED_MAP[save.speed] || 1.0;

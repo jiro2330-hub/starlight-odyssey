@@ -55,7 +55,7 @@ python tools/tests/run_all.py        # 전체 검사
 2. **전부 한 IIFE 안이다.** `p7_ui.js`의 const(`$`, `craft` 등)는 다른 파일이 읽히는 시점에 아직 없다(TDZ). 다른 파일은 함수만 정의하고, 초기화 함수는 `p7_ui.js`에서 부른다(`subInput(); catalogInit(); lobby6Init();`처럼).
 3. **화면에 보이는 한국어는 모두 `L("…")` 또는 `` L`…${x}` ``로 감싼다.** 영어는 `tools/i18n/en_ui_9.txt`에 `한국어<TAB>English` 한 줄로 넣는다(`${x}`는 `{0}`,`{1}`). 정적 HTML 글자도 같은 사전으로 번역된다. 빌드가 누락을 0개로 확인한다.
 4. **글자 크기:** 사용자는 pt로 말한다 → 루트 16 기준 rem으로 쓴다(12pt = 0.75rem). 레이아웃 크기(px)는 rem으로 바꾸지 않는다.
-5. **아이폰 홈 화면 앱 기준:** 상태바(`env(safe-area-inset-top)`)·홈 막대 여백을 지킨다. 화면 높이가 상태바만큼 짧게 잡히는 문제를 `html.fullh`/`--app-h`로 보정하고 있다. 새 전체 화면 창(`position: fixed; inset: 0`)을 만들면 `html.fullh` 목록(p1_head.html)에 추가한다. 흐린(반투명·회색) 글씨를 만들지 않는다.
+5. **아이폰 홈 화면 앱 기준:** 상태바(`env(safe-area-inset-top)`)·홈 막대 여백을 지킨다. iOS가 창을 상태바만큼 짧게 주는 오류는 `html.alone`(100vh)·`html.short`(하단 여백 `--sab` 축소)로 맞춘다. 화면을 screen.height까지 늘리면 하단 버튼이 잘리므로 절대 늘리지 않는다. 하단 여백은 `env(safe-area-inset-bottom)` 대신 `var(--sab)`를 쓴다. 흐린(반투명·회색) 글씨를 만들지 않는다.
 6. **저작권:** 상업적 사용 조건이 분명한 자료만 쓰고(퍼블릭 도메인, CC0, CC BY, CC BY-SA, MIT 등), NC·ND·출처 불명은 쓰지 않는다. 출처를 `THIRD_PARTY_LICENSES.txt`와 게임 도움말에 남긴다. 실존 브랜드·캐릭터를 흉내 내지 않는다.
 7. **사실:** 발사일·궤도·천체 정보는 출처(NASA, JPL Horizons, IAU, MPC, USGS 등)로 확인한다. 모르면 지어내지 않는다.
 8. **진행 잠금:** 이야기 1막(지구 발사 역사) → 2막(우주선 부품) → 3막(우리 우주선 출발). 우리 우주선(개척기 셔틀)과 격납고·도장은 `save.voy.act >= 3` 전에는 보이지 않는다. 그 단계 전 내용은 잠그고 숨긴다.

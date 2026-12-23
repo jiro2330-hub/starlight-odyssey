@@ -82,12 +82,14 @@
     const DAILY_TPL = [
       { k: "laser", n: 10, t: (n) => L`탐사선 ${n}번 발사` }, { k: "star3", n: 3, t: (n) => L`별 3개로 ${n}판 깨기` },
       { k: "chain5", n: 2, t: (n) => L`5연쇄 이상 ${n}번` }, { k: "hole", n: 3, t: (n) => L`블랙홀 ${n}번 터뜨리기` },
-      { k: "rock", n: 15, t: (n) => L`운석 ${n}개 부수기` }, { k: "clear", n: 5, t: (n) => L`레벨 ${n}판 깨기` },
+      { k: "rock", n: 15, t: (n) => L`운석 ${n}개 부수기`, ok: () => save.level >= 12 }, { k: "clear", n: 5, t: (n) => L`레벨 ${n}판 깨기` },
       { k: "plane", n: 6, t: (n) => L`인공위성 ${n}번 발사` }, { k: "bomb", n: 5, t: (n) => L`유성 ${n}번 떨어뜨리기` }
     ];
+    // ok = can be finished from where the player stands now; dead = has become impossible (then this week's is drawn again)
+    const namesLeft = () => save.voy.act === 3 && !voyGoal().done ? 1e9 : curDest().cards.length - foundCount(curDest());
     const WEEKLY_TPL = [
-      { k: "clear", n: 30, t: (n) => L`레벨 ${n}판 깨기` }, { k: "setcard", n: 15, t: (n) => L`컬렉션 카드 ${n}장 찾기` },
-      { k: "newdest", n: 2, t: (n) => L`새 목적지 ${n}곳 방문` }, { k: "star3", n: 15, t: (n) => L`별 3개로 ${n}판 깨기` }, { k: "rare", n: 3, t: (n) => L`유명·전설 카드 ${n}장 찾기` }
+      { k: "clear", n: 30, t: (n) => L`레벨 ${n}판 깨기` }, { k: "setcard", n: 15, t: (n) => L`컬렉션 카드 ${n}장 찾기`, ok: () => namesLeft() > 300, dead: () => namesLeft() <= 0 },
+      { k: "newdest", n: 2, t: (n) => L`새 목적지 ${n}곳 방문`, ok: () => save.voy.act === 3 && !voyGoal().done, dead: () => save.voy.act !== 3 || !!voyGoal().done }, { k: "star3", n: 15, t: (n) => L`별 3개로 ${n}판 깨기` }, { k: "rare", n: 3, t: (n) => L`유명·전설 카드 ${n}장 찾기`, ok: () => save.voy.act === 3 && !voyGoal().done, dead: () => save.voy.act !== 3 && namesLeft() <= 0 }
     ];
     function seeded(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1e6) / 1e6; }; }
     function weekKey() { const d = new Date(); const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
@@ -95,11 +97,13 @@
       const today = todayStr(), wk = weekKey();
       let m = save.missions;
       if (!m || m.day !== today) {
-        const rnd = seeded("d" + today), pool = DAILY_TPL.slice(), list = [];
+        const rnd = seeded("d" + today), pool = DAILY_TPL.filter(t => !t.ok || t.ok()), list = [];
         while (list.length < 3) list.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
         m = { day: today, daily: list.map(t => ({ k: t.k, n: t.n, p: 0, c: 0 })), box: 0, week: m && m.week === wk ? m.week : wk, weekly: m && m.week === wk ? m.weekly : null };
       }
-      if (!m.weekly || m.week !== wk) { const t = WEEKLY_TPL[Math.floor(seeded("w" + wk)() * WEEKLY_TPL.length)]; m.week = wk; m.weekly = { k: t.k, n: t.n, p: 0, c: 0 }; }
+      const cur = m.weekly && WEEKLY_TPL.find(t => t.k === m.weekly.k), gone = cur && cur.dead && !m.weekly.c && m.weekly.p < m.weekly.n && cur.dead(), dead = gone && !m.weekly.p;
+      if (gone && !dead && m.week === wk) m.weekly.p = m.weekly.n;   // begun, then no longer possible: count it as done
+      if (!m.weekly || m.week !== wk || dead) { const pool = WEEKLY_TPL.filter(t => !t.ok || t.ok()), t = pool[Math.floor(seeded("w" + wk)() * pool.length)]; m.week = wk; m.weekly = { k: t.k, n: t.n, p: 0, c: 0 }; }
       save.missions = m; return m;
     }
     function track(k, n = 1) {
@@ -138,7 +142,7 @@
     function ymd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
     function activeEvents(date = new Date()) {
       const s = ymd(date), md = s.slice(5), y = date.getFullYear();
-      return EVENTS.filter(e => e.annual ? md >= e.annual[0] && md <= e.annual[1] : s >= e.from && s <= e.to).map(e => ({ ...e, key: e.annual ? `${e.id}-${y}` : e.id }));
+      return EVENTS.filter(e => !(e.kind === "mission" && save.voy.act === 1)).filter(e => e.annual ? md >= e.annual[0] && md <= e.annual[1] : s >= e.from && s <= e.to).map(e => ({ ...e, key: e.annual ? `${e.id}-${y}` : e.id }));
     }
     const eventFor = (d) => d && activeEvents().find(e => e.dest === d.id);
 

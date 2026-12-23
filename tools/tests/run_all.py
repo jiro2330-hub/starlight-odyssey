@@ -33,7 +33,9 @@ TESTS = [
     ("sub_carousel.py", [], "서브퍼즐 단계 카드·나가기 버튼", True),
     ("capture_limit.py", [], "반물질 포획 회전 횟수 초과 시 실패", True),
     ("fx_lab.py", [], "특수 블록 5종·조합 10종 연출: 오류·멈춤 없음", True),
-    ("fx_rules.py", [], "위성 뒤 반투명 보석 없음 · 탐사선이 빈 칸을 지나지 않음 · 탭하면 빨라짐", True),
+    ("fx_rules.py", [], "위성 뒤 반투명 보석 없음 · 탐사선이 빈 칸을 지나지 않음 · 누르는 동안만 빨라짐", True),
+    ("promises.py", [], "별·보상·임무·안내·닫기 버튼·도구 설명·낙하 겹침", True),
+    ("hold_ff.py", [], "빨리 감기: 누르는 동안만, 톡 누르기로는 안 넘어감", True),
     ("t75_story.py", [], "1막 이야기 진행", False),
     ("t78.py", [], "이야기 모드 흐름", False),
     ("t82.py", [], "판 결과·보상", False),
@@ -88,7 +90,7 @@ def judge(name, out):
         r = json.loads(line)
         if any(r["faded_after_satellite"]): return "인공위성 뒤 반투명 보석이 남음: " + str(r["faded_after_satellite"])
         if r["probe_cells_off_board"][0]: return f"탐사선 경로가 빈 칸을 지남: {r['probe_cells_off_board'][0]}칸"
-        if not r["fast_after_tap"]: return "연출 중 탭해도 2배속으로 바뀌지 않음"
+        if r["fast_after_tap"] or not r["fast_while_held"] or r["fast_after_release"]: return "빨리 감기가 누르는 동안에만 켜지지 않음"
         if r["fast_after_move"]: return "수가 끝났는데 2배속이 풀리지 않음"
         if not (400 <= r["ms_wait1000_fast"] <= 650 and r["ms_wait1000_normal"] >= 950): return f"게임 시계 속도가 이상함: 2배속 {r['ms_wait1000_fast']}ms, 보통 {r['ms_wait1000_normal']}ms (1000ms 기다림)"
     if name == "capture_limit.py" and "[True" not in out:
