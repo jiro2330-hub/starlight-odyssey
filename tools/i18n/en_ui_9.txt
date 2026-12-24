@@ -1363,3 +1363,81 @@ NASA 대형 관측소 넷 가운데 마지막으로 떠났다.	It was the last o
 치우지 않은 {0} {1}개 때문에 별이 {2}개 줄었어요.	{0}: {1} left on the board cost you {2} star(s).
 테두리의 턱이 남은 겹 수예요.	The ledges at its edge show the layers left.
 돌무더기는 1번, 석질은 2번, 석철질은 3번, 철질은 4번 맞혀야 해요.	A loose heap takes 1 hit, stone 2, stony-iron 3 and iron 4.
+우주에 붙은 한국 이름을 모두 볼 수 있어요	See every Korean name in space
+지금 맨 앞에 있어요	You are in the lead
+레벨 {0}부터 {1}위	Reach level {0} for #{1}
+새로운 곳에 다녀오면 순위가 올라요	Visit a new place to move up
+상대는 아직 가상 항해사예요. 정식 출시 뒤 실제 순위로 바뀌어요.	The others are practice pilots for now. Real rankings come with the release.
+특수 블록을 터뜨리거나 서로 합치면 남은 {0}가지가 열려요	Set off specials, or combine them, to find the other {0}
+특수 블록으로 만날 수 있는 현상을 모두 봤어요	You have seen every phenomenon the specials can show
+판을 깨면 열리는 다음 사건	The next event opens as you clear levels
+지금 이야기가 닿은 해	Where the story is now
+높이 {0} m	{0} m tall
+/ {0}곳	/ {0} places
+발견한 이름 {0} / {1}	Names found {0} / {1}
+가 보면 드러나요	Go there to find out
+지금 여기	You are here
+이름 {0} / {1}	Names {0} / {1}
+밤하늘까지 나아가면 별자리를 하나씩 다녀올 수 있어요.	Once you reach the night sky, you can visit the constellations one by one.
+아직 다녀온 곳이 없어요.	No places visited yet.
+{0}에 모듈 10개를 모두 달면 열려요	Opens once {0} carries all 10 modules
+모듈 10개를 모두 달면 {0}	All 10 modules turn it into {0}
+모듈 10개를 모두 달면 완성	Complete with all 10 modules
+모듈을 누르면 단 모습을 미리 볼 수 있어요. 효과는 탐사에만 쓰이고, 다음 우주선으로 바꿔도 사라지지 않아요.	Tap a module to preview it on the ship. Modules only help exploring, and you keep their effect on the next ship.
+엔진 · {0}	Engine · {0}
+모든 구간이 열렸어요	All of space is open
+다음: {0} → {1}	Next: {0} → {1}
+{0} 부족	{0} short
+우주선	Ship
+탐사 포인트는 판을 깰 때마다 쌓여요. 별을 많이 받을수록 더 많이 받아요.	You earn exploration points with every level. More stars, more points.
+판을 깨면 20~40개, 어려운 판은 100개	20–40 for each level, 100 for a hard one
+가득 참	Full
+모두 찾음	All found
+한 칸을 바로 부숴요	Breaks one cell at once
+장애물 5개를 부숴요	Breaks 5 obstacles
+블록 두 개의 자리를 바꿔요	Swaps any two blocks
+고른 곳 둘레 9칸을 부숴요	Breaks the 9 cells around a spot
+판의 위아래를 뒤집어요	Turns the board upside down
+시작할 때 놓여요	Placed at the start
+이동 횟수가 3회 늘어요	Three more moves
+{0}개	×{0}
+완성한 컬렉션	Collections complete
+ · {0}곳	 · {0} places
+모든 곳	All
+다녀온 곳 {0}	Places visited {0}
+가 본 곳	Visited
+펄서: 빛기둥이 한 수마다 옮겨 다녀요. 빛이 비치는 가로 네 줄에서만 천체를 옮길 수 있어요.	Pulsar: the beam moves after every move. You can only move blocks in the four lit rows.
+행성 그림자: 행성이 별 앞을 지나가요. 그림자에 가린 세로 두 줄은 옮길 수 없고, 한 수마다 옆으로 가요.	Planet's shadow: a planet crosses its star. Blocks in the two shaded columns can't be moved, and the shadow glides on after each move.
+태양의 길: 태양이 이 별자리를 지나가요. 빛에 묻힌 세로 두 줄은 옮길 수 없고, 한 수마다 옆으로 가요.	Path of the Sun: the Sun passes through this constellation. Blocks in the two columns of glare can't be moved, and it glides on after each move.
+도는 하늘: 세 수마다 하늘이 돌아 떨어지는 방향이 바뀌어요. 화살표가 지금 방향이에요.	Turning sky: every third move the sky turns and blocks fall a different way. The arrows show the way now.
+흔들리는 별: 화살표 줄이 한 수마다 오른쪽으로 한 칸, 다음엔 왼쪽으로 한 칸 흔들려요.	Wobbling star: the rows with arrows sway one cell right after a move, then one cell left after the next.
+꽁꽁 언 곳: 세 수마다 표시된 두 칸이 얼어요. 먼저 없애면 막을 수 있어요.	Deep freeze: every third move the two marked cells freeze. Clear them first to stop it.
+암흑 물질: 검은 천체는 색이 안 보이고 맞춰지지 않아요. 바로 옆에서 매치하면 정체가 드러나요.	Dark matter: dark blocks hide their colour and don't match. Make a match right beside one to reveal it.
+웜홀: 이론 속의 지름길이에요. 한 수마다 두 입구 위의 천체가 서로 자리를 바꿔요.	Wormhole: a shortcut that exists only in theory. After each move the blocks over its two mouths trade places.
+펄서의 빛이 비치는 줄에서만 옮길 수 있어요.	You can only move blocks in the rows lit by the pulsar.
+행성 그림자에 가린 칸은 옮길 수 없어요.	Blocks in the planet's shadow can't be moved.
+태양 빛에 묻힌 칸은 옮길 수 없어요.	Blocks lost in the Sun's glare can't be moved.
+하늘이 돌았어요. 이제 아래로 떨어져요.	The sky has turned. Blocks now fall down.
+하늘이 돌았어요. 이제 오른쪽으로 떨어져요.	The sky has turned. Blocks now fall to the right.
+하늘이 돌았어요. 이제 왼쪽으로 떨어져요.	The sky has turned. Blocks now fall to the left.
+다음 수에 하늘이 돌아요.	The sky turns after your next move.
+다음 수에 표시된 칸이 얼어요. 먼저 없애면 막을 수 있어요.	The marked cells freeze next move. Clear them first to stop it.
+신호 조각 {0}/{1}	Signal piece {0}/{1}
+어디서 오는지 알 수 없는 신호예요. 같은 박자가 되풀이돼요.	A signal from nowhere we know. The same beat keeps repeating.
+잡음 사이로 줄이 보여요. 누군가 그림을 줄마다 나눠 보낸 것 같아요.	There are lines in the noise. It looks like a picture, sent row by row.
+가운데에 밝은 점이 하나 있어요. 둘레에는 고리 같은 선이 있고요.	There is one bright dot in the middle, with lines like rings around it.
+고리마다 작은 점이 하나씩 있어요. 여덟 개예요. 어디서 본 모습이에요.	Each ring carries one small dot. Eight of them. We have seen this somewhere.
+다 모았어요. 별 하나와 둘레를 도는 여덟 개의 점. 세 번째 점만 파랗게 칠해져 있어요. 우리가 보낸 적 없는 그림이에요.	That is all of it. One star and eight dots around it. Only the third is painted blue. We never sent this picture.
+신호 이야기는 지어낸 이야기예요. 그림 속 여덟 행성은 진짜고요.	The signal is a story we made up. The eight planets in the picture are real.
+먼 곳으로 나아갈수록 더 많은 조각을 찾을 수 있어요. 신호 이야기는 지어낸 이야기예요.	The farther you travel, the more pieces you can find. The signal is a story we made up.
+정체불명의 신호	Unknown signal
+이상한 신호가 잡혔어요. 하얀 파문이 이는 천체를 터뜨려 보세요.	We picked up a strange signal. Try clearing the block with white ripples.
+장소 규칙 바로 해보기	Try a place's rule
+펄서	Pulsar
+행성 그림자	Planet's shadow
+태양의 길	Path of the Sun
+도는 하늘	Turning sky
+흔들리는 별	Wobbling star
+꽁꽁 언 곳	Deep freeze
+암흑 물질	Dark matter
+웜홀	Wormhole

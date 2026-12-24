@@ -210,7 +210,7 @@
       syncSideIcons(); syncProfileChip();
       syncWallet();
     }
-    function openLobby() { histTry = null; clearHint(); armedTool = null; showScreen("lobby-screen"); updateLobby(); homeIntroMaybe(); }
+    function openLobby() { histTry = null; clearHint(); armedTool = null; showScreen("lobby-screen"); updateLobby(); homeIntroMaybe(); signalMaybe(); }
 
     // =====================================================
     // 13. SPACE MAP
@@ -1774,6 +1774,7 @@
         tip = WORLD_TIPS[wk];
         if (!save.seenWorld[wk]) { save.seenWorld[wk] = 1; persistSave(); setTimeout(() => toast(tip), 900); }
       }
+      if (cfg.signal && !save.seenWorld.signal) { save.seenWorld.signal = 1; persistSave(); setTimeout(() => toast(L("이상한 신호가 잡혔어요. 하얀 파문이 이는 천체를 터뜨려 보세요.")), 2600); }
       if (cfg.mission && !cfg.hist) { tip = MISSION_TIP[cfg.mission.kind]; if (!save.seenWorld["m_" + cfg.mission.kind]) { save.seenWorld["m_" + cfg.mission.kind] = 1; persistSave(); setTimeout(() => toast(tip), 1000); } }
       if (!cfg.hist && !cfg.boss && !cfg.intro) {   // a rock or ice of a strength not met before: said once
         const top = { rock: Math.max(0, ...cfg.rocks.map(x => x[2] || 1)), ice: Math.max(0, ...cfg.ice.map(x => x[2] || 1)) };
@@ -1971,33 +1972,45 @@
     function renderAtlas() {
       const q = $("atlas-search").value.trim();
       const totalCards = DESTS.reduce((n, d) => n + d.cards.length, 0), found = DESTS.reduce((n, d) => n + foundCount(d), 0);
-      $("atlas-summary").textContent = L`다녀온 곳 ${save.visited.length} / ${DESTS.length} · 발견한 이름 ${found.toLocaleString()} / ${totalCards.toLocaleString()}`;
+      const cons = DESTS.filter(d => ATLAS_GROUP(d) === "con"), isCon = atlasCat === "con";
+      $("atlas-n").innerHTML = isCon ? `<i>${cons.filter(isVisited).length}</i> / ${cons.length}` : `<i>${save.visited.length}</i> ` + L`/ ${DESTS.length}곳`;
+      $("atlas-summary").textContent = L`발견한 이름 ${found.toLocaleString()} / ${totalCards.toLocaleString()}`;
+      if (atlasCat === "sets") { $("atlas-n").innerHTML = `<i>${SET_DEFS.filter(sd => (save.sets[sd.id] || 0) >= setStages(sd).length).length}</i> / ${SET_DEFS.length}`; $("atlas-summary").textContent = L("완성한 컬렉션"); }
       if (q) { renderSearch(q); return; }
       if (atlasCat === "korea") { renderKorea(); return; }
       if (atlasCat === "sets") { renderSets(); return; }
       if (atlasCat === "probes") { renderProbes(); return; }
       if (atlasCat === "rockets") { renderRockets(); return; }
       const list = $("atlas-list"); list.replaceChildren(); list.className = "atlas-list";
-      for (const d of DESTS.filter(x => atlasCat === "all" || ATLAS_GROUP(x) === atlasCat)) {
-        const v = isVisited(d), det = isDetected(d);
-        if (!v && !det && atlasCat === "all") continue;
-        const card = document.createElement("button"); card.type = "button";
-        card.className = "atlas-card" + (v ? "" : " locked") + (d.id === save.loc ? " current" : "");
+      const seen = DESTS.filter(x => (isVisited(x) || isDetected(x)) && (atlasCat === "all" || ATLAS_GROUP(x) === atlasCat));
+      // the sorts of places appear once there are enough of them to be worth sorting
+      const sub = $("atlas-sub"); sub.hidden = isCon || save.visited.length < 12; sub.replaceChildren();
+      if (!sub.hidden) for (const [k, n] of [["all", L("모든 곳")], ["solar", L("태양계")], ["stars", L("별과 외계 행성")], ["deep", L("성운과 은하")]]) { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.className = k === atlasCat ? "on" : ""; b.addEventListener("click", () => { sfx.click(); atlasCat = k; renderAtlas(); }); sub.appendChild(b); }
+      const todo = [];
+      for (const d of seen) {
+        const v = isVisited(d), here = d.id === save.loc;
+        const card = document.createElement("button"); card.type = "button"; card.className = "atlas-card" + (v ? "" : " locked") + (here ? " current" : "");
         const cv = document.createElement("canvas"); card.appendChild(cv);
         const nm = document.createElement("b"); nm.textContent = v ? d.name : L("미확인"); card.appendChild(nm);
-        const sm = document.createElement("small"); sm.className = "tnum"; sm.textContent = v ? `${foundCount(d).toLocaleString()}/${d.cards.length.toLocaleString()}` : zoneOf(d).name; card.appendChild(sm);
-        card.addEventListener("click", () => { if (!v) { toast(det ? L("가 보면 정체가 드러나요.") : L("아직 지도에 나타나지 않은 곳이에요.")); return; } sfx.click(); openDetail(d); });
+        const sm = document.createElement("small"); sm.textContent = !v ? L("가 보면 드러나요") : (here ? L("지금 여기") + " · " : "") + L`이름 ${foundCount(d).toLocaleString()} / ${d.cards.length.toLocaleString()}`; card.appendChild(sm);
+        card.addEventListener("click", () => { if (!v) { toast(L("가 보면 정체가 드러나요.")); return; } sfx.click(); openDetail(d); });
         list.appendChild(card);
-        requestAnimationFrame(() => paintBodyThumb(cv, v ? d : null, d.render === "comet" ? 0.2 : 0.3, !v));
+        todo.push(() => { if (v) paintWorld(cv, d); else { const s = sizeCanvas(cv); if (s) { const { ctx, w, h } = s; ctx.strokeStyle = "#86B6FF"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.4, 0, TAU); ctx.stroke(); } } });
       }
+      const step = () => { if (!$("atlas-modal").classList.contains("show")) return; for (let i = 0; i < 4 && todo.length; i++) todo.shift()(); if (todo.length) requestAnimationFrame(step); }; requestAnimationFrame(step);
+      if (!seen.length || isCon) { const n = document.createElement("div"); n.className = "atlas-note"; n.textContent = isCon ? L("밤하늘까지 나아가면 별자리를 하나씩 다녀올 수 있어요.") : L("아직 다녀온 곳이 없어요."); if (!seen.length || seen.length < 6) list.appendChild(n); }
     }
-    $("open-atlas").addEventListener("click", () => { sfx.click(); openModal("atlas-modal"); renderAtlas(); });
+    function setAtlasCat(cat) {
+      atlasCat = cat; const tab = cat === "con" ? "con" : cat === "sets" || cat === "korea" ? "sets" : "all";
+      document.querySelectorAll("#atlas-tabs .tab").forEach(x => x.classList.toggle("active", x.dataset.cat === tab));
+      $("atlas-search").value = ""; $("atlas-search-row").hidden = true; $("atlas-sub").hidden = true; renderAtlas(); $("atlas-modal").querySelector(".sheet").scrollTop = 0;
+    }
+    $("atlas-find").addEventListener("click", () => { sfx.click(); const r = $("atlas-search-row"); r.hidden = !r.hidden; if (r.hidden) { $("atlas-search").value = ""; renderAtlas(); } else $("atlas-search").focus(); });
+    $("open-atlas").addEventListener("click", () => { sfx.click(); openModal("atlas-modal"); setAtlasCat("all"); });
     let searchTimer = 0;
     $("atlas-search").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderAtlas, 180); });
     document.querySelectorAll("#atlas-tabs .tab").forEach(t => t.addEventListener("click", () => {
-      sfx.click(); atlasCat = t.dataset.cat;
-      document.querySelectorAll("#atlas-tabs .tab").forEach(x => x.classList.toggle("active", x === t));
-      renderAtlas();
+      sfx.click(); setAtlasCat(t.dataset.cat);
     }));
     let detailBody = null;
     $("detail-hubble").addEventListener("keydown", (e) => { if (e.key === "Enter") $("detail-hubble").click(); });
@@ -2177,7 +2190,7 @@
     // =====================================================
     // 18. SHOP
     // =====================================================
-    let shopTab = "upgrade";
+    let shopTab = "ship";
     // ---- 격납고: 우주선 5단계 + 모듈 10개 ----
     let hangarSel = null, hangarPreview = -1, HG = null;
     function hangarInit() {
@@ -2212,7 +2225,7 @@
     }
     function hangarLoop(now) {
       if (!HG) return;
-      const open = HG.cv.isConnected && (upgrading || $("shop-modal").classList.contains("show") && shopTab === "hangar");
+      const open = HG.cv.isConnected && (upgrading || $("shop-modal").classList.contains("show") && shopTab === "ship");
       if (!open) { HG.running = false; return; }
       const w = HG.cv.clientWidth, h = HG.cv.clientHeight;
       if (w && h && (HG.w !== w || HG.h !== h)) { HG.R.setSize(w, h, false); HG.cam.aspect = w / h; HG.cam.updateProjectionMatrix(); HG.w = w; HG.h = h; }
@@ -2233,47 +2246,37 @@
       if (!hangarSel) hangarSel = F.tier;
       const t = hangarSel, td = TI[t - 1], owned = F.owned.includes(t), mods = F.mods[t], top = topShip(), n = mods.length, full = owned && shipFull(t);
       list.style.setProperty("--tier-ac", td.accentHex);
-      const view = document.createElement("div"); view.className = "hangar-view";
       const hg = hangarInit();
-      if (hg) { view.appendChild(hg.cv); view.insertAdjacentHTML("beforeend", L`<span class="hv-tag">${td.code}</span><span class="hv-hint">끌어서 돌려 보기</span>`); }
-      else { view.style.height = "auto"; view.innerHTML = `<p class="shop-zone" style="padding:14px">${L("이 기기에서는 3D 격납고를 열 수 없어요.")}</p>`; }
-      list.appendChild(view);
-      const tr = document.createElement("div"); tr.className = "tier-row";
-      TI.forEach((x, i) => {
-        const k = i + 1, b = document.createElement("button"), own = F.owned.includes(k); b.type = "button";
-        b.className = (k === t ? "sel " : "") + (own ? "" : "locked");
-        b.innerHTML = `<span class="tn">${x.name}</span>${F.tier === k ? L('<span class="on">탑승 중</span>') : own ? L("보유") : L("잠김")}`;
-        b.addEventListener("click", () => { sfx.click(); hangarSel = k; hangarPreview = -1; renderShop(); });
-        tr.appendChild(b);
-      });
-      list.appendChild(tr);
-      const info = document.createElement("div"); info.className = "hangar-info";
-      info.innerHTML = `<h3>${td.name}<small>${LANG === "en" ? "" : td.enName}</small></h3><p>${td.description}</p>`;
-      if (owned) {   // ten slots filling up
-        const sl = document.createElement("div"); sl.className = "mod-slots"; sl.setAttribute("role", "img"); sl.setAttribute("aria-label", L`모듈 ${n}/10`);
-        for (const i of FULL_MODS) sl.insertAdjacentHTML("beforeend", `<i class="${mods.includes(i) ? "on" : ""}"></i>`); info.appendChild(sl);
-      }
-      const act = document.createElement("div"); act.className = "act"; const say = document.createElement("span"); say.className = "say";
-      if (!owned) say.textContent = L`${TI[t - 2].name}에 모듈 10개를 모두 달면 이 우주선으로 업그레이드할 수 있어요`;
-      else if (t === top && full && t < 5) {
-        const b = document.createElement("button"); b.type = "button"; b.className = "pill up"; b.textContent = L`${TI[t].name}(으)로 업그레이드`;
+      if (hg) { const view = document.createElement("div"); view.className = "hangar-view"; view.appendChild(hg.cv); view.setAttribute("aria-label", L("끌어서 돌려 보기")); list.appendChild(view); }
+      else { const p = document.createElement("p"); p.className = "shop-zone"; p.textContent = L("이 기기에서는 3D 격납고를 열 수 없어요."); list.appendChild(p); }
+      const nm = document.createElement("div"); nm.className = "sh-name"; nm.innerHTML = `<div><h3>${td.name}</h3><small></small></div>` + (owned ? `<b>${n} / 10</b>` : "");
+      nm.querySelector("small").textContent = !owned ? L`${TI[t - 2].name}에 모듈 10개를 모두 달면 열려요` : full ? L("모듈 10개 완성") : t < 5 ? L`모듈 10개를 모두 달면 ${TI[t].name}` : L("모듈 10개를 모두 달면 완성");
+      list.appendChild(nm);
+      const act = document.createElement("div"); act.className = "sh-act hangar-info";
+      if (owned && t === top && full && t < 5) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "pill up lens-btn"; b.innerHTML = LENS_FILL + "<span></span>"; b.lastChild.textContent = L`${TI[t].name}(으)로 업그레이드`;
         b.addEventListener("click", () => { sfx.click(); shipUpgrade(); }); act.appendChild(b);
-      } else if (t === top && !full) say.textContent = t < 5 ? L`모듈 ${10 - n}개를 더 달면 ${TI[t].name}(으)로 업그레이드` : L`모듈 ${10 - n}개를 더 달면 완성`;
-      else say.textContent = L("모듈 10개 완성");
+      }
       if (owned && F.tier !== t) {
-        const b = document.createElement("button"); b.type = "button"; b.className = "pill ghost"; b.textContent = L("이 우주선 타기"); act.appendChild(b);
+        const b = lineBtn(L("이 우주선 타기")); act.appendChild(b);
         b.addEventListener("click", () => { sfx.click(); F.tier = t; persistSave(); toast(L`${td.name}에 탑승했어요.`); renderShop(); updateLobby(); });
       }
-      if (say.textContent) act.prepend(say);
-      info.appendChild(act); list.appendChild(info);
+      if (act.childElementCount) list.appendChild(act);
+      const tr = document.createElement("div"); tr.className = "sh-tiers";
+      TI.forEach((x, i) => {
+        const k = i + 1, b = document.createElement("button"), own = F.owned.includes(k); b.type = "button"; b.className = (k === t ? "sel " : "") + (own ? "own" : ""); b.textContent = x.name;
+        b.addEventListener("click", () => { sfx.click(); hangarSel = k; hangarPreview = -1; renderShop(); }); tr.appendChild(b);
+      });
+      list.appendChild(tr);
+      engineRow(list);
       MODS.forEach((m, i) => {
         const have = mods.includes(i), lv = modLv(m.key);
-        const it = row(ICONS[m.icon] || ICONS.engine, m.name, m.fx(t) + (!have && lv ? `<br>` + L`지금 단 모듈: ${m.fx(lv)}` : ""));
+        const it = row(null, m.name, m.fx(t) + (!have && lv ? `<br>` + L`지금 단 모듈: ${m.fx(lv)}` : "")); it.classList.add("mod-row");
         if (hangarPreview === i) it.classList.add("preview");
         it.addEventListener("click", (ev) => { if (ev.target.closest("button") || have) return; hangarPreview = hangarPreview === i ? -1 : i; renderShop(); if (hangarPreview === i) hangarTop(); });
-        if (have) { const b = document.createElement("span"); b.className = "buy owned"; b.textContent = L("장착됨"); it.appendChild(b); }
+        if (have) it.appendChild(ownedTag(L("장착됨")));
         else if (owned) {
-          const cost = modCost(t), b = costBtn(cost, save.tp < cost, "compass");
+          const cost = modCost(t), b = costBtn(cost, save.tp, "tp");
           b.addEventListener("click", () => {
             if (mods.includes(i) || save.tp < cost) return;
             const was = voyComplete(); save.tp -= cost; mods.push(i); hangarPreview = -1; persistSave(); sfx.coin(); haptic(30);
@@ -2285,9 +2288,33 @@
         }
       });
       const note = document.createElement("p"); note.className = "shop-zone";
-      note.textContent = L("모듈을 누르면 단 모습을 미리 볼 수 있어요. 하나씩 달 때마다 다음 모듈 값이 올라가요. 효과는 퍼즐이 아니라 탐사에만 쓰이고, 다음 우주선으로 바꿔도 사라지지 않아요.");
+      note.textContent = L("모듈을 누르면 단 모습을 미리 볼 수 있어요. 효과는 탐사에만 쓰이고, 다음 우주선으로 바꿔도 사라지지 않아요.");
       list.appendChild(note);
       if (hg) hangarShow(t, hangarPreview >= 0 ? [...mods, hangarPreview] : mods);
+    }
+    // the engine that opens the next stretch of space, and the range: used by the ship tab
+    function engineRow(list) {
+      const e = save.ship.engine, nx = e + 1, early = save.voy.act !== 3, last = nx >= ZONES.length;
+      const it = dpRow(list, null, L`엔진 · ${ZONES[e].engine}`, last ? L("모든 구간이 열렸어요") : L`다음: ${ZONES[nx].engine} → ${ZONES[nx].name}`, `${e} / ${ZONES.length - 1}`);
+      if (last) it.appendChild(ownedTag(L("최대")));
+      else {
+        const cost = ENGINE_COST[nx], bar = document.createElement("div"); bar.className = "sh-bar"; bar.innerHTML = "<i></i>"; bar.firstChild.style.width = Math.min(100, save.tp / cost * 100) + "%"; it.querySelector(".dt").appendChild(bar);
+        if (early) { const s = document.createElement("small"); s.textContent = L("우리 우주선이 완성된 뒤부터 쓰여요"); it.querySelector(".dt").appendChild(s); }
+        const b = costBtn(cost, save.tp, "tp");
+        b.addEventListener("click", () => {
+          if (save.tp < cost) return;
+          save.tp -= cost; save.ship.engine = nx; persistSave(); sfx.coin(); haptic(40, 2);
+          toast(save.voy.act === 3 ? L`${ZONES[nx].engine} 장착 완료. '${ZONES[nx].name}' 구간까지 날 수 있어요.` : L`${ZONES[nx].engine} 장착 완료. 우리 우주선이 완성되면 쓰여요.`); renderShop(); updateLobby();
+        });
+        it.appendChild(b);
+      }
+      for (const [key, p] of Object.entries(PARTS)) {
+        const l = save.ship[key], r = dpRow(list, null, p.name, p.desc(l), `${l} / ${p.max}`);
+        if (l >= p.max) { r.appendChild(ownedTag(L("최대"))); continue; }
+        const cost = p.cost[key === "tank" ? l + 1 : l], b = costBtn(cost, save.tp, "tp");
+        b.addEventListener("click", () => { if (save.tp < cost) return; save.tp -= cost; save.ship[key]++; persistSave(); sfx.coin(); toast(L`${p.name} ${save.ship[key]}단계로 강화했어요.`); renderShop(); updateLobby(); });
+        r.appendChild(b);
+      }
     }
     // the upgrade: the finished ship spins up, vanishes in light, and the next one stands in its place
     let upgrading = false;
@@ -2307,81 +2334,50 @@
       await wait(calm ? 100 : 900); done.hidden = false; done.focus();
       done.onclick = () => { done.onclick = null; sfx.click(); ov.className = "ship-up"; upgrading = false; if ($("shop-modal").classList.contains("show")) renderShop(); updateLobby(); };
     }
-    function costBtn(cost, disabled, icon = "energy") {
-      const b = document.createElement("button"); b.type = "button"; b.className = "buy tnum";
-      b.innerHTML = `${ICONS[icon]}${cost.toLocaleString()}`; b.disabled = disabled; return b;
+    const LENS_LINE = '<svg class="ln" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path d="M1 22Q50 -20 99 22Q50 64 1 22Z"/></svg>';
+    const LENS_FILL = '<svg class="lens" viewBox="0 0 316 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30Q158 -30 316 30Q158 90 0 30Z" fill="#E4E9F1"/></svg>';
+    const lineBtn = (t) => { const b = document.createElement("button"); b.type = "button"; b.className = "buy"; b.innerHTML = LENS_LINE + "<span></span>"; b.lastChild.textContent = t; return b; };
+    const ownedTag = (t) => { const b = document.createElement("span"); b.className = "buy owned"; b.textContent = t; return b; };
+    // a price: the coin's picture and the amount; when it is out of reach, how much is missing instead of a button
+    function costBtn(cost, have, coin = "energy") {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.cost = cost; b.disabled = have < cost;
+      if (have < cost) { b.className = "buy lack"; b.innerHTML = `<span>${cost.toLocaleString()}</span><small></small>`; b.lastChild.textContent = L`${(cost - have).toLocaleString()} 부족`; return b; }
+      b.className = "buy"; b.innerHTML = LENS_LINE; const im = new Image(); im.alt = ""; im.src = (window.PIECES || {})[RW_PIC[coin]] || ""; const t = document.createElement("span"); t.textContent = cost.toLocaleString(); b.append(im, t); return b;
+    }
+    function dpRow(list, pic, title, desc, tag) {
+      const it = document.createElement("div"); it.className = "dp-row";
+      if (pic) { const c = document.createElement("div"); c.className = "pc"; if (typeof pic === "string") { const im = new Image(); im.alt = ""; im.src = (window.PIECES || {})[pic] || ""; c.appendChild(im); } else c.appendChild(pic); it.appendChild(c); }
+      const tx = document.createElement("div"); tx.className = "dt"; tx.innerHTML = `<b>${title}${tag ? `<em>${tag}</em>` : ""}</b><small>${desc}</small>`; it.appendChild(tx); list.appendChild(it); return it;
     }
     // our own ship (hangar and paint) is locked and hidden until every Earth launch is done and the ship is built (act 3)
     const shipUnlocked = () => save.voy.act >= 3;
-    function openShop(tab = "upgrade") {
-      if (!shipUnlocked() && (tab === "hangar" || tab === "skin")) tab = "upgrade";
+    function openShop(tab = "ship") {
+      const paint = tab === "skin"; if (["upgrade", "hangar", "skin"].includes(tab)) tab = "ship";
       shopTab = tab;
-      document.querySelectorAll("#shop-tabs button").forEach(x => { x.classList.toggle("active", x.dataset.shop === tab); if (x.dataset.shop === "hangar" || x.dataset.shop === "skin") x.hidden = !shipUnlocked(); });
-      openModal("shop-modal"); renderShop();
+      document.querySelectorAll("#shop-tabs button").forEach(x => { x.classList.toggle("active", x.dataset.shop === tab); if (x.dataset.shop === "ship") x.textContent = shipUnlocked() ? L("우주선") : L("정비"); });
+      document.querySelectorAll("#shop-modal [data-pic]").forEach(x => { if (!x.firstChild) { const im = new Image(); im.alt = ""; im.src = (window.PIECES || {})[x.dataset.pic] || ""; x.appendChild(im); } });
+      openModal("shop-modal"); renderShop(); $("shop-modal").querySelector(".sheet").scrollTop = 0;
+      if (paint) requestAnimationFrame(() => { const h = $("shop-list").querySelector(".dp-h"); if (h) h.scrollIntoView({ block: "center" }); });
     }
     function renderShop() {
       syncWallet();
-      const list = $("shop-list"); list.replaceChildren();
-      const row = (iconHTML, title, desc) => {
-        const it = document.createElement("div"); it.className = "shop-item";
-        const ic = document.createElement("div"); ic.className = "ic";
-        if (typeof iconHTML === "string") ic.innerHTML = iconHTML; else ic.appendChild(iconHTML);
-        const tx = document.createElement("div"); tx.innerHTML = `<b>${title}</b><small>${desc}</small>`;
-        it.append(ic, tx); list.appendChild(it); return it;
-      };
-      const pips = (l, max, min = 0) => `<span class="lvl-pips">${Array.from({ length: max - min }, (_, i) => `<i class="${i < l - min ? "on" : ""}"></i>`).join("")}</span>`;
-      if (shopTab === "upgrade") {
-        const e = save.ship.engine, nx = e + 1;
-        const cur = ZONES[e];
-        const desc = nx < ZONES.length ? L`지금: ${cur.engine} · 다음: ${ZONES[nx].engine} → '${ZONES[nx].name}' 구간 개방` : L`${cur.engine} · 모든 구간 개방`, early = save.voy.act !== 3;
-        // engine: one big panel with the 14 stages and progress toward the next
-        const ep = document.createElement("div"); ep.className = "engine-panel";
-        ep.innerHTML = `<div class="ep-top"><span class="ep-icon">${ICONS.engine}</span><div class="ep-name"><small></small><b></b></div></div><div class="ep-steps"></div><div class="ep-next"></div>`;
-        ep.querySelector("small").textContent = L`엔진 ${e}단계 / ${ZONES.length - 1}`;
-        ep.querySelector("b").textContent = cur.engine;
-        const steps = ep.querySelector(".ep-steps");
-        for (let i = 0; i < ZONES.length; i++) { const s = document.createElement("i"); if (i <= e) s.className = "on"; s.title = ZONES[i].name; steps.appendChild(s); }
-        ep.querySelector(".ep-next").textContent = desc + (early ? " · " + L("우리 우주선이 완성된 뒤부터 쓰여요") : "");
-        if (nx >= ZONES.length) { const b = document.createElement("span"); b.className = "buy owned"; b.textContent = L("최대"); ep.querySelector(".ep-top").appendChild(b); }
+      const list = $("shop-list"), sheet = $("shop-modal").querySelector(".sheet"), keep = sheet.scrollTop; list.replaceChildren();
+      const row = (pic, title, desc, tag) => dpRow(list, pic, title, desc, tag);
+      if (shopTab === "ship") {
+        if (shipUnlocked()) { renderHangar(list, row); renderPaint(list, row); }
         else {
-          const cost = ENGINE_COST[nx];
-          const bar = document.createElement("div"); bar.className = "ep-bar"; bar.innerHTML = "<i></i>"; bar.firstChild.style.width = Math.min(100, save.tp / cost * 100) + "%"; ep.appendChild(bar);
-          const act = document.createElement("div"); act.className = "ep-act";
-          const lab = document.createElement("span"); lab.textContent = save.tp >= cost ? L("지금 강화할 수 있어요") : L`탐사 포인트 ${(cost - save.tp).toLocaleString()} 더 필요 · 약 ${Math.ceil((cost - save.tp) / 25)}판`;
-          const b = costBtn(cost, save.tp < cost, "compass");
-          b.addEventListener("click", () => {
-            if (save.tp < cost) return;
-            save.tp -= cost; save.ship.engine = nx; persistSave(); sfx.coin(); haptic(40, 2);
-            toast(save.voy.act === 3 ? L`${ZONES[nx].engine} 장착 완료. '${ZONES[nx].name}' 구간까지 날 수 있어요.` : L`${ZONES[nx].engine} 장착 완료. 우리 우주선이 완성되면 쓰여요.`); renderShop(); updateLobby();
-          });
-          act.append(lab, b); ep.appendChild(act);
+          engineRow(list);
+          const note = document.createElement("p"); note.className = "shop-zone"; note.textContent = L("탐사 포인트는 판을 깰 때마다 쌓여요. 별을 많이 받을수록 더 많이 받아요."); list.appendChild(note);
         }
-        list.appendChild(ep);
-        for (const [key, p] of Object.entries(PARTS)) {
-          const l = save.ship[key];
-          const it2 = row(ICONS[p.icon], `${p.name}${pips(l, p.max, p.min)}`, p.desc(l));
-          if (l >= p.max) { const b = document.createElement("span"); b.className = "buy owned"; b.textContent = L("최대"); it2.appendChild(b); }
-          else {
-            const cost = p.cost[key === "tank" ? l + 1 : l], b = costBtn(cost, save.tp < cost, "compass");
-            b.addEventListener("click", () => {
-              if (save.tp < cost) return;
-              save.tp -= cost; save.ship[key]++; persistSave(); sfx.coin();
-              toast(L`${p.name} ${save.ship[key]}단계로 강화했어요.`); renderShop(); updateLobby();
-            });
-            it2.appendChild(b);
-          }
-        }
-        const note = document.createElement("p"); note.className = "shop-zone";
-        note.textContent = L("탐사 포인트는 레벨을 깰 때마다 쌓여요. 별을 많이 받을수록, 탐사를 완료할수록 더 많이 받습니다."); list.appendChild(note);
-      } else if (shopTab === "hangar") {
-        renderHangar(list, row);
       } else if (shopTab === "am") {
         const head = document.createElement("p"); head.className = "shop-zone";
-        head.textContent = L`가진 반물질 ${save.am.toLocaleString()} · 판을 깨면 20~40개, 어려운 판은 100개` + ((save.boostUntil || 0) > Date.now() ? L` · 항해 가속 ${Math.ceil((save.boostUntil - Date.now()) / 3600000)}시간 남음` : "");
+        head.textContent = L("판을 깨면 20~40개, 어려운 판은 100개") + ((save.boostUntil || 0) > Date.now() ? L` · 항해 가속 ${Math.ceil((save.boostUntil - Date.now()) / 3600000)}시간 남음` : "");
         list.appendChild(head);
+        const PIC = { heart1: "r_heart", heartfull: "r_heart", b_laser: "probe", b_moves: "r_plus", b_hole: "nova", pulse: "sat", tp: "r_tp", boost24: "station" };
         for (const it of AM_ITEMS) {
-          const r0 = row(ICONS[it.icon] || ICONS.anti, it.name, it.desc), can = !it.ok || it.ok();
-          const b = costBtn(it.cost, save.am < it.cost || !can, "anti");
+          const r0 = row(PIC[it.id], it.name, it.desc), can = !it.ok || it.ok();
+          if (!can) { r0.appendChild(ownedTag(it.id.startsWith("heart") ? L("가득 참") : it.id === "boost24" ? L("보유 중") : L("모두 찾음"))); continue; }
+          const b = costBtn(it.cost, save.am, "am");
           b.addEventListener("click", () => {
             if (save.am < it.cost || (it.ok && !it.ok())) return;
             save.am -= it.cost; it.give(); persistSave(); sfx.coin(); if (it.id !== "pulse") toast(L`${it.name}을(를) 샀어요.`); renderShop(); syncTools(); updateLobby();
@@ -2394,53 +2390,41 @@
         list.appendChild(head);
         for (const p of STORE) {
           const owned = p.once && storeOwned(p.id), clash = p.id === "bundle" && !owned && save.bought && (save.bought.captain || save.bought.accel) || p.id === "first" && save.bought && Object.keys(save.bought).length && !save.bought.first;
-          const card = document.createElement("div"); card.className = "store-card" + (p.id === "captain" || p.id === "bundle" ? " hero" : "");
-          card.innerHTML = `<div class="sc-top"><b></b><span class="sc-price tnum"></span></div><ul></ul>`;
-          card.querySelector("b").textContent = p.name; card.querySelector(".sc-price").textContent = LANG === "en" ? "₩" + p.price.toLocaleString() : p.price.toLocaleString() + "원";
-          const ul = card.querySelector("ul"); for (const ln of p.lines) { const li = document.createElement("li"); li.textContent = ln; ul.appendChild(li); }
-          const b = document.createElement("button"); b.type = "button"; b.className = owned || clash ? "buy owned" : "btn primary"; b.textContent = owned ? L("보유 중") : clash ? (p.id === "first" ? L("첫 구매 때만") : L("가진 상품과 겹쳐요")) : L("구매");
-          b.disabled = !!(owned || clash); if (!owned && !clash) b.addEventListener("click", () => { sfx.click(); buyStore(p.id); renderShop(); syncWallet(); updateLobby(); });
-          card.appendChild(b); list.appendChild(card);
-        }
-      } else if (shopTab === "supply") {
-        const grid = document.createElement("div"); grid.className = "supply-grid"; list.appendChild(grid);
-        for (const s of SUPPLIES) {
-          const owned = save[s.kind][s.key] || 0;
-          const it = document.createElement("div"); it.className = "supply-tile";
-          it.innerHTML = `<div class="st-top">${ICONS[s.icon] || ""}<b></b><span class="st-own tnum"></span></div><p></p>`;
-          it.querySelector("b").textContent = s.name; it.querySelector(".st-own").textContent = L`보유 ${owned}`; it.querySelector("p").textContent = s.desc;
-          const b = costBtn(s.cost, save.wallet < s.cost);
-          b.addEventListener("click", () => {
-            if (save.wallet < s.cost) return;
-            save.wallet -= s.cost; save[s.kind][s.key] = owned + 1; persistSave(); sfx.coin(); toast(L`${s.name}을(를) 샀어요.`); renderShop(); syncTools();
-          });
-          it.appendChild(b); grid.appendChild(it);
+          const it = document.createElement("div"); it.className = "st-item"; const tx = document.createElement("div"), t = document.createElement("b"); t.textContent = p.name; tx.appendChild(t);
+          for (const ln of p.lines) { const l = document.createElement("p"); l.textContent = ln; tx.appendChild(l); }
+          it.appendChild(tx);
+          if (owned || clash) it.appendChild(ownedTag(owned ? L("보유 중") : p.id === "first" ? L("첫 구매 때만") : L("가진 상품과 겹쳐요")));
+          else { const b = lineBtn(LANG === "en" ? "₩" + p.price.toLocaleString() : p.price.toLocaleString() + "원"); b.setAttribute("aria-label", p.name + " " + L("구매")); b.addEventListener("click", () => { sfx.click(); buyStore(p.id); renderShop(); syncWallet(); updateLobby(); }); it.appendChild(b); }
+          list.appendChild(it);
         }
       } else {
-        for (const sk of SKINS) {
-          const cv = document.createElement("canvas"); cv.width = 88; cv.height = 88;
-          const c = cv.getContext("2d"); c.scale(2, 2);
-          if (!Space3D.drawFleet(c, 22, 22, -0.6, 40, save.fleet.tier, save.fleet.mods[save.fleet.tier], sk.flame, 0, 0.5, sk)) drawShip(c, 24, 22, -0.5, 1.15, sk, 0);
-          const owned = save.skinsOwned.includes(sk.key), on = save.skin === sk.key;
-          const it = row(cv, sk.name, on ? L("지금 쓰는 도장") : owned ? L("보유 중") : sk.captain ? L("선장 면허 전용 도장") : sk.am ? L("반물질로만 살 수 있는 도장") : sk.reward ? L`컬렉션 '${(SET_DEFS.find(x => x.id === sk.reward) || {}).name}' 완성 보상` : L("로비, 지도, 이동 장면의 우주선 색이 바뀝니다."));
-          if (on) { const b = document.createElement("span"); b.className = "buy owned"; b.textContent = L("사용 중"); it.appendChild(b); }
-          else if (owned) { const b = document.createElement("button"); b.type = "button"; b.className = "buy"; b.textContent = L("사용"); b.addEventListener("click", () => { sfx.click(); save.skin = sk.key; persistSave(); renderShop(); }); it.appendChild(b); }
-          else if (sk.captain) { const b = document.createElement("span"); b.className = "buy owned"; b.textContent = L("잠김"); it.appendChild(b); }
-          else if (sk.am) {
-            const b = costBtn(sk.am, save.am < sk.am, "anti");
-            b.addEventListener("click", () => { if (save.am < sk.am) return; save.am -= sk.am; save.skinsOwned.push(sk.key); save.skin = sk.key; persistSave(); sfx.coin(); toast(L`${sk.name} 도장을 칠했어요.`); renderShop(); syncWallet(); });
-            it.appendChild(b);
-          }
-          else if (sk.reward) {
-            const sd = SET_DEFS.find(x => x.id === sk.reward);
-            const b = document.createElement("span"); b.className = "buy owned"; b.textContent = L("잠김"); it.appendChild(b);
-          }
-          else {
-            const b = costBtn(sk.cost, save.wallet < sk.cost);
-            b.addEventListener("click", () => { if (save.wallet < sk.cost) return; save.wallet -= sk.cost; save.skinsOwned.push(sk.key); save.skin = sk.key; persistSave(); sfx.coin(); toast(L`${sk.name} 도장을 칠했어요.`); renderShop(); });
-            it.appendChild(b);
-          }
+        const S = { hammer: ["i_hammer", L("한 칸을 바로 부숴요")], drone: ["i_drone", L("장애물 5개를 부숴요")], swap: ["i_swap", L("블록 두 개의 자리를 바꿔요")], meteor: ["i_meteor", L("고른 곳 둘레 9칸을 부숴요")], shuffle: ["i_flip", L("판의 위아래를 뒤집어요")], laser: ["probe", L("시작할 때 놓여요")], plusMoves: ["r_plus", L("이동 횟수가 3회 늘어요")], blackhole: ["nova", L("시작할 때 놓여요")] };
+        for (const s of SUPPLIES) {
+          const own = save[s.kind][s.key] || 0, it = row(S[s.key][0], s.name, S[s.key][1], L`${own}개`), b = costBtn(s.cost, save.wallet, "energy");
+          b.addEventListener("click", () => {
+            if (save.wallet < s.cost) return;
+            save.wallet -= s.cost; save[s.kind][s.key] = own + 1; persistSave(); sfx.coin(); toast(L`${s.name}을(를) 샀어요.`); renderShop(); syncTools();
+          });
+          it.appendChild(b);
         }
+      }
+      sheet.scrollTop = keep;
+    }
+    // paint: under the ship itself
+    function renderPaint(list, row) {
+      const h = document.createElement("h3"); h.className = "dp-h"; h.textContent = L("도장"); list.appendChild(h);
+      for (const sk of SKINS) {
+        const cv = document.createElement("canvas"); cv.width = cv.height = 156;
+        const c = cv.getContext("2d"); c.scale(3, 3);
+        if (!Space3D.drawFleet(c, 26, 26, -0.6, 48, save.fleet.tier, save.fleet.mods[save.fleet.tier], sk.flame, 0, 0.5, sk)) drawShip(c, 28, 26, -0.5, 1.3, sk, 0);
+        const owned = save.skinsOwned.includes(sk.key), on = save.skin === sk.key;
+        const it = row(cv, sk.name, sk.captain && !owned ? L("선장 면허 전용 도장") : sk.am && !owned ? L("반물질로만 살 수 있는 도장") : sk.reward && !owned ? L`컬렉션 '${(SET_DEFS.find(x => x.id === sk.reward) || {}).name}' 완성 보상` : "");
+        const buy = (cost, key, coin) => { const b = costBtn(cost, save[key], coin); b.addEventListener("click", () => { if (save[key] < cost) return; save[key] -= cost; save.skinsOwned.push(sk.key); save.skin = sk.key; persistSave(); sfx.coin(); toast(L`${sk.name} 도장을 칠했어요.`); renderShop(); syncWallet(); }); it.appendChild(b); };
+        if (on) it.appendChild(ownedTag(L("사용 중")));
+        else if (owned) { const b = lineBtn(L("사용")); b.addEventListener("click", () => { sfx.click(); save.skin = sk.key; persistSave(); renderShop(); }); it.appendChild(b); }
+        else if (sk.captain || sk.reward) it.appendChild(ownedTag(L("잠김")));
+        else if (sk.am) buy(sk.am, "am", "am");
+        else buy(sk.cost, "wallet", "energy");
       }
     }
     $("open-shop").addEventListener("click", () => { sfx.click(); openShop("upgrade"); });
@@ -2640,9 +2624,9 @@
     document.addEventListener("visibilitychange", () => { if (document.hidden) music.stop(); else if (save.music && audioCtx) music.start(); });
 
     if (/[?&]debug/.test(location.search)) {
-      window.__so = {
+      window.__so = { get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
         subState, probePath, swingCells, tidalCells, diamondKeys, handleSpecialSwap, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
-        openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
+        openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, litCell, setPlaceTry: (k) => { placeTry = k; }, setSignalTry: (v) => { signalTry = v; }, openSignal, worldOf, FAR_RULES, get frostAim() { return frostAim; }, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
         craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, playApollo, playBlackHole, playFlyIn, solarDone, zoomAt, CraftFile, hitCells: (ks) => applyDamage(new Set(ks), new Set()), hurtBoss, bossPenalty, bossIceLeft, bossAim, bossStrike, setBossTry: (k) => { bossTry = k; }, bossKindOf, BOSS, get fog() { return fog; }, get iceGrid() { return ice; }, skyJoin, skyJoinHas, subWeekPair, flyTo, voyClock, spineOK, showStory, voyStoryFor, MODS, modLv, voyN, shipUpgrade, observe, robotTrip, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
       };

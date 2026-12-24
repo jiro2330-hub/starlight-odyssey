@@ -420,6 +420,12 @@
         b.addEventListener("click", () => { pan.hidden = true; bossTry = k; launchLevel(); bossTry = null; });
         pan.appendChild(b);
       }
+      const hp = document.createElement("div"); hp.className = "lab-h"; hp.textContent = L("장소 규칙 바로 해보기"); pan.appendChild(hp);
+      for (const [k, n] of [["pulsar", L("펄서")], ["transit", L("행성 그림자")], ["sunpath", L("태양의 길")], ["skyturn", L("도는 하늘")], ["wobble", L("흔들리는 별")], ["frost", L("꽁꽁 언 곳")], ["dark", L("암흑 물질")], ["wormhole", L("웜홀")], ["signal", L("정체불명의 신호")]]) {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = n;
+        b.addEventListener("click", () => { pan.hidden = true; if (k === "signal") signalTry = true; else placeTry = k; launchLevel(); placeTry = null; signalTry = false; });
+        pan.appendChild(b);
+      }
       const tb = document.createElement("button"); tb.type = "button"; tb.textContent = L("운석·얼음 1~4단계 놓기");
       tb.addEventListener("click", () => { pan.hidden = true; labTough(); }); pan.appendChild(tb);
       const hh = document.createElement("div"); hh.className = "lab-h"; hh.textContent = L("역사 임무 판 바로 해보기"); pan.appendChild(hh);

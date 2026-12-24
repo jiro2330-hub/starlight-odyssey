@@ -28,20 +28,43 @@
       moon: "lowgrav", venus: "cloud", titan: "cloud",
       uranus: "gravR", miranda: "gravR", ariel: "gravR", umbriel: "gravR", titania: "gravR", oberon: "gravR",
       neptune: "gravL", triton: "gravL",
-      cygx1: "blackhole", sgrA: "blackhole", m87: "blackhole"
+      cygx1: "blackhole", sgrA: "blackhole", m87: "blackhole",
+      // stars that have another star beside them; stars whose planets were found by the star's wobble; two whose planets cross in front of them
+      alphacen: "binary", sirius: "binary", polaris: "binary", fomalhaut: "binary",
+      barnard: "wobble", epseri: "wobble", "51peg": "wobble", muara: "wobble", upsand: "wobble", "42dra": "wobble", gamcep: "wobble", "14and": "wobble", "8umi": "wobble",
+      "55cnc": "transit", trappist: "transit", vega: "skyturn", betelgeuse: "fog",
+      // pulsars: Crab, Vela, the first one ever found (in the Little Fox), Centaurus X-3, and the double pulsar in Puppis
+      crab: "pulsar", "con-Vel": "pulsar", "con-Vul": "pulsar", "con-Cen": "pulsar", "con-Pup": "pulsar",
+      // places where dark matter gave itself away: the Coma cluster, the dwarf galaxies in these constellations, spinning galaxies
+      "con-Com": "dark", "con-Scl": "dark", "con-For": "dark", "con-Sex": "dark", "con-Car": "dark", "con-Dra": "dark", "con-Leo": "dark", andromeda: "dark", m33: "dark", sombrero: "dark",
+      "con-Cru": "fog", whirlpool: "vortex", antennae: "vortex", omegacen: "wormhole", cmb: "wormhole", "con-Eri": "wormhole", "con-Cyg": "wormhole"
     };
-    const WORLD_SHAPE_OF = { lowgrav: ["crater"], drift: ["belt"], vortex: ["band", "full"], conveyor: ["ring"], gravR: ["tilt"], gravL: ["tilt"], binary: ["binary"], fog: ["nebula", "lens"], blackhole: ["lens", "full"], cloud: ["full", "corners"] };
+    const WORLD_SHAPE_OF = { lowgrav: ["crater"], drift: ["belt"], vortex: ["band", "full"], conveyor: ["ring"], gravR: ["tilt"], gravL: ["tilt"], binary: ["binary"], fog: ["nebula", "lens"], blackhole: ["lens", "full"], wobble: ["full", "tilt", "band"], pulsar: ["full", "corners"], transit: ["full"], sunpath: ["full", "belt"], cloud: ["full", "corners"] };
     function worldOf(d) {
       if (!d) return null;
       if (WORLD_OF[d.id]) return WORLD_OF[d.id];
       if (d.zi === 2) return "drift";
       if (d.zi === 3) return "vortex";
       if (d.zi === 4) return "conveyor";
+      if (d.zi === 6) return "frost";
       if (d.zi === 7) return "binary";
-      if (d.zi >= 11 && !["pleiades", "omegacen", "cmb"].includes(d.id)) return "fog";
+      if (d.zi === 9) return "sunpath";
+      if (d.zi === 8 || d.zi === 10) return d.order % 3 === 2 ? "frost" : "skyturn";
+      if (d.zi >= 11 && d.id !== "pleiades") return "fog";
       return null;
     }
+    const FAR_RULES = ["pulsar", "transit", "sunpath", "skyturn", "wobble", "frost", "dark", "wormhole"];
+    const FAR_MOVES = { pulsar: -1, transit: -2, sunpath: -1, dark: 1, skyturn: -2, wobble: -5, wormhole: -1 };   // evens out how often a simple bot clears the same levels
+    let placeTry = null;   // like bossTry: the lab and the tests ask for one rule
     const WORLD_TIPS = {
+      pulsar: L("펄서: 빛기둥이 한 수마다 옮겨 다녀요. 빛이 비치는 가로 네 줄에서만 천체를 옮길 수 있어요."),
+      transit: L("행성 그림자: 행성이 별 앞을 지나가요. 그림자에 가린 세로 두 줄은 옮길 수 없고, 한 수마다 옆으로 가요."),
+      sunpath: L("태양의 길: 태양이 이 별자리를 지나가요. 빛에 묻힌 세로 두 줄은 옮길 수 없고, 한 수마다 옆으로 가요."),
+      skyturn: L("도는 하늘: 세 수마다 하늘이 돌아 떨어지는 방향이 바뀌어요. 화살표가 지금 방향이에요."),
+      wobble: L("흔들리는 별: 화살표 줄이 한 수마다 오른쪽으로 한 칸, 다음엔 왼쪽으로 한 칸 흔들려요."),
+      frost: L("꽁꽁 언 곳: 세 수마다 표시된 두 칸이 얼어요. 먼저 없애면 막을 수 있어요."),
+      dark: L("암흑 물질: 검은 천체는 색이 안 보이고 맞춰지지 않아요. 바로 옆에서 매치하면 정체가 드러나요."),
+      wormhole: L("웜홀: 이론 속의 지름길이에요. 한 수마다 두 입구 위의 천체가 서로 자리를 바꿔요."),
       lowgrav: L("달의 약한 중력: 천체가 내려앉을 때 둥실 튀어 올라요. 군데군데 운석 구덩이가 파여 있어요."),
       cloud: L("산성 구름: 옆에서 매치하면 걷힙니다. 한 수 동안 하나도 못 걷으면 옆 천체로 번져요."),
       drift: L("떠도는 소행성: 운석이 한 수마다 옆 칸으로 한 칸씩 움직입니다."),
@@ -147,6 +170,7 @@
       c.rhythm = r; c.hard = r === "hard" || r === "boss" || !!c.isBoss; c.shower = r === "shower";
       addMission(c, level, dest);
       histApply(c, level);
+      c.signal = signalFor(c, level, dest);
       return c;
     }
     // ---- place missions: marked cells under the gems; clearing a gem on a mark wears it away (two hits on harder levels) ----
@@ -182,7 +206,8 @@
       const isBoss = level % 10 === 0 || !!bossTry;
       const boss = isBoss ? 1 : 0;
 
-      let world = level >= 4 ? worldOf(dest) : null;
+      let world = placeTry || (level >= 4 ? worldOf(dest) : null);
+      if (isBoss && !placeTry && FAR_RULES.includes(world)) world = null;   // a boss is enough on its own
       let shapeKey = "full";
       if (level === 6) shapeKey = "corners";
       else if (world && WORLD_SHAPE_OF[world] && rng() < 0.65) { const ks = WORLD_SHAPE_OF[world]; shapeKey = ks[Math.floor(rng() * ks.length)]; }
@@ -215,7 +240,7 @@
         for (let r = 1; r < GRID - 1; r++) for (let c = 1; c < GRID - 1; c++) { let ok = true; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (!full(r + dr, c + dc)) ok = false; if (ok) spots.push([r, c]); }
         if (spots.length) { const [r, c] = spots[Math.floor(rng() * spots.length)]; vortex = { r, c }; } else world = null;
       }
-      if (world === "conveyor") {
+      if (world === "conveyor" || world === "wobble") {
         const rows = []; for (let r = 0; r < GRID; r++) if (mask[r].every(Boolean)) rows.push(r);
         if (rows.length) { conveyor = [rows[Math.floor(rng() * rows.length)]]; if (tier > 0.3 && rows.length > 1) { const o = rows.filter(x => x !== conveyor[0]); conveyor.push(o[Math.floor(rng() * o.length)]); } } else world = null;
       }
@@ -228,7 +253,7 @@
       if (world === "drift") avail.length = 0;
       if (level >= 3) avail.push("ice");
       if (level >= 9) avail.push("rock");
-      if (level >= 14) avail.push("probe");
+      if (level >= 14 && world !== "skyturn") avail.push("probe");   // a lander needs one fixed way down
       if (level >= 19) avail.push("lock");
       const intro = MECH_INTRO[level] || null;
       let mechanics = [];
@@ -262,6 +287,9 @@
         return out;
       };
 
+      const dark = world === "dark" ? take(Math.round(6 + tier * 6 + rng() * 2), ([r]) => r >= 1) : [];
+      let holes = null;
+      if (world === "wormhole") { const a = take(1, ([r, c]) => r >= 1 && r <= 3 && c >= 1 && c <= 6)[0], b = a && take(1, ([r, c]) => r >= 4 && r <= 6 && Math.abs(c - a[1]) >= 2)[0]; if (b) holes = [a, b]; else world = null; }
       const goals = [];
       const ice = [], rocks = [], locks = [], clouds = [], fog = [];
       let probes = 0;
@@ -319,10 +347,10 @@
       }
 
       const moves = Math.max(11, Math.min(28, Math.round(
-        20 + boss * 3 + (cfgBoss(goals) ? 3 : 0) + (clouds.length ? 1 : 0) + rng() * 4 - tier * 9 + (probes ? 2 : 0) + (colors === 6 ? 1 : 0) + (mechanics.length - 1) * 2 + (level < 30 ? 2 : 0) + (level < 300 ? 2 : level < 2000 ? 1 : 0)
+        20 + boss * 3 + (cfgBoss(goals) ? 3 : 0) + (clouds.length ? 1 : 0) + rng() * 4 - tier * 9 + (probes ? 2 : 0) + (colors === 6 ? 1 : 0) + (mechanics.length - 1) * 2 + (level < 30 ? 2 : 0) + (level < 300 ? 2 : level < 2000 ? 1 : 0) + (FAR_MOVES[world] || 0)
       )));
       const gravity = world === "gravR" ? "right" : world === "gravL" ? "left" : "down";
-      return { level, isBoss, moves, goals, mask, shapeKey, colors, ice, rocks, locks, probes, intro, mechanics, world, boss: bossCfg, clouds, fog, vortex, conveyor, gravity, lowgrav: world === "lowgrav", binary: world === "binary" };
+      return { level, isBoss, moves, goals, mask, shapeKey, colors, ice, rocks, locks, probes, intro, mechanics, world, boss: bossCfg, clouds, fog, vortex, conveyor, dark, holes, gravity, lowgrav: world === "lowgrav", binary: world === "binary" };
     }
 
     const GOAL_LABEL = {

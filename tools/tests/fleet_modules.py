@@ -35,7 +35,7 @@ async def main():
         await load({**base, 'fleetV2': 1, 'tp': 1065, 'ship': dict(engine=4, tank=2), 'fleet': dict(tier=1, owned=[1], mods={'1': list(range(9)), '2': [], '3': [], '4': [], '5': []})})
         await pg.evaluate("()=>__so.openShop('hangar')"); await pg.wait_for_timeout(1500); await pg.screenshot(path=f'fleet_{LANG}_9.png')
         ok('10개 전에는 업그레이드 버튼 없음', await pg.locator('.pill.up').count() == 0)
-        await pg.evaluate("()=>[...document.querySelectorAll('#shop-list .shop-item button.buy')].pop().click()"); await pg.wait_for_timeout(900)
+        await pg.evaluate("()=>[...document.querySelectorAll('#shop-list .mod-row button.buy')].pop().click()"); await pg.wait_for_timeout(900)
         r = await pg.evaluate("()=>[__so.save.tp,__so.save.fleet.mods[1].length]"); ok('마지막 모듈 구매', r == [35, 10], r)
         await pg.screenshot(path=f'fleet_{LANG}_10.png')
         await pg.evaluate("()=>{const b=document.querySelector('.pill.up');b.click();b.click()}"); await pg.wait_for_timeout(1200); await pg.screenshot(path=f'fleet_{LANG}_up1.png')

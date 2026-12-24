@@ -63,17 +63,19 @@
       const glTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(255,250,235,1)"); g.addColorStop(0.08, "rgba(255,236,200,0.9)"); g.addColorStop(0.3, "rgba(255,190,120,0.22)"); g.addColorStop(1, "rgba(255,160,80,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
       const glare = new T.Sprite(new T.SpriteMaterial({ map: glTex, transparent: true, depthWrite: false, depthTest: true, blending: T.AdditiveBlending, opacity: 0.9 }));
       glare.scale.set(900, 900, 1); glare.visible = false; scene.add(glare);
-      return { T, R, scene, cam, sky, skyU, stars, hemi, sun, ground, sea, seaU, dsh, lz, smoke, smP, smC, parts, earth, chutes, plume, glare, floods, rig: null, pad: null };
+      return { T, R, scene, set: new Set(scene.children), cam, sky, skyU, stars, hemi, sun, ground, sea, seaU, dsh, lz, smoke, smP, smC, parts, earth, chutes, plume, glare, floods, rig: null, pad: null };
     }
     // ----- helpers -----
     const clamp01 = (x) => Math.max(0, Math.min(1, x)), ease = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
+    // clear the stage of the last launch: everything that is not part of the set goes, wherever it ended up. The craft set free in
+    // orbit and the stages that flew home hang on the scene itself, not on the rocket: they used to stay and pile up, film after film
     function lxDispose(X) {
-      for (const o of [X.rig && X.rig.root, X.pad && X.pad.g]) {
-        if (!o) continue; X.scene.remove(o);
+      const old = new Set([X.rig && X.rig.root, X.pad && X.pad.g, ...(X.drop || []).map(p => p.o), ...X.scene.children.filter(c => !X.set.has(c))]);
+      for (const o of old) {
+        if (!o) continue; if (o.parent) o.parent.remove(o);
         o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material && !m.material.isShared) { const ms = Array.isArray(m.material) ? m.material : [m.material]; ms.forEach(x => { if (x.map) x.map.dispose(); x.dispose(); }); } });
       }
-      if (X.drop) for (const p of X.drop) { if (p.o.parent) p.o.parent.remove(p.o); }
-      X.rig = X.pad = null; X.drop = [];
+      X.rig = X.pad = null; X.drop = []; X.home = []; X.orbStage = null;
     }
     function lxSmoke(X, x, y, z, n, sp, life, up, hot, tint) {
       let k = 0;

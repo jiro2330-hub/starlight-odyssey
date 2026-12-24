@@ -68,32 +68,39 @@
       const me = { name: pfState().name, lv: save.level, pl: save.visited.length, icon: pfIcon(), me: 1 };
       const all = rankBots().concat(me).map(r => ({ ...r, sc: rankScore(r.lv, r.pl) })).sort((a, b) => b.sc - a.sc);
       const myRank = all.findIndex(r => r.me) + 1;
-      const row = (r, i) => {
-        const el = document.createElement("div"); el.className = "rank-row" + (r.me ? " me" : "");
-        el.innerHTML = `<span class="rk tnum ${i < 3 ? "t" + (i + 1) : ""}"></span><canvas></canvas><span><b></b><small></small></span><span class="sc tnum"></span>`;
-        el.querySelector(".rk").textContent = i + 1; el.querySelector("b").textContent = r.name + (r.me ? " · " + L("나") : "");
-        el.querySelector("small").textContent = L`레벨 ${r.lv.toLocaleString()} · 다녀온 곳 ${r.pl}`;
-        el.querySelector(".sc").textContent = r.bot ? L("가상") : "";
-        requestAnimationFrame(() => paintBodyIcon(el.querySelector("canvas"), r.icon));
-        return el;
-      };
-      const meBox = $("rank-me"); meBox.replaceChildren(row(me, myRank - 1));
+      const icon = (cv, id) => requestAnimationFrame(() => paintWorld(cv, DEST_MAP[id]));
+      const lvl = (r) => L`레벨 ${r.lv.toLocaleString()}`;
+      // my place, and what the next one takes
+      const up = all[myRank - 2], meBox = $("rank-me"); meBox.innerHTML = `<div><b></b><strong></strong></div><canvas></canvas>`;
+      meBox.querySelector("b").innerHTML = LANG === "en" ? `<i>#</i>${myRank}` : `${myRank}<i>위</i>`;
+      meBox.querySelector("strong").textContent = !up ? L("지금 맨 앞에 있어요") : up.pl <= me.pl ? L`레벨 ${(up.lv + 1).toLocaleString()}부터 ${myRank - 1}위` : L`새로운 곳에 다녀오면 순위가 올라요`;
+      icon(meBox.querySelector("canvas"), me.icon);
+      const top = $("rank-top"); top.replaceChildren();
+      for (const i of [1, 0, 2]) {
+        const r = all[i], el = document.createElement("div"); el.className = `p${i + 1}` + (r.me ? " me" : ""); el.innerHTML = `<canvas></canvas><i>${i + 1}</i><b></b><small></small>`;
+        el.querySelector("b").textContent = r.name; el.querySelector("small").textContent = lvl(r); icon(el.querySelector("canvas"), r.icon); top.appendChild(el);
+      }
+      // the places around mine
       const list = $("rank-list"); list.replaceChildren();
-      all.forEach((r, i) => list.appendChild(row(r, i)));
-      const note = document.createElement("p"); note.className = "rank-note"; note.textContent = L("'가상' 표시는 실제 사람이 아닌 연습 상대예요. 게임을 정식으로 올리면 다른 항해사들의 실제 순위로 바뀌어요.");
+      const mixed = all.slice(Math.max(0, myRank - 6), myRank + 6).some(r => r.pl !== me.pl);   // places count more than levels: say so where they differ
+      const from = Math.max(3, Math.min(all.length - 8, myRank - 4)); 
+      for (let i = from; i < Math.min(all.length, from + 8); i++) {
+        const r = all[i], el = document.createElement("div"); el.className = "rank-row" + (r.me ? " me" : "");
+        el.innerHTML = `<span class="rk"></span><canvas></canvas><span><b></b>${mixed ? "<small></small>" : ""}</span><span class="sc"></span>`; if (mixed) el.querySelector("small").textContent = L`다녀온 곳 ${r.pl}`;
+        el.querySelector(".rk").textContent = i + 1; el.querySelector("b").textContent = r.name; el.querySelector(".sc").textContent = lvl(r); icon(el.querySelector("canvas"), r.icon); list.appendChild(el);
+      }
+      const note = document.createElement("p"); note.className = "rank-note"; note.textContent = L("상대는 아직 가상 항해사예요. 정식 출시 뒤 실제 순위로 바뀌어요.");
       list.appendChild(note);
-      setTimeout(() => { const m = list.querySelector(".rank-row.me"); if (m) m.scrollIntoView({ block: "center" }); }, 60);
     }
 
     // ---- space-exploration history: a timeline that opens as the story reaches each date ----
-    const ERAS = [[1940, L("1940~50년대 · 우주로 가는 길")], [1960, L("1960년대 · 사람이 우주로, 그리고 달로")], [1970, L("1970~80년대 · 행성을 지나가는 탐사선")], [1990, L("1990~2000년대 · 우주 망원경의 시대")], [2010, L("2010~2020년대 · 다시 쓰는 로켓")], [2026, L("2026년 · 우리 우주선")]];
     function histEvents() {
       const ev = [];
-      for (const r of ROCKET_DB) ev.push({ y: r.year, d: [r.year, 1, 1], k: "rocket", title: r.key === "f9land" ? L("팰컨 9 1단, 처음으로 바다 위 배에 착륙") : L`${r.name} 첫 발사`, sub: r.desc, go: () => openVehicle("rocket", r) });
+      for (const r of ROCKET_DB) ev.push({ y: r.year, d: [r.year, 1, 1], k: "rocket", r, title: r.key === "f9land" ? L("팰컨 9 1단, 처음으로 바다 위 배에 착륙") : L`${r.name} 첫 발사`, sub: r.desc, go: () => openVehicle("rocket", r) });
       for (const e of VOY_HIST) {
         const p = e.p;
-        if (e.kind === "L") ev.push({ y: e.date[0], d: e.date, k: p.key === "vostok1" ? "human" : "probe", title: L`${p.name} 발사`, sub: (rocketFor(p.key) ? rocketFor(p.key).name + " · " : "") + (p.desc || ""), go: () => openVehicle("probe", p), at: e.at });
-        else ev.push({ y: e.date[0], d: e.date, k: p.key === "apollo11" ? "human" : "probe", title: e.kind === "R" ? voyWhat(e) : (e.to || []).map(t => DEST_MAP[t] ? DEST_MAP[t].name : t).slice(0, 3).join(" · ") + " · " + p.name, sub: e.note || "", go: () => openVehicle("probe", p), at: e.at });
+        if (e.kind === "L") ev.push({ y: e.date[0], d: e.date, k: p.key === "vostok1" ? "human" : "probe", p, title: L`${p.name} 발사`, sub: rocketFor(p.key) ? rocketFor(p.key).name : "", go: () => openVehicle("probe", p), at: e.at });
+        else ev.push({ y: e.date[0], d: e.date, k: p.key === "apollo11" ? "human" : "probe", p, title: e.kind === "R" ? voyWhat(e) : (e.to || []).map(t => DEST_MAP[t] ? DEST_MAP[t].name : t).slice(0, 3).join(" · ") + " · " + p.name, sub: e.note || "", go: () => openVehicle("probe", p), at: e.at });
       }
       ev.push({ y: 2026, d: [2026, 12, 1], k: "ours", title: L("우리 우주선 발사"), sub: L("탐사선들이 본 곳으로 사람이 탄 우주선이 떠나요."), ours: 1, go: () => playLaunch({ name: L("우리 우주선"), date: L("2026년"), ours: 1 }) });
       return ev.sort((a, b) => (a.d[0] - b.d[0]) || (a.d[1] - b.d[1]) || (a.d[2] - b.d[2]));
@@ -102,38 +109,38 @@
     function openHistory(tab) {
       histTab = tab || histTab; openModal("history-modal");
       document.querySelectorAll("#hist-tabs button").forEach(b => b.classList.toggle("active", b.dataset.h === histTab));
-      $("hist-sub").textContent = save.voy.act === 1 ? L`이야기는 지금 ${storyYear()}년이에요. 판을 깰 때마다 다음 사건이 열려요.` : L("탐사의 역사를 모두 지나 우리 우주선의 항해가 시작됐어요.");
+      $("next-dest").hidden = histTab !== "time" || save.voy.act < 3;
       const list = $("hist-list"); list.replaceChildren(); list.className = "hist-list";
       if (histTab === "probes") { renderProbes(list); return; }
       if (histTab === "rockets") { renderRockets(list); return; }
       if (histTab === "phen") {   // phenomena met through special blocks and their combinations
-        const got = save.phen || {}, n = PHENOMENA.filter(p => got[p.id]).length;
-        const h = document.createElement("div"); h.className = "hist-era"; h.textContent = L`특수 블록으로 만난 우주 현상 ${n} / ${PHENOMENA.length}`; list.appendChild(h);
-        for (const p of PHENOMENA) {
-          const ok = !!got[p.id], b = document.createElement("div"); b.className = "hist-ev phen-ev" + (ok ? "" : " locked");
-          b.innerHTML = `<span><b></b><small></small><em></em></span>`;
-          b.querySelector("b").textContent = ok ? p.title : "???";
-          b.querySelector("small").textContent = ok ? p.fact : L("이 특수 블록이나 조합을 처음 터뜨리면 열려요");
-          b.querySelector("em").textContent = ok ? L`출처: ${p.src}` : "";
-          list.appendChild(b);
+        const got = save.phen || {}, seen = PHENOMENA.filter(p => got[p.id]), left = PHENOMENA.length - seen.length;
+        const h = document.createElement("p"); h.className = "ph-n"; h.innerHTML = `<i>${seen.length}</i> / ${PHENOMENA.length}<br>`; h.append(left ? L`특수 블록을 터뜨리거나 서로 합치면 남은 ${left}가지가 열려요` : L("특수 블록으로 만날 수 있는 현상을 모두 봤어요")); list.appendChild(h);
+        if (save.signal) { const b = document.createElement("button"); b.type = "button"; b.className = "ph sig"; b.innerHTML = `<b></b><span>${save.signal} / ${SIGNAL_N} ›</span>`; b.querySelector("b").textContent = L("정체불명의 신호"); b.addEventListener("click", () => { sfx.click(); openSignal(); }); list.appendChild(b); }
+        for (const p of seen) {
+          const b = document.createElement("div"); b.className = "ph"; b.innerHTML = `<b></b><p></p><small></small>`;
+          b.querySelector("b").textContent = p.title; b.querySelector("p").textContent = p.fact; b.querySelector("small").textContent = L`출처: ${p.src}`; list.appendChild(b);
         }
         return;
       }
+      // the newest event large at the top, then back through the years; only one line about what is still to come
       const reached = (e) => e.ours ? !!save.voy.seen.shipdone : save.voy.act >= 2 || (e.at != null ? e.at <= save.voy.hi : e.y <= storyYear());
-      let era = -1, shownNow = false;
-      for (const e of histEvents()) {
-        const ei = ERAS.reduce((k, x, i) => e.y >= x[0] ? i : k, 0);
-        if (ei !== era) { era = ei; const h = document.createElement("div"); h.className = "hist-era"; h.textContent = ERAS[ei][1]; list.appendChild(h); }
-        const ok = reached(e);
-        if (!ok && !shownNow) { shownNow = true; const n = document.createElement("div"); n.className = "hist-now"; n.textContent = L("▲ 여기까지 왔어요 · 판을 깨면 다음 사건이 열려요"); list.appendChild(n); }
-        const b = document.createElement("button"); b.type = "button"; b.className = `hist-ev k-${e.k}` + (ok ? "" : " locked");
-        b.innerHTML = `<span class="hy tnum"></span><span><b></b><small></small></span><span class="hgo"></span>`;
-        b.querySelector(".hy").textContent = e.y; b.querySelector("b").textContent = ok ? e.title : "???";
-        b.querySelector("small").textContent = ok ? (e.sub.length > 90 ? e.sub.slice(0, 88) + "…" : e.sub) : L("이야기가 이 해에 닿으면 열려요");
-        b.querySelector(".hgo").textContent = ok ? (e.k === "rocket" || e.ours ? L("보기 ›") : L("보기 ›")) : "";
-        b.addEventListener("click", () => { if (!ok) { toast(L("아직 열리지 않은 사건이에요.")); return; } sfx.click(); e.go(); });
-        list.appendChild(b);
+      const all = histEvents(), done = all.filter(reached).reverse(), next = all.find(e => !reached(e));
+      const picOf = (el, e) => { if (!e.p) return; const im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; im.onerror = () => im.remove(); im.src = `data/craft/t_${probeModelKey(e.p)}.webp`; el.appendChild(im); };
+      const line = document.createElement("div"); line.className = "htl";
+      const nx = () => { if (!next) return; const b = document.createElement("div"); b.className = "he nx"; b.innerHTML = `<span class="y">${next.y}</span><div><small></small></div>`; b.querySelector("small").textContent = L("판을 깨면 열리는 다음 사건"); line.appendChild(b); };
+      if (done.length) {
+        const e = done[0], b = document.createElement("button"); b.type = "button"; b.className = "hn"; b.innerHTML = `<span class="y">${e.y}</span><b></b><small></small>`;
+        b.querySelector("b").textContent = e.title; b.querySelector("small").textContent = L("지금 이야기가 닿은 해"); picOf(b, e);
+        b.addEventListener("click", () => { sfx.click(); e.go(); }); list.appendChild(b);
       }
+      nx();
+      for (const e of done.slice(1)) {
+        const b = document.createElement("button"); b.type = "button"; b.className = `he k-${e.k}`; b.innerHTML = `<span class="y">${e.y}</span><div><b></b><small></small></div>`;
+        b.querySelector("b").textContent = e.title; const sub = e.k === "rocket" ? L`높이 ${e.r.h} m` : e.sub; b.querySelector("small").textContent = sub.length > 60 ? sub.slice(0, 58) + "…" : sub; picOf(b, e);
+        b.addEventListener("click", () => { sfx.click(); e.go(); }); line.appendChild(b);
+      }
+      list.appendChild(line);
     }
 
     // ---- the voyage pass: four weeks, 30 tiers; points from clearing levels; buying it opens the right column at 3× ----

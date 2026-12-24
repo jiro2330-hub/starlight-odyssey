@@ -84,3 +84,5 @@
 이름의 유래	Name origin
 ‹ 이전 카드	‹ Previous card
 다음 카드 ›	Next card ›
+가 본 곳	Visited
+정체불명의 신호	Unknown signal

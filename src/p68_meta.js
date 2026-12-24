@@ -298,8 +298,7 @@
       const list = $("atlas-list"); list.replaceChildren(); list.className = "set-list";
       const F = setFound(), titles = earnedTitles();
       const head = document.createElement("div"); head.className = "set-head";
-      head.innerHTML = `<b></b><small></small>`;
-      head.querySelector("b").textContent = L`완성한 컬렉션 ${SET_DEFS.filter(sd => (save.sets[sd.id] || 0) >= setStages(sd).length).length} / ${SET_DEFS.length}`;
+      head.innerHTML = `<small></small>`;
       head.querySelector("small").textContent = titles.length ? L`칭호를 눌러 메인 화면에 달 수 있어요` : L`컬렉션을 완성하면 칭호와 도장을 받아요`;
       list.appendChild(head);
       if (titles.length) {
@@ -311,6 +310,12 @@
           tr.appendChild(b);
         }
         list.appendChild(tr);
+      }
+      { // names given after Korea live here too
+        const it = document.createElement("button"); it.type = "button"; it.className = "set-item"; it.innerHTML = `<div class="si-top"><b></b><span></span></div><small class="si-sub"></small>`;
+        let n = 0, f = 0; for (const d of DESTS) d.cards.forEach((c, i) => { if (c[4] === 1) { n++; if (i < foundCount(d)) f++; } });
+        it.querySelector("b").textContent = L("한국 이름"); it.querySelector("span").textContent = `${f} / ${n} ›`; it.querySelector("small").textContent = L("우주에 붙은 한국 이름을 모두 볼 수 있어요"); it.style.width = "100%";
+        it.addEventListener("click", () => { sfx.click(); setAtlasCat("korea"); }); list.appendChild(it);
       }
       const order = SET_DEFS.slice().sort((a, b) => (F[b.id] / SET_TOTAL[b.id]) - (F[a.id] / SET_TOTAL[a.id]));
       for (const sd of order) {
@@ -333,9 +338,7 @@
     }
     function openAtlasTab(cat) {
       openModal("atlas-modal");
-      atlasCat = cat;
-      document.querySelectorAll("#atlas-tabs .tab").forEach(t => t.classList.toggle("active", t.dataset.cat === cat));
-      renderAtlas();
+      setAtlasCat(cat);
     }
 
     // ---- daily modal: supplies + missions ----
@@ -382,6 +385,18 @@
         o[k] = T[q] * g; o[k + 1] = T[q + 1] * g; o[k + 2] = T[q + 2] * g; o[k + 3] = 255 * Math.max(0, Math.min(1, (1 - Math.sqrt(r2)) * R + 0.5));
       }
       x.putImageData(O, 0, 0); return (discCache[id] = c);
+    }
+    // one world on a transparent canvas, as good as we can draw it: ready-made picture, its own map, or the plain drawing
+    function paintWorld(cv, d, again = 0) {
+      const s = sizeCanvas(cv); if (!s) return;
+      const { ctx, w, h } = s, R = Math.min(w, h) * 0.47, dpr = Math.min(3, window.devicePixelRatio || 1); ctx.clearRect(0, 0, w, h);
+      ctx.save(); ctx.translate(w / 2, h / 2);
+      const disc = !PC["p_" + d.id] && d.render !== "star" && worldDisc(d, Math.round(R * 2 * dpr));
+      if (d.id === "saturn" && pic(ctx, "p_saturn", R)) { /* drawn */ }
+      else if (PC["p_" + d.id] && pic(ctx, "p_" + d.id, R, 1.02)) { /* drawn */ }
+      else if (disc) { ctx.imageSmoothingQuality = "high"; ctx.drawImage(disc, -R, -R, R * 2, R * 2); }
+      else { drawCelestial(ctx, 0, 0, R * (d.render === "comet" ? 0.45 : d.render === "constellation" ? 0.95 : /galaxy|nebula/.test(d.render || "") ? 0.8 : 0.86), d, 1000); if (again < 6 && Space3D.textured && Space3D.textured(d.id)) setTimeout(() => { if (cv.isConnected && cv.offsetParent) paintWorld(cv, d, again + 1); }, 700); }
+      ctx.restore();
     }
     function drawGameSky(d, ev, again) {
       const cv = $("game-sky"); if (!cv) return;

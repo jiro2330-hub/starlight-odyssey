@@ -1206,6 +1206,71 @@
     .ms > .tnum { font-size: 0.9375rem; font-weight: 700; } .ms .ck { width: 22px; height: 22px; color: var(--blue8); }
     @media (max-width: 340px) { .ps-now b { font-size: 2.25rem; } .ps-t b { font-size: 0.8125rem; } }
 
+    /* history, workshop, atlas, ranking — the same black sheet: no boxes, thin lines, big pictures */
+    .modal.deep .sheet { display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; font-variant-numeric: tabular-nums; word-break: keep-all; padding-bottom: calc(var(--sab) + 20px); }
+    .modal.deep .sheet > * { flex: none; }
+    .modal.deep .sheet-head { z-index: 6; }
+    .dp-tabs { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 64px); z-index: 5; display: flex; gap: 22px; padding: 0 20px; background: #000; }
+    .dp-tabs button { height: 46px; padding: 0; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--ink8); font-size: 1rem; font-weight: 600; white-space: nowrap; }
+    .dp-tabs button, .dp-tabs button.active { background: none; box-shadow: none; } .dp-tabs button.active { color: var(--blue8); border-color: var(--blue8); font-weight: 700; }
+    .dp-row { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 9px 0; border-bottom: 1px solid #1B2740; }
+    .dp-row > .dt { flex: 1; min-width: 0; } .dp-row b { display: block; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; } .dp-row b em { font-style: normal; color: var(--blue8); font-size: 0.9375rem; margin-left: 7px; white-space: nowrap; }
+    .dp-row small { display: block; margin-top: 1px; font-size: 0.875rem; font-weight: 500; line-height: 1.4; color: var(--sub8); }
+    .dp-row .pc { width: 52px; height: 52px; flex: none; display: grid; place-items: center; } .dp-row .pc img, .dp-row .pc canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .dp-row.preview { background: #0A1426; box-shadow: -12px 0 0 #0A1426, 12px 0 0 #0A1426; }
+    .dp-h { margin: 26px 0 2px; font-size: 1rem; font-weight: 700; color: var(--blue8); }
+    .modal.deep .buy { position: relative; flex: none; min-width: 98px; height: 46px; padding: 0 18px; display: grid; grid-auto-flow: column; place-content: center; align-items: center; gap: 5px; background: none; border: 0; border-radius: 0; color: var(--ink8); font-size: 1rem; font-weight: 700; opacity: 1; box-shadow: none; }
+    .modal.deep .buy > svg.ln { position: absolute; inset: 1px 0; width: 100%; height: 44px; } .modal.deep .buy > svg.ln path { fill: none; stroke: #86B6FF; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+    .modal.deep .buy > span, .modal.deep .buy > img { position: relative; } .modal.deep .buy > img { width: 19px; height: 19px; object-fit: contain; }
+    .modal.deep .buy:active:not(:disabled) { transform: scale(0.96); }
+    .modal.deep .buy.lack { grid-auto-flow: row; gap: 0; line-height: 1.25; } .modal.deep .buy.lack small { font-size: 0.8125rem; font-weight: 700; color: var(--blue8); white-space: nowrap; margin: 0; }
+    .modal.deep .buy.owned { color: var(--blue8); font-size: 0.9375rem; padding: 0 4px; min-width: 60px; justify-content: end; }
+    .modal.deep .shop-wallets { gap: 22px; margin: 0; padding: 14px 20px 4px; } .modal.deep .wallet { height: 30px; padding: 0; gap: 7px; background: none; border: 0; color: var(--ink8); font-size: 1.0625rem; font-weight: 700; } .modal.deep .wallet img { width: 28px; height: 28px; object-fit: contain; display: block; }
+    #shop-list { display: block; padding: 0 20px; } .modal.deep .shop-zone { margin: 14px 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--sub8); }
+    #shop-modal .hangar-view { height: min(40vh, 330px); margin: 0 -20px; border-radius: 0; background: #000; scroll-margin-top: 130px; }
+    .sh-name { display: flex; align-items: flex-end; gap: 12px; } .sh-name > div { flex: 1; min-width: 0; } .sh-name h3 { margin: 0; font-size: 1.5rem; font-weight: 800; } .sh-name small { display: block; font-size: 0.875rem; color: var(--sub8); line-height: 1.4; } .sh-name > b { font-size: 1.25rem; font-weight: 800; color: var(--blue8); white-space: nowrap; }
+    .sh-tiers { display: flex; gap: 0; margin: 8px 0 0; } .sh-tiers button { flex: 1; min-width: 0; min-height: 48px; padding: 4px 1px; background: none; border: 0; border-bottom: 2px solid #26324A; border-radius: 0; color: var(--sub8); font-size: 0.8125rem; font-weight: 600; line-height: 1.25; }
+    .sh-tiers button.own { color: var(--ink8); } .sh-tiers button.sel { border-color: var(--blue8); color: var(--blue8); font-weight: 700; }
+    .sh-act { display: grid; place-items: center; margin-top: 14px; }
+    .sh-bar { height: 3px; margin-top: 7px; background: #26324A; } .sh-bar i { display: block; height: 100%; background: var(--blue8); }
+    .st-item { display: flex; align-items: flex-start; gap: 12px; padding: 16px 0; border-bottom: 1px solid #1B2740; } .st-item > div { flex: 1; min-width: 0; } .st-item b { display: block; font-size: 1.125rem; font-weight: 700; } .st-item p { margin: 3px 0 0; font-size: 0.875rem; line-height: 1.45; color: var(--sub8); }
+    /* atlas */
+    .at-top { display: flex; align-items: center; padding: 14px 10px 6px 20px; } .at-top > div { flex: 1; } .at-top b { font-size: 1.1875rem; font-weight: 700; } .modal.deep .set-head { padding: 4px 0 8px; } .at-top b i { font-style: normal; font-size: 2.125rem; font-weight: 800; letter-spacing: -0.02em; } .at-top small { display: block; font-size: 0.875rem; color: var(--sub8); }
+    #atlas-find { width: 48px; height: 48px; display: grid; place-items: center; background: none; border: 0; color: var(--ink8); } #atlas-find svg { width: 25px; height: 25px; }
+    .modal.deep .atlas-search { height: 46px; margin: 2px 20px 8px; padding: 0; background: none; border: 0; border-bottom: 1.5px solid var(--blue8); border-radius: 0; } .modal.deep .atlas-search[hidden], .at-sub[hidden] { display: none; }
+    .at-sub { display: flex; gap: 18px; padding: 0 20px 4px; overflow-x: auto; } .at-sub button { flex: none; height: 44px; padding: 0; background: none; border: 0; color: var(--sub8); font-size: 0.9375rem; font-weight: 600; } .at-sub button.on { color: var(--blue8); font-weight: 700; }
+    .modal.deep .atlas-list { grid-template-columns: 1fr 1fr; gap: 14px 0; padding: 4px 12px 0; }
+    .modal.deep .atlas-card { padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--ink8); text-align: center; opacity: 1; }
+    .modal.deep .atlas-card canvas { width: min(34vw, 132px); height: min(34vw, 132px); margin: 0 auto 4px; }
+    .modal.deep .atlas-card b { font-family: var(--sans); font-size: 1.0625rem; font-weight: 700; color: var(--ink8); } .modal.deep .atlas-card small { font-size: 0.875rem; color: var(--sub8); margin-top: 1px; } .modal.deep .atlas-card.current small { color: var(--blue8); }
+    .modal.deep .atlas-card img.vthumb, .modal.deep .atlas-card .vthumb-ph { width: 118px; height: 138px; background: none; } .modal.deep .atlas-card img.vthumb { filter: brightness(1.35); }
+    .modal.deep .atlas-note { grid-column: 1 / -1; padding: 2px 8px; font-size: 0.875rem; color: var(--sub8); }
+    .modal.deep .atlas-list.rows { gap: 0; padding: 0 20px; } .modal.deep .set-item small { text-align: left; } .modal.deep .rows .atlas-note { padding: 4px 0 8px; }
+    .modal.deep .rows .card-item, .modal.deep .set-list .set-item { padding: 14px 0; background: none; border: 0; border-bottom: 1px solid #1B2740; border-radius: 0; opacity: 1; text-align: left; color: var(--ink8); }
+    .modal.deep .rows .card-item b, .modal.deep .si-top b { font-size: 1.0625rem; } .modal.deep .rows .card-item .k, .modal.deep .rows .card-item .en, .modal.deep .rows .card-item p, .modal.deep .rows .card-item .where { font-size: 0.875rem; color: var(--sub8); } .modal.deep .rows .card-item .k { color: var(--blue8); }
+    .modal.deep .set-list { display: block; padding: 0 20px; }
+    .modal.deep .si-top span { font-size: 0.9375rem; font-weight: 700; color: var(--ink8); } .modal.deep .set-item.done .si-top span { color: var(--blue8); } .modal.deep .si-bar { height: 3px; border-radius: 0; background: #26324A; } .modal.deep .si-bar i { background: var(--blue8); border-radius: 0; } .modal.deep .si-sub, .modal.deep .si-rw { font-size: 0.875rem; color: var(--sub8); }
+    .modal.deep .set-head b { font-size: 1.0625rem; color: var(--ink8); font-family: var(--sans); } .modal.deep .set-head small { font-size: 0.875rem; color: var(--sub8); }
+    .modal.deep .title-chip { min-height: 44px; font-size: 0.875rem; color: var(--ink8); background: none; border: 1px solid #3A5688; } .modal.deep .title-chip.on { color: var(--blue8); border-color: var(--blue8); }
+    /* history */
+    .modal.deep .next-dest { margin: 8px 20px 0; padding: 12px 0; border-top: 0; border-bottom: 1px solid #1B2740; } .modal.deep .next-dest .nd-icon { display: none; } .modal.deep .next-dest b { font-family: var(--sans); white-space: normal; font-size: 1.0625rem; } .modal.deep .next-dest small { font-size: 0.875rem; color: var(--sub8); } .modal.deep .next-dest .nd-btn { height: 44px; font-size: 0.9375rem; background: none; color: var(--blue8); border: 1px solid var(--blue8); }
+    .modal.deep .next-dest[hidden] { display: none; } .hn:not(:has(img)) { min-height: 0; padding-bottom: 22px; } .hn:not(:has(img)) b { max-width: none; }
+    .modal.deep .hist-list { display: block; } #hist-list.atlas-list { display: grid !important; grid-template-columns: 1fr 1fr !important; }
+    .hn { position: relative; display: block; width: 100%; min-height: 216px; padding: 34px 20px 14px; background: none; border: 0; text-align: left; color: var(--ink8); } .hn .y { display: block; font-size: 3.625rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1; color: var(--blue8); } .hn b { display: block; max-width: 56%; margin: 10px 0 4px; font-size: 1.3125rem; font-weight: 700; line-height: 1.25; } .hn small { font-size: 0.875rem; color: var(--sub8); } .hn img { position: absolute; right: 8px; top: 4px; width: 46%; height: 208px; object-fit: contain; filter: brightness(1.4); }
+    .htl { position: relative; } .htl::before { content: ""; position: absolute; left: 84px; top: 0; bottom: 0; width: 1px; background: #3A5688; }
+    .he { position: relative; display: flex; align-items: center; width: 100%; min-height: 82px; padding: 8px 16px 8px 20px; background: none; border: 0; text-align: left; color: var(--ink8); } .he .y { width: 64px; flex: none; font-size: 1.0625rem; font-weight: 700; } .he::before { content: ""; position: absolute; left: 80px; top: calc(50% - 4px); width: 9px; height: 9px; border-radius: 50%; background: var(--blue8); }
+    .he > div { flex: 1; min-width: 0; padding-left: 24px; } .he b { display: block; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; } .he small { display: block; margin-top: 1px; font-size: 0.875rem; line-height: 1.4; color: var(--sub8); } .he img { width: 64px; height: 72px; flex: none; margin-left: 8px; object-fit: contain; filter: brightness(1.5); }
+    .he.nx { min-height: 52px; } .he.nx::before { left: 79px; top: calc(50% - 6px); width: 11px; height: 11px; background: #000; border: 2px solid var(--blue8); } .he.nx small { margin: 0; font-size: 0.9375rem; color: var(--ink8); }
+    .ph { padding: 16px 20px; border-bottom: 1px solid #1B2740; } .ph b { display: block; font-size: 1.125rem; font-weight: 700; } .ph p { margin: 4px 0 0; font-size: 0.9375rem; line-height: 1.55; color: var(--ink8); } .ph small { display: block; margin-top: 5px; font-size: 0.8125rem; color: var(--sub8); } .ph-n { padding: 16px 20px 4px; font-size: 0.9375rem; color: var(--sub8); line-height: 1.5; } .ph-n i { font-style: normal; font-size: 2.125rem; font-weight: 800; color: var(--ink8); }
+    #sig-pic { display: block; width: 100%; aspect-ratio: 3 / 2; margin: 14px 0; } #sig-text { margin: 0; padding: 4px 20px; font-size: 1.1875rem; font-weight: 600; line-height: 1.5; } #sig-note { margin: 10px 0 0; padding: 0 20px; font-size: 0.875rem; line-height: 1.5; color: var(--sub8); }
+    .ph.sig { display: flex; align-items: center; width: 100%; background: none; border-top: 0; border-left: 0; border-right: 0; text-align: left; color: var(--ink8); } .ph.sig b { flex: 1; } .ph.sig span { font-weight: 700; color: var(--blue8); }
+    /* ranking */
+    .rk-me { display: flex; align-items: center; padding: 6px 20px 14px; } .rk-me > div { flex: 1; } .rk-me b { display: block; font-size: 3.625rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: var(--blue8); } .rk-me b i { font-style: normal; font-size: 1.5rem; } .rk-me strong { display: block; margin-top: 4px; font-size: 1.0625rem; font-weight: 700; } .rk-me canvas { width: 112px; height: 112px; }
+    .rk-top { display: flex; justify-content: space-around; align-items: flex-end; padding: 16px 10px 12px; border-top: 1px solid #1B2740; } .rk-top > div { width: 33%; text-align: center; } .rk-top canvas { width: 62px; height: 62px; } .rk-top .p1 canvas { width: 86px; height: 86px; } .rk-top i { display: block; font-style: normal; font-size: 1.1875rem; font-weight: 800; } .rk-top .p1 i, .rk-top .me b { color: var(--blue8); } .rk-top b { display: block; font-size: 0.9375rem; font-weight: 600; line-height: 1.3; } .rk-top small { font-size: 0.875rem; color: var(--sub8); }
+    .modal.deep .rank-list { padding: 0 20px; } .modal.deep .rank-row { grid-template-columns: 34px 42px 1fr auto; gap: 10px; min-height: 60px; margin: 0; padding: 0; background: none; border: 0; border-bottom: 1px solid #1B2740; border-radius: 0; } .modal.deep .rank-row .rk { text-align: left; font-size: 1.0625rem; font-weight: 700; color: var(--ink8); } .modal.deep .rank-row canvas { width: 40px; height: 40px; background: none; } .modal.deep .rank-row b { font-size: 1.0625rem; font-weight: 600; } .modal.deep .rank-row small { font-size: 0.875rem; font-weight: 500; color: var(--sub8); } .modal.deep .rank-row .sc { font-size: 1rem; white-space: nowrap; color: var(--ink8); }
+    .modal.deep .rank-row.me .rk, .modal.deep .rank-row.me b, .modal.deep .rank-row.me .sc { color: var(--blue8); font-weight: 700; } .modal.deep .rank-note { margin: 14px 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--sub8); text-align: left; }
+    @media (max-width: 340px) { .dp-tabs { gap: 14px; } .dp-tabs button { font-size: 0.9375rem; } .modal.deep .sheet-head h2 { font-size: 1.4375rem; } .modal.deep .buy { min-width: 84px; padding: 0 12px; } .hn .y { font-size: 3rem; } .he .y { width: 60px; } .rk-top b { font-size: 0.875rem; } .dp-row .pc { width: 44px; height: 44px; } }
+
     /* the window before a level: in the middle of the screen, the home's look — goals first, then boosters, then go */
     #pre-modal { background: rgba(0, 0, 0, 0.72); padding: calc(max(env(safe-area-inset-top, 0px), var(--sab)) + 10px) 0; }
     #pre-modal .sheet { max-height: 100%; width: min(calc(100% - 28px), 380px); padding: 0 16px 16px; background: #000; border: 1px solid #2B3B5C; border-radius: 28px; color: #F2F4F8; font-family: var(--sans); text-align: center; }
@@ -1539,25 +1604,23 @@
     </div>
   </div>
 
-  <div id="atlas-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="atlas-title">
+  <div id="atlas-modal" class="modal full deep" role="dialog" aria-modal="true" aria-labelledby="atlas-title">
     <div class="sheet">
       <div class="sheet-head">
         <div>
           <h2 id="atlas-title">탐사 도감</h2>
-          <p id="atlas-summary"></p>
         </div>
         <button class="icon-btn" data-close="atlas-modal" type="button" aria-label="닫기" data-icon="close"></button>
       </div>
-      <label class="atlas-search"><span data-icon="scan"></span><input id="atlas-search" type="search" placeholder="발견한 이름 찾기 · 예: 세종, Tycho" autocomplete="off" enterkeyhint="search" aria-label="발견한 이름 찾기"></label>
-      <div class="tabs" id="atlas-tabs">
-        <button class="tab active" data-cat="all" type="button">전체</button>
-        <button class="tab" data-cat="solar" type="button">태양계</button>
-        <button class="tab" data-cat="stars" type="button">별과 외계 행성</button>
+      <div class="dp-tabs" id="atlas-tabs">
+        <button class="tab active" data-cat="all" type="button">가 본 곳</button>
         <button class="tab" data-cat="con" type="button">별자리</button>
-        <button class="tab" data-cat="deep" type="button">성운과 은하</button>
         <button class="tab" data-cat="sets" type="button">컬렉션</button>
-        <button class="tab" data-cat="korea" type="button">한국 이름</button>
       </div>
+      <div class="at-top"><div><b id="atlas-n" class="tnum"></b><small id="atlas-summary"></small></div>
+        <button id="atlas-find" type="button" aria-label="발견한 이름 찾기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
+      <label class="atlas-search" id="atlas-search-row" hidden><input id="atlas-search" type="search" placeholder="발견한 이름 찾기 · 예: 세종, Tycho" autocomplete="off" enterkeyhint="search" aria-label="발견한 이름 찾기"></label>
+      <div class="at-sub" id="atlas-sub" hidden></div>
       <div id="atlas-list" class="atlas-list"></div>
     </div>
   </div>
@@ -1600,25 +1663,26 @@
     </div>
   </div>
 
-  <div id="rank-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="rank-title">
+  <div id="rank-modal" class="modal full deep" role="dialog" aria-modal="true" aria-labelledby="rank-title">
     <div class="sheet">
       <div class="sheet-head">
-        <div><h2 id="rank-title">랭킹</h2><p>레벨과 다녀온 곳으로 순위를 매겨요. 지금은 가상 항해사와 겨루고, 게임을 정식으로 올리면 다른 사람들과 겨뤄요.</p></div>
+        <div><h2 id="rank-title">랭킹</h2></div>
         <button class="icon-btn" data-close="rank-modal" type="button" aria-label="닫기" data-icon="close"></button>
       </div>
-      <div id="rank-me" class="rank-me"></div>
+      <div id="rank-me" class="rk-me"></div>
+      <div id="rank-top" class="rk-top"></div>
       <div id="rank-list" class="rank-list"></div>
     </div>
   </div>
 
-  <div id="history-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="hist-title">
+  <div id="history-modal" class="modal full deep" role="dialog" aria-modal="true" aria-labelledby="hist-title">
     <div class="sheet">
       <div class="sheet-head">
-        <div><h2 id="hist-title">우주 탐험 역사</h2><p id="hist-sub"></p></div>
+        <div><h2 id="hist-title">우주 탐험 역사</h2></div>
         <button class="icon-btn" data-close="history-modal" type="button" aria-label="닫기" data-icon="close"></button>
       </div>
+      <div class="dp-tabs" id="hist-tabs"><button type="button" data-h="time" class="active">연표</button><button type="button" data-h="probes">탐사선</button><button type="button" data-h="rockets">로켓</button><button type="button" data-h="phen">우주 현상</button></div>
       <div id="next-dest" class="next-dest"></div>
-      <div class="seg" id="hist-tabs" style="margin:10px 0;"><button type="button" data-h="time" class="active">연표</button><button type="button" data-h="probes">탐사선</button><button type="button" data-h="rockets">로켓</button><button type="button" data-h="phen">우주 현상</button></div>
       <div id="hist-list" class="hist-list"></div>
     </div>
   </div>
@@ -1633,6 +1697,19 @@
       <div class="ps-cols"><span>무료</span><span>항해 패스 · 3배</span></div>
       <div id="pass-list" class="ps-list"></div>
       <div class="ps-foot"><button id="pass-buy" class="lens-btn" type="button"><svg class="lens" viewBox="0 0 316 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lensP" x1="0" x2="1"><stop offset="0" stop-color="#B4BECE"/><stop offset=".45" stop-color="#DCE2EA"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs><path d="M0 30 Q158 -24 316 30 Q158 84 0 30Z" fill="url(#lensP)"/></svg><span id="pass-buy-t"></span></button></div>
+    </div>
+  </div>
+
+  <div id="signal-modal" class="modal full deep" role="dialog" aria-modal="true" aria-labelledby="sig-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div><h2 id="sig-title">정체불명의 신호</h2></div>
+        <button class="icon-btn" data-close="signal-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <p class="ph-n" id="sig-n"></p>
+      <canvas id="sig-pic" aria-hidden="true"></canvas>
+      <p id="sig-text"></p>
+      <p id="sig-note"></p>
     </div>
   </div>
 
@@ -1672,27 +1749,24 @@
     </div>
   </div>
 
-  <div id="shop-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+  <div id="shop-modal" class="modal full deep" role="dialog" aria-modal="true" aria-labelledby="shop-title">
     <div class="sheet">
       <div class="sheet-head">
         <div>
           <h2 id="shop-title">정비소</h2>
-          <p>탐사 포인트로 우주선을 강화하고, 별빛 에너지와 반물질로 보급품과 도장을 삽니다.</p>
         </div>
         <button class="icon-btn" data-close="shop-modal" type="button" aria-label="닫기" data-icon="close"></button>
       </div>
-      <div class="seg" id="shop-tabs" style="margin-bottom:12px;">
-        <button class="active" data-shop="upgrade" type="button">정비</button>
-        <button data-shop="hangar" type="button">격납고</button>
+      <div class="dp-tabs" id="shop-tabs">
+        <button class="active" data-shop="ship" type="button">우주선</button>
         <button data-shop="supply" type="button">보급품</button>
-        <button data-shop="skin" type="button">도장</button>
         <button data-shop="am" type="button">반물질</button>
         <button data-shop="store" type="button">상점</button>
       </div>
       <div class="shop-wallets">
-        <div class="wallet tp tnum"><span data-icon="compass"></span><span id="tp-shop">0</span></div>
-        <div class="wallet tnum"><span data-icon="energy"></span><span id="wallet-shop">0</span></div>
-        <div class="wallet am tnum"><span data-icon="anti"></span><span id="am-shop">0</span></div>
+        <div class="wallet tnum"><span data-pic="r_tp"></span><span id="tp-shop">0</span></div>
+        <div class="wallet tnum"><span data-pic="g0"></span><span id="wallet-shop">0</span></div>
+        <div class="wallet tnum"><span data-pic="trap"></span><span id="am-shop">0</span></div>
       </div>
       <div id="shop-list" class="shop-list"></div>
     </div>
@@ -5671,20 +5745,43 @@ const ShipLab = (() => {
       moon: "lowgrav", venus: "cloud", titan: "cloud",
       uranus: "gravR", miranda: "gravR", ariel: "gravR", umbriel: "gravR", titania: "gravR", oberon: "gravR",
       neptune: "gravL", triton: "gravL",
-      cygx1: "blackhole", sgrA: "blackhole", m87: "blackhole"
+      cygx1: "blackhole", sgrA: "blackhole", m87: "blackhole",
+      // stars that have another star beside them; stars whose planets were found by the star's wobble; two whose planets cross in front of them
+      alphacen: "binary", sirius: "binary", polaris: "binary", fomalhaut: "binary",
+      barnard: "wobble", epseri: "wobble", "51peg": "wobble", muara: "wobble", upsand: "wobble", "42dra": "wobble", gamcep: "wobble", "14and": "wobble", "8umi": "wobble",
+      "55cnc": "transit", trappist: "transit", vega: "skyturn", betelgeuse: "fog",
+      // pulsars: Crab, Vela, the first one ever found (in the Little Fox), Centaurus X-3, and the double pulsar in Puppis
+      crab: "pulsar", "con-Vel": "pulsar", "con-Vul": "pulsar", "con-Cen": "pulsar", "con-Pup": "pulsar",
+      // places where dark matter gave itself away: the Coma cluster, the dwarf galaxies in these constellations, spinning galaxies
+      "con-Com": "dark", "con-Scl": "dark", "con-For": "dark", "con-Sex": "dark", "con-Car": "dark", "con-Dra": "dark", "con-Leo": "dark", andromeda: "dark", m33: "dark", sombrero: "dark",
+      "con-Cru": "fog", whirlpool: "vortex", antennae: "vortex", omegacen: "wormhole", cmb: "wormhole", "con-Eri": "wormhole", "con-Cyg": "wormhole"
     };
-    const WORLD_SHAPE_OF = { lowgrav: ["crater"], drift: ["belt"], vortex: ["band", "full"], conveyor: ["ring"], gravR: ["tilt"], gravL: ["tilt"], binary: ["binary"], fog: ["nebula", "lens"], blackhole: ["lens", "full"], cloud: ["full", "corners"] };
+    const WORLD_SHAPE_OF = { lowgrav: ["crater"], drift: ["belt"], vortex: ["band", "full"], conveyor: ["ring"], gravR: ["tilt"], gravL: ["tilt"], binary: ["binary"], fog: ["nebula", "lens"], blackhole: ["lens", "full"], wobble: ["full", "tilt", "band"], pulsar: ["full", "corners"], transit: ["full"], sunpath: ["full", "belt"], cloud: ["full", "corners"] };
     function worldOf(d) {
       if (!d) return null;
       if (WORLD_OF[d.id]) return WORLD_OF[d.id];
       if (d.zi === 2) return "drift";
       if (d.zi === 3) return "vortex";
       if (d.zi === 4) return "conveyor";
+      if (d.zi === 6) return "frost";
       if (d.zi === 7) return "binary";
-      if (d.zi >= 11 && !["pleiades", "omegacen", "cmb"].includes(d.id)) return "fog";
+      if (d.zi === 9) return "sunpath";
+      if (d.zi === 8 || d.zi === 10) return d.order % 3 === 2 ? "frost" : "skyturn";
+      if (d.zi >= 11 && d.id !== "pleiades") return "fog";
       return null;
     }
+    const FAR_RULES = ["pulsar", "transit", "sunpath", "skyturn", "wobble", "frost", "dark", "wormhole"];
+    const FAR_MOVES = { pulsar: -1, transit: -2, sunpath: -1, dark: 1, skyturn: -2, wobble: -5, wormhole: -1 };   // evens out how often a simple bot clears the same levels
+    let placeTry = null;   // like bossTry: the lab and the tests ask for one rule
     const WORLD_TIPS = {
+      pulsar: L("펄서: 빛기둥이 한 수마다 옮겨 다녀요. 빛이 비치는 가로 네 줄에서만 천체를 옮길 수 있어요."),
+      transit: L("행성 그림자: 행성이 별 앞을 지나가요. 그림자에 가린 세로 두 줄은 옮길 수 없고, 한 수마다 옆으로 가요."),
+      sunpath: L("태양의 길: 태양이 이 별자리를 지나가요. 빛에 묻힌 세로 두 줄은 옮길 수 없고, 한 수마다 옆으로 가요."),
+      skyturn: L("도는 하늘: 세 수마다 하늘이 돌아 떨어지는 방향이 바뀌어요. 화살표가 지금 방향이에요."),
+      wobble: L("흔들리는 별: 화살표 줄이 한 수마다 오른쪽으로 한 칸, 다음엔 왼쪽으로 한 칸 흔들려요."),
+      frost: L("꽁꽁 언 곳: 세 수마다 표시된 두 칸이 얼어요. 먼저 없애면 막을 수 있어요."),
+      dark: L("암흑 물질: 검은 천체는 색이 안 보이고 맞춰지지 않아요. 바로 옆에서 매치하면 정체가 드러나요."),
+      wormhole: L("웜홀: 이론 속의 지름길이에요. 한 수마다 두 입구 위의 천체가 서로 자리를 바꿔요."),
       lowgrav: L("달의 약한 중력: 천체가 내려앉을 때 둥실 튀어 올라요. 군데군데 운석 구덩이가 파여 있어요."),
       cloud: L("산성 구름: 옆에서 매치하면 걷힙니다. 한 수 동안 하나도 못 걷으면 옆 천체로 번져요."),
       drift: L("떠도는 소행성: 운석이 한 수마다 옆 칸으로 한 칸씩 움직입니다."),
@@ -5790,6 +5887,7 @@ const ShipLab = (() => {
       c.rhythm = r; c.hard = r === "hard" || r === "boss" || !!c.isBoss; c.shower = r === "shower";
       addMission(c, level, dest);
       histApply(c, level);
+      c.signal = signalFor(c, level, dest);
       return c;
     }
     // ---- place missions: marked cells under the gems; clearing a gem on a mark wears it away (two hits on harder levels) ----
@@ -5825,7 +5923,8 @@ const ShipLab = (() => {
       const isBoss = level % 10 === 0 || !!bossTry;
       const boss = isBoss ? 1 : 0;
 
-      let world = level >= 4 ? worldOf(dest) : null;
+      let world = placeTry || (level >= 4 ? worldOf(dest) : null);
+      if (isBoss && !placeTry && FAR_RULES.includes(world)) world = null;   // a boss is enough on its own
       let shapeKey = "full";
       if (level === 6) shapeKey = "corners";
       else if (world && WORLD_SHAPE_OF[world] && rng() < 0.65) { const ks = WORLD_SHAPE_OF[world]; shapeKey = ks[Math.floor(rng() * ks.length)]; }
@@ -5858,7 +5957,7 @@ const ShipLab = (() => {
         for (let r = 1; r < GRID - 1; r++) for (let c = 1; c < GRID - 1; c++) { let ok = true; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (!full(r + dr, c + dc)) ok = false; if (ok) spots.push([r, c]); }
         if (spots.length) { const [r, c] = spots[Math.floor(rng() * spots.length)]; vortex = { r, c }; } else world = null;
       }
-      if (world === "conveyor") {
+      if (world === "conveyor" || world === "wobble") {
         const rows = []; for (let r = 0; r < GRID; r++) if (mask[r].every(Boolean)) rows.push(r);
         if (rows.length) { conveyor = [rows[Math.floor(rng() * rows.length)]]; if (tier > 0.3 && rows.length > 1) { const o = rows.filter(x => x !== conveyor[0]); conveyor.push(o[Math.floor(rng() * o.length)]); } } else world = null;
       }
@@ -5871,7 +5970,7 @@ const ShipLab = (() => {
       if (world === "drift") avail.length = 0;
       if (level >= 3) avail.push("ice");
       if (level >= 9) avail.push("rock");
-      if (level >= 14) avail.push("probe");
+      if (level >= 14 && world !== "skyturn") avail.push("probe");   // a lander needs one fixed way down
       if (level >= 19) avail.push("lock");
       const intro = MECH_INTRO[level] || null;
       let mechanics = [];
@@ -5905,6 +6004,9 @@ const ShipLab = (() => {
         return out;
       };
 
+      const dark = world === "dark" ? take(Math.round(6 + tier * 6 + rng() * 2), ([r]) => r >= 1) : [];
+      let holes = null;
+      if (world === "wormhole") { const a = take(1, ([r, c]) => r >= 1 && r <= 3 && c >= 1 && c <= 6)[0], b = a && take(1, ([r, c]) => r >= 4 && r <= 6 && Math.abs(c - a[1]) >= 2)[0]; if (b) holes = [a, b]; else world = null; }
       const goals = [];
       const ice = [], rocks = [], locks = [], clouds = [], fog = [];
       let probes = 0;
@@ -5962,10 +6064,10 @@ const ShipLab = (() => {
       }
 
       const moves = Math.max(11, Math.min(28, Math.round(
-        20 + boss * 3 + (cfgBoss(goals) ? 3 : 0) + (clouds.length ? 1 : 0) + rng() * 4 - tier * 9 + (probes ? 2 : 0) + (colors === 6 ? 1 : 0) + (mechanics.length - 1) * 2 + (level < 30 ? 2 : 0) + (level < 300 ? 2 : level < 2000 ? 1 : 0)
+        20 + boss * 3 + (cfgBoss(goals) ? 3 : 0) + (clouds.length ? 1 : 0) + rng() * 4 - tier * 9 + (probes ? 2 : 0) + (colors === 6 ? 1 : 0) + (mechanics.length - 1) * 2 + (level < 30 ? 2 : 0) + (level < 300 ? 2 : level < 2000 ? 1 : 0) + (FAR_MOVES[world] || 0)
       )));
       const gravity = world === "gravR" ? "right" : world === "gravL" ? "left" : "down";
-      return { level, isBoss, moves, goals, mask, shapeKey, colors, ice, rocks, locks, probes, intro, mechanics, world, boss: bossCfg, clouds, fog, vortex, conveyor, gravity, lowgrav: world === "lowgrav", binary: world === "binary" };
+      return { level, isBoss, moves, goals, mask, shapeKey, colors, ice, rocks, locks, probes, intro, mechanics, world, boss: bossCfg, clouds, fog, vortex, conveyor, dark, holes, gravity, lowgrav: world === "lowgrav", binary: world === "binary" };
     }
 
     const GOAL_LABEL = {
@@ -7163,7 +7265,7 @@ const ShipLab = (() => {
     }
     const anyFalling = () => { for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (grid[r][c] && grid[r][c].falling) return true; return false; };
     // binary stars: only the lit half of the board can be played
-    const litCell = (r, c) => !cfg || !cfg.binary || ((c < GRID / 2) === (binaryActive === 0));
+    const litCell = (r, c) => !cfg || (cfg.binary ? (c < GRID / 2) === (binaryActive === 0) : placeLit(r, c));
     const bossCell = (r, c) => boss && r >= boss.r && r <= boss.r + 1 && c >= boss.c && c <= boss.c + 1;
     const nearBoss = (r, c) => boss && boss.hp > 0 && r >= boss.r - 1 && r <= boss.r + 2 && c >= boss.c - 1 && c <= boss.c + 2;
     // every running tween is stepped at the start of the main loop, so what it moves is drawn in the same frame, not one frame late
@@ -7184,7 +7286,7 @@ const ShipLab = (() => {
     const K = (r, c) => r + "," + c;
     const parseK = (k) => k.split(",").map(Number);
     const inBoard = (r, c) => r >= 0 && r < GRID && c >= 0 && c < GRID && mask[r][c];
-    const isMatchable = (t) => t && t.kind === "gem" && !t.special;
+    const isMatchable = (t) => t && t.kind === "gem" && !t.special && !t.dark;
     const isMovable = (t) => t && t.kind !== "rock" && t.kind !== "cloud" && !t.locked;
     const settled = (t) => t && !t.falling;
 
@@ -7281,6 +7383,7 @@ const ShipLab = (() => {
       // the new tiles are still dropping in: check playability as if they had landed (match checks skip falling tiles,
       // which used to make every fresh board look stuck and drop a laser on it)
       const drop = []; for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) { const t = grid[r][c]; if (t && t.falling) { drop.push(t); t.falling = false; } }
+      placeStart();
       ensurePlayable(true);
       for (const t of drop) t.falling = true;
     }
@@ -7379,15 +7482,15 @@ const ShipLab = (() => {
         bCtx.restore();
       }
       if (cfg && cfg.conveyor) for (const rr of cfg.conveyor) {
-        const y = pad + (rr + 0.5) * cell, off = (now * 0.0006 % 1) * cell;
+        const y = pad + (rr + 0.5) * cell, dir = cfg.world === "wobble" && moveNo % 2 ? -1 : 1, off = dir < 0 ? cell - (now * 0.0006 % 1) * cell : (now * 0.0006 % 1) * cell;
         bCtx.save(); bCtx.beginPath(); bCtx.rect(pad, y - cell / 2, cell * GRID, cell); bCtx.clip();
         bCtx.fillStyle = "rgba(226,200,150,0.08)"; bCtx.fillRect(pad, y - cell / 2, cell * GRID, cell);
         bCtx.strokeStyle = "rgba(226,200,150,0.35)"; bCtx.lineWidth = 2;
-        for (let x = pad - cell + off; x < pad + cell * GRID; x += cell) { bCtx.beginPath(); bCtx.moveTo(x + cell * 0.42, y - cell * 0.42); bCtx.lineTo(x + cell * 0.58, y - cell * 0.3); bCtx.lineTo(x + cell * 0.42, y - cell * 0.18); bCtx.stroke(); }
+        for (let x = pad - cell + off; x < pad + cell * GRID; x += cell) { bCtx.beginPath(); bCtx.moveTo(x + cell * (0.5 - 0.08 * dir), y - cell * 0.42); bCtx.lineTo(x + cell * (0.5 + 0.08 * dir), y - cell * 0.3); bCtx.lineTo(x + cell * (0.5 - 0.08 * dir), y - cell * 0.18); bCtx.stroke(); }
         bCtx.restore();
       }
       // exit markers for probes, and for sideways gravity, at the end tiles settle toward
-      if (cfg && (cfg.probes || (cfg.gravity && cfg.gravity !== "down"))) {
+      if (cfg && (cfg.probes || cfg.world === "skyturn" || (cfg.gravity && cfg.gravity !== "down"))) {
         const [gr, gc] = gdir();
         for (const line of gravLines()) {
           if (!line.length) continue;
@@ -7399,6 +7502,7 @@ const ShipLab = (() => {
         }
       }
 
+      placeUnder(bCtx, now);
       try { fxDrawUnder(bCtx, now); } catch (err) { decals = []; }
       // place mission marks, under the gems
       if (cfg && cfg.mission) {
@@ -7427,9 +7531,11 @@ const ShipLab = (() => {
         else if (t.kind === "cloud") drawAcidCloud(bCtx, rad * 1.15, now, t.seed);
         else if (t.kind === "probe") { if (cfg && cfg.probeLook === "vostok") drawVostok(bCtx, rad * 1.05, now); else drawProbe(bCtx, rad * 1.05, now); }
         else if (t.special) drawSpecial(bCtx, t.special, t.gemId, rad, now);
+        else if (t.dark) drawDark(bCtx, rad, now, t.seed);
         else if (t.highlight > 0) { drawGemFast(bCtx, t.gemId, rad); const a0 = bCtx.globalAlpha; bCtx.globalAlpha = a0 * Math.min(1, t.highlight); drawGemGlow(bCtx, t.gemId, rad); bCtx.globalAlpha = a0; }   // the soft edge fades in over the plain gem
         else drawGemFast(bCtx, t.gemId, rad);
         bCtx.shadowBlur = 0;
+        if (t.signal) drawSignalMark(bCtx, rad, now);
         if (t.locked) drawLock(bCtx, rad, now);
         bCtx.restore();
       }
@@ -7444,6 +7550,7 @@ const ShipLab = (() => {
         bCtx.save(); bCtx.translate(pad + (c + 0.5) * cell, pad + (r + 0.5) * cell);
         drawNebulaFog(bCtx, cell, now, r * 17 + c * 5, boss && boss.dusty.has(K(r, c))); bCtx.restore();
       }
+      placeOver(bCtx, now);
       // binary stars: the unlit half is in shadow
       if (cfg && cfg.binary) {
         const half = GRID / 2, x0 = binaryActive === 0 ? pad + half * cell : pad;
@@ -7458,9 +7565,9 @@ const ShipLab = (() => {
       }
       // ring conveyors: chevrons between the tiles of the flowing rows
       if (cfg && cfg.conveyor) for (const rr of cfg.conveyor) {
-        const y = pad + (rr + 0.5) * cell, ph = (now * 0.002) % 1;
+        const y = pad + (rr + 0.5) * cell, ph = (now * 0.002) % 1, dir = cfg.world === "wobble" && moveNo % 2 ? -1 : 1;
         bCtx.save(); bCtx.strokeStyle = `rgba(240,211,148,${(0.55 + 0.35 * Math.sin(now * 0.006)).toFixed(2)})`; bCtx.lineWidth = 2.2; bCtx.lineCap = "round";
-        for (let c = 0; c < GRID; c++) { const x = pad + (c + 1) * cell - 1 + ph * 3 - 1.5; bCtx.beginPath(); bCtx.moveTo(x - 3, y - 5); bCtx.lineTo(x + 1, y); bCtx.lineTo(x - 3, y + 5); bCtx.stroke(); }
+        for (let c = 0; c < GRID; c++) { const x = pad + (c + 1) * cell - 1 + (ph * 3 - 1.5) * dir; bCtx.beginPath(); bCtx.moveTo(x - 3 * dir, y - 5); bCtx.lineTo(x + dir, y); bCtx.lineTo(x - 3 * dir, y + 5); bCtx.stroke(); }
         bCtx.restore();
       }
       if (boss && boss.alive > 0) drawBoss(bCtx, pad + (boss.c + 1) * cell, pad + (boss.r + 1) * cell, cell, boss, now);
@@ -7716,6 +7823,7 @@ const ShipLab = (() => {
       const rockHit = new Set();
       const clearedCells = [];
       if (boss && boss.aim) bossAnswer(keys);
+      placeHit(keys);
       for (const key of keys) {
         if (protectedKeys.has(key)) continue;
         const [r, c] = parseK(key);
@@ -7743,6 +7851,7 @@ const ShipLab = (() => {
         }
         spawnParticles(c, r, t.special ? "#F0D394" : GEMS[t.gemId].color, 7);
         if (t.alpha > 0.5) spawnShards(t, r, c, c, r - 0.6, 1.1);
+        if (t.signal) signalCaught(r, c);
         if (!t.special) progress.gems[t.gemId] = (progress.gems[t.gemId] || 0) + 1;
         grid[r][c] = null; cleared++;
         clearedCells.push([r, c, key]);
@@ -7754,6 +7863,7 @@ const ShipLab = (() => {
             const nr = r + dr, nc = c + dc, nk = K(nr, nc);
             if (!inBoard(nr, nc)) continue;
             if (fog[nr][nc]) clearFog(nr, nc);
+            unveil(nr, nc);
             if (grid[nr][nc] && grid[nr][nc].kind === "rock" && !rockHit.has(nk)) { rockHit.add(nk); damageRock(nr, nc); }
             else if (grid[nr][nc] && grid[nr][nc].kind === "cloud" && !rockHit.has(nk)) { rockHit.add(nk); breakCloud(nr, nc); cleared++; }
           }
@@ -7909,7 +8019,7 @@ const ShipLab = (() => {
         for (const ns of created) {
           const t = grid[ns.anchor.r][ns.anchor.c];
           protectedKeys.add(K(ns.anchor.r, ns.anchor.c));
-          if (t) { if (t.locked) { if (!t.fromBoss) progress.lock++; sfx.unlock(); } t.special = ns.type; t.locked = false; t.highlight = 0; t.scaleX = t.scaleY = 1.38; spawnRing(ns.anchor.c, ns.anchor.r, "#FFFFFF", 1.3); }
+          if (t) { if (t.locked) { if (!t.fromBoss) progress.lock++; sfx.unlock(); } if (t.signal) { t.signal = 0; signalCaught(ns.anchor.r, ns.anchor.c); } t.special = ns.type; t.locked = false; t.highlight = 0; t.scaleX = t.scaleY = 1.38; spawnRing(ns.anchor.c, ns.anchor.r, "#FFFFFF", 1.3); }
         }
         fxChain = combo > 1;
         const { expanded, planeLaunches } = expandWave(matches, protectedKeys);
@@ -8108,8 +8218,8 @@ const ShipLab = (() => {
         const list = [];
         for (const rr of cfg.conveyor) {
           if (!mask[rr].every(Boolean) || !grid[rr].every(Boolean)) continue;
-          const row = [...grid[rr]];
-          for (let c = 0; c < GRID; c++) { const nc = (c + 1) % GRID; grid[rr][nc] = row[c]; list.push(nc === 0 ? { t: row[c], fx: -1, fy: rr, tx: 0, ty: rr, fade: 1 } : { t: row[c], fx: c, fy: rr, tx: nc, ty: rr }); }
+          const row = [...grid[rr]], back = cfg.world === "wobble" && moveNo % 2 === 0;   // first right, then left again
+          for (let c = 0; c < GRID; c++) { const nc = (c + (back ? GRID - 1 : 1)) % GRID; grid[rr][nc] = row[c]; list.push(Math.abs(nc - c) > 1 ? { t: row[c], fx: back ? GRID : -1, fy: rr, tx: nc, ty: rr, fade: 1 } : { t: row[c], fx: c, fy: rr, tx: nc, ty: rr }); }
         }
         if (list.length) { sfx.swap(); await animateMoves(list, 280); moved = true; }
       }
@@ -8119,6 +8229,7 @@ const ShipLab = (() => {
         if (boss.turn % 3 === 0) { if (await bossStrike(notes)) moved = true; }
         else if (boss.turn % 3 === 2) { bossAim(); if (boss.aim) notes.push(BOSS_SAY[boss.kind].next); }
       }
+      if (await placeTurn(notes)) moved = true;
       // binary stars: the light swaps sides
       if (cfg.binary) { binaryActive ^= 1; selected = null; notes.push(binaryActive === 0 ? L("왼쪽 별이 빛나요. 왼쪽 절반에서 옮기세요.") : L("오른쪽 별이 빛나요. 오른쪽 절반에서 옮기세요.")); }
       if (notes.length) setStatus(notes[notes.length - 1]);
@@ -8266,7 +8377,7 @@ const ShipLab = (() => {
       const ta = grid[a.r][a.c], tb = grid[b.r][b.c];
       if (!ta || !tb) { restTile(a.r, a.c); restTile(b.r, b.c); return; }
       const home = () => { for (const [p, t] of [[a, ta], [b, tb]]) if (t) { const fx = t.x, fy = t.y; tween(dur(160), k => { const e = easeOutBack(k, 1.8); t.x = fx + (p.c - fx) * e; t.y = fy + (p.r - fy) * e; }); } };
-      if (!litCell(a.r, a.c) || !litCell(b.r, b.c)) { sfx.invalid(); home(); setStatus(L("지금은 빛을 받는 쪽 절반에서만 옮길 수 있어요.")); return; }
+      if (!litCell(a.r, a.c) || !litCell(b.r, b.c)) { sfx.invalid(); home(); setStatus(placeNotLit()); return; }
       if (!isMovable(ta) || !isMovable(tb)) {
         sfx.invalid(); home();
         const blocker = !isMovable(ta) ? ta : tb;
@@ -8954,6 +9065,12 @@ const ShipLab = (() => {
         b.addEventListener("click", () => { pan.hidden = true; bossTry = k; launchLevel(); bossTry = null; });
         pan.appendChild(b);
       }
+      const hp = document.createElement("div"); hp.className = "lab-h"; hp.textContent = L("장소 규칙 바로 해보기"); pan.appendChild(hp);
+      for (const [k, n] of [["pulsar", L("펄서")], ["transit", L("행성 그림자")], ["sunpath", L("태양의 길")], ["skyturn", L("도는 하늘")], ["wobble", L("흔들리는 별")], ["frost", L("꽁꽁 언 곳")], ["dark", L("암흑 물질")], ["wormhole", L("웜홀")], ["signal", L("정체불명의 신호")]]) {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = n;
+        b.addEventListener("click", () => { pan.hidden = true; if (k === "signal") signalTry = true; else placeTry = k; launchLevel(); placeTry = null; signalTry = false; });
+        pan.appendChild(b);
+      }
       const tb = document.createElement("button"); tb.type = "button"; tb.textContent = L("운석·얼음 1~4단계 놓기");
       tb.addEventListener("click", () => { pan.hidden = true; labTough(); }); pan.appendChild(tb);
       const hh = document.createElement("div"); hh.className = "lab-h"; hh.textContent = L("역사 임무 판 바로 해보기"); pan.appendChild(hh);
@@ -9330,6 +9447,153 @@ const ShipLab = (() => {
       let n = 0;
       for (let r = GRID - 1; r >= 0 && n < 8; r--) for (let c = 0; c < GRID && n < 8; c++) if (bossFree(r, c)) { const t = grid[r][c]; if (n < 4) { t.kind = "rock"; t.gemId = -1; t.hp = n + 1; } else ice[r][c] = n - 3; n++; }
     }
+    // =====================================================
+    // 9e. RULES OF THE FAR PLACES, and the signal nobody can explain.
+    //     pulsar: a band of light sweeps over the rows and only lit rows can be moved
+    //     transit / sunpath: a planet's shadow, or the Sun's glare, crosses two columns that cannot be moved
+    //     skyturn: every third move the sky turns and tiles fall another way
+    //     wobble: marked rows sway one cell right, then one cell left (conveyor code with a sign)
+    //     frost: every third move the two marked cells freeze, unless they are cleared first
+    //     dark: hidden tiles show their colour only after a match right beside them
+    //     wormhole: after each move the tiles over the two mouths change places
+    // =====================================================
+    let litPhase = 0, frostAim = null, wormT = 0;
+    const PULSAR_ROWS = [0, 2, 4, 2], TURN_DIRS = ["down", "right", "down", "left"];
+    const lastCol = () => { const k = litPhase % 12; return k <= 6 ? k : 12 - k; };   // the shadow glides 0..6 and back
+    function placeLit(r, c) {
+      if (cfg.world === "pulsar") { const o = PULSAR_ROWS[litPhase % 4]; return r >= o && r < o + 4; }
+      if (cfg.world === "transit" || cfg.world === "sunpath") { const s = lastCol(); return c < s || c > s + 1; }
+      return true;
+    }
+    const placeNotLit = () => cfg.world === "pulsar" ? L("펄서의 빛이 비치는 줄에서만 옮길 수 있어요.") : cfg.world === "transit" ? L("행성 그림자에 가린 칸은 옮길 수 없어요.") : cfg.world === "sunpath" ? L("태양 빛에 묻힌 칸은 옮길 수 없어요.") : L("지금은 빛을 받는 쪽 절반에서만 옮길 수 있어요.");
+    function placeStart() {
+      litPhase = 0; frostAim = null; wormT = 0;
+      if (cfg.world === "skyturn") cfg.gravity = "down";
+      for (const [r, c] of cfg.dark || []) { const t = grid[r][c]; if (t && t.kind === "gem" && !t.special && !t.locked) t.dark = 1; }
+      if (cfg.signal) { const free = []; for (let r = 1; r < GRID - 1; r++) for (let c = 0; c < GRID; c++) { const t = inBoard(r, c) ? grid[r][c] : null; if (isMatchable(t) && !t.locked && !ice[r][c] && !fog[r][c]) free.push(t); } if (free.length) free[Math.floor(Math.random() * free.length)].signal = 1; }
+    }
+    // the place's own turn after a move; says whether tiles moved
+    async function placeTurn(notes) {
+      const w = cfg.world; let moved = false;
+      if (w === "pulsar" || w === "transit" || w === "sunpath") { litPhase++; selected = null; }
+      else if (w === "skyturn") {
+        if (moveNo % 3 === 0) { cfg.gravity = TURN_DIRS[(moveNo / 3) % 4]; sfx.whoosh(); notes.push(cfg.gravity === "down" ? L("하늘이 돌았어요. 이제 아래로 떨어져요.") : cfg.gravity === "right" ? L("하늘이 돌았어요. 이제 오른쪽으로 떨어져요.") : L("하늘이 돌았어요. 이제 왼쪽으로 떨어져요.")); }
+        else if (moveNo % 3 === 2) notes.push(L("다음 수에 하늘이 돌아요."));
+      } else if (w === "frost") {
+        if (moveNo % 3 === 2) {
+          const all = []; let n = 0; for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) { if (ice[r][c]) n++; if (bossFree(r, c)) all.push([r, c]); }
+          frostAim = n < 14 && all.length ? shuffled(all).slice(0, 2) : null;
+          if (frostAim) notes.push(L("다음 수에 표시된 칸이 얼어요. 먼저 없애면 막을 수 있어요."));
+        } else if (moveNo % 3 === 0 && frostAim) {
+          for (const [r, c] of frostAim) if (bossFree(r, c)) { ice[r][c] = 1; spawnParticles(c, r, "#DDF0FF", 10); spawnRing(c, r, "#DDF0FF", 1); sfx.crack(); }
+          frostAim = null;
+        }
+      } else if (w === "wormhole" && cfg.holes) {
+        const [a, b] = cfg.holes, ta = grid[a[0]][a[1]], tb = grid[b[0]][b[1]];
+        if (ta && tb) {
+          sfx.warp(); wormT = 1;
+          await tween(dur(300), k => { const s = Math.abs(1 - 2 * k), turn = k * 5; if (k > 0.5 && ta.x !== b[1] + 0 || k > 0.5 && ta.y !== b[0]) { ta.x = b[1]; ta.y = b[0]; tb.x = a[1]; tb.y = a[0]; } for (const t of [ta, tb]) { t.scaleX = t.scaleY = Math.max(0.05, s); t.rot = turn * (1 - k); } });
+          grid[a[0]][a[1]] = tb; grid[b[0]][b[1]] = ta; for (const [t, p] of [[tb, a], [ta, b]]) { t.x = p[1]; t.y = p[0]; t.scaleX = t.scaleY = 1; t.rot = 0; }
+          moved = true; wormT = 0;
+        }
+      }
+      return moved;
+    }
+    // a wave of damage: marked cells that go are safe, tiles beside a match come out of the dark
+    function placeHit(keys) { if (frostAim) { const n = frostAim.length; frostAim = frostAim.filter(([r, c]) => !keys.has(K(r, c))); if (n && !frostAim.length) frostAim = null; } }
+    function unveil(r, c) { const t = grid[r][c]; if (!t || !t.dark) return; t.dark = 0; t.scaleX = t.scaleY = 1.3; spawnRing(c, r, "#B9A8FF", 1); spawnParticles(c, r, "#B9A8FF", 6); sfx.unlock(); }
+
+    // ---------- how they look ----------
+    function placeUnder(ctx, now) {
+      if (!cfg) return; const { pad, cell } = metrics, w = cfg.world, W = cell * GRID;
+      if (w === "skyturn") {   // star trails turning about the pole
+        ctx.save(); ctx.translate(pad + W / 2, pad + W / 2); ctx.beginPath(); ctx.rect(-W / 2, -W / 2, W, W); ctx.clip(); ctx.rotate(now * 0.00006); ctx.lineWidth = 1.4; ctx.lineCap = "round";
+        for (let i = 0; i < 26; i++) { const a = i * 2.399, r = W * (0.06 + 0.026 * i); ctx.strokeStyle = i % 3 ? "rgba(150,186,255,0.42)" : "rgba(255,236,200,0.5)"; ctx.beginPath(); ctx.arc(0, 0, r, a, a + 0.75); ctx.stroke(); }
+        ctx.restore();
+      } else if (w === "wormhole" && cfg.holes) cfg.holes.forEach(([r, c], i) => {
+        ctx.save(); ctx.translate(pad + (c + 0.5) * cell, pad + (r + 0.5) * cell); const R = cell * (0.56 + 0.1 * wormT);
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, "#000"); g.addColorStop(0.7, i ? "#3A1F6E" : "#123E7A"); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+        ctx.rotate((i ? -1 : 1) * now * 0.0016); ctx.strokeStyle = i ? "#C9A6FF" : "#8FC4FF"; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.rotate(TAU / 3); ctx.beginPath(); ctx.arc(0, 0, cell * 0.485, 0, 1.45); ctx.stroke(); }
+        ctx.restore();
+      });
+    }
+    function placeOver(ctx, now) {
+      if (!cfg) return; const { pad, cell } = metrics, w = cfg.world, W = cell * GRID;
+      if (w === "pulsar" || w === "transit" || w === "sunpath") {
+        const sun = w === "sunpath";
+        for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (mask[r][c] && !placeLit(r, c)) { ctx.fillStyle = sun ? "rgba(255,206,120,0.42)" : w === "transit" ? "rgba(2,4,12,0.66)" : "rgba(4,7,20,0.58)"; ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell); }
+        ctx.save(); ctx.lineCap = "round";
+        if (w === "pulsar") {   // two edges of the beam and a star at its side
+          const y0 = pad + PULSAR_ROWS[litPhase % 4] * cell, pu = 0.75 + 0.25 * Math.sin(now * 0.02);
+          ctx.globalAlpha = pu; ctx.strokeStyle = "#9CC4FF"; ctx.lineWidth = 2; for (const y of [y0, y0 + 4 * cell]) { ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(pad + W, y); ctx.stroke(); }
+          ctx.fillStyle = "#fff"; for (const x of [pad - 1, pad + W + 1]) { ctx.beginPath(); ctx.arc(x, y0 + 2 * cell, 3.5, 0, TAU); ctx.fill(); }
+        } else {
+          const x = pad + (lastCol() + 1) * cell, y = pad + cell * 0.1, R = cell * (sun ? 0.5 : 0.36);
+          if (sun) { const g = ctx.createRadialGradient(x, y, 0, x, y, R * 2.4); g.addColorStop(0, "#FFF7DC"); g.addColorStop(0.35, "#FFD26A"); g.addColorStop(1, "rgba(255,180,60,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R * 2.4, 0, TAU); ctx.fill(); }
+          else { ctx.fillStyle = "#05070F"; ctx.strokeStyle = "#FFD9A0"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill(); ctx.stroke(); }
+          // where it goes next
+          const s = lastCol(), d = litPhase % 12 < 6 ? 1 : -1, ax = x + d * (R + cell * 0.36); ctx.strokeStyle = sun ? "#FFE3A3" : "#FFD9A0"; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(ax - d * 4, y - 5); ctx.lineTo(ax + d * 2, y); ctx.lineTo(ax - d * 4, y + 5); ctx.stroke(); void s;
+        }
+        ctx.restore();
+      }
+      if (frostAim) { const b0 = boss; try { boss = { kind: "comet", aim: frostAim.map(([r, c]) => ({ r, c })) }; drawBossAim(ctx, now); } finally { boss = b0; } }
+    }
+    // a tile whose light does not reach us: a dark disc that bends the light around it
+    function drawDark(ctx, R, now, seed) {
+      const g = ctx.createRadialGradient(0, 0, R * 0.2, 0, 0, R * 1.12); g.addColorStop(0, "#05060E"); g.addColorStop(0.72, "#17142E"); g.addColorStop(0.9, "#4B3F86"); g.addColorStop(1, "rgba(120,100,220,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R * 1.12, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "#C9BCFF"; ctx.lineWidth = R * 0.11; ctx.lineCap = "round"; const a = now * 0.0007 + (seed || 0); for (const k of [0, Math.PI]) { ctx.beginPath(); ctx.arc(0, 0, R * 0.92, a + k, a + k + 1.1); ctx.stroke(); }
+    }
+    function drawSignalMark(ctx, R, now) {
+      const k = (now % 1600) / 1600; ctx.save(); ctx.lineWidth = R * 0.12; ctx.strokeStyle = "#FFFFFF";
+      for (const o of [0, 0.5]) { const q = (k + o) % 1; ctx.globalAlpha = 1 - q; ctx.beginPath(); ctx.arc(0, 0, R * (0.5 + 0.85 * q), 0, TAU); ctx.stroke(); }
+      ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#0B1424"; ctx.beginPath(); ctx.arc(0, 0, R * 0.17, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+
+    // ---------- the signal: a story of the game's own, told only once our ship is under way ----------
+    // 24 pieces; how many can be found depends on how far out the ship is, so the last ones wait at the edge
+    const SIGNAL_N = 24;
+    const signalMax = (d) => Math.ceil(SIGNAL_N * ((d ? d.zi : 0) + 1) / 14);
+    let signalTry = false;
+    function signalFor(c, level, d) {
+      if (signalTry) return true;
+      if (!d || save.voy.act < 3 || c.boss || c.hist || c.mission || (save.signal || 0) >= signalMax(d)) return false;
+      return mulberry32(level * 31337 + 7)() < 0.22;
+    }
+    function signalCaught(r, c) {
+      const n = save.signal = Math.min(SIGNAL_N, (save.signal || 0) + 1); save.wallet += 15; persistSave();
+      [523, 784, 659].forEach((f, i) => sfx.tone(f, 0.22, "sine", 0.05, i * 0.16)); haptic(30, 2);
+      spawnRing(c, r, "#FFFFFF", 2.6); spawnRing(c, r, "#86B6FF", 1.8); spawnFloat(c, r, L`신호 조각 ${n}/${SIGNAL_N}`, "#FFFFFF");
+      if (cfg) cfg.sigNew = n;
+    }
+    const signalStep = (n) => n >= SIGNAL_N ? 4 : n >= 18 ? 3 : n >= 11 ? 2 : n >= 5 ? 1 : 0;
+    const signalText = (n) => [
+      L("어디서 오는지 알 수 없는 신호예요. 같은 박자가 되풀이돼요."),
+      L("잡음 사이로 줄이 보여요. 누군가 그림을 줄마다 나눠 보낸 것 같아요."),
+      L("가운데에 밝은 점이 하나 있어요. 둘레에는 고리 같은 선이 있고요."),
+      L("고리마다 작은 점이 하나씩 있어요. 여덟 개예요. 어디서 본 모습이에요."),
+      L("다 모았어요. 별 하나와 둘레를 도는 여덟 개의 점. 세 번째 점만 파랗게 칠해져 있어요. 우리가 보낸 적 없는 그림이에요.")
+    ][signalStep(n)];
+    // the picture under the noise: the more pieces, the more of its dots are right
+    function paintSignal(cv, n) {
+      const s = sizeCanvas(cv); if (!s) return; const { ctx, w, h } = s, NX = 72, NY = 48, dx = w / NX, dy = h / NY, rnd = mulberry32(20261224), p = Math.pow(n / SIGNAL_N, 0.75), cx = NX / 2, cy = NY / 2;
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
+      const orb = [5, 8, 11.5, 15, 20, 25, 29.5, 34], ang = [0.6, 2.5, 5.1, 3.6, 0.25, 3.0, 5.75, 2.9], sq = 0.62;
+      const dots = orb.map((R, i) => [cx + Math.cos(ang[i]) * R, cy + Math.sin(ang[i]) * R * sq]);
+      for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) {
+        const px = x + 0.5, py = y + 0.5, d = Math.hypot(px - cx, (py - cy) / sq); let v = 0, blue = 0;
+        if (Math.hypot(px - cx, py - cy) < 2.4) v = 1; else { for (const R of orb) if (Math.abs(d - R) < 0.55) v = Math.max(v, 0.3); dots.forEach(([a, b], i) => { if (Math.hypot(px - a, py - b) < (i === 4 || i === 5 ? 1.7 : 1.25)) { v = 1; blue = i === 2 && n >= SIGNAL_N; } }); }
+        const a = rnd(), b = rnd(); if (a > p) { v = b > 0.8 ? b * 0.6 : b * 0.1; blue = 0; }
+        if (v < 0.04) continue; ctx.fillStyle = blue ? "#4F9BFF" : `rgba(${206},${222},${255},${v.toFixed(2)})`; ctx.fillRect(x * dx, y * dy, dx + 0.4, dy * 0.8);
+      }
+    }
+    function openSignal() {
+      const n = save.signal || 0; $("sig-n").innerHTML = `<i>${n}</i> / ${SIGNAL_N}`; $("sig-text").textContent = signalText(n);
+      $("sig-note").textContent = n >= SIGNAL_N ? L("신호 이야기는 지어낸 이야기예요. 그림 속 여덟 행성은 진짜고요.") : L("먼 곳으로 나아갈수록 더 많은 조각을 찾을 수 있어요. 신호 이야기는 지어낸 이야기예요.");
+      openModal("signal-modal"); requestAnimationFrame(() => paintSignal($("sig-pic"), n));
+      save.sigSeen = signalStep(n); persistSave();
+    }
+    // back at the home: the window opens by itself for the first piece and each time the picture says something new
+    function signalMaybe() { const n = save.signal || 0; if (n && (save.sigSeen == null || signalStep(n) > save.sigSeen)) setTimeout(() => { if ($("lobby-screen").classList.contains("active") && !document.querySelector(".modal.show")) openSignal(); }, 900); }
 
     // =====================================================
     // META: rarity & lucky finds, collection sets & titles, missions, sky events, tonight's sky, next goal
@@ -9630,8 +9894,7 @@ const ShipLab = (() => {
       const list = $("atlas-list"); list.replaceChildren(); list.className = "set-list";
       const F = setFound(), titles = earnedTitles();
       const head = document.createElement("div"); head.className = "set-head";
-      head.innerHTML = `<b></b><small></small>`;
-      head.querySelector("b").textContent = L`완성한 컬렉션 ${SET_DEFS.filter(sd => (save.sets[sd.id] || 0) >= setStages(sd).length).length} / ${SET_DEFS.length}`;
+      head.innerHTML = `<small></small>`;
       head.querySelector("small").textContent = titles.length ? L`칭호를 눌러 메인 화면에 달 수 있어요` : L`컬렉션을 완성하면 칭호와 도장을 받아요`;
       list.appendChild(head);
       if (titles.length) {
@@ -9643,6 +9906,12 @@ const ShipLab = (() => {
           tr.appendChild(b);
         }
         list.appendChild(tr);
+      }
+      { // names given after Korea live here too
+        const it = document.createElement("button"); it.type = "button"; it.className = "set-item"; it.innerHTML = `<div class="si-top"><b></b><span></span></div><small class="si-sub"></small>`;
+        let n = 0, f = 0; for (const d of DESTS) d.cards.forEach((c, i) => { if (c[4] === 1) { n++; if (i < foundCount(d)) f++; } });
+        it.querySelector("b").textContent = L("한국 이름"); it.querySelector("span").textContent = `${f} / ${n} ›`; it.querySelector("small").textContent = L("우주에 붙은 한국 이름을 모두 볼 수 있어요"); it.style.width = "100%";
+        it.addEventListener("click", () => { sfx.click(); setAtlasCat("korea"); }); list.appendChild(it);
       }
       const order = SET_DEFS.slice().sort((a, b) => (F[b.id] / SET_TOTAL[b.id]) - (F[a.id] / SET_TOTAL[a.id]));
       for (const sd of order) {
@@ -9665,9 +9934,7 @@ const ShipLab = (() => {
     }
     function openAtlasTab(cat) {
       openModal("atlas-modal");
-      atlasCat = cat;
-      document.querySelectorAll("#atlas-tabs .tab").forEach(t => t.classList.toggle("active", t.dataset.cat === cat));
-      renderAtlas();
+      setAtlasCat(cat);
     }
 
     // ---- daily modal: supplies + missions ----
@@ -9714,6 +9981,18 @@ const ShipLab = (() => {
         o[k] = T[q] * g; o[k + 1] = T[q + 1] * g; o[k + 2] = T[q + 2] * g; o[k + 3] = 255 * Math.max(0, Math.min(1, (1 - Math.sqrt(r2)) * R + 0.5));
       }
       x.putImageData(O, 0, 0); return (discCache[id] = c);
+    }
+    // one world on a transparent canvas, as good as we can draw it: ready-made picture, its own map, or the plain drawing
+    function paintWorld(cv, d, again = 0) {
+      const s = sizeCanvas(cv); if (!s) return;
+      const { ctx, w, h } = s, R = Math.min(w, h) * 0.47, dpr = Math.min(3, window.devicePixelRatio || 1); ctx.clearRect(0, 0, w, h);
+      ctx.save(); ctx.translate(w / 2, h / 2);
+      const disc = !PC["p_" + d.id] && d.render !== "star" && worldDisc(d, Math.round(R * 2 * dpr));
+      if (d.id === "saturn" && pic(ctx, "p_saturn", R)) { /* drawn */ }
+      else if (PC["p_" + d.id] && pic(ctx, "p_" + d.id, R, 1.02)) { /* drawn */ }
+      else if (disc) { ctx.imageSmoothingQuality = "high"; ctx.drawImage(disc, -R, -R, R * 2, R * 2); }
+      else { drawCelestial(ctx, 0, 0, R * (d.render === "comet" ? 0.45 : d.render === "constellation" ? 0.95 : /galaxy|nebula/.test(d.render || "") ? 0.8 : 0.86), d, 1000); if (again < 6 && Space3D.textured && Space3D.textured(d.id)) setTimeout(() => { if (cv.isConnected && cv.offsetParent) paintWorld(cv, d, again + 1); }, 700); }
+      ctx.restore();
     }
     function drawGameSky(d, ev, again) {
       const cv = $("game-sky"); if (!cv) return;
@@ -11224,17 +11503,19 @@ const ShipLab = (() => {
       const glTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(255,250,235,1)"); g.addColorStop(0.08, "rgba(255,236,200,0.9)"); g.addColorStop(0.3, "rgba(255,190,120,0.22)"); g.addColorStop(1, "rgba(255,160,80,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
       const glare = new T.Sprite(new T.SpriteMaterial({ map: glTex, transparent: true, depthWrite: false, depthTest: true, blending: T.AdditiveBlending, opacity: 0.9 }));
       glare.scale.set(900, 900, 1); glare.visible = false; scene.add(glare);
-      return { T, R, scene, cam, sky, skyU, stars, hemi, sun, ground, sea, seaU, dsh, lz, smoke, smP, smC, parts, earth, chutes, plume, glare, floods, rig: null, pad: null };
+      return { T, R, scene, set: new Set(scene.children), cam, sky, skyU, stars, hemi, sun, ground, sea, seaU, dsh, lz, smoke, smP, smC, parts, earth, chutes, plume, glare, floods, rig: null, pad: null };
     }
     // ----- helpers -----
     const clamp01 = (x) => Math.max(0, Math.min(1, x)), ease = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
+    // clear the stage of the last launch: everything that is not part of the set goes, wherever it ended up. The craft set free in
+    // orbit and the stages that flew home hang on the scene itself, not on the rocket: they used to stay and pile up, film after film
     function lxDispose(X) {
-      for (const o of [X.rig && X.rig.root, X.pad && X.pad.g]) {
-        if (!o) continue; X.scene.remove(o);
+      const old = new Set([X.rig && X.rig.root, X.pad && X.pad.g, ...(X.drop || []).map(p => p.o), ...X.scene.children.filter(c => !X.set.has(c))]);
+      for (const o of old) {
+        if (!o) continue; if (o.parent) o.parent.remove(o);
         o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material && !m.material.isShared) { const ms = Array.isArray(m.material) ? m.material : [m.material]; ms.forEach(x => { if (x.map) x.map.dispose(); x.dispose(); }); } });
       }
-      if (X.drop) for (const p of X.drop) { if (p.o.parent) p.o.parent.remove(p.o); }
-      X.rig = X.pad = null; X.drop = [];
+      X.rig = X.pad = null; X.drop = []; X.home = []; X.orbStage = null;
     }
     function lxSmoke(X, x, y, z, n, sp, life, up, hot, tint) {
       let k = 0;
@@ -14094,32 +14375,39 @@ const ShipLab = (() => {
       const me = { name: pfState().name, lv: save.level, pl: save.visited.length, icon: pfIcon(), me: 1 };
       const all = rankBots().concat(me).map(r => ({ ...r, sc: rankScore(r.lv, r.pl) })).sort((a, b) => b.sc - a.sc);
       const myRank = all.findIndex(r => r.me) + 1;
-      const row = (r, i) => {
-        const el = document.createElement("div"); el.className = "rank-row" + (r.me ? " me" : "");
-        el.innerHTML = `<span class="rk tnum ${i < 3 ? "t" + (i + 1) : ""}"></span><canvas></canvas><span><b></b><small></small></span><span class="sc tnum"></span>`;
-        el.querySelector(".rk").textContent = i + 1; el.querySelector("b").textContent = r.name + (r.me ? " · " + L("나") : "");
-        el.querySelector("small").textContent = L`레벨 ${r.lv.toLocaleString()} · 다녀온 곳 ${r.pl}`;
-        el.querySelector(".sc").textContent = r.bot ? L("가상") : "";
-        requestAnimationFrame(() => paintBodyIcon(el.querySelector("canvas"), r.icon));
-        return el;
-      };
-      const meBox = $("rank-me"); meBox.replaceChildren(row(me, myRank - 1));
+      const icon = (cv, id) => requestAnimationFrame(() => paintWorld(cv, DEST_MAP[id]));
+      const lvl = (r) => L`레벨 ${r.lv.toLocaleString()}`;
+      // my place, and what the next one takes
+      const up = all[myRank - 2], meBox = $("rank-me"); meBox.innerHTML = `<div><b></b><strong></strong></div><canvas></canvas>`;
+      meBox.querySelector("b").innerHTML = LANG === "en" ? `<i>#</i>${myRank}` : `${myRank}<i>위</i>`;
+      meBox.querySelector("strong").textContent = !up ? L("지금 맨 앞에 있어요") : up.pl <= me.pl ? L`레벨 ${(up.lv + 1).toLocaleString()}부터 ${myRank - 1}위` : L`새로운 곳에 다녀오면 순위가 올라요`;
+      icon(meBox.querySelector("canvas"), me.icon);
+      const top = $("rank-top"); top.replaceChildren();
+      for (const i of [1, 0, 2]) {
+        const r = all[i], el = document.createElement("div"); el.className = `p${i + 1}` + (r.me ? " me" : ""); el.innerHTML = `<canvas></canvas><i>${i + 1}</i><b></b><small></small>`;
+        el.querySelector("b").textContent = r.name; el.querySelector("small").textContent = lvl(r); icon(el.querySelector("canvas"), r.icon); top.appendChild(el);
+      }
+      // the places around mine
       const list = $("rank-list"); list.replaceChildren();
-      all.forEach((r, i) => list.appendChild(row(r, i)));
-      const note = document.createElement("p"); note.className = "rank-note"; note.textContent = L("'가상' 표시는 실제 사람이 아닌 연습 상대예요. 게임을 정식으로 올리면 다른 항해사들의 실제 순위로 바뀌어요.");
+      const mixed = all.slice(Math.max(0, myRank - 6), myRank + 6).some(r => r.pl !== me.pl);   // places count more than levels: say so where they differ
+      const from = Math.max(3, Math.min(all.length - 8, myRank - 4)); 
+      for (let i = from; i < Math.min(all.length, from + 8); i++) {
+        const r = all[i], el = document.createElement("div"); el.className = "rank-row" + (r.me ? " me" : "");
+        el.innerHTML = `<span class="rk"></span><canvas></canvas><span><b></b>${mixed ? "<small></small>" : ""}</span><span class="sc"></span>`; if (mixed) el.querySelector("small").textContent = L`다녀온 곳 ${r.pl}`;
+        el.querySelector(".rk").textContent = i + 1; el.querySelector("b").textContent = r.name; el.querySelector(".sc").textContent = lvl(r); icon(el.querySelector("canvas"), r.icon); list.appendChild(el);
+      }
+      const note = document.createElement("p"); note.className = "rank-note"; note.textContent = L("상대는 아직 가상 항해사예요. 정식 출시 뒤 실제 순위로 바뀌어요.");
       list.appendChild(note);
-      setTimeout(() => { const m = list.querySelector(".rank-row.me"); if (m) m.scrollIntoView({ block: "center" }); }, 60);
     }
 
     // ---- space-exploration history: a timeline that opens as the story reaches each date ----
-    const ERAS = [[1940, L("1940~50년대 · 우주로 가는 길")], [1960, L("1960년대 · 사람이 우주로, 그리고 달로")], [1970, L("1970~80년대 · 행성을 지나가는 탐사선")], [1990, L("1990~2000년대 · 우주 망원경의 시대")], [2010, L("2010~2020년대 · 다시 쓰는 로켓")], [2026, L("2026년 · 우리 우주선")]];
     function histEvents() {
       const ev = [];
-      for (const r of ROCKET_DB) ev.push({ y: r.year, d: [r.year, 1, 1], k: "rocket", title: r.key === "f9land" ? L("팰컨 9 1단, 처음으로 바다 위 배에 착륙") : L`${r.name} 첫 발사`, sub: r.desc, go: () => openVehicle("rocket", r) });
+      for (const r of ROCKET_DB) ev.push({ y: r.year, d: [r.year, 1, 1], k: "rocket", r, title: r.key === "f9land" ? L("팰컨 9 1단, 처음으로 바다 위 배에 착륙") : L`${r.name} 첫 발사`, sub: r.desc, go: () => openVehicle("rocket", r) });
       for (const e of VOY_HIST) {
         const p = e.p;
-        if (e.kind === "L") ev.push({ y: e.date[0], d: e.date, k: p.key === "vostok1" ? "human" : "probe", title: L`${p.name} 발사`, sub: (rocketFor(p.key) ? rocketFor(p.key).name + " · " : "") + (p.desc || ""), go: () => openVehicle("probe", p), at: e.at });
-        else ev.push({ y: e.date[0], d: e.date, k: p.key === "apollo11" ? "human" : "probe", title: e.kind === "R" ? voyWhat(e) : (e.to || []).map(t => DEST_MAP[t] ? DEST_MAP[t].name : t).slice(0, 3).join(" · ") + " · " + p.name, sub: e.note || "", go: () => openVehicle("probe", p), at: e.at });
+        if (e.kind === "L") ev.push({ y: e.date[0], d: e.date, k: p.key === "vostok1" ? "human" : "probe", p, title: L`${p.name} 발사`, sub: rocketFor(p.key) ? rocketFor(p.key).name : "", go: () => openVehicle("probe", p), at: e.at });
+        else ev.push({ y: e.date[0], d: e.date, k: p.key === "apollo11" ? "human" : "probe", p, title: e.kind === "R" ? voyWhat(e) : (e.to || []).map(t => DEST_MAP[t] ? DEST_MAP[t].name : t).slice(0, 3).join(" · ") + " · " + p.name, sub: e.note || "", go: () => openVehicle("probe", p), at: e.at });
       }
       ev.push({ y: 2026, d: [2026, 12, 1], k: "ours", title: L("우리 우주선 발사"), sub: L("탐사선들이 본 곳으로 사람이 탄 우주선이 떠나요."), ours: 1, go: () => playLaunch({ name: L("우리 우주선"), date: L("2026년"), ours: 1 }) });
       return ev.sort((a, b) => (a.d[0] - b.d[0]) || (a.d[1] - b.d[1]) || (a.d[2] - b.d[2]));
@@ -14128,38 +14416,38 @@ const ShipLab = (() => {
     function openHistory(tab) {
       histTab = tab || histTab; openModal("history-modal");
       document.querySelectorAll("#hist-tabs button").forEach(b => b.classList.toggle("active", b.dataset.h === histTab));
-      $("hist-sub").textContent = save.voy.act === 1 ? L`이야기는 지금 ${storyYear()}년이에요. 판을 깰 때마다 다음 사건이 열려요.` : L("탐사의 역사를 모두 지나 우리 우주선의 항해가 시작됐어요.");
+      $("next-dest").hidden = histTab !== "time" || save.voy.act < 3;
       const list = $("hist-list"); list.replaceChildren(); list.className = "hist-list";
       if (histTab === "probes") { renderProbes(list); return; }
       if (histTab === "rockets") { renderRockets(list); return; }
       if (histTab === "phen") {   // phenomena met through special blocks and their combinations
-        const got = save.phen || {}, n = PHENOMENA.filter(p => got[p.id]).length;
-        const h = document.createElement("div"); h.className = "hist-era"; h.textContent = L`특수 블록으로 만난 우주 현상 ${n} / ${PHENOMENA.length}`; list.appendChild(h);
-        for (const p of PHENOMENA) {
-          const ok = !!got[p.id], b = document.createElement("div"); b.className = "hist-ev phen-ev" + (ok ? "" : " locked");
-          b.innerHTML = `<span><b></b><small></small><em></em></span>`;
-          b.querySelector("b").textContent = ok ? p.title : "???";
-          b.querySelector("small").textContent = ok ? p.fact : L("이 특수 블록이나 조합을 처음 터뜨리면 열려요");
-          b.querySelector("em").textContent = ok ? L`출처: ${p.src}` : "";
-          list.appendChild(b);
+        const got = save.phen || {}, seen = PHENOMENA.filter(p => got[p.id]), left = PHENOMENA.length - seen.length;
+        const h = document.createElement("p"); h.className = "ph-n"; h.innerHTML = `<i>${seen.length}</i> / ${PHENOMENA.length}<br>`; h.append(left ? L`특수 블록을 터뜨리거나 서로 합치면 남은 ${left}가지가 열려요` : L("특수 블록으로 만날 수 있는 현상을 모두 봤어요")); list.appendChild(h);
+        if (save.signal) { const b = document.createElement("button"); b.type = "button"; b.className = "ph sig"; b.innerHTML = `<b></b><span>${save.signal} / ${SIGNAL_N} ›</span>`; b.querySelector("b").textContent = L("정체불명의 신호"); b.addEventListener("click", () => { sfx.click(); openSignal(); }); list.appendChild(b); }
+        for (const p of seen) {
+          const b = document.createElement("div"); b.className = "ph"; b.innerHTML = `<b></b><p></p><small></small>`;
+          b.querySelector("b").textContent = p.title; b.querySelector("p").textContent = p.fact; b.querySelector("small").textContent = L`출처: ${p.src}`; list.appendChild(b);
         }
         return;
       }
+      // the newest event large at the top, then back through the years; only one line about what is still to come
       const reached = (e) => e.ours ? !!save.voy.seen.shipdone : save.voy.act >= 2 || (e.at != null ? e.at <= save.voy.hi : e.y <= storyYear());
-      let era = -1, shownNow = false;
-      for (const e of histEvents()) {
-        const ei = ERAS.reduce((k, x, i) => e.y >= x[0] ? i : k, 0);
-        if (ei !== era) { era = ei; const h = document.createElement("div"); h.className = "hist-era"; h.textContent = ERAS[ei][1]; list.appendChild(h); }
-        const ok = reached(e);
-        if (!ok && !shownNow) { shownNow = true; const n = document.createElement("div"); n.className = "hist-now"; n.textContent = L("▲ 여기까지 왔어요 · 판을 깨면 다음 사건이 열려요"); list.appendChild(n); }
-        const b = document.createElement("button"); b.type = "button"; b.className = `hist-ev k-${e.k}` + (ok ? "" : " locked");
-        b.innerHTML = `<span class="hy tnum"></span><span><b></b><small></small></span><span class="hgo"></span>`;
-        b.querySelector(".hy").textContent = e.y; b.querySelector("b").textContent = ok ? e.title : "???";
-        b.querySelector("small").textContent = ok ? (e.sub.length > 90 ? e.sub.slice(0, 88) + "…" : e.sub) : L("이야기가 이 해에 닿으면 열려요");
-        b.querySelector(".hgo").textContent = ok ? (e.k === "rocket" || e.ours ? L("보기 ›") : L("보기 ›")) : "";
-        b.addEventListener("click", () => { if (!ok) { toast(L("아직 열리지 않은 사건이에요.")); return; } sfx.click(); e.go(); });
-        list.appendChild(b);
+      const all = histEvents(), done = all.filter(reached).reverse(), next = all.find(e => !reached(e));
+      const picOf = (el, e) => { if (!e.p) return; const im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; im.onerror = () => im.remove(); im.src = `data/craft/t_${probeModelKey(e.p)}.webp`; el.appendChild(im); };
+      const line = document.createElement("div"); line.className = "htl";
+      const nx = () => { if (!next) return; const b = document.createElement("div"); b.className = "he nx"; b.innerHTML = `<span class="y">${next.y}</span><div><small></small></div>`; b.querySelector("small").textContent = L("판을 깨면 열리는 다음 사건"); line.appendChild(b); };
+      if (done.length) {
+        const e = done[0], b = document.createElement("button"); b.type = "button"; b.className = "hn"; b.innerHTML = `<span class="y">${e.y}</span><b></b><small></small>`;
+        b.querySelector("b").textContent = e.title; b.querySelector("small").textContent = L("지금 이야기가 닿은 해"); picOf(b, e);
+        b.addEventListener("click", () => { sfx.click(); e.go(); }); list.appendChild(b);
       }
+      nx();
+      for (const e of done.slice(1)) {
+        const b = document.createElement("button"); b.type = "button"; b.className = `he k-${e.k}`; b.innerHTML = `<span class="y">${e.y}</span><div><b></b><small></small></div>`;
+        b.querySelector("b").textContent = e.title; const sub = e.k === "rocket" ? L`높이 ${e.r.h} m` : e.sub; b.querySelector("small").textContent = sub.length > 60 ? sub.slice(0, 58) + "…" : sub; picOf(b, e);
+        b.addEventListener("click", () => { sfx.click(); e.go(); }); line.appendChild(b);
+      }
+      list.appendChild(line);
     }
 
     // ---- the voyage pass: four weeks, 30 tiers; points from clearing levels; buying it opens the right column at 3× ----
@@ -14727,7 +15015,7 @@ const ShipLab = (() => {
       syncSideIcons(); syncProfileChip();
       syncWallet();
     }
-    function openLobby() { histTry = null; clearHint(); armedTool = null; showScreen("lobby-screen"); updateLobby(); homeIntroMaybe(); }
+    function openLobby() { histTry = null; clearHint(); armedTool = null; showScreen("lobby-screen"); updateLobby(); homeIntroMaybe(); signalMaybe(); }
 
     // =====================================================
     // 13. SPACE MAP
@@ -16291,6 +16579,7 @@ const ShipLab = (() => {
         tip = WORLD_TIPS[wk];
         if (!save.seenWorld[wk]) { save.seenWorld[wk] = 1; persistSave(); setTimeout(() => toast(tip), 900); }
       }
+      if (cfg.signal && !save.seenWorld.signal) { save.seenWorld.signal = 1; persistSave(); setTimeout(() => toast(L("이상한 신호가 잡혔어요. 하얀 파문이 이는 천체를 터뜨려 보세요.")), 2600); }
       if (cfg.mission && !cfg.hist) { tip = MISSION_TIP[cfg.mission.kind]; if (!save.seenWorld["m_" + cfg.mission.kind]) { save.seenWorld["m_" + cfg.mission.kind] = 1; persistSave(); setTimeout(() => toast(tip), 1000); } }
       if (!cfg.hist && !cfg.boss && !cfg.intro) {   // a rock or ice of a strength not met before: said once
         const top = { rock: Math.max(0, ...cfg.rocks.map(x => x[2] || 1)), ice: Math.max(0, ...cfg.ice.map(x => x[2] || 1)) };
@@ -16488,33 +16777,45 @@ const ShipLab = (() => {
     function renderAtlas() {
       const q = $("atlas-search").value.trim();
       const totalCards = DESTS.reduce((n, d) => n + d.cards.length, 0), found = DESTS.reduce((n, d) => n + foundCount(d), 0);
-      $("atlas-summary").textContent = L`다녀온 곳 ${save.visited.length} / ${DESTS.length} · 발견한 이름 ${found.toLocaleString()} / ${totalCards.toLocaleString()}`;
+      const cons = DESTS.filter(d => ATLAS_GROUP(d) === "con"), isCon = atlasCat === "con";
+      $("atlas-n").innerHTML = isCon ? `<i>${cons.filter(isVisited).length}</i> / ${cons.length}` : `<i>${save.visited.length}</i> ` + L`/ ${DESTS.length}곳`;
+      $("atlas-summary").textContent = L`발견한 이름 ${found.toLocaleString()} / ${totalCards.toLocaleString()}`;
+      if (atlasCat === "sets") { $("atlas-n").innerHTML = `<i>${SET_DEFS.filter(sd => (save.sets[sd.id] || 0) >= setStages(sd).length).length}</i> / ${SET_DEFS.length}`; $("atlas-summary").textContent = L("완성한 컬렉션"); }
       if (q) { renderSearch(q); return; }
       if (atlasCat === "korea") { renderKorea(); return; }
       if (atlasCat === "sets") { renderSets(); return; }
       if (atlasCat === "probes") { renderProbes(); return; }
       if (atlasCat === "rockets") { renderRockets(); return; }
       const list = $("atlas-list"); list.replaceChildren(); list.className = "atlas-list";
-      for (const d of DESTS.filter(x => atlasCat === "all" || ATLAS_GROUP(x) === atlasCat)) {
-        const v = isVisited(d), det = isDetected(d);
-        if (!v && !det && atlasCat === "all") continue;
-        const card = document.createElement("button"); card.type = "button";
-        card.className = "atlas-card" + (v ? "" : " locked") + (d.id === save.loc ? " current" : "");
+      const seen = DESTS.filter(x => (isVisited(x) || isDetected(x)) && (atlasCat === "all" || ATLAS_GROUP(x) === atlasCat));
+      // the sorts of places appear once there are enough of them to be worth sorting
+      const sub = $("atlas-sub"); sub.hidden = isCon || save.visited.length < 12; sub.replaceChildren();
+      if (!sub.hidden) for (const [k, n] of [["all", L("모든 곳")], ["solar", L("태양계")], ["stars", L("별과 외계 행성")], ["deep", L("성운과 은하")]]) { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.className = k === atlasCat ? "on" : ""; b.addEventListener("click", () => { sfx.click(); atlasCat = k; renderAtlas(); }); sub.appendChild(b); }
+      const todo = [];
+      for (const d of seen) {
+        const v = isVisited(d), here = d.id === save.loc;
+        const card = document.createElement("button"); card.type = "button"; card.className = "atlas-card" + (v ? "" : " locked") + (here ? " current" : "");
         const cv = document.createElement("canvas"); card.appendChild(cv);
         const nm = document.createElement("b"); nm.textContent = v ? d.name : L("미확인"); card.appendChild(nm);
-        const sm = document.createElement("small"); sm.className = "tnum"; sm.textContent = v ? `${foundCount(d).toLocaleString()}/${d.cards.length.toLocaleString()}` : zoneOf(d).name; card.appendChild(sm);
-        card.addEventListener("click", () => { if (!v) { toast(det ? L("가 보면 정체가 드러나요.") : L("아직 지도에 나타나지 않은 곳이에요.")); return; } sfx.click(); openDetail(d); });
+        const sm = document.createElement("small"); sm.textContent = !v ? L("가 보면 드러나요") : (here ? L("지금 여기") + " · " : "") + L`이름 ${foundCount(d).toLocaleString()} / ${d.cards.length.toLocaleString()}`; card.appendChild(sm);
+        card.addEventListener("click", () => { if (!v) { toast(L("가 보면 정체가 드러나요.")); return; } sfx.click(); openDetail(d); });
         list.appendChild(card);
-        requestAnimationFrame(() => paintBodyThumb(cv, v ? d : null, d.render === "comet" ? 0.2 : 0.3, !v));
+        todo.push(() => { if (v) paintWorld(cv, d); else { const s = sizeCanvas(cv); if (s) { const { ctx, w, h } = s; ctx.strokeStyle = "#86B6FF"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.4, 0, TAU); ctx.stroke(); } } });
       }
+      const step = () => { if (!$("atlas-modal").classList.contains("show")) return; for (let i = 0; i < 4 && todo.length; i++) todo.shift()(); if (todo.length) requestAnimationFrame(step); }; requestAnimationFrame(step);
+      if (!seen.length || isCon) { const n = document.createElement("div"); n.className = "atlas-note"; n.textContent = isCon ? L("밤하늘까지 나아가면 별자리를 하나씩 다녀올 수 있어요.") : L("아직 다녀온 곳이 없어요."); if (!seen.length || seen.length < 6) list.appendChild(n); }
     }
-    $("open-atlas").addEventListener("click", () => { sfx.click(); openModal("atlas-modal"); renderAtlas(); });
+    function setAtlasCat(cat) {
+      atlasCat = cat; const tab = cat === "con" ? "con" : cat === "sets" || cat === "korea" ? "sets" : "all";
+      document.querySelectorAll("#atlas-tabs .tab").forEach(x => x.classList.toggle("active", x.dataset.cat === tab));
+      $("atlas-search").value = ""; $("atlas-search-row").hidden = true; $("atlas-sub").hidden = true; renderAtlas(); $("atlas-modal").querySelector(".sheet").scrollTop = 0;
+    }
+    $("atlas-find").addEventListener("click", () => { sfx.click(); const r = $("atlas-search-row"); r.hidden = !r.hidden; if (r.hidden) { $("atlas-search").value = ""; renderAtlas(); } else $("atlas-search").focus(); });
+    $("open-atlas").addEventListener("click", () => { sfx.click(); openModal("atlas-modal"); setAtlasCat("all"); });
     let searchTimer = 0;
     $("atlas-search").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderAtlas, 180); });
     document.querySelectorAll("#atlas-tabs .tab").forEach(t => t.addEventListener("click", () => {
-      sfx.click(); atlasCat = t.dataset.cat;
-      document.querySelectorAll("#atlas-tabs .tab").forEach(x => x.classList.toggle("active", x === t));
-      renderAtlas();
+      sfx.click(); setAtlasCat(t.dataset.cat);
     }));
     let detailBody = null;
     $("detail-hubble").addEventListener("keydown", (e) => { if (e.key === "Enter") $("detail-hubble").click(); });
@@ -16694,7 +16995,7 @@ const ShipLab = (() => {
     // =====================================================
     // 18. SHOP
     // =====================================================
-    let shopTab = "upgrade";
+    let shopTab = "ship";
     // ---- 격납고: 우주선 5단계 + 모듈 10개 ----
     let hangarSel = null, hangarPreview = -1, HG = null;
     function hangarInit() {
@@ -16729,7 +17030,7 @@ const ShipLab = (() => {
     }
     function hangarLoop(now) {
       if (!HG) return;
-      const open = HG.cv.isConnected && (upgrading || $("shop-modal").classList.contains("show") && shopTab === "hangar");
+      const open = HG.cv.isConnected && (upgrading || $("shop-modal").classList.contains("show") && shopTab === "ship");
       if (!open) { HG.running = false; return; }
       const w = HG.cv.clientWidth, h = HG.cv.clientHeight;
       if (w && h && (HG.w !== w || HG.h !== h)) { HG.R.setSize(w, h, false); HG.cam.aspect = w / h; HG.cam.updateProjectionMatrix(); HG.w = w; HG.h = h; }
@@ -16750,47 +17051,37 @@ const ShipLab = (() => {
       if (!hangarSel) hangarSel = F.tier;
       const t = hangarSel, td = TI[t - 1], owned = F.owned.includes(t), mods = F.mods[t], top = topShip(), n = mods.length, full = owned && shipFull(t);
       list.style.setProperty("--tier-ac", td.accentHex);
-      const view = document.createElement("div"); view.className = "hangar-view";
       const hg = hangarInit();
-      if (hg) { view.appendChild(hg.cv); view.insertAdjacentHTML("beforeend", L`<span class="hv-tag">${td.code}</span><span class="hv-hint">끌어서 돌려 보기</span>`); }
-      else { view.style.height = "auto"; view.innerHTML = `<p class="shop-zone" style="padding:14px">${L("이 기기에서는 3D 격납고를 열 수 없어요.")}</p>`; }
-      list.appendChild(view);
-      const tr = document.createElement("div"); tr.className = "tier-row";
-      TI.forEach((x, i) => {
-        const k = i + 1, b = document.createElement("button"), own = F.owned.includes(k); b.type = "button";
-        b.className = (k === t ? "sel " : "") + (own ? "" : "locked");
-        b.innerHTML = `<span class="tn">${x.name}</span>${F.tier === k ? L('<span class="on">탑승 중</span>') : own ? L("보유") : L("잠김")}`;
-        b.addEventListener("click", () => { sfx.click(); hangarSel = k; hangarPreview = -1; renderShop(); });
-        tr.appendChild(b);
-      });
-      list.appendChild(tr);
-      const info = document.createElement("div"); info.className = "hangar-info";
-      info.innerHTML = `<h3>${td.name}<small>${LANG === "en" ? "" : td.enName}</small></h3><p>${td.description}</p>`;
-      if (owned) {   // ten slots filling up
-        const sl = document.createElement("div"); sl.className = "mod-slots"; sl.setAttribute("role", "img"); sl.setAttribute("aria-label", L`모듈 ${n}/10`);
-        for (const i of FULL_MODS) sl.insertAdjacentHTML("beforeend", `<i class="${mods.includes(i) ? "on" : ""}"></i>`); info.appendChild(sl);
-      }
-      const act = document.createElement("div"); act.className = "act"; const say = document.createElement("span"); say.className = "say";
-      if (!owned) say.textContent = L`${TI[t - 2].name}에 모듈 10개를 모두 달면 이 우주선으로 업그레이드할 수 있어요`;
-      else if (t === top && full && t < 5) {
-        const b = document.createElement("button"); b.type = "button"; b.className = "pill up"; b.textContent = L`${TI[t].name}(으)로 업그레이드`;
+      if (hg) { const view = document.createElement("div"); view.className = "hangar-view"; view.appendChild(hg.cv); view.setAttribute("aria-label", L("끌어서 돌려 보기")); list.appendChild(view); }
+      else { const p = document.createElement("p"); p.className = "shop-zone"; p.textContent = L("이 기기에서는 3D 격납고를 열 수 없어요."); list.appendChild(p); }
+      const nm = document.createElement("div"); nm.className = "sh-name"; nm.innerHTML = `<div><h3>${td.name}</h3><small></small></div>` + (owned ? `<b>${n} / 10</b>` : "");
+      nm.querySelector("small").textContent = !owned ? L`${TI[t - 2].name}에 모듈 10개를 모두 달면 열려요` : full ? L("모듈 10개 완성") : t < 5 ? L`모듈 10개를 모두 달면 ${TI[t].name}` : L("모듈 10개를 모두 달면 완성");
+      list.appendChild(nm);
+      const act = document.createElement("div"); act.className = "sh-act hangar-info";
+      if (owned && t === top && full && t < 5) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "pill up lens-btn"; b.innerHTML = LENS_FILL + "<span></span>"; b.lastChild.textContent = L`${TI[t].name}(으)로 업그레이드`;
         b.addEventListener("click", () => { sfx.click(); shipUpgrade(); }); act.appendChild(b);
-      } else if (t === top && !full) say.textContent = t < 5 ? L`모듈 ${10 - n}개를 더 달면 ${TI[t].name}(으)로 업그레이드` : L`모듈 ${10 - n}개를 더 달면 완성`;
-      else say.textContent = L("모듈 10개 완성");
+      }
       if (owned && F.tier !== t) {
-        const b = document.createElement("button"); b.type = "button"; b.className = "pill ghost"; b.textContent = L("이 우주선 타기"); act.appendChild(b);
+        const b = lineBtn(L("이 우주선 타기")); act.appendChild(b);
         b.addEventListener("click", () => { sfx.click(); F.tier = t; persistSave(); toast(L`${td.name}에 탑승했어요.`); renderShop(); updateLobby(); });
       }
-      if (say.textContent) act.prepend(say);
-      info.appendChild(act); list.appendChild(info);
+      if (act.childElementCount) list.appendChild(act);
+      const tr = document.createElement("div"); tr.className = "sh-tiers";
+      TI.forEach((x, i) => {
+        const k = i + 1, b = document.createElement("button"), own = F.owned.includes(k); b.type = "button"; b.className = (k === t ? "sel " : "") + (own ? "own" : ""); b.textContent = x.name;
+        b.addEventListener("click", () => { sfx.click(); hangarSel = k; hangarPreview = -1; renderShop(); }); tr.appendChild(b);
+      });
+      list.appendChild(tr);
+      engineRow(list);
       MODS.forEach((m, i) => {
         const have = mods.includes(i), lv = modLv(m.key);
-        const it = row(ICONS[m.icon] || ICONS.engine, m.name, m.fx(t) + (!have && lv ? `<br>` + L`지금 단 모듈: ${m.fx(lv)}` : ""));
+        const it = row(null, m.name, m.fx(t) + (!have && lv ? `<br>` + L`지금 단 모듈: ${m.fx(lv)}` : "")); it.classList.add("mod-row");
         if (hangarPreview === i) it.classList.add("preview");
         it.addEventListener("click", (ev) => { if (ev.target.closest("button") || have) return; hangarPreview = hangarPreview === i ? -1 : i; renderShop(); if (hangarPreview === i) hangarTop(); });
-        if (have) { const b = document.createElement("span"); b.className = "buy owned"; b.textContent = L("장착됨"); it.appendChild(b); }
+        if (have) it.appendChild(ownedTag(L("장착됨")));
         else if (owned) {
-          const cost = modCost(t), b = costBtn(cost, save.tp < cost, "compass");
+          const cost = modCost(t), b = costBtn(cost, save.tp, "tp");
           b.addEventListener("click", () => {
             if (mods.includes(i) || save.tp < cost) return;
             const was = voyComplete(); save.tp -= cost; mods.push(i); hangarPreview = -1; persistSave(); sfx.coin(); haptic(30);
@@ -16802,9 +17093,33 @@ const ShipLab = (() => {
         }
       });
       const note = document.createElement("p"); note.className = "shop-zone";
-      note.textContent = L("모듈을 누르면 단 모습을 미리 볼 수 있어요. 하나씩 달 때마다 다음 모듈 값이 올라가요. 효과는 퍼즐이 아니라 탐사에만 쓰이고, 다음 우주선으로 바꿔도 사라지지 않아요.");
+      note.textContent = L("모듈을 누르면 단 모습을 미리 볼 수 있어요. 효과는 탐사에만 쓰이고, 다음 우주선으로 바꿔도 사라지지 않아요.");
       list.appendChild(note);
       if (hg) hangarShow(t, hangarPreview >= 0 ? [...mods, hangarPreview] : mods);
+    }
+    // the engine that opens the next stretch of space, and the range: used by the ship tab
+    function engineRow(list) {
+      const e = save.ship.engine, nx = e + 1, early = save.voy.act !== 3, last = nx >= ZONES.length;
+      const it = dpRow(list, null, L`엔진 · ${ZONES[e].engine}`, last ? L("모든 구간이 열렸어요") : L`다음: ${ZONES[nx].engine} → ${ZONES[nx].name}`, `${e} / ${ZONES.length - 1}`);
+      if (last) it.appendChild(ownedTag(L("최대")));
+      else {
+        const cost = ENGINE_COST[nx], bar = document.createElement("div"); bar.className = "sh-bar"; bar.innerHTML = "<i></i>"; bar.firstChild.style.width = Math.min(100, save.tp / cost * 100) + "%"; it.querySelector(".dt").appendChild(bar);
+        if (early) { const s = document.createElement("small"); s.textContent = L("우리 우주선이 완성된 뒤부터 쓰여요"); it.querySelector(".dt").appendChild(s); }
+        const b = costBtn(cost, save.tp, "tp");
+        b.addEventListener("click", () => {
+          if (save.tp < cost) return;
+          save.tp -= cost; save.ship.engine = nx; persistSave(); sfx.coin(); haptic(40, 2);
+          toast(save.voy.act === 3 ? L`${ZONES[nx].engine} 장착 완료. '${ZONES[nx].name}' 구간까지 날 수 있어요.` : L`${ZONES[nx].engine} 장착 완료. 우리 우주선이 완성되면 쓰여요.`); renderShop(); updateLobby();
+        });
+        it.appendChild(b);
+      }
+      for (const [key, p] of Object.entries(PARTS)) {
+        const l = save.ship[key], r = dpRow(list, null, p.name, p.desc(l), `${l} / ${p.max}`);
+        if (l >= p.max) { r.appendChild(ownedTag(L("최대"))); continue; }
+        const cost = p.cost[key === "tank" ? l + 1 : l], b = costBtn(cost, save.tp, "tp");
+        b.addEventListener("click", () => { if (save.tp < cost) return; save.tp -= cost; save.ship[key]++; persistSave(); sfx.coin(); toast(L`${p.name} ${save.ship[key]}단계로 강화했어요.`); renderShop(); updateLobby(); });
+        r.appendChild(b);
+      }
     }
     // the upgrade: the finished ship spins up, vanishes in light, and the next one stands in its place
     let upgrading = false;
@@ -16824,81 +17139,50 @@ const ShipLab = (() => {
       await wait(calm ? 100 : 900); done.hidden = false; done.focus();
       done.onclick = () => { done.onclick = null; sfx.click(); ov.className = "ship-up"; upgrading = false; if ($("shop-modal").classList.contains("show")) renderShop(); updateLobby(); };
     }
-    function costBtn(cost, disabled, icon = "energy") {
-      const b = document.createElement("button"); b.type = "button"; b.className = "buy tnum";
-      b.innerHTML = `${ICONS[icon]}${cost.toLocaleString()}`; b.disabled = disabled; return b;
+    const LENS_LINE = '<svg class="ln" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path d="M1 22Q50 -20 99 22Q50 64 1 22Z"/></svg>';
+    const LENS_FILL = '<svg class="lens" viewBox="0 0 316 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30Q158 -30 316 30Q158 90 0 30Z" fill="#E4E9F1"/></svg>';
+    const lineBtn = (t) => { const b = document.createElement("button"); b.type = "button"; b.className = "buy"; b.innerHTML = LENS_LINE + "<span></span>"; b.lastChild.textContent = t; return b; };
+    const ownedTag = (t) => { const b = document.createElement("span"); b.className = "buy owned"; b.textContent = t; return b; };
+    // a price: the coin's picture and the amount; when it is out of reach, how much is missing instead of a button
+    function costBtn(cost, have, coin = "energy") {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.cost = cost; b.disabled = have < cost;
+      if (have < cost) { b.className = "buy lack"; b.innerHTML = `<span>${cost.toLocaleString()}</span><small></small>`; b.lastChild.textContent = L`${(cost - have).toLocaleString()} 부족`; return b; }
+      b.className = "buy"; b.innerHTML = LENS_LINE; const im = new Image(); im.alt = ""; im.src = (window.PIECES || {})[RW_PIC[coin]] || ""; const t = document.createElement("span"); t.textContent = cost.toLocaleString(); b.append(im, t); return b;
+    }
+    function dpRow(list, pic, title, desc, tag) {
+      const it = document.createElement("div"); it.className = "dp-row";
+      if (pic) { const c = document.createElement("div"); c.className = "pc"; if (typeof pic === "string") { const im = new Image(); im.alt = ""; im.src = (window.PIECES || {})[pic] || ""; c.appendChild(im); } else c.appendChild(pic); it.appendChild(c); }
+      const tx = document.createElement("div"); tx.className = "dt"; tx.innerHTML = `<b>${title}${tag ? `<em>${tag}</em>` : ""}</b><small>${desc}</small>`; it.appendChild(tx); list.appendChild(it); return it;
     }
     // our own ship (hangar and paint) is locked and hidden until every Earth launch is done and the ship is built (act 3)
     const shipUnlocked = () => save.voy.act >= 3;
-    function openShop(tab = "upgrade") {
-      if (!shipUnlocked() && (tab === "hangar" || tab === "skin")) tab = "upgrade";
+    function openShop(tab = "ship") {
+      const paint = tab === "skin"; if (["upgrade", "hangar", "skin"].includes(tab)) tab = "ship";
       shopTab = tab;
-      document.querySelectorAll("#shop-tabs button").forEach(x => { x.classList.toggle("active", x.dataset.shop === tab); if (x.dataset.shop === "hangar" || x.dataset.shop === "skin") x.hidden = !shipUnlocked(); });
-      openModal("shop-modal"); renderShop();
+      document.querySelectorAll("#shop-tabs button").forEach(x => { x.classList.toggle("active", x.dataset.shop === tab); if (x.dataset.shop === "ship") x.textContent = shipUnlocked() ? L("우주선") : L("정비"); });
+      document.querySelectorAll("#shop-modal [data-pic]").forEach(x => { if (!x.firstChild) { const im = new Image(); im.alt = ""; im.src = (window.PIECES || {})[x.dataset.pic] || ""; x.appendChild(im); } });
+      openModal("shop-modal"); renderShop(); $("shop-modal").querySelector(".sheet").scrollTop = 0;
+      if (paint) requestAnimationFrame(() => { const h = $("shop-list").querySelector(".dp-h"); if (h) h.scrollIntoView({ block: "center" }); });
     }
     function renderShop() {
       syncWallet();
-      const list = $("shop-list"); list.replaceChildren();
-      const row = (iconHTML, title, desc) => {
-        const it = document.createElement("div"); it.className = "shop-item";
-        const ic = document.createElement("div"); ic.className = "ic";
-        if (typeof iconHTML === "string") ic.innerHTML = iconHTML; else ic.appendChild(iconHTML);
-        const tx = document.createElement("div"); tx.innerHTML = `<b>${title}</b><small>${desc}</small>`;
-        it.append(ic, tx); list.appendChild(it); return it;
-      };
-      const pips = (l, max, min = 0) => `<span class="lvl-pips">${Array.from({ length: max - min }, (_, i) => `<i class="${i < l - min ? "on" : ""}"></i>`).join("")}</span>`;
-      if (shopTab === "upgrade") {
-        const e = save.ship.engine, nx = e + 1;
-        const cur = ZONES[e];
-        const desc = nx < ZONES.length ? L`지금: ${cur.engine} · 다음: ${ZONES[nx].engine} → '${ZONES[nx].name}' 구간 개방` : L`${cur.engine} · 모든 구간 개방`, early = save.voy.act !== 3;
-        // engine: one big panel with the 14 stages and progress toward the next
-        const ep = document.createElement("div"); ep.className = "engine-panel";
-        ep.innerHTML = `<div class="ep-top"><span class="ep-icon">${ICONS.engine}</span><div class="ep-name"><small></small><b></b></div></div><div class="ep-steps"></div><div class="ep-next"></div>`;
-        ep.querySelector("small").textContent = L`엔진 ${e}단계 / ${ZONES.length - 1}`;
-        ep.querySelector("b").textContent = cur.engine;
-        const steps = ep.querySelector(".ep-steps");
-        for (let i = 0; i < ZONES.length; i++) { const s = document.createElement("i"); if (i <= e) s.className = "on"; s.title = ZONES[i].name; steps.appendChild(s); }
-        ep.querySelector(".ep-next").textContent = desc + (early ? " · " + L("우리 우주선이 완성된 뒤부터 쓰여요") : "");
-        if (nx >= ZONES.length) { const b = document.createElement("span"); b.className = "buy owned"; b.textContent = L("최대"); ep.querySelector(".ep-top").appendChild(b); }
+      const list = $("shop-list"), sheet = $("shop-modal").querySelector(".sheet"), keep = sheet.scrollTop; list.replaceChildren();
+      const row = (pic, title, desc, tag) => dpRow(list, pic, title, desc, tag);
+      if (shopTab === "ship") {
+        if (shipUnlocked()) { renderHangar(list, row); renderPaint(list, row); }
         else {
-          const cost = ENGINE_COST[nx];
-          const bar = document.createElement("div"); bar.className = "ep-bar"; bar.innerHTML = "<i></i>"; bar.firstChild.style.width = Math.min(100, save.tp / cost * 100) + "%"; ep.appendChild(bar);
-          const act = document.createElement("div"); act.className = "ep-act";
-          const lab = document.createElement("span"); lab.textContent = save.tp >= cost ? L("지금 강화할 수 있어요") : L`탐사 포인트 ${(cost - save.tp).toLocaleString()} 더 필요 · 약 ${Math.ceil((cost - save.tp) / 25)}판`;
-          const b = costBtn(cost, save.tp < cost, "compass");
-          b.addEventListener("click", () => {
-            if (save.tp < cost) return;
-            save.tp -= cost; save.ship.engine = nx; persistSave(); sfx.coin(); haptic(40, 2);
-            toast(save.voy.act === 3 ? L`${ZONES[nx].engine} 장착 완료. '${ZONES[nx].name}' 구간까지 날 수 있어요.` : L`${ZONES[nx].engine} 장착 완료. 우리 우주선이 완성되면 쓰여요.`); renderShop(); updateLobby();
-          });
-          act.append(lab, b); ep.appendChild(act);
+          engineRow(list);
+          const note = document.createElement("p"); note.className = "shop-zone"; note.textContent = L("탐사 포인트는 판을 깰 때마다 쌓여요. 별을 많이 받을수록 더 많이 받아요."); list.appendChild(note);
         }
-        list.appendChild(ep);
-        for (const [key, p] of Object.entries(PARTS)) {
-          const l = save.ship[key];
-          const it2 = row(ICONS[p.icon], `${p.name}${pips(l, p.max, p.min)}`, p.desc(l));
-          if (l >= p.max) { const b = document.createElement("span"); b.className = "buy owned"; b.textContent = L("최대"); it2.appendChild(b); }
-          else {
-            const cost = p.cost[key === "tank" ? l + 1 : l], b = costBtn(cost, save.tp < cost, "compass");
-            b.addEventListener("click", () => {
-              if (save.tp < cost) return;
-              save.tp -= cost; save.ship[key]++; persistSave(); sfx.coin();
-              toast(L`${p.name} ${save.ship[key]}단계로 강화했어요.`); renderShop(); updateLobby();
-            });
-            it2.appendChild(b);
-          }
-        }
-        const note = document.createElement("p"); note.className = "shop-zone";
-        note.textContent = L("탐사 포인트는 레벨을 깰 때마다 쌓여요. 별을 많이 받을수록, 탐사를 완료할수록 더 많이 받습니다."); list.appendChild(note);
-      } else if (shopTab === "hangar") {
-        renderHangar(list, row);
       } else if (shopTab === "am") {
         const head = document.createElement("p"); head.className = "shop-zone";
-        head.textContent = L`가진 반물질 ${save.am.toLocaleString()} · 판을 깨면 20~40개, 어려운 판은 100개` + ((save.boostUntil || 0) > Date.now() ? L` · 항해 가속 ${Math.ceil((save.boostUntil - Date.now()) / 3600000)}시간 남음` : "");
+        head.textContent = L("판을 깨면 20~40개, 어려운 판은 100개") + ((save.boostUntil || 0) > Date.now() ? L` · 항해 가속 ${Math.ceil((save.boostUntil - Date.now()) / 3600000)}시간 남음` : "");
         list.appendChild(head);
+        const PIC = { heart1: "r_heart", heartfull: "r_heart", b_laser: "probe", b_moves: "r_plus", b_hole: "nova", pulse: "sat", tp: "r_tp", boost24: "station" };
         for (const it of AM_ITEMS) {
-          const r0 = row(ICONS[it.icon] || ICONS.anti, it.name, it.desc), can = !it.ok || it.ok();
-          const b = costBtn(it.cost, save.am < it.cost || !can, "anti");
+          const r0 = row(PIC[it.id], it.name, it.desc), can = !it.ok || it.ok();
+          if (!can) { r0.appendChild(ownedTag(it.id.startsWith("heart") ? L("가득 참") : it.id === "boost24" ? L("보유 중") : L("모두 찾음"))); continue; }
+          const b = costBtn(it.cost, save.am, "am");
           b.addEventListener("click", () => {
             if (save.am < it.cost || (it.ok && !it.ok())) return;
             save.am -= it.cost; it.give(); persistSave(); sfx.coin(); if (it.id !== "pulse") toast(L`${it.name}을(를) 샀어요.`); renderShop(); syncTools(); updateLobby();
@@ -16911,53 +17195,41 @@ const ShipLab = (() => {
         list.appendChild(head);
         for (const p of STORE) {
           const owned = p.once && storeOwned(p.id), clash = p.id === "bundle" && !owned && save.bought && (save.bought.captain || save.bought.accel) || p.id === "first" && save.bought && Object.keys(save.bought).length && !save.bought.first;
-          const card = document.createElement("div"); card.className = "store-card" + (p.id === "captain" || p.id === "bundle" ? " hero" : "");
-          card.innerHTML = `<div class="sc-top"><b></b><span class="sc-price tnum"></span></div><ul></ul>`;
-          card.querySelector("b").textContent = p.name; card.querySelector(".sc-price").textContent = LANG === "en" ? "₩" + p.price.toLocaleString() : p.price.toLocaleString() + "원";
-          const ul = card.querySelector("ul"); for (const ln of p.lines) { const li = document.createElement("li"); li.textContent = ln; ul.appendChild(li); }
-          const b = document.createElement("button"); b.type = "button"; b.className = owned || clash ? "buy owned" : "btn primary"; b.textContent = owned ? L("보유 중") : clash ? (p.id === "first" ? L("첫 구매 때만") : L("가진 상품과 겹쳐요")) : L("구매");
-          b.disabled = !!(owned || clash); if (!owned && !clash) b.addEventListener("click", () => { sfx.click(); buyStore(p.id); renderShop(); syncWallet(); updateLobby(); });
-          card.appendChild(b); list.appendChild(card);
-        }
-      } else if (shopTab === "supply") {
-        const grid = document.createElement("div"); grid.className = "supply-grid"; list.appendChild(grid);
-        for (const s of SUPPLIES) {
-          const owned = save[s.kind][s.key] || 0;
-          const it = document.createElement("div"); it.className = "supply-tile";
-          it.innerHTML = `<div class="st-top">${ICONS[s.icon] || ""}<b></b><span class="st-own tnum"></span></div><p></p>`;
-          it.querySelector("b").textContent = s.name; it.querySelector(".st-own").textContent = L`보유 ${owned}`; it.querySelector("p").textContent = s.desc;
-          const b = costBtn(s.cost, save.wallet < s.cost);
-          b.addEventListener("click", () => {
-            if (save.wallet < s.cost) return;
-            save.wallet -= s.cost; save[s.kind][s.key] = owned + 1; persistSave(); sfx.coin(); toast(L`${s.name}을(를) 샀어요.`); renderShop(); syncTools();
-          });
-          it.appendChild(b); grid.appendChild(it);
+          const it = document.createElement("div"); it.className = "st-item"; const tx = document.createElement("div"), t = document.createElement("b"); t.textContent = p.name; tx.appendChild(t);
+          for (const ln of p.lines) { const l = document.createElement("p"); l.textContent = ln; tx.appendChild(l); }
+          it.appendChild(tx);
+          if (owned || clash) it.appendChild(ownedTag(owned ? L("보유 중") : p.id === "first" ? L("첫 구매 때만") : L("가진 상품과 겹쳐요")));
+          else { const b = lineBtn(LANG === "en" ? "₩" + p.price.toLocaleString() : p.price.toLocaleString() + "원"); b.setAttribute("aria-label", p.name + " " + L("구매")); b.addEventListener("click", () => { sfx.click(); buyStore(p.id); renderShop(); syncWallet(); updateLobby(); }); it.appendChild(b); }
+          list.appendChild(it);
         }
       } else {
-        for (const sk of SKINS) {
-          const cv = document.createElement("canvas"); cv.width = 88; cv.height = 88;
-          const c = cv.getContext("2d"); c.scale(2, 2);
-          if (!Space3D.drawFleet(c, 22, 22, -0.6, 40, save.fleet.tier, save.fleet.mods[save.fleet.tier], sk.flame, 0, 0.5, sk)) drawShip(c, 24, 22, -0.5, 1.15, sk, 0);
-          const owned = save.skinsOwned.includes(sk.key), on = save.skin === sk.key;
-          const it = row(cv, sk.name, on ? L("지금 쓰는 도장") : owned ? L("보유 중") : sk.captain ? L("선장 면허 전용 도장") : sk.am ? L("반물질로만 살 수 있는 도장") : sk.reward ? L`컬렉션 '${(SET_DEFS.find(x => x.id === sk.reward) || {}).name}' 완성 보상` : L("로비, 지도, 이동 장면의 우주선 색이 바뀝니다."));
-          if (on) { const b = document.createElement("span"); b.className = "buy owned"; b.textContent = L("사용 중"); it.appendChild(b); }
-          else if (owned) { const b = document.createElement("button"); b.type = "button"; b.className = "buy"; b.textContent = L("사용"); b.addEventListener("click", () => { sfx.click(); save.skin = sk.key; persistSave(); renderShop(); }); it.appendChild(b); }
-          else if (sk.captain) { const b = document.createElement("span"); b.className = "buy owned"; b.textContent = L("잠김"); it.appendChild(b); }
-          else if (sk.am) {
-            const b = costBtn(sk.am, save.am < sk.am, "anti");
-            b.addEventListener("click", () => { if (save.am < sk.am) return; save.am -= sk.am; save.skinsOwned.push(sk.key); save.skin = sk.key; persistSave(); sfx.coin(); toast(L`${sk.name} 도장을 칠했어요.`); renderShop(); syncWallet(); });
-            it.appendChild(b);
-          }
-          else if (sk.reward) {
-            const sd = SET_DEFS.find(x => x.id === sk.reward);
-            const b = document.createElement("span"); b.className = "buy owned"; b.textContent = L("잠김"); it.appendChild(b);
-          }
-          else {
-            const b = costBtn(sk.cost, save.wallet < sk.cost);
-            b.addEventListener("click", () => { if (save.wallet < sk.cost) return; save.wallet -= sk.cost; save.skinsOwned.push(sk.key); save.skin = sk.key; persistSave(); sfx.coin(); toast(L`${sk.name} 도장을 칠했어요.`); renderShop(); });
-            it.appendChild(b);
-          }
+        const S = { hammer: ["i_hammer", L("한 칸을 바로 부숴요")], drone: ["i_drone", L("장애물 5개를 부숴요")], swap: ["i_swap", L("블록 두 개의 자리를 바꿔요")], meteor: ["i_meteor", L("고른 곳 둘레 9칸을 부숴요")], shuffle: ["i_flip", L("판의 위아래를 뒤집어요")], laser: ["probe", L("시작할 때 놓여요")], plusMoves: ["r_plus", L("이동 횟수가 3회 늘어요")], blackhole: ["nova", L("시작할 때 놓여요")] };
+        for (const s of SUPPLIES) {
+          const own = save[s.kind][s.key] || 0, it = row(S[s.key][0], s.name, S[s.key][1], L`${own}개`), b = costBtn(s.cost, save.wallet, "energy");
+          b.addEventListener("click", () => {
+            if (save.wallet < s.cost) return;
+            save.wallet -= s.cost; save[s.kind][s.key] = own + 1; persistSave(); sfx.coin(); toast(L`${s.name}을(를) 샀어요.`); renderShop(); syncTools();
+          });
+          it.appendChild(b);
         }
+      }
+      sheet.scrollTop = keep;
+    }
+    // paint: under the ship itself
+    function renderPaint(list, row) {
+      const h = document.createElement("h3"); h.className = "dp-h"; h.textContent = L("도장"); list.appendChild(h);
+      for (const sk of SKINS) {
+        const cv = document.createElement("canvas"); cv.width = cv.height = 156;
+        const c = cv.getContext("2d"); c.scale(3, 3);
+        if (!Space3D.drawFleet(c, 26, 26, -0.6, 48, save.fleet.tier, save.fleet.mods[save.fleet.tier], sk.flame, 0, 0.5, sk)) drawShip(c, 28, 26, -0.5, 1.3, sk, 0);
+        const owned = save.skinsOwned.includes(sk.key), on = save.skin === sk.key;
+        const it = row(cv, sk.name, sk.captain && !owned ? L("선장 면허 전용 도장") : sk.am && !owned ? L("반물질로만 살 수 있는 도장") : sk.reward && !owned ? L`컬렉션 '${(SET_DEFS.find(x => x.id === sk.reward) || {}).name}' 완성 보상` : "");
+        const buy = (cost, key, coin) => { const b = costBtn(cost, save[key], coin); b.addEventListener("click", () => { if (save[key] < cost) return; save[key] -= cost; save.skinsOwned.push(sk.key); save.skin = sk.key; persistSave(); sfx.coin(); toast(L`${sk.name} 도장을 칠했어요.`); renderShop(); syncWallet(); }); it.appendChild(b); };
+        if (on) it.appendChild(ownedTag(L("사용 중")));
+        else if (owned) { const b = lineBtn(L("사용")); b.addEventListener("click", () => { sfx.click(); save.skin = sk.key; persistSave(); renderShop(); }); it.appendChild(b); }
+        else if (sk.captain || sk.reward) it.appendChild(ownedTag(L("잠김")));
+        else if (sk.am) buy(sk.am, "am", "am");
+        else buy(sk.cost, "wallet", "energy");
       }
     }
     $("open-shop").addEventListener("click", () => { sfx.click(); openShop("upgrade"); });
@@ -17157,9 +17429,9 @@ const ShipLab = (() => {
     document.addEventListener("visibilitychange", () => { if (document.hidden) music.stop(); else if (save.music && audioCtx) music.start(); });
 
     if (/[?&]debug/.test(location.search)) {
-      window.__so = {
+      window.__so = { get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
         subState, probePath, swingCells, tidalCells, diamondKeys, handleSpecialSwap, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
-        openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
+        openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, litCell, setPlaceTry: (k) => { placeTry = k; }, setSignalTry: (v) => { signalTry = v; }, openSignal, worldOf, FAR_RULES, get frostAim() { return frostAim; }, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
         craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, playApollo, playBlackHole, playFlyIn, solarDone, zoomAt, CraftFile, hitCells: (ks) => applyDamage(new Set(ks), new Set()), hurtBoss, bossPenalty, bossIceLeft, bossAim, bossStrike, setBossTry: (k) => { bossTry = k; }, bossKindOf, BOSS, get fog() { return fog; }, get iceGrid() { return ice; }, skyJoin, skyJoinHas, subWeekPair, flyTo, voyClock, spineOK, showStory, voyStoryFor, MODS, modLv, voyN, shipUpgrade, observe, robotTrip, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
       };
