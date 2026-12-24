@@ -36,24 +36,28 @@ TESTS = [
     ("fx_rules.py", [], "위성 뒤 반투명 보석 없음 · 탐사선이 빈 칸을 지나지 않음 · 누르는 동안만 빨라짐", True),
     ("promises.py", [], "별·보상·임무·안내·닫기 버튼·도구 설명·낙하 겹침", True),
     ("pass_supply.py", [], "항해 패스 항로·보급과 임무 화면 (작은 화면·영어·패드)", True),
+    ("combo_strength.py", [], "특수 블록 짝 8가지: 예전보다 많이 지우지 않음 · 어떤 판에서도 끝남", True),
     ("hold_ff.py", [], "빨리 감기: 누르는 동안만, 톡 누르기로는 안 넘어감", True),
     ("t75_story.py", [], "1막 이야기 진행", False),
     ("t78.py", [], "이야기 모드 흐름", False),
     ("t82.py", [], "판 결과·보상", False),
     ("t84.py", [], "불꽃놀이·결과 화면", False),
+    ("sub_stages.py", [], "서브퍼즐 12단계: 모두 열린 시험 기간, 한 주 2개 방식, 예전 저장 옮기기", True),
     ("t89.py", [], "서브퍼즐 화면", False),
     ("t32.py", ["ko"], "퍼즐 진행", False),
     ("t43.py", [], "지도·도감 상호작용", False),
     ("t61.py", [], "테스트용 빌드", False),
     ("t81.py", [], "기타 화면", False),
-    ("subpuzzle_bots.py", ["capture", "1,6,12,20,30", "2"], "자동 풀이: 반물질 포획", False),
-    ("subpuzzle_bots.py", ["blocks", "1,10,20", "3"], "자동 풀이: 블록 (단순 봇이라 3번 중 1번만 깨도 통과, 30단계는 봇이 못 깸 → 확인 과제)", False),
-    ("subpuzzle_bots.py", ["cons", "1,15,30", "1"], "자동 풀이: 별자리", False),
-    ("subpuzzle_bots.py", ["lander", "1,15,30", "1"], "자동 풀이: 착륙선", False),
+    ("subpuzzle_bots.py", ["capture", "1,4,7,10,12", "2"], "자동 풀이: 반물질 포획", False),
+    ("block_shapes.py", [], "블록 맞추기: 긴 4·5칸과 3x3 등 모양, 받침 크기, 끌어 놓기", True),
+    ("subpuzzle_bots.py", ["blocks", "1,5,9", "3"], "자동 풀이: 블록 (단순 봇이라 3번 중 1번만 깨도 통과)", False),
+    ("subpuzzle_bots.py", ["cons", "1,6,12", "1"], "자동 풀이: 별자리", False),
+    ("subpuzzle_bots.py", ["lander", "1,6,12", "1"], "자동 풀이: 착륙선", False),
     ("boss_ice.py", [], "보스 혜성의 얼음과 별 · 작은 화면에서 판이 글과 겹치지 않음", False),
+    ("boss_kinds.py", [], "보스 7종: 이웃 보스가 다름 · 예고 칸을 없애면 막힘 · 쓰러지면 던진 것이 사라짐 · 운석·얼음 1~4단계", True),
     ("sky_join.py", [], "밤하늘 별 잇기: 모든 별자리 완성 · 칩과 선물 없음 · 서브 퍼즐 3주 순환", False),
-    ("subpuzzle_bots.py", ["belt", "1,15,30", "2"], "자동 풀이: 소행성대 (2번 중 1번만 깨도 통과)", False),
-    ("subpuzzle_bots.py", ["sling", "1,15,30", "1"], "자동 풀이: 스윙바이", False),
+    ("subpuzzle_bots.py", ["belt", "1,5,8,12", "5"], "자동 풀이: 소행성대 돌파 (5번 중 1번만 깨도 통과)", False),
+    ("subpuzzle_bots.py", ["sling", "1,6,12", "1"], "자동 풀이: 스윙바이", False),
 ]
 
 
@@ -84,7 +88,7 @@ def judge(name, out):
     if name == "fx_lab.py":
         m = re.search(r"phenomena (\d+) bad (\[.*\])", out)
         if not m or m.group(2) != "[]": return "연출이 끝나지 않거나 화면이 멈춘 항목: " + (m.group(2) if m else "출력 없음")
-        if int(m.group(1)) < 15: return f"우주 현상 카드가 {m.group(1)}/15개만 기록됨"
+        if int(m.group(1)) < 20: return f"우주 현상 카드가 {m.group(1)}/20개만 기록됨"
     if name == "fx_rules.py":
         line = next((l for l in out.splitlines() if l.startswith("{")), None)
         if not line: return "출력 없음"

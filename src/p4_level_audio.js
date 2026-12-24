@@ -52,8 +52,53 @@
       binary: L("쌍성: 한 수마다 빛을 받는 쪽이 바뀝니다. 밝은 쪽 절반에서만 천체를 옮길 수 있어요."),
       fog: L("성운 안개: 안개 속 천체는 보이지 않아요. 안개 칸이나 바로 옆에서 매치하면 걷힙니다."),
       blackhole: L("블랙홀: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 주변 천체를 삼키고 회복합니다."),
-      comet: L("보스 혜성: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 천체를 얼려요. 얼음을 4개 이상 남기고 이기면 별이 줄어요.")
+      comet: L("보스 혜성: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 칸을 얼려요. 그 칸을 먼저 없애면 막아요."),
+      asteroid: L("보스 소행성: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 칸에 바위를 떨어뜨리고, 절반을 깎으면 둘로 쪼개져요."),
+      storm: L("보스 대폭풍: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 3×3을 돌리고 먼지로 덮어요."),
+      flare: L("보스 플레어: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 줄의 색을 바꾸고 특수 블록을 꺼요."),
+      volcano: L("보스 화산 위성: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 칸을 화산 가스로 덮어요."),
+      magnetar: L("보스 마그네타: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 칸을 자기력 사슬로 묶어요.")
     };
+    // ---------- bosses ----------
+    // name, the bar's colour, what beating it says, and how much health it has next to the comet (from bot runs: the milder ones get more)
+    const BOSS = {
+      comet: { name: L("혜성"), hpName: L("혜성 체력"), down: L("혜성 격파!"), col: "#8FD4FF", hp: 1 },
+      asteroid: { name: L("소행성"), hpName: L("소행성 체력"), down: L("소행성 분해!"), col: "#D8B48C", hp: 1 },
+      storm: { name: L("대폭풍"), hpName: L("대폭풍 체력"), down: L("폭풍 소멸!"), col: "#E9A878", hp: 1.15 },
+      flare: { name: L("플레어"), hpName: L("플레어 체력"), down: L("플레어 진정!"), col: "#FF8A54", hp: 1.25 },
+      volcano: { name: L("화산 위성"), hpName: L("화산 위성 체력"), down: L("화산 진정!"), col: "#EBC95E", hp: 1.08 },
+      magnetar: { name: L("마그네타"), hpName: L("마그네타 체력"), down: L("마그네타 진정!"), col: "#A9B4FF", hp: 1 },
+      blackhole: { name: L("블랙홀"), hpName: L("블랙홀 체력"), down: L("블랙홀 봉인!"), col: "#F0A040", hp: 1 }
+    };
+    // Which boss: odd-numbered boss levels (10, 30, 50 ...) and even-numbered ones (20, 40, 60 ...) draw from two lists with nothing in
+    // common, whatever place the player is at, so two bosses in a row are never the same. Black holes and magnetars only live beyond the solar system.
+    const BOSS_ROTA = [
+      { odd: ["comet", "storm"], even: ["asteroid", "flare", "volcano"] },                       // the solar system
+      { odd: ["magnetar", "comet", "storm"], even: ["flare", "blackhole", "asteroid"] },         // among the stars
+      { odd: ["magnetar", "storm"], even: ["blackhole", "flare"] }                               // far away
+    ];
+    let bossTry = null;   // set by the test build's lab and by the tests: the next level gets this boss
+    function bossKindOf(level, dest) {
+      const zi = dest ? dest.zi : 0, set = BOSS_ROTA[zi >= 11 ? 2 : zi >= 7 ? 1 : 0], i = Math.floor(level / 10) - 1;
+      const list = i % 2 ? set.even : set.odd; return list[Math.floor(i / 2) % list.length];
+    }
+    // ---------- how many hits a rock or a slab of ice takes ----------
+    // one new strength at a time: rocks 1 (level 9), 2 (40), 3 (90), 4 (150); ice 1 (3), 2 (26), 3 (110), 4 (170)
+    const TOUGH = { rock: [9, 40, 90, 150], ice: [3, 26, 110, 170] };
+    const TOUGH_SHOW = { 92: "rock", 112: "ice", 152: "rock", 172: "ice" };   // an easy level soon after each step shows the new one
+    // Turns some of the pieces into tougher ones and leaves others out, so the hits in total stay what they were (a little fewer: hits on one spot are harder to get than the same hits spread out)
+    function toughen(kind, list, level) {
+      const [, , g3, g4] = TOUGH[kind]; if (level < g3 || !list.length) return list;
+      const rng = mulberry32(level * 7727 + (kind === "rock" ? 11 : 29)), show = TOUGH_SHOW[level] === kind ? (level >= g4 ? 4 : 3) : 0;
+      const p4 = level < g4 ? 0 : Math.min(0.2, 0.08 + (level - g4) / 1500), p3 = Math.min(0.28, 0.12 + (level - g3) / 1000);
+      let left = list.reduce((n, x) => n + (x[2] || 1), 0); const out = [];
+      for (const [r, c, h] of list) {
+        if (left <= 0) break;
+        const u = rng(), hp = Math.min(Math.max(1, Math.round(left)), show && out.length < 2 ? show : u < p4 ? 4 : u < p4 + p3 ? 3 : (h || 1));
+        out.push([r, c, hp]); left -= [0, 1, 2, 3.5, 5][hp];
+      }
+      return out;
+    }
     const SHAPE_KEYS = Object.keys(SHAPES);
     const MECH_INTRO = { 3: "ice", 9: "rock", 14: "probe", 19: "lock" };
     const MECH_TIPS = {
@@ -64,6 +109,14 @@
       shape: L("보드 모양이 바뀌었어요. 빈 칸 너머로도 블록이 떨어집니다.")
     };
 
+    const TOUGH_TIP = {
+      rock2: L("석질 운석: 두 번 맞혀야 부서져요. 지구에 떨어지는 운석은 대부분 이 종류예요."),
+      rock3: L("석철질 운석: 세 번 맞혀야 부서져요. 금속 사이에 초록빛 감람석이 박혀 있어요."),
+      rock4: L("철질 운석: 네 번 맞혀야 부서져요. 거의 철과 니켈로 된 금속 덩어리예요."),
+      ice2: L("두 겹 얼음: 테두리의 턱이 남은 겹 수예요. 그 천체로 두 번 매치하면 깨져요."),
+      ice3: L("세 겹 얼음: 모서리에 얼음 가시가 돋았어요. 그 천체로 세 번 매치하면 깨져요."),
+      ice4: L("네 겹 얼음: 얼음 가시가 빙 둘러 돋았어요. 그 천체로 네 번 매치하면 깨져요.")
+    };
     const boss0 = (b) => b ? 6 : 0;
     const cfgBoss = (goals) => goals.some(g => g.type === "boss");
     // ten-level rhythm: easy (1-3) → normal (4-6) → hard (7-8) → meteor-shower bonus (9) → boss (0); tutorials stay easy
@@ -89,6 +142,8 @@
           else if (g.type === "probe") g.target = c.probes;
         }
       }
+      c.rocks = toughen("rock", c.rocks, level); c.ice = toughen("ice", c.ice, level);
+      for (const g of c.goals) if (g.type === "rock") g.target = c.rocks.length; else if (g.type === "ice") g.target = c.ice.reduce((t, x) => t + (x[2] || 1), 0);
       c.rhythm = r; c.hard = r === "hard" || r === "boss" || !!c.isBoss; c.shower = r === "shower";
       addMission(c, level, dest);
       histApply(c, level);
@@ -124,7 +179,7 @@
       const bias = mechBias(dest);
       const rng = mulberry32(level * 2654435761 + 97 + (dest ? hashStr(dest.id) % 9973 : 0));
       const tier = Math.max(0, Math.min(1, Math.log10(level) / 4));
-      const isBoss = level % 10 === 0;
+      const isBoss = level % 10 === 0 || !!bossTry;
       const boss = isBoss ? 1 : 0;
 
       let world = level >= 4 ? worldOf(dest) : null;
@@ -144,14 +199,14 @@
       }
       // a boss (comet, or a black hole far from home) takes a 2x2 hole in the middle of the board
       let bossCfg = null;
-      if (world === "blackhole" || (isBoss && level >= 10)) {
-        const kind = world === "blackhole" || (dest && dest.zi >= 11) ? "blackhole" : "comet";
+      if (world === "blackhole" || (isBoss && level >= 10) || bossTry) {
+        const kind = bossTry || (isBoss && level >= 10 ? bossKindOf(level, dest) : "blackhole");   // a black hole's own place has one on its ordinary levels too
         const spots = [];
         for (let r = 1; r <= 5; r++) for (let c = 1; c <= 5; c++) if (Math.abs(r - 3) + Math.abs(c - 3) <= 3 && full(r, c) && full(r + 1, c) && full(r, c + 1) && full(r + 1, c + 1)) spots.push([r, c]);
         if (spots.length) {
           const [r, c] = spots[Math.floor(rng() * spots.length)];
           mask[r][c] = mask[r + 1][c] = mask[r][c + 1] = mask[r + 1][c + 1] = false;
-          bossCfg = { kind, r, c, hp: Math.round(12 + tier * 28 + boss0(isBoss) + rng() * 4) };
+          bossCfg = { kind, r, c, hp: Math.round((12 + tier * 28 + boss0(isBoss) + rng() * 4) * BOSS[kind].hp) };
         }
       }
       let vortex = null, conveyor = null;
@@ -180,8 +235,9 @@
       if (intro) mechanics = [intro];
       else if (world === "drift" || world === "cloud" || world === "fog" || bossCfg) mechanics = world === "drift" ? ["rock"] : [];
       else if (avail.length && level > 2) {
-        const pickFrom = [...avail];
-        if (bias && pickFrom.includes(bias) && rng() < 0.6) mechanics.push(pickFrom.splice(pickFrom.indexOf(bias), 1)[0]);
+        const pickFrom = [...avail], show = TOUGH_SHOW[level];
+        if (show) mechanics.push(pickFrom.splice(pickFrom.indexOf(show), 1)[0]);
+        else if (bias && pickFrom.includes(bias) && rng() < 0.6) mechanics.push(pickFrom.splice(pickFrom.indexOf(bias), 1)[0]);
         else mechanics.push(pickFrom.splice(Math.floor(rng() * pickFrom.length), 1)[0]);
         if ((isBoss || level >= 30) && pickFrom.length && rng() < 0.3 + tier * 0.55) {
           mechanics.push(pickFrom.splice(Math.floor(rng() * pickFrom.length), 1)[0]);
@@ -231,15 +287,17 @@
           if (m === "ice") {
             const n = Math.round(4 + tier * 14 + boss * 3 + rng() * 3);
             const dbl = level >= 26 ? 0.1 + tier * 0.55 : 0;
-            let total = 0;
+            const cells = [];
             for (const [r, c] of take(n, ([r]) => r >= 1)) {
               const layers = rng() < dbl ? 2 : 1;
-              ice.push([r, c, layers]); total += layers;
+              cells.push([r, c, layers]);
             }
-            goals.push({ type: "ice", target: total });
+            ice.push(...cells);
+            goals.push({ type: "ice", target: ice.reduce((t, x) => t + x[2], 0) });
           } else if (m === "rock") {
             const n = Math.round(3 + tier * 9 + boss * 2 + rng() * 2);
-            for (const [r, c] of take(n, ([r]) => r >= 2)) rocks.push([r, c, level >= 40 && rng() < 0.2 + tier * 0.7 ? 2 : 1]);
+            const cells = take(n, ([r]) => r >= 2).map(([r, c]) => [r, c, level >= 40 && rng() < 0.2 + tier * 0.7 ? 2 : 1]);
+            rocks.push(...cells);
             goals.push({ type: "rock", target: rocks.length });
           } else if (m === "lock") {
             const n = Math.round(3 + tier * 10 + boss * 2 + rng() * 2);
@@ -276,7 +334,7 @@
       probe: (g) => g.label || L("착륙선 착륙"),
       cloud: () => L("산성 구름"),
       fog: () => L("성운 안개"),
-      boss: () => cfg && cfg.boss && cfg.boss.kind === "blackhole" ? L("블랙홀 체력") : L("혜성 체력"),
+      boss: () => BOSS[cfg && cfg.boss ? cfg.boss.kind : "comet"].hpName,
       mission: (g) => g.label || MISSION_NAME[g.kind] || L("임무")
     };
     const MISSION_NAME = { landing: L("착륙 지점 고르기"), rover: L("로버 구출"), storm: L("대적점 잠재우기"), ring: L("고리 조각 모으기"), tail: L("꼬리 샘플 채취"), starseed: L("아기 별 깨우기"), beep: L("삐삐 신호") };

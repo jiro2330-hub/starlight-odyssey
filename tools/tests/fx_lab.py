@@ -2,8 +2,8 @@ import asyncio, json
 from playwright.async_api import async_playwright
 import pathlib as _pl
 ROOT = _pl.Path(__file__).resolve().parents[2].as_uri() + '/'   # 저장소 폴더 (index.html 이 있는 곳)
-# 연출 실험실: 특수 블록 5종과 조합 10종을 하나씩 터뜨려, 오류가 없고 화면이 멈추지 않고 움직임이 끝나는지 본다
-NAMES = ["탐사선", "인공위성", "유성", "초신성", "블랙홀", "쌍둥이 보이저", "탐사선 편대", "위성 편대", "궤도 투입", "유성우", "극초신성", "감마선 폭발", "별의 재", "블랙홀 병합", "중력 붕괴"]
+# 연출 실험실: 특수 블록 5종과 조합 15종을 하나씩 터뜨려, 오류가 없고 화면이 멈추지 않고 움직임이 끝나는지 본다
+NAMES = ["탐사선", "인공위성", "유성", "초신성", "블랙홀", "쌍둥이 보이저", "탐사선 편대", "위성 편대", "탐사선 분리", "중력 견인", "유성우", "극초신성", "감마선 폭발", "초신성 충격파", "위성 관측망", "별의 재", "블랙홀 병합", "나선 추락", "블랙홀 스윙바이", "조석 파괴"]
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])

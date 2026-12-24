@@ -194,6 +194,7 @@
     .sc-card.done .sc-tag { background: rgba(127,227,214,0.25); color: #DFFFFA; }
     .sc-card.shut .sc-tag::before { content: "🔒 "; }
     .sc-ic { width: 64%; aspect-ratio: 1; flex: none; margin-top: 2px; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45)); }
+    .sc-sign { font-size: 0.875rem; font-weight: 600; color: var(--sgc2, #DCE6F5); line-height: 1.2; margin-top: -3px; }
     .sc-n { font-family: var(--serif); font-size: 1.375rem; font-weight: 700; line-height: 1.1; color: #fff; }
     .sc-stars { display: flex; gap: 3px; font-size: 1rem; line-height: 1; }
     .sc-stars i { font-style: normal; color: rgba(255,255,255,0.28); }
@@ -240,7 +241,6 @@
     .store-card ul { margin: 8px 0 10px; padding-left: 18px; color: #E8DFC6; font-size: 0.8125rem; line-height: 1.6; }
     .store-card .btn, .store-card .buy { width: 100%; }
     #shop-tabs { flex-wrap: wrap; }
-    .pre-hearts { margin-top: 12px; color: #F6C2B8; font-size: 0.8125rem; text-align: center; }
     #result-reward .btn svg { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
     .hearts-pill { position: absolute; right: 14px; top: -11px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 7px; border-radius: 999px;
       background: #1A2448; border: 1px solid rgba(238,138,122,0.55); color: #F6C2B8; font-size: 0.75rem; font-weight: 700; pointer-events: none; }
@@ -350,7 +350,6 @@
     .sheet-head { position: sticky; top: -20px; z-index: 6; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin: -20px -18px 4px; padding: 20px 18px 10px; background: #1A295A; border-radius: 24px 24px 0 0; }
     .sheet-head .icon-btn { flex: none; width: 44px; height: 44px; color: var(--ivory); }
     .hangar-view { scroll-margin-top: 116px; }
-    .pre-stars { margin-top: 10px; color: #F4F0E4; font-size: 0.875rem; font-weight: 600; }
     .sheet-head h2 { font-family: var(--serif); font-size: 1.5rem; margin: 0; letter-spacing: -0.02em; }
     .sheet-head p { margin: 4px 0 0; color: var(--mist); font-size: 0.8125rem; line-height: 1.5; }
     .btn {
@@ -367,19 +366,7 @@
     .seg button.active { background: var(--plate-3); color: var(--ivory); }
 
     /* Pre-level */
-    .pre-level h2 { font-size: 1.75rem; }
-    .pre-sector { color: var(--brass); font-size: 0.8125rem; font-weight: 600; }
-    .pre-goals { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
     .section-label { font-size: 0.8125rem; color: var(--mist); font-weight: 600; margin: 16px 0 8px; }
-    .booster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .booster {
-      position: relative; border-radius: 14px; padding: 12px 8px 10px; text-align: center;
-      background: rgba(242, 234, 214, 0.05); border: 1px solid var(--line-soft); font-size: 0.75rem; font-weight: 600; color: #DDE1EE;
-    }
-    .booster svg { width: 26px; height: 26px; display: block; margin: 0 auto 6px; color: var(--brass-hi); }
-    .booster.on { border-color: var(--brass-hi); background: rgba(217, 178, 106, 0.16); }
-    .booster.empty { opacity: 0.5; }
-    .booster .count { position: absolute; top: 6px; right: 8px; font-size: 0.6875rem; color: var(--mist); }
 
     /* Result */
     .result { text-align: center; }
@@ -941,7 +928,7 @@
     .hist-ev.phen-ev em { display: block; font-style: normal; font-size: 0.75rem; margin-top: 4px; color: #D8D0BC; }
     /* effects lab (test build) */
     #lab-btn { position: fixed; z-index: 9997; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: calc(var(--sab) + 22px); height: 36px; padding: 0 14px; border-radius: 999px; background: #C0392B; color: #fff; font-size: 0.8125rem; font-weight: 700; border: 0; }
-    #lab-panel { position: fixed; z-index: 9997; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: calc(var(--sab) + 64px); width: min(86vw, 330px); display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; border-radius: 16px; background: rgba(10,14,34,0.97); border: 1px solid rgba(255,255,255,0.2); }
+    #lab-panel { position: fixed; max-height: calc(100% - 150px); overflow-y: auto; z-index: 9997; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: calc(var(--sab) + 64px); width: min(86vw, 330px); display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; border-radius: 16px; background: rgba(10,14,34,0.97); border: 1px solid rgba(255,255,255,0.2); }
     #lab-panel[hidden], #lab-btn[hidden] { display: none; }
     #lab-panel .lab-h { grid-column: 1 / -1; font-size: 0.75rem; color: #F0EADB; }
     #lab-panel button { height: 36px; border-radius: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); color: #fff; font-size: 0.8125rem; font-weight: 600; }
@@ -1218,6 +1205,30 @@
     .ms-bar { height: 3px; margin-top: 6px; background: #26324A; } .ms-bar i { display: block; height: 100%; background: var(--blue8); }
     .ms > .tnum { font-size: 0.9375rem; font-weight: 700; } .ms .ck { width: 22px; height: 22px; color: var(--blue8); }
     @media (max-width: 340px) { .ps-now b { font-size: 2.25rem; } .ps-t b { font-size: 0.8125rem; } }
+
+    /* the window before a level: in the middle of the screen, the home's look — goals first, then boosters, then go */
+    #pre-modal { background: rgba(0, 0, 0, 0.72); padding: calc(max(env(safe-area-inset-top, 0px), var(--sab)) + 10px) 0; }
+    #pre-modal .sheet { max-height: 100%; width: min(calc(100% - 28px), 380px); padding: 0 16px 16px; background: #000; border: 1px solid #2B3B5C; border-radius: 28px; color: #F2F4F8; font-family: var(--sans); text-align: center; }
+    #pre-modal .sheet-head { top: 0; margin: 0 -16px; padding: 20px 52px 6px; justify-content: center; background: #000; border-radius: 28px 28px 0 0; }
+    #pre-modal .sheet-head .icon-btn { position: absolute; top: 8px; right: 8px; background: none; border: 0; color: #F2F4F8; } #pre-modal .icon-btn svg { width: 22px; height: 22px; }
+    .pre-sector { color: #C3CBD8; font-size: 0.8125rem; font-weight: 500; line-height: 1.35; word-break: keep-all; }
+    #pre-title { margin-top: 2px; font-family: var(--sans); font-size: 2.25rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: #F2F4F8; }
+    .pre-kind { display: block; margin-top: 3px; font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; color: #86B6FF; }
+    .pre-goals { display: flex; justify-content: center; align-items: flex-end; gap: 4px; margin: 14px 0 0; }
+    .pg { flex: 1 1 0; min-width: 0; max-width: 104px; display: grid; justify-items: center; } .pg canvas { width: 60px; height: 60px; }
+    .pg b { margin-top: 2px; font-size: 1.5rem; font-weight: 800; line-height: 1.1; } .pg small { margin-top: 3px; min-height: 2.4em; font-size: 0.8125rem; font-weight: 600; line-height: 1.2; color: #F2F4F8; word-break: keep-all; }
+    .pg.moves { position: relative; } .pg.moves::before { content: ""; position: absolute; left: -2px; top: 6px; bottom: 2.6em; width: 1px; background: #2B3B5C; } .pg.moves b { font-size: 2.5rem; line-height: 1; margin-bottom: 1px; color: #86B6FF; }
+    .pre-stars { margin-top: 6px; color: #F2F4F8; font-size: 0.9375rem; font-weight: 700; }
+    .pre-best { margin-top: 4px; color: #C3CBD8; font-size: 0.875rem; font-weight: 500; line-height: 1.4; word-break: keep-all; }
+    .booster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 14px; }
+    .booster { min-height: 84px; padding: 2px 0 0; display: grid; justify-items: center; align-content: start; background: none; border: 0; color: #F2F4F8; }
+    .booster .bp { position: relative; width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; border: 2px solid transparent; } .booster.on .bp { border-color: #86B6FF; }
+    .booster small { margin-top: 3px; font-size: 0.875rem; font-weight: 600; } .booster:active .bp { transform: scale(0.95); }
+    .booster .count { position: absolute; right: -12px; top: -4px; min-width: 24px; height: 24px; padding: 0 5px; display: grid; place-items: center; border-radius: 12px; background: #000; border: 1.5px solid #6E93CC; font-size: 0.8125rem; font-weight: 800; } .booster .count svg { width: 14px; height: 14px; }
+    .booster.on .count { background: #86B6FF; border-color: #86B6FF; color: #04101F; }
+    .pre-go { display: grid; place-items: center; margin-top: 12px; } .pre-go .lens-btn { width: min(300px, 100%); }
+    .pre-hearts { margin-top: 8px; color: #F2F4F8; font-size: 0.8125rem; font-weight: 500; line-height: 1.4; word-break: keep-all; }
+    @media (max-height: 620px) { #pre-modal .sheet-head { padding-top: 12px; } #pre-title { font-size: 1.75rem; } .pre-goals { margin-top: 6px; } .pg canvas { width: 46px; height: 46px; } .booster-grid { margin-top: 8px; } .booster { min-height: 72px; } .booster .bp { width: 50px; height: 50px; } .pre-go { margin-top: 6px; } .pre-go .lens-btn { height: 48px; } .pre-hearts { margin-top: 4px; } }
 
     /* ================= home v8 — design H2 "quiet sphere": a small whole body in true black, the buttons are notes on a star chart ================= */
     .lobby6 { --ink8: #F2F4F8; --sub8: #C3CBD8; --blue8: #86B6FF; background: #000; }

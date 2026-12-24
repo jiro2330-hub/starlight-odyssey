@@ -903,8 +903,6 @@ GPS는 적어도 24대의 위성이 여러 궤도에 나뉘어 지구를 돌기 
 엔진을 끊어 뿜으며 달·화성·타이탄의 착륙장에 살짝 내려앉아요.	Fire the engine in short bursts and set down gently on pads on the Moon, Mars and Titan.
 정거장 도킹	Station docking
 도는 우주정거장의 도킹 문에 속도와 때를 맞춰 붙어요.	Match speed and timing to dock with a turning space station.
-소행성대 통과	Asteroid belt run
-쏟아지는 소행성 사이로 탐사선을 몰아 소행성대를 빠져나가요.	Steer a probe through falling asteroids and out of the belt.
 목표: {0}의 노란 착륙장에 아래로 2m/s, 옆으로 1m/s보다 느리게 내려앉아요	Goal: land on the yellow pad on {0}, slower than 2 m/s down and 1 m/s sideways
 착륙에 실패했어요.	The landing failed.
 연료 {0}% · 고도 {1}m	Fuel {0}% · altitude {1} m
@@ -1244,3 +1242,124 @@ NASA 대형 관측소 넷 가운데 마지막으로 떠났다.	It was the last o
 셋 다 하면 보급 상자	Do all three for a supply box
 탐사 포인트 50 + 도구 1개	50 exploration points + 1 tool
 단계	stage
+나선 추락!	Death spiral!
+블랙홀 스윙바이!	Black hole slingshot!
+조석 파괴!	Tidal disruption!
+인공위성이 블랙홀 둘레를 돌며 떨어집니다. 궤도에 걸린 천체도 함께 끌려 들어가요.	The satellite spirals into the black hole and drags everything on its orbit in with it.
+탐사선이 블랙홀을 휘감아 돌고, 그 힘으로 판을 가로질러 튕겨 나갑니다.	The probe whips round the black hole and is flung across the board.
+블랙홀의 힘에 유성이 길게 찢어집니다. 조각들이 둘레를 휩쓸며 빨려 들어가요.	The black hole tears the meteor into a stream. The pieces sweep round and fall in.
+초신성의 빛을 받은 {0} {1}개가 인공위성이 되어 서로 이어집니다. 다 이어지면 한꺼번에 날아올라요.	Lit by the supernova, all {1} {0} become linked satellites, then take off together.
+위성 관측망!	Satellite network!
+별의 재: 불타는 조각이 {0} {1}개로 날아가 모두 유성으로 바꿉니다.	Stardust: burning fragments fly to all {1} {0} and turn them into meteors.
+초신성 충격파가 번지며 {0} {1}개를 모두 탐사선으로 바꿉니다.	The supernova's shock wave turns all {1} {0} into probes.
+초신성 충격파!	Supernova shock wave!
+블랙홀이 주변을 더 넓게 빨아들입니다.	The black hole pulls in a wider area.
+인공위성이 중력으로 유성을 끌고 가서 목표 위에 떨어뜨립니다.	The satellite tows a meteor by gravity and drops it on the target.
+중력 견인!	Gravity tractor!
+인공위성이 탐사선을 싣고 날아가 목표 위에서 내보냅니다.	The satellite carries a probe and releases it over the target.
+탐사선 분리!	Probe release!
+탐사선 분리	Probe release
+카시니 탐사선은 2004년 12월 25일 싣고 온 하위헌스를 내보냈습니다. 하위헌스는 2005년 1월 14일 토성의 위성 타이탄에 내렸습니다.	On 25 December 2004 Cassini released the Huygens probe it had carried. Huygens landed on Saturn's moon Titan on 14 January 2005.
+중력 견인	Gravity tractor
+우주선이 소행성 가까이에 떠 있기만 해도 서로 당기는 중력으로 길을 조금씩 바꿀 수 있다는 방법이 2005년에 제안되었습니다. 아직 해 본 적은 없습니다.	In 2005 scientists proposed that a spacecraft hovering near an asteroid could slowly change its path by gravity alone. It has not been tried yet.
+나선 추락	Death spiral
+우리은하 중심의 블랙홀 둘레를 도는 별 S2는 약 16년에 한 바퀴를 돕니다. 2018년 5월에 블랙홀에 아주 가까이 다가갔습니다.	The star S2 circles the black hole at the centre of our galaxy about once every 16 years. It passed very close to it in May 2018.
+블랙홀 스윙바이	Black hole slingshot
+매리너 10호는 1974년 2월 금성의 중력을 빌려 수성으로 향했습니다. 중력 도움으로 길을 바꾼 첫 탐사선입니다.	In February 1974 Mariner 10 borrowed Venus's gravity to head for Mercury. It was the first spacecraft to change course with a gravity assist.
+조석 파괴	Tidal disruption
+슈메이커-레비 9 혜성은 1992년 목성 가까이를 지나다 목성의 힘에 20개가 넘는 조각으로 찢어졌고, 1994년 7월 목성에 차례로 부딪혔습니다.	Comet Shoemaker-Levy 9 was torn into more than 20 pieces as it passed Jupiter in 1992. In July 1994 they struck Jupiter one after another.
+초신성 충격파	Supernova shock wave
+1987년에 나타난 초신성 1987A의 충격파가 별을 둘러싼 가스 고리에 부딪혀 고리가 밝아지는 모습을 허블 우주망원경이 지켜보았습니다.	Hubble watched the shock wave of supernova 1987A, first seen in 1987, light up the ring of gas around the star.
+위성 관측망	Satellite network
+여러 우주선이 같은 감마선 폭발을 본 시각의 차이를 비교하면 폭발이 일어난 방향을 알 수 있습니다. 1977년부터 이렇게 찾아 왔습니다.	Comparing when several spacecraft saw the same gamma-ray burst shows where it came from. It has been done this way since 1977.
+이동	Moves
+{0} · 보유 {1}	{0} · {1} owned
+시험 기간: 모든 게임과 단계가 열려 있어요. 칩은 안 쓰고 선물도 없어요.	Trial period: every game and stage is open. No chips needed, no gifts.
+시험 기간이라 선물은 받지 않아요 · 원래 선물: {0}	Trial period, so no gifts · normally: {0}
+소행성대 돌파	Belt blast
+소행성을 부수고, 날아오는 파편을 피하며 연료와 미사일을 챙겨요.	Blast asteroids, dodge the flying pieces and catch fuel and missiles.
+부딪혀서 부서졌어요. {0}점까지 갔어요.	The ship broke up. You scored {0}.
+연료가 떨어졌어요. {0}점까지 갔어요.	Out of fuel. You scored {0}.
+미사일 없음	No missiles
+연료 +	Fuel +
+미사일 +	Missiles +
+목표: 소행성을 부수고 {0}점을 모아요	Goal: blast asteroids and score {0}
+더 날 수 없어요.	The ship can't fly on.
+{0}/{1}점 · 선체 {2}/{3}	{0}/{1} points · hull {2}/{3}
+누르고 있으면 쏘고, 끌면 움직여요	Hold to fire, drag to fly
+/ {0}점	/ {0} points
+선체 {0}/{1}	Hull {0}/{1}
+선체 4칸 이상	Hull 4 or more
+선체 2칸 이상	Hull 2 or more
+목표 점수 채우기	Reach the score
+별 3개: 선체를 4칸 이상 남기고 목표 점수 채우기.	3 stars: reach the score with hull 4 or more.
+화면을 누르고 있으면 출발해요	Hold the screen to launch
+누르고 있어야 쏘고 움직여요	Keep holding to fire and move
+연료	Fuel
+미사일	Missiles
+선체 +1	Hull +1
+한 번에 부서지는 돌무더기	Rubble: breaks in one hit
+두 번 맞아야 깨지는 돌	Stone: takes two hits
+옆에서 스쳐 가는 혜성	Comets cut in from the side
+세 번 맞아야 깨지는 모난 돌	Sharp slab: takes three hits
+파편이 한 번 더 쪼개져요	Pieces break apart again
+서로 도는 쌍둥이 소행성	Twin asteroids circling each other
+네 번 맞아야 깨지는 쇳덩이	Iron block: takes four hits
+맞으면 주변까지 터지는 가스 소행성	Gas pockets blast all around them
+틈이 하나뿐인 돌 벽	Rock walls with a single gap
+작은 돌을 두르고 오는 소행성	Asteroids ringed by small rocks
+쉴 새 없이 지나가는 혜성 떼	Comet after comet, no rest
+지금까지 나온 게 모두 몰려와요	Everything so far, all at once
+보스 혜성: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 칸을 얼려요. 그 칸을 먼저 없애면 막아요.	Comet boss: match right beside it to wear it down. Every third move it freezes the marked cells. Clear them first to block it.
+보스 소행성: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 칸에 바위를 떨어뜨리고, 절반을 깎으면 둘로 쪼개져요.	Asteroid boss: match right beside it. Every third move it drops rocks on the marked cells. At half health it splits in two.
+보스 대폭풍: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 3×3을 돌리고 먼지로 덮어요.	Great storm boss: match right beside it. Every third move it turns the marked 3×3 and covers it with dust.
+보스 플레어: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 줄의 색을 바꾸고 특수 블록을 꺼요.	Flare boss: match right beside it. Every third move it changes the colors of the marked line and puts out special blocks.
+보스 화산 위성: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 칸을 화산 가스로 덮어요.	Volcanic moon boss: match right beside it. Every third move it covers the marked cells with volcanic gas.
+보스 마그네타: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 칸을 자기력 사슬로 묶어요.	Magnetar boss: match right beside it. Every third move it chains the marked cells with magnetic force.
+대폭풍	Great storm
+플레어	Flare
+화산 위성	Volcanic moon
+마그네타	Magnetar
+소행성 체력	Asteroid health
+대폭풍 체력	Storm health
+플레어 체력	Flare health
+화산 위성 체력	Volcanic moon health
+마그네타 체력	Magnetar health
+소행성 분해!	Asteroid broken up!
+폭풍 소멸!	Storm gone!
+플레어 진정!	Flare calmed!
+화산 진정!	Volcano calmed!
+마그네타 진정!	Magnetar calmed!
+석질 운석: 두 번 맞혀야 부서져요. 지구에 떨어지는 운석은 대부분 이 종류예요.	Stony meteorite: it takes two hits. Most meteorites that fall to Earth are this kind.
+석철질 운석: 세 번 맞혀야 부서져요. 금속 사이에 초록빛 감람석이 박혀 있어요.	Stony-iron meteorite: it takes three hits. Green olivine crystals sit in its metal.
+철질 운석: 네 번 맞혀야 부서져요. 거의 철과 니켈로 된 금속 덩어리예요.	Iron meteorite: it takes four hits. It is a lump of metal, almost all iron and nickel.
+두 겹 얼음: 테두리의 턱이 남은 겹 수예요. 그 천체로 두 번 매치하면 깨져요.	Two layers of ice: the ledges at the edge show the layers left. Match with that tile twice to break it.
+세 겹 얼음: 모서리에 얼음 가시가 돋았어요. 그 천체로 세 번 매치하면 깨져요.	Three layers of ice: ice spikes grow from the corners. Match with that tile three times to break it.
+네 겹 얼음: 얼음 가시가 빙 둘러 돋았어요. 그 천체로 네 번 매치하면 깨져요.	Four layers of ice: ice spikes grow all around. Match with that tile four times to break it.
+소행성이 둘로 쪼개졌어요. 이제 바위를 하나 더 떨어뜨려요.	The asteroid has split in two. From now on it drops one more rock.
+얼음	ice
+바위	rocks
+먼지	dust
+화산 가스	gas
+사슬	chains
+다음 수에 표시된 칸이 얼어요. 먼저 없애면 막을 수 있어요.	The marked cells freeze on the next move. Clear them first to block it.
+다음 수에 표시된 칸에 바위가 떨어져요. 먼저 없애면 막을 수 있어요.	Rocks fall on the marked cells on the next move. Clear them first to block it.
+다음 수에 표시된 3×3이 돌고 먼지로 덮여요. 4칸 이상 없애면 흩어져요.	The marked 3×3 turns and fills with dust on the next move. Clear 4 or more cells to scatter the storm.
+다음 수에 표시된 칸의 색이 바뀌고 특수 블록은 꺼져요. 먼저 쓰거나 없애세요.	The marked cells change color and special blocks go out on the next move. Use or clear them first.
+다음 수에 표시된 칸이 화산 가스로 덮여요. 먼저 없애면 막을 수 있어요.	Volcanic gas covers the marked cells on the next move. Clear them first to block it.
+다음 수에 표시된 칸이 사슬에 묶여요. 먼저 없애면 막을 수 있어요.	The marked cells get chained on the next move. Clear them first to block it.
+다음 수에 표시된 칸을 삼키고 체력을 되찾아요. 먼저 없애면 막을 수 있어요.	It swallows the marked cells and heals on the next move. Clear them first to block it.
+표시된 칸을 모두 막았어요!	You blocked every marked cell!
+폭풍이 천체를 돌리고 먼지로 덮었어요. 먼지를 4칸 이상 남기고 이기면 별이 줄어요.	The storm turned the tiles and covered them with dust. Winning with 4 or more dusty cells left costs a star.
+플레어가 천체 {0}개의 색을 바꾸고 특수 블록 {1}개를 껐어요.	The flare changed the color of {0} tiles and put out {1} special blocks.
+플레어가 천체 {0}개의 색을 바꿨어요.	The flare changed the color of {0} tiles.
+혜성이 천체 {0}개를 얼렸어요. 얼음을 4개 이상 남기고 이기면 별이 줄어요.	The comet froze {0} tiles. Winning with 4 or more left frozen costs a star.
+바위 {0}개가 떨어졌어요. 바위를 4개 이상 남기고 이기면 별이 줄어요.	{0} rocks fell. Winning with 4 or more left costs a star.
+화산 가스가 {0}칸을 덮었어요. 옆에서 매치하면 걷혀요. 4칸 이상 남기고 이기면 별이 줄어요.	Gas covered {0} cells. Match beside it to clear it. Winning with 4 or more left costs a star.
+자기력 사슬이 천체 {0}개를 묶었어요. 사슬을 4개 이상 남기고 이기면 별이 줄어요.	Magnetic chains caught {0} tiles. Winning with 4 or more left costs a star.
+보스 · {0}	Boss · {0}
+보스 판 바로 해보기	Try a boss level now
+운석·얼음 1~4단계 놓기	Place rocks and ice, strengths 1 to 4
+치우지 않은 {0} {1}개 때문에 별이 {2}개 줄었어요.	{0}: {1} left on the board cost you {2} star(s).
+테두리의 턱이 남은 겹 수예요.	The ledges at its edge show the layers left.
+돌무더기는 1번, 석질은 2번, 석철질은 3번, 철질은 4번 맞혀야 해요.	A loose heap takes 1 hit, stone 2, stony-iron 3 and iron 4.

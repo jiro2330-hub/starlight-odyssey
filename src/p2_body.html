@@ -144,7 +144,7 @@
   </div>
 
   <!-- ================= MODALS ================= -->
-  <div id="pre-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pre-title">
+  <div id="pre-modal" class="modal center" role="dialog" aria-modal="true" aria-labelledby="pre-title">
     <div class="sheet pre-level">
       <div class="sheet-head">
         <div>
@@ -155,11 +155,10 @@
       </div>
       <div id="pre-goals" class="pre-goals"></div>
       <div id="pre-stars" class="pre-stars tnum"></div>
-      <div id="pre-best" class="section-label" style="margin-top:8px;"></div>
-      <div class="section-label">출발 전 장착할 부스터</div>
-      <div id="booster-grid" class="booster-grid"></div>
-      <div id="pre-hearts" class="pre-hearts"></div>
-      <div class="btn-row"><button id="pre-start" class="btn primary" type="button">출발</button></div>
+      <div id="pre-best" class="pre-best"></div>
+      <div id="booster-grid" class="booster-grid" role="group" aria-label="출발 전 장착할 부스터"></div>
+      <div class="pre-go"><button id="pre-start" class="lens-btn" type="button"><svg class="lens" viewBox="0 0 316 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lensG" x1="0" x2="1"><stop offset="0" stop-color="#B4BECE"/><stop offset=".45" stop-color="#DCE2EA"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs><path d="M0 30 Q158 -24 316 30 Q158 84 0 30Z" fill="url(#lensG)"/></svg><span id="pre-start-t">출발</span></button></div>
+      <div id="pre-hearts" class="pre-hearts tnum"></div>
     </div>
   </div>
 
@@ -378,7 +377,7 @@
         <button class="icon-btn" data-close="sub-modal" type="button" aria-label="닫기" data-icon="close"></button>
       </div>
       <div class="seg" id="sub-tabs" style="margin-bottom:10px;"></div>
-      <div class="shop-wallets"><div class="wallet tnum"><span data-icon="chip"></span><span id="sub-chips">0</span></div></div>
+      <div class="shop-wallets"><div class="wallet tnum"><span id="sub-chip-pic" style="display:inline-flex"></span><span id="sub-chips">0</span></div></div>
       <p id="sub-desc" class="shop-zone"></p>
       <div id="sub-path" class="sub-path"></div>
       <p id="sub-next" class="sub-next"></p>

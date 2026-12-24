@@ -48,7 +48,7 @@
     function spawnShards(t, r, c, ox, oy, power = 1) {
       if (!t || shards.length > SHARD_MAX) return;
       const gem = t.kind === "gem" && !t.special && GEMS[t.gemId];
-      const color = gem ? gem.color : t.special ? "#F0D394" : t.kind === "rock" ? "#9C8E80" : "#D9DEEA";
+      const color = gem ? gem.color : t.special ? "#F0D394" : t.kind === "rock" ? ROCK_COL[Math.min(4, t.hp)] : "#D9DEEA";
       const n = 4 + (Math.random() < 0.5 ? 1 : 0), R = 0.36, jx = (Math.random() - 0.5) * 0.12, jy = (Math.random() - 0.5) * 0.12;
       const corners = []; for (let i = 0; i < n; i++) { const a = (i / n) * TAU + Math.random() * 0.5; corners.push([Math.cos(a) * R * 1.25, Math.sin(a) * R * 1.25]); }
       let dx = c - ox, dy = r - oy; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
@@ -165,11 +165,11 @@
     }
 
     // ---------- meteor: T / L ----------
-    function startMeteor(r, c, kind = "meteor", delay = 0, big = 1) {
+    function startMeteor(r, c, kind = "meteor", delay = 0, big = 1, from = null) {
       const k = fxK(kind), T = delay + dur(320 * k);
       for (let rr = r - 1; rr <= r + 1; rr++) for (let cc = c - 1; cc <= c + 1; cc++) if (inBoard(rr, cc)) setDelay(K(rr, cc), T + Math.hypot(rr - r, cc - c) * dur(28));
       const side = c < GRID / 2 ? 1 : -1;
-      cine.push({ kind: "meteor", t0: vnow(), D: T + dur(700 * k), T, delay, x: c + 0.5, y: r + 0.5, fx: c + 0.5 + side * 3.2, fy: r + 0.5 - 5.5, big, seed: Math.random() * 99 });
+      cine.push({ kind: "meteor", t0: vnow(), D: T + dur(700 * k), T, delay, x: c + 0.5, y: r + 0.5, fx: from ? from[0] : c + 0.5 + side * 3.2, fy: from ? from[1] : r + 0.5 - 5.5, big, seed: Math.random() * 99 });
       fxAt(T, () => {
         sfx.impact(); haptic(60, 2); shakeT = Math.max(shakeT, 0.38 * big); flashT = Math.max(flashT, 0.85);
         decals.push({ x: c + 0.5, y: r + 0.5, life: 1, big, seed: Math.random() * 99 });
@@ -311,7 +311,8 @@
             ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, cell * 1.4 * (1 - k * 0.5), 0, TAU); ctx.fill();
           }
           ctx.restore();
-        } else if (e.kind === "hole") {
+        } else if (e.kind !== "hole") pairDraw(ctx, e, ms, now);
+        else {
           const [px, py] = boardPx(e.x, e.y), k = Math.min(1, ms / e.D), grow = Math.max(0, k < 0.8 ? Math.min(1, k * 3) : 1 - (k - 0.8) / 0.2);
           const R = cell * (0.55 + e.rad * 0.32) * grow;
           ctx.save(); ctx.translate(px, py);
@@ -352,13 +353,18 @@
       { id: "twinProbe", title: L("쌍둥이 보이저"), fact: L("보이저 2호와 1호는 1977년 16일 간격으로 발사되었고, 지금은 둘 다 태양권을 벗어나 성간 공간을 날고 있습니다."), src: "NASA JPL · Voyager" },
       { id: "probeFleet", title: L("탐사선 편대"), fact: L("2004년 발사된 로제타는 10년을 날아가 2014년 혜성 67P의 궤도에 들어갔고, 착륙선 필레를 혜성 표면에 내려보냈습니다."), src: "ESA · Rosetta" },
       { id: "satFleet", title: L("위성 편대"), fact: L("GPS는 적어도 24대의 위성이 여러 궤도에 나뉘어 지구를 돌기 때문에 지구 어디서나 위치를 알 수 있습니다."), src: "GPS.gov" },
-      { id: "orbitIns", title: L("궤도 투입"), fact: L("탐사선은 목적지에서 엔진을 반대로 분사해 속도를 줄여야 궤도에 들어갑니다. 주노는 2016년 7월 이렇게 목성 궤도에 들어갔습니다."), src: "NASA · Juno" },
+      { id: "release", title: L("탐사선 분리"), fact: L("카시니 탐사선은 2004년 12월 25일 싣고 온 하위헌스를 내보냈습니다. 하위헌스는 2005년 1월 14일 토성의 위성 타이탄에 내렸습니다."), src: "ESA · Cassini-Huygens" },
+      { id: "tractor", title: L("중력 견인"), fact: L("우주선이 소행성 가까이에 떠 있기만 해도 서로 당기는 중력으로 길을 조금씩 바꿀 수 있다는 방법이 2005년에 제안되었습니다. 아직 해 본 적은 없습니다."), src: "Lu & Love, Nature (2005)" },
       { id: "shower", title: L("유성우"), fact: L("12월 중순의 쌍둥이자리 유성우는 하늘이 어둡고 맑으면 한 시간에 100개가 넘는 별똥별을 보여 주기도 합니다."), src: "NASA Science · Geminids" },
       { id: "hyper", title: L("극초신성"), fact: L("극초신성은 보통 초신성보다 훨씬 강한 폭발입니다. 1998년 초신성 SN 1998bw가 감마선 폭발과 함께 관측되며 둘의 관계가 처음 드러났습니다."), src: "Galama et al., Nature (1998)" },
       { id: "grb", title: L("감마선 폭발"), fact: L("감마선 폭발은 우주에서 가장 밝은 폭발입니다. 1967년 핵실험을 감시하던 미국의 벨라 위성이 우연히 처음 잡아냈습니다."), src: "NASA · Swift" },
+      { id: "shock", title: L("초신성 충격파"), fact: L("1987년에 나타난 초신성 1987A의 충격파가 별을 둘러싼 가스 고리에 부딪혀 고리가 밝아지는 모습을 허블 우주망원경이 지켜보았습니다."), src: "NASA · Hubble" },
+      { id: "network", title: L("위성 관측망"), fact: L("여러 우주선이 같은 감마선 폭발을 본 시각의 차이를 비교하면 폭발이 일어난 방향을 알 수 있습니다. 1977년부터 이렇게 찾아 왔습니다."), src: "NASA HEASARC · IPN" },
       { id: "resonance", title: L("별의 재"), fact: L("초신성 폭발로 흩어진 원소는 새 별과 행성의 재료가 됩니다. 우리 몸의 칼슘과 철 가운데 많은 부분도 그렇게 만들어졌습니다."), src: "NASA Science" },
       { id: "merger", title: L("블랙홀 병합"), fact: L("2015년 9월 LIGO는 약 13억 광년 떨어진 곳에서 두 블랙홀이 합쳐지며 생긴 중력파를 처음으로 직접 관측했습니다."), src: "LIGO · GW150914" },
-      { id: "collapse", title: L("중력 붕괴"), fact: L("무거운 별의 중심이 자기 무게를 더는 버티지 못하면 순식간에 무너지며 중성자별이나 블랙홀이 됩니다."), src: "NASA Science" },
+      { id: "spiral", title: L("나선 추락"), fact: L("우리은하 중심의 블랙홀 둘레를 도는 별 S2는 약 16년에 한 바퀴를 돕니다. 2018년 5월에 블랙홀에 아주 가까이 다가갔습니다."), src: "ESO · S2" },
+      { id: "swing", title: L("블랙홀 스윙바이"), fact: L("매리너 10호는 1974년 2월 금성의 중력을 빌려 수성으로 향했습니다. 중력 도움으로 길을 바꾼 첫 탐사선입니다."), src: "NASA · Mariner 10" },
+      { id: "tidal", title: L("조석 파괴"), fact: L("슈메이커-레비 9 혜성은 1992년 목성 가까이를 지나다 목성의 힘에 20개가 넘는 조각으로 찢어졌고, 1994년 7월 목성에 차례로 부딪혔습니다."), src: "NASA · Shoemaker-Levy 9" },
     ];
     const PHEN_MAP = Object.fromEntries(PHENOMENA.map(p => [p.id, p]));
     function phenSeen(id) {
@@ -378,9 +384,9 @@
     // ---------- effects lab (test build only): set off any special or combination on the board, again and again ----------
     const LAB = [
       ["probe", L("탐사선"), ["row"]], ["sat", L("인공위성"), ["plane"]], ["meteor", L("유성"), ["bomb"]], ["nova", L("초신성"), ["rainbow", "gem"]], ["hole", L("블랙홀"), ["blackhole"]],
-      ["twinProbe", L("쌍둥이 보이저"), ["row", "column"]], ["probeFleet", L("탐사선 편대"), ["row", "bomb"]], ["satFleet", L("위성 편대"), ["plane", "plane"]], ["orbitIns", L("궤도 투입"), ["plane", "bomb"]],
-      ["shower", L("유성우"), ["bomb", "bomb"]], ["hyper", L("극초신성"), ["rainbow", "rainbow"]], ["grb", L("감마선 폭발"), ["rainbow", "blackhole"]], ["resonance", L("별의 재"), ["rainbow", "row"]],
-      ["merger", L("블랙홀 병합"), ["blackhole", "blackhole"]], ["collapse", L("중력 붕괴"), ["blackhole", "row"]],
+      ["twinProbe", L("쌍둥이 보이저"), ["row", "column"]], ["probeFleet", L("탐사선 편대"), ["row", "bomb"]], ["satFleet", L("위성 편대"), ["plane", "plane"]], ["release", L("탐사선 분리"), ["plane", "row"]], ["tractor", L("중력 견인"), ["plane", "bomb"]],
+      ["shower", L("유성우"), ["bomb", "bomb"]], ["hyper", L("극초신성"), ["rainbow", "rainbow"]], ["grb", L("감마선 폭발"), ["rainbow", "blackhole"]], ["shock", L("초신성 충격파"), ["rainbow", "row"]], ["network", L("위성 관측망"), ["rainbow", "plane"]], ["resonance", L("별의 재"), ["rainbow", "bomb"]],
+      ["merger", L("블랙홀 병합"), ["blackhole", "blackhole"]], ["spiral", L("나선 추락"), ["blackhole", "plane"]], ["swing", L("블랙홀 스윙바이"), ["blackhole", "row"]], ["tidal", L("조석 파괴"), ["blackhole", "bomb"]],
     ];
     function labFire(spec) {
       if (busy || roundEnded || !grid.length) { toast(L("지금은 움직이는 중이에요. 잠시 뒤에 눌러 주세요.")); return; }
@@ -408,6 +414,14 @@
         b.addEventListener("click", () => { pan.hidden = true; labFire(spec); });
         pan.appendChild(b);
       }
+      const hb = document.createElement("div"); hb.className = "lab-h"; hb.textContent = L("보스 판 바로 해보기"); pan.appendChild(hb);
+      for (const k in BOSS) {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = BOSS[k].name;
+        b.addEventListener("click", () => { pan.hidden = true; bossTry = k; launchLevel(); bossTry = null; });
+        pan.appendChild(b);
+      }
+      const tb = document.createElement("button"); tb.type = "button"; tb.textContent = L("운석·얼음 1~4단계 놓기");
+      tb.addEventListener("click", () => { pan.hidden = true; labTough(); }); pan.appendChild(tb);
       const hh = document.createElement("div"); hh.className = "lab-h"; hh.textContent = L("역사 임무 판 바로 해보기"); pan.appendChild(hh);
       for (const [key, name] of [["sputnik1", L("스푸트니크 1호 · 신호 잡기")], ["vostok1", L("보스토크 1호 · 캡슐 귀환")], ["apollo11", L("아폴로 11호 · 착륙")]]) {
         const b = document.createElement("button"); b.type = "button"; b.textContent = name;

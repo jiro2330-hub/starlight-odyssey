@@ -36,13 +36,17 @@ BOT_LANDER = """async (n)=>{ __so.startSubGame('lander', n, {test:1}); await new
   """ + PILOT_RUN + """
   return { n, won, fuel: Math.round(D.s.fuel), stars: g.stars(), msg: won ? '' : g.failMsg }; }"""
 BOT_BELT = """async (n)=>{ __so.startSubGame('belt', n, {test:1}); await new Promise(r=>setTimeout(r,300));
-  const g=__so.SG.game, D=g.dbg;
-  D.auto=(s,w,h,py)=>{ let best=null; for(let i=0;i<=24;i++){ const cx=0.06+0.88*i/24; let d=Math.abs(cx-s.x)*0.6;
-      for(const o of s.rocks){ for(let tt=0;tt<=0.9;tt+=0.1){ const ox=o.x*w+o.vx*tt, oy=o.y+200*tt; const xx=s.x*w+(cx*w-s.x*w)*Math.min(1,tt*6); const dd=Math.hypot(ox-xx,oy-py); if(dd<o.r+26) d+=(o.r+26-dd)*(1.2-tt); } }
-      for(const c of s.cells){ if(c.y<py+10 && c.y>py-300) d-=Math.max(0,1-Math.abs(c.x-cx)*6)*(s.fuel<60?30:6); }
-      if(!best||d<best.d) best={d,cx}; } return best.cx; };
+  const g=__so.SG.game, D=g.dbg; let minAmmo=100, dry=0, most=0, bestX=null, f=0, last={x:195,y:556};
+  // holds fire all the time; ten looks a second, like a person: dodge first, then catch supplies, then line up on a rock
+  D.auto=(s,w,h)=>{ minAmmo=Math.min(minAmmo,s.ammo); if(s.ammo<=0) dry++; most=Math.max(most,s.rocks.length+s.items.length); if(f++%6) return last;
+    let best=null; const aimAt=s.rocks.filter(o=>o.size===2&&o.y>0&&o.y<s.y-120).sort((a,b)=>b.y-a.y)[0];
+    for(let iy=0;iy<3;iy++) for(let i=0;i<=16;i++){ const cx=22+(w-44)*i/16, cy=h-60-iy*70; let d=Math.hypot(cx-s.x,cy-s.y)*0.02+iy*0.5;
+      for(const o of s.rocks){ for(let t=0;t<=0.8;t+=0.1){ const q=Math.min(1,t*5), xx=s.x+(cx-s.x)*q, yy=s.y+(cy-s.y)*q, dd=Math.hypot(o.x+o.vx*t-xx,o.y+o.vy*t-yy), m=o.r+22; if(dd<m) d+=(m-dd)*(1.1-t); } }
+      for(const c of s.items){ const t=Math.max(0,Math.min(1.2,(cy-c.y)/Math.max(60,c.vy))), v=c.kind==='fuel'?s.fuel:s.ammo; d-=Math.max(0,1-Math.hypot(c.x+c.vx*t-cx,c.y+c.vy*t-cy)/120)*(v<45?26:v<80?12:3); }
+      if(aimAt) d+=Math.min(1,Math.abs(aimAt.x-cx)/80)*4;
+      if(!best||d<best.d) best={d,x:cx,y:cy}; } return last=best; };
   """ + PILOT_RUN + """
-  return { n, won, hp: D.s.hp, stars: g.stars(), msg: won ? '' : g.failMsg }; }"""
+  return { n, won, target: D.target, score: D.s.score, sec: Math.round(D.s.t), hp: D.s.hp, stars: g.stars(), dry, most, msg: won ? '' : g.failMsg }; }"""
 async def main():
     which=sys.argv[1]; stages=[int(x) for x in sys.argv[2].split(',')]; reps=int(sys.argv[3]) if len(sys.argv)>3 else 1
     async with async_playwright() as p:

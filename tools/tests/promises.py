@@ -20,7 +20,7 @@ async def main():
         # 2) the season and the week turn over
         r = await E("""()=>{const s=__so.save, P=__so.passState(); P.pts=200; P.free={1:1}; P.bought=true; const a={am:s.am,w:s.wallet,ch:s.chips}; const st=__so.subState(); st.paid={blocks:9}; s.chips=500; s.streak=6; s.lastRes='fail'; window.__shift(28);
           __so.passState(); const b={am:s.am,w:s.wallet}; const pts=s.pass.pts; __so.passState(); const again=s.am; const c0=s.chips; __so.subState(); return {am:b.am-a.am,w:b.w-a.w,again:again-b.am,pts,c0,chips:s.chips}}""")
-        chk('시즌이 바뀌면 안 받은 보상을 넣어 줌', r['am'] > 0 and r['w'] > 0 and r['again'] == 0 and r['pts'] == 0, r); chk('못 깬 단계 칩 환불', r['chips'] == 317, r['chips'])
+        chk('시즌이 바뀌면 안 받은 보상을 넣어 줌', r['am'] > 0 and r['w'] > 0 and r['again'] == 0 and r['pts'] == 0, r); chk('못 깬 단계 칩 환불', r['chips'] == 345, r['chips'])
         await pg.wait_for_timeout(1500); r = await E("()=>[...document.querySelectorAll('#toast,.toast')].map(e=>e.textContent).join('|')"); chk('안내가 한 번에', '지난 시즌' in r and '칩' in r, r)
         r = await E("()=>{const s=__so.save,P=__so.passState();P.pts=500;P.bought=true;window.__shift(-28);const q=__so.passState();const o=[q.pts,q.bought];window.__shift(28);P.pts=0;P.bought=false;return o}"); chk('시계가 되돌아가도 패스 유지', r == [500, True], r)
         r = await E("()=>{const s=__so.save;s.level=30;document.getElementById('launch-btn').click();const c=__so.getLevelConfig(30,__so.DEST_MAP[s.loc]);return [document.getElementById('pre-stars').textContent,Math.ceil(c.moves*.4)]}"); chk('실패 뒤 별 기준', f'{r[1]}회' in r[0], r)

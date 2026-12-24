@@ -194,6 +194,7 @@
     .sc-card.done .sc-tag { background: rgba(127,227,214,0.25); color: #DFFFFA; }
     .sc-card.shut .sc-tag::before { content: "🔒 "; }
     .sc-ic { width: 64%; aspect-ratio: 1; flex: none; margin-top: 2px; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.45)); }
+    .sc-sign { font-size: 0.875rem; font-weight: 600; color: var(--sgc2, #DCE6F5); line-height: 1.2; margin-top: -3px; }
     .sc-n { font-family: var(--serif); font-size: 1.375rem; font-weight: 700; line-height: 1.1; color: #fff; }
     .sc-stars { display: flex; gap: 3px; font-size: 1rem; line-height: 1; }
     .sc-stars i { font-style: normal; color: rgba(255,255,255,0.28); }
@@ -240,7 +241,6 @@
     .store-card ul { margin: 8px 0 10px; padding-left: 18px; color: #E8DFC6; font-size: 0.8125rem; line-height: 1.6; }
     .store-card .btn, .store-card .buy { width: 100%; }
     #shop-tabs { flex-wrap: wrap; }
-    .pre-hearts { margin-top: 12px; color: #F6C2B8; font-size: 0.8125rem; text-align: center; }
     #result-reward .btn svg { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
     .hearts-pill { position: absolute; right: 14px; top: -11px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 7px; border-radius: 999px;
       background: #1A2448; border: 1px solid rgba(238,138,122,0.55); color: #F6C2B8; font-size: 0.75rem; font-weight: 700; pointer-events: none; }
@@ -350,7 +350,6 @@
     .sheet-head { position: sticky; top: -20px; z-index: 6; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin: -20px -18px 4px; padding: 20px 18px 10px; background: #1A295A; border-radius: 24px 24px 0 0; }
     .sheet-head .icon-btn { flex: none; width: 44px; height: 44px; color: var(--ivory); }
     .hangar-view { scroll-margin-top: 116px; }
-    .pre-stars { margin-top: 10px; color: #F4F0E4; font-size: 0.875rem; font-weight: 600; }
     .sheet-head h2 { font-family: var(--serif); font-size: 1.5rem; margin: 0; letter-spacing: -0.02em; }
     .sheet-head p { margin: 4px 0 0; color: var(--mist); font-size: 0.8125rem; line-height: 1.5; }
     .btn {
@@ -367,19 +366,7 @@
     .seg button.active { background: var(--plate-3); color: var(--ivory); }
 
     /* Pre-level */
-    .pre-level h2 { font-size: 1.75rem; }
-    .pre-sector { color: var(--brass); font-size: 0.8125rem; font-weight: 600; }
-    .pre-goals { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
     .section-label { font-size: 0.8125rem; color: var(--mist); font-weight: 600; margin: 16px 0 8px; }
-    .booster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .booster {
-      position: relative; border-radius: 14px; padding: 12px 8px 10px; text-align: center;
-      background: rgba(242, 234, 214, 0.05); border: 1px solid var(--line-soft); font-size: 0.75rem; font-weight: 600; color: #DDE1EE;
-    }
-    .booster svg { width: 26px; height: 26px; display: block; margin: 0 auto 6px; color: var(--brass-hi); }
-    .booster.on { border-color: var(--brass-hi); background: rgba(217, 178, 106, 0.16); }
-    .booster.empty { opacity: 0.5; }
-    .booster .count { position: absolute; top: 6px; right: 8px; font-size: 0.6875rem; color: var(--mist); }
 
     /* Result */
     .result { text-align: center; }
@@ -941,7 +928,7 @@
     .hist-ev.phen-ev em { display: block; font-style: normal; font-size: 0.75rem; margin-top: 4px; color: #D8D0BC; }
     /* effects lab (test build) */
     #lab-btn { position: fixed; z-index: 9997; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: calc(var(--sab) + 22px); height: 36px; padding: 0 14px; border-radius: 999px; background: #C0392B; color: #fff; font-size: 0.8125rem; font-weight: 700; border: 0; }
-    #lab-panel { position: fixed; z-index: 9997; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: calc(var(--sab) + 64px); width: min(86vw, 330px); display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; border-radius: 16px; background: rgba(10,14,34,0.97); border: 1px solid rgba(255,255,255,0.2); }
+    #lab-panel { position: fixed; max-height: calc(100% - 150px); overflow-y: auto; z-index: 9997; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: calc(var(--sab) + 64px); width: min(86vw, 330px); display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; border-radius: 16px; background: rgba(10,14,34,0.97); border: 1px solid rgba(255,255,255,0.2); }
     #lab-panel[hidden], #lab-btn[hidden] { display: none; }
     #lab-panel .lab-h { grid-column: 1 / -1; font-size: 0.75rem; color: #F0EADB; }
     #lab-panel button { height: 36px; border-radius: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); color: #fff; font-size: 0.8125rem; font-weight: 600; }
@@ -1218,6 +1205,30 @@
     .ms-bar { height: 3px; margin-top: 6px; background: #26324A; } .ms-bar i { display: block; height: 100%; background: var(--blue8); }
     .ms > .tnum { font-size: 0.9375rem; font-weight: 700; } .ms .ck { width: 22px; height: 22px; color: var(--blue8); }
     @media (max-width: 340px) { .ps-now b { font-size: 2.25rem; } .ps-t b { font-size: 0.8125rem; } }
+
+    /* the window before a level: in the middle of the screen, the home's look — goals first, then boosters, then go */
+    #pre-modal { background: rgba(0, 0, 0, 0.72); padding: calc(max(env(safe-area-inset-top, 0px), var(--sab)) + 10px) 0; }
+    #pre-modal .sheet { max-height: 100%; width: min(calc(100% - 28px), 380px); padding: 0 16px 16px; background: #000; border: 1px solid #2B3B5C; border-radius: 28px; color: #F2F4F8; font-family: var(--sans); text-align: center; }
+    #pre-modal .sheet-head { top: 0; margin: 0 -16px; padding: 20px 52px 6px; justify-content: center; background: #000; border-radius: 28px 28px 0 0; }
+    #pre-modal .sheet-head .icon-btn { position: absolute; top: 8px; right: 8px; background: none; border: 0; color: #F2F4F8; } #pre-modal .icon-btn svg { width: 22px; height: 22px; }
+    .pre-sector { color: #C3CBD8; font-size: 0.8125rem; font-weight: 500; line-height: 1.35; word-break: keep-all; }
+    #pre-title { margin-top: 2px; font-family: var(--sans); font-size: 2.25rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: #F2F4F8; }
+    .pre-kind { display: block; margin-top: 3px; font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; color: #86B6FF; }
+    .pre-goals { display: flex; justify-content: center; align-items: flex-end; gap: 4px; margin: 14px 0 0; }
+    .pg { flex: 1 1 0; min-width: 0; max-width: 104px; display: grid; justify-items: center; } .pg canvas { width: 60px; height: 60px; }
+    .pg b { margin-top: 2px; font-size: 1.5rem; font-weight: 800; line-height: 1.1; } .pg small { margin-top: 3px; min-height: 2.4em; font-size: 0.8125rem; font-weight: 600; line-height: 1.2; color: #F2F4F8; word-break: keep-all; }
+    .pg.moves { position: relative; } .pg.moves::before { content: ""; position: absolute; left: -2px; top: 6px; bottom: 2.6em; width: 1px; background: #2B3B5C; } .pg.moves b { font-size: 2.5rem; line-height: 1; margin-bottom: 1px; color: #86B6FF; }
+    .pre-stars { margin-top: 6px; color: #F2F4F8; font-size: 0.9375rem; font-weight: 700; }
+    .pre-best { margin-top: 4px; color: #C3CBD8; font-size: 0.875rem; font-weight: 500; line-height: 1.4; word-break: keep-all; }
+    .booster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 14px; }
+    .booster { min-height: 84px; padding: 2px 0 0; display: grid; justify-items: center; align-content: start; background: none; border: 0; color: #F2F4F8; }
+    .booster .bp { position: relative; width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; border: 2px solid transparent; } .booster.on .bp { border-color: #86B6FF; }
+    .booster small { margin-top: 3px; font-size: 0.875rem; font-weight: 600; } .booster:active .bp { transform: scale(0.95); }
+    .booster .count { position: absolute; right: -12px; top: -4px; min-width: 24px; height: 24px; padding: 0 5px; display: grid; place-items: center; border-radius: 12px; background: #000; border: 1.5px solid #6E93CC; font-size: 0.8125rem; font-weight: 800; } .booster .count svg { width: 14px; height: 14px; }
+    .booster.on .count { background: #86B6FF; border-color: #86B6FF; color: #04101F; }
+    .pre-go { display: grid; place-items: center; margin-top: 12px; } .pre-go .lens-btn { width: min(300px, 100%); }
+    .pre-hearts { margin-top: 8px; color: #F2F4F8; font-size: 0.8125rem; font-weight: 500; line-height: 1.4; word-break: keep-all; }
+    @media (max-height: 620px) { #pre-modal .sheet-head { padding-top: 12px; } #pre-title { font-size: 1.75rem; } .pre-goals { margin-top: 6px; } .pg canvas { width: 46px; height: 46px; } .booster-grid { margin-top: 8px; } .booster { min-height: 72px; } .booster .bp { width: 50px; height: 50px; } .pre-go { margin-top: 6px; } .pre-go .lens-btn { height: 48px; } .pre-hearts { margin-top: 4px; } }
 
     /* ================= home v8 — design H2 "quiet sphere": a small whole body in true black, the buttons are notes on a star chart ================= */
     .lobby6 { --ink8: #F2F4F8; --sub8: #C3CBD8; --blue8: #86B6FF; background: #000; }
@@ -1496,7 +1507,7 @@
   </div>
 
   <!-- ================= MODALS ================= -->
-  <div id="pre-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pre-title">
+  <div id="pre-modal" class="modal center" role="dialog" aria-modal="true" aria-labelledby="pre-title">
     <div class="sheet pre-level">
       <div class="sheet-head">
         <div>
@@ -1507,11 +1518,10 @@
       </div>
       <div id="pre-goals" class="pre-goals"></div>
       <div id="pre-stars" class="pre-stars tnum"></div>
-      <div id="pre-best" class="section-label" style="margin-top:8px;"></div>
-      <div class="section-label">출발 전 장착할 부스터</div>
-      <div id="booster-grid" class="booster-grid"></div>
-      <div id="pre-hearts" class="pre-hearts"></div>
-      <div class="btn-row"><button id="pre-start" class="btn primary" type="button">출발</button></div>
+      <div id="pre-best" class="pre-best"></div>
+      <div id="booster-grid" class="booster-grid" role="group" aria-label="출발 전 장착할 부스터"></div>
+      <div class="pre-go"><button id="pre-start" class="lens-btn" type="button"><svg class="lens" viewBox="0 0 316 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lensG" x1="0" x2="1"><stop offset="0" stop-color="#B4BECE"/><stop offset=".45" stop-color="#DCE2EA"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs><path d="M0 30 Q158 -24 316 30 Q158 84 0 30Z" fill="url(#lensG)"/></svg><span id="pre-start-t">출발</span></button></div>
+      <div id="pre-hearts" class="pre-hearts tnum"></div>
     </div>
   </div>
 
@@ -1730,7 +1740,7 @@
         <button class="icon-btn" data-close="sub-modal" type="button" aria-label="닫기" data-icon="close"></button>
       </div>
       <div class="seg" id="sub-tabs" style="margin-bottom:10px;"></div>
-      <div class="shop-wallets"><div class="wallet tnum"><span data-icon="chip"></span><span id="sub-chips">0</span></div></div>
+      <div class="shop-wallets"><div class="wallet tnum"><span id="sub-chip-pic" style="display:inline-flex"></span><span id="sub-chips">0</span></div></div>
       <p id="sub-desc" class="shop-zone"></p>
       <div id="sub-path" class="sub-path"></div>
       <p id="sub-next" class="sub-next"></p>
@@ -5685,8 +5695,53 @@ const ShipLab = (() => {
       binary: L("쌍성: 한 수마다 빛을 받는 쪽이 바뀝니다. 밝은 쪽 절반에서만 천체를 옮길 수 있어요."),
       fog: L("성운 안개: 안개 속 천체는 보이지 않아요. 안개 칸이나 바로 옆에서 매치하면 걷힙니다."),
       blackhole: L("블랙홀: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 주변 천체를 삼키고 회복합니다."),
-      comet: L("보스 혜성: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 천체를 얼려요. 얼음을 4개 이상 남기고 이기면 별이 줄어요.")
+      comet: L("보스 혜성: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 칸을 얼려요. 그 칸을 먼저 없애면 막아요."),
+      asteroid: L("보스 소행성: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 칸에 바위를 떨어뜨리고, 절반을 깎으면 둘로 쪼개져요."),
+      storm: L("보스 대폭풍: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 3×3을 돌리고 먼지로 덮어요."),
+      flare: L("보스 플레어: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 줄의 색을 바꾸고 특수 블록을 꺼요."),
+      volcano: L("보스 화산 위성: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 칸을 화산 가스로 덮어요."),
+      magnetar: L("보스 마그네타: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 칸을 자기력 사슬로 묶어요.")
     };
+    // ---------- bosses ----------
+    // name, the bar's colour, what beating it says, and how much health it has next to the comet (from bot runs: the milder ones get more)
+    const BOSS = {
+      comet: { name: L("혜성"), hpName: L("혜성 체력"), down: L("혜성 격파!"), col: "#8FD4FF", hp: 1 },
+      asteroid: { name: L("소행성"), hpName: L("소행성 체력"), down: L("소행성 분해!"), col: "#D8B48C", hp: 1 },
+      storm: { name: L("대폭풍"), hpName: L("대폭풍 체력"), down: L("폭풍 소멸!"), col: "#E9A878", hp: 1.15 },
+      flare: { name: L("플레어"), hpName: L("플레어 체력"), down: L("플레어 진정!"), col: "#FF8A54", hp: 1.25 },
+      volcano: { name: L("화산 위성"), hpName: L("화산 위성 체력"), down: L("화산 진정!"), col: "#EBC95E", hp: 1.08 },
+      magnetar: { name: L("마그네타"), hpName: L("마그네타 체력"), down: L("마그네타 진정!"), col: "#A9B4FF", hp: 1 },
+      blackhole: { name: L("블랙홀"), hpName: L("블랙홀 체력"), down: L("블랙홀 봉인!"), col: "#F0A040", hp: 1 }
+    };
+    // Which boss: odd-numbered boss levels (10, 30, 50 ...) and even-numbered ones (20, 40, 60 ...) draw from two lists with nothing in
+    // common, whatever place the player is at, so two bosses in a row are never the same. Black holes and magnetars only live beyond the solar system.
+    const BOSS_ROTA = [
+      { odd: ["comet", "storm"], even: ["asteroid", "flare", "volcano"] },                       // the solar system
+      { odd: ["magnetar", "comet", "storm"], even: ["flare", "blackhole", "asteroid"] },         // among the stars
+      { odd: ["magnetar", "storm"], even: ["blackhole", "flare"] }                               // far away
+    ];
+    let bossTry = null;   // set by the test build's lab and by the tests: the next level gets this boss
+    function bossKindOf(level, dest) {
+      const zi = dest ? dest.zi : 0, set = BOSS_ROTA[zi >= 11 ? 2 : zi >= 7 ? 1 : 0], i = Math.floor(level / 10) - 1;
+      const list = i % 2 ? set.even : set.odd; return list[Math.floor(i / 2) % list.length];
+    }
+    // ---------- how many hits a rock or a slab of ice takes ----------
+    // one new strength at a time: rocks 1 (level 9), 2 (40), 3 (90), 4 (150); ice 1 (3), 2 (26), 3 (110), 4 (170)
+    const TOUGH = { rock: [9, 40, 90, 150], ice: [3, 26, 110, 170] };
+    const TOUGH_SHOW = { 92: "rock", 112: "ice", 152: "rock", 172: "ice" };   // an easy level soon after each step shows the new one
+    // Turns some of the pieces into tougher ones and leaves others out, so the hits in total stay what they were (a little fewer: hits on one spot are harder to get than the same hits spread out)
+    function toughen(kind, list, level) {
+      const [, , g3, g4] = TOUGH[kind]; if (level < g3 || !list.length) return list;
+      const rng = mulberry32(level * 7727 + (kind === "rock" ? 11 : 29)), show = TOUGH_SHOW[level] === kind ? (level >= g4 ? 4 : 3) : 0;
+      const p4 = level < g4 ? 0 : Math.min(0.2, 0.08 + (level - g4) / 1500), p3 = Math.min(0.28, 0.12 + (level - g3) / 1000);
+      let left = list.reduce((n, x) => n + (x[2] || 1), 0); const out = [];
+      for (const [r, c, h] of list) {
+        if (left <= 0) break;
+        const u = rng(), hp = Math.min(Math.max(1, Math.round(left)), show && out.length < 2 ? show : u < p4 ? 4 : u < p4 + p3 ? 3 : (h || 1));
+        out.push([r, c, hp]); left -= [0, 1, 2, 3.5, 5][hp];
+      }
+      return out;
+    }
     const SHAPE_KEYS = Object.keys(SHAPES);
     const MECH_INTRO = { 3: "ice", 9: "rock", 14: "probe", 19: "lock" };
     const MECH_TIPS = {
@@ -5697,6 +5752,14 @@ const ShipLab = (() => {
       shape: L("보드 모양이 바뀌었어요. 빈 칸 너머로도 블록이 떨어집니다.")
     };
 
+    const TOUGH_TIP = {
+      rock2: L("석질 운석: 두 번 맞혀야 부서져요. 지구에 떨어지는 운석은 대부분 이 종류예요."),
+      rock3: L("석철질 운석: 세 번 맞혀야 부서져요. 금속 사이에 초록빛 감람석이 박혀 있어요."),
+      rock4: L("철질 운석: 네 번 맞혀야 부서져요. 거의 철과 니켈로 된 금속 덩어리예요."),
+      ice2: L("두 겹 얼음: 테두리의 턱이 남은 겹 수예요. 그 천체로 두 번 매치하면 깨져요."),
+      ice3: L("세 겹 얼음: 모서리에 얼음 가시가 돋았어요. 그 천체로 세 번 매치하면 깨져요."),
+      ice4: L("네 겹 얼음: 얼음 가시가 빙 둘러 돋았어요. 그 천체로 네 번 매치하면 깨져요.")
+    };
     const boss0 = (b) => b ? 6 : 0;
     const cfgBoss = (goals) => goals.some(g => g.type === "boss");
     // ten-level rhythm: easy (1-3) → normal (4-6) → hard (7-8) → meteor-shower bonus (9) → boss (0); tutorials stay easy
@@ -5722,6 +5785,8 @@ const ShipLab = (() => {
           else if (g.type === "probe") g.target = c.probes;
         }
       }
+      c.rocks = toughen("rock", c.rocks, level); c.ice = toughen("ice", c.ice, level);
+      for (const g of c.goals) if (g.type === "rock") g.target = c.rocks.length; else if (g.type === "ice") g.target = c.ice.reduce((t, x) => t + (x[2] || 1), 0);
       c.rhythm = r; c.hard = r === "hard" || r === "boss" || !!c.isBoss; c.shower = r === "shower";
       addMission(c, level, dest);
       histApply(c, level);
@@ -5757,7 +5822,7 @@ const ShipLab = (() => {
       const bias = mechBias(dest);
       const rng = mulberry32(level * 2654435761 + 97 + (dest ? hashStr(dest.id) % 9973 : 0));
       const tier = Math.max(0, Math.min(1, Math.log10(level) / 4));
-      const isBoss = level % 10 === 0;
+      const isBoss = level % 10 === 0 || !!bossTry;
       const boss = isBoss ? 1 : 0;
 
       let world = level >= 4 ? worldOf(dest) : null;
@@ -5777,14 +5842,14 @@ const ShipLab = (() => {
       }
       // a boss (comet, or a black hole far from home) takes a 2x2 hole in the middle of the board
       let bossCfg = null;
-      if (world === "blackhole" || (isBoss && level >= 10)) {
-        const kind = world === "blackhole" || (dest && dest.zi >= 11) ? "blackhole" : "comet";
+      if (world === "blackhole" || (isBoss && level >= 10) || bossTry) {
+        const kind = bossTry || (isBoss && level >= 10 ? bossKindOf(level, dest) : "blackhole");   // a black hole's own place has one on its ordinary levels too
         const spots = [];
         for (let r = 1; r <= 5; r++) for (let c = 1; c <= 5; c++) if (Math.abs(r - 3) + Math.abs(c - 3) <= 3 && full(r, c) && full(r + 1, c) && full(r, c + 1) && full(r + 1, c + 1)) spots.push([r, c]);
         if (spots.length) {
           const [r, c] = spots[Math.floor(rng() * spots.length)];
           mask[r][c] = mask[r + 1][c] = mask[r][c + 1] = mask[r + 1][c + 1] = false;
-          bossCfg = { kind, r, c, hp: Math.round(12 + tier * 28 + boss0(isBoss) + rng() * 4) };
+          bossCfg = { kind, r, c, hp: Math.round((12 + tier * 28 + boss0(isBoss) + rng() * 4) * BOSS[kind].hp) };
         }
       }
       let vortex = null, conveyor = null;
@@ -5813,8 +5878,9 @@ const ShipLab = (() => {
       if (intro) mechanics = [intro];
       else if (world === "drift" || world === "cloud" || world === "fog" || bossCfg) mechanics = world === "drift" ? ["rock"] : [];
       else if (avail.length && level > 2) {
-        const pickFrom = [...avail];
-        if (bias && pickFrom.includes(bias) && rng() < 0.6) mechanics.push(pickFrom.splice(pickFrom.indexOf(bias), 1)[0]);
+        const pickFrom = [...avail], show = TOUGH_SHOW[level];
+        if (show) mechanics.push(pickFrom.splice(pickFrom.indexOf(show), 1)[0]);
+        else if (bias && pickFrom.includes(bias) && rng() < 0.6) mechanics.push(pickFrom.splice(pickFrom.indexOf(bias), 1)[0]);
         else mechanics.push(pickFrom.splice(Math.floor(rng() * pickFrom.length), 1)[0]);
         if ((isBoss || level >= 30) && pickFrom.length && rng() < 0.3 + tier * 0.55) {
           mechanics.push(pickFrom.splice(Math.floor(rng() * pickFrom.length), 1)[0]);
@@ -5864,15 +5930,17 @@ const ShipLab = (() => {
           if (m === "ice") {
             const n = Math.round(4 + tier * 14 + boss * 3 + rng() * 3);
             const dbl = level >= 26 ? 0.1 + tier * 0.55 : 0;
-            let total = 0;
+            const cells = [];
             for (const [r, c] of take(n, ([r]) => r >= 1)) {
               const layers = rng() < dbl ? 2 : 1;
-              ice.push([r, c, layers]); total += layers;
+              cells.push([r, c, layers]);
             }
-            goals.push({ type: "ice", target: total });
+            ice.push(...cells);
+            goals.push({ type: "ice", target: ice.reduce((t, x) => t + x[2], 0) });
           } else if (m === "rock") {
             const n = Math.round(3 + tier * 9 + boss * 2 + rng() * 2);
-            for (const [r, c] of take(n, ([r]) => r >= 2)) rocks.push([r, c, level >= 40 && rng() < 0.2 + tier * 0.7 ? 2 : 1]);
+            const cells = take(n, ([r]) => r >= 2).map(([r, c]) => [r, c, level >= 40 && rng() < 0.2 + tier * 0.7 ? 2 : 1]);
+            rocks.push(...cells);
             goals.push({ type: "rock", target: rocks.length });
           } else if (m === "lock") {
             const n = Math.round(3 + tier * 10 + boss * 2 + rng() * 2);
@@ -5909,7 +5977,7 @@ const ShipLab = (() => {
       probe: (g) => g.label || L("착륙선 착륙"),
       cloud: () => L("산성 구름"),
       fog: () => L("성운 안개"),
-      boss: () => cfg && cfg.boss && cfg.boss.kind === "blackhole" ? L("블랙홀 체력") : L("혜성 체력"),
+      boss: () => BOSS[cfg && cfg.boss ? cfg.boss.kind : "comet"].hpName,
       mission: (g) => g.label || MISSION_NAME[g.kind] || L("임무")
     };
     const MISSION_NAME = { landing: L("착륙 지점 고르기"), rover: L("로버 구출"), storm: L("대적점 잠재우기"), ring: L("고리 조각 모으기"), tail: L("꼬리 샘플 채취"), starseed: L("아기 별 깨우기"), beep: L("삐삐 신호") };
@@ -6833,13 +6901,12 @@ const ShipLab = (() => {
       ctx.restore();
     }
 
+    const ROCK_PIC = ["rk1", "rock", "rk3", "rk4"], ROCK_COL = ["#B6A898", "#B6A898", "#A8A29C", "#B9BE6A", "#AEB9CC"];
     function drawRock(ctx, rad, hp, seed) {
       if (pcReady) {
-        ctx.save(); ctx.rotate((seed % 7) * 0.9); pic(ctx, hp > 1 ? "rock" : "rock2", rad * 1.12);
-        if (hp <= 1) {   // one hit left: it is split
-          ctx.lineCap = ctx.lineJoin = "round"; for (const [w, c] of [[rad * 0.15, "#0A0B10"], [rad * 0.05, "#FFB067"]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(-rad * 0.62, -rad * 0.34); ctx.lineTo(-rad * 0.18, -rad * 0.02); ctx.lineTo(rad * 0.12, -rad * 0.22); ctx.lineTo(rad * 0.6, rad * 0.24); ctx.moveTo(-rad * 0.18, -rad * 0.02); ctx.lineTo(-rad * 0.08, rad * 0.52); ctx.stroke(); }
-        }
-        ctx.restore(); return;
+        // 1 a loose heap, 2 plain stone, 3 green crystals in metal, 4 iron with a cut, banded face; turned only a little, so the light stays where it is
+        const k = ROCK_PIC[Math.max(1, Math.min(4, hp || 1)) - 1];
+        ctx.save(); ctx.rotate(((seed % 5) - 2) * 0.09); pic(ctx, PC[k] ? k : "rock", rad * (hp > 1 ? 1.12 : 1.18)); ctx.restore(); return;
       }
       const rng = mulberry32(seed);
       ctx.save(); ctx.translate(0, rad * 0.08);
@@ -6935,6 +7002,7 @@ const ShipLab = (() => {
     }
     function drawIce(ctx, size, layers, seed) {
       const s = size * 0.46;
+      if (pcReady && PC.ice1) { const i = PC["ice" + Math.max(1, Math.min(4, layers))]; ctx.imageSmoothingQuality = "high"; ctx.drawImage(i, -s * 1.03, -s * 1.03, s * 2.06, s * 2.06); return; }   // each layer adds a ledge at the edge; three and four grow crystals
       ctx.save();
       // a slab of clear ice: frost gathers at the edge, brighter towards the light; two layers are thicker and whiter
       ctx.beginPath(); ctx.roundRect(-s, -s, s * 2, s * 2, size * 0.18); ctx.clip();
@@ -6973,16 +7041,16 @@ const ShipLab = (() => {
       for (let i = 0; i < 3; i++) { const a = t * 0.7 + i * 2.1; ctx.beginPath(); ctx.arc(Math.cos(a) * rad * 0.38, Math.sin(a) * rad * 0.3, rad * 0.1, 0, TAU); ctx.fill(); }
     }
     // nebula fog: hides what lies beneath
-    function drawNebulaFog(ctx, cell, now, seed) {
+    function drawNebulaFog(ctx, cell, now, seed, dust = false) {
       const t = now * 0.0009 + seed;
       ctx.save();
       for (let i = 0; i < 4; i++) {
         const a = t * (i % 2 ? 0.6 : -0.5) + i * 1.6, x = Math.cos(a) * cell * 0.14, y = Math.sin(a * 1.3) * cell * 0.12;
         const g = ctx.createRadialGradient(x, y, 0, x, y, cell * 0.62);
-        g.addColorStop(0, i % 2 ? "rgba(150,110,220,0.85)" : "rgba(220,120,170,0.7)"); g.addColorStop(1, "rgba(60,40,110,0)");
+        g.addColorStop(0, dust ? (i % 2 ? "rgba(206,146,92,0.9)" : "rgba(236,190,140,0.75)") : i % 2 ? "rgba(150,110,220,0.85)" : "rgba(220,120,170,0.7)"); g.addColorStop(1, dust ? "rgba(110,64,34,0)" : "rgba(60,40,110,0)");
         ctx.fillStyle = g; ctx.fillRect(-cell * 0.62, -cell * 0.62, cell * 1.24, cell * 1.24);
       }
-      ctx.fillStyle = "rgba(38,26,74,0.55)"; ctx.beginPath(); ctx.roundRect(-cell / 2 + 2, -cell / 2 + 2, cell - 4, cell - 4, 8); ctx.fill();
+      ctx.fillStyle = dust ? "rgba(92,56,32,0.6)" : "rgba(38,26,74,0.55)"; ctx.beginPath(); ctx.roundRect(-cell / 2 + 2, -cell / 2 + 2, cell - 4, cell - 4, 8); ctx.fill();
       ctx.fillStyle = "rgba(255,240,255,0.75)";
       for (let i = 0; i < 3; i++) { const a = seed * 2.3 + i * 2.1; ctx.beginPath(); ctx.arc(Math.cos(a) * cell * 0.26, Math.sin(a) * cell * 0.22, 1 + (i === 0 ? 0.8 : 0), 0, TAU); ctx.fill(); }
       ctx.restore();
@@ -6992,6 +7060,7 @@ const ShipLab = (() => {
       ctx.save(); ctx.translate(x, y); ctx.globalAlpha = b.alive;
       const R = cell * 0.95, hit = b.flash;
       if (hit > 0) ctx.translate((Math.random() - 0.5) * hit * 5, (Math.random() - 0.5) * hit * 5);
+      if (pcReady && PC.b_ast) { bossBody(ctx, R, b, now); bossBar(ctx, R, cell, b); ctx.restore(); return; }
       const flash = (k, r) => { if (hit > 0) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = Math.min(1, hit) * 0.8; pic(ctx, k, r); ctx.restore(); } };
       if (pcReady) { const k = b.kind === "comet" ? "g1" : "hole", r = R * (b.kind === "comet" ? 1.42 : 1.12) * (1 + 0.02 * Math.sin(now * 0.003)), o = b.kind === "comet" ? r * 0.26 : 0; ctx.save(); ctx.translate(o, -o); pic(ctx, k, r); flash(k, r); ctx.restore(); }
       else if (b.kind === "comet") {
@@ -7019,14 +7088,15 @@ const ShipLab = (() => {
         ctx.strokeStyle = hit > 0 ? "#FFFFFF" : "rgba(255,225,170,0.9)"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0, 0, R * 0.45, 0, TAU); ctx.stroke();
       }
       ctx.globalAlpha = 1;
-      // health bar
+      bossBar(ctx, R, cell, b); ctx.restore();
+    }
+    function bossBar(ctx, R, cell, b) {
       if (b.hp > 0) {
         const w = cell * 1.7, h = 6, y0 = R * 1.02, f = b.hp / b.max;
         ctx.fillStyle = "rgba(5,9,24,0.85)"; ctx.beginPath(); ctx.roundRect(-w / 2 - 2, y0 - 2, w + 4, h + 4, 5); ctx.fill();
-        ctx.fillStyle = b.kind === "comet" ? "#8FD4FF" : "#F0A040"; ctx.beginPath(); ctx.roundRect(-w / 2, y0, w * f, h, 3); ctx.fill();
-        ctx.font = "800 10px 'Pretendard Variable', sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#F2EAD6"; ctx.fillText(String(b.hp), 0, y0 - 4);
+        ctx.fillStyle = BOSS[b.kind].col; ctx.beginPath(); ctx.roundRect(-w / 2, y0, w * f, h, 3); ctx.fill();
+        ctx.font = "800 10px 'Pretendard Variable', sans-serif"; ctx.textAlign = "center"; const tw = ctx.measureText(String(b.hp)).width + 8; ctx.fillStyle = "rgba(5,9,24,0.72)"; ctx.beginPath(); ctx.roundRect(-tw / 2, y0 - 14, tw, 13, 5); ctx.fill(); ctx.fillStyle = "#F2EAD6"; ctx.fillText(String(b.hp), 0, y0 - 4);
       }
-      ctx.restore();
     }
     function goalIcon(g) {
       const cv = document.createElement("canvas");
@@ -7038,7 +7108,7 @@ const ShipLab = (() => {
       else if (g.type === "lock") { drawGem(ctx, 3, 11); drawLock(ctx, 12, 0); }
       else if (g.type === "probe") { if (g.look === "vostok") drawVostok(ctx, 17, 0); else drawProbe(ctx, 17, 0); }
       else if (g.type === "cloud") drawAcidCloud(ctx, 14, 0, 3);
-      else if (g.type === "fog") drawNebulaFog(ctx, 34, 0, 4);
+      else if (g.type === "fog") drawNebulaFog(ctx, 34, 0, 4, !!g.dust);
       else if (g.type === "mission") { drawMissionMark(ctx, 34, g.kind, 1, 0, 5); if (g.kind === "rover") drawRover(ctx, 34, false, 0); if (g.kind === "beep") drawSputnik(ctx, 3, -2, 6.5, 0); }
       else if (g.type === "boss") drawBoss(ctx, 0, 0, 9.5, { kind: cfg && cfg.boss ? cfg.boss.kind : "comet", hp: 0, max: 1, alive: 1, flash: 0 }, 0);
       else {   // starlight energy: the same little sun as its icon
@@ -7166,7 +7236,7 @@ const ShipLab = (() => {
       if (fastFwd) setFast(false);
       fxSeenFlush();
       spawnedProbes = 0; binaryActive = 0; bossBonus = 0; flashT = 0;
-      boss = cfg.boss ? { ...cfg.boss, thrown: new Set(), left: null, max: cfg.boss.hp, turn: 0, flash: 0, alive: 1 } : null;
+      boss = cfg.boss ? { ...cfg.boss, thrown: new Set(), dusty: new Set(), aim: null, blocked: 0, split: 0, spin: 0, left: null, max: cfg.boss.hp, turn: 0, flash: 0, alive: 1 } : null;
       moveNo = 0; cfg._turnMark = 0; drones = []; swapPick = null; cfg._cloudHit = 0;
       for (const [r, c, l] of cfg.ice) ice[r][c] = l;
       mark = Array.from({ length: GRID }, () => Array(GRID).fill(0));
@@ -7266,7 +7336,7 @@ const ShipLab = (() => {
       shakeT = Math.max(0, shakeT - dt);
       flashT = Math.max(0, flashT - dt * 2.2);
       for (let i = banners.length - 1; i >= 0; i--) { banners[i].life -= dt * 0.75; if (banners[i].life <= 0) banners.splice(i, 1); }
-      if (boss) { boss.flash = Math.max(0, boss.flash - dt * 3); if (boss.hp <= 0) boss.alive = Math.max(0, boss.alive - dt * 1.2); }
+      if (boss) { boss.flash = Math.max(0, boss.flash - dt * 3); boss.spin += dt * (0.5 + boss.flash * 4); if (boss.hp <= 0) boss.alive = Math.max(0, boss.alive - dt * 1.2); }
       fxUpdate(dt);
     }
 
@@ -7372,7 +7442,7 @@ const ShipLab = (() => {
       for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
         if (!fog[r] || !fog[r][c]) continue;
         bCtx.save(); bCtx.translate(pad + (c + 0.5) * cell, pad + (r + 0.5) * cell);
-        drawNebulaFog(bCtx, cell, now, r * 17 + c * 5); bCtx.restore();
+        drawNebulaFog(bCtx, cell, now, r * 17 + c * 5, boss && boss.dusty.has(K(r, c))); bCtx.restore();
       }
       // binary stars: the unlit half is in shadow
       if (cfg && cfg.binary) {
@@ -7394,6 +7464,7 @@ const ShipLab = (() => {
         bCtx.restore();
       }
       if (boss && boss.alive > 0) drawBoss(bCtx, pad + (boss.c + 1) * cell, pad + (boss.r + 1) * cell, cell, boss, now);
+      if (boss && boss.aim) drawBossAim(bCtx, now);
       for (const bm of beams) {
         bCtx.save(); bCtx.globalAlpha = Math.max(0, bm.life);
         bCtx.strokeStyle = bm.color; bCtx.shadowColor = bm.color; bCtx.shadowBlur = 14; bCtx.lineCap = "round";
@@ -7410,7 +7481,17 @@ const ShipLab = (() => {
         bCtx.save(); bCtx.globalAlpha = Math.max(0, g.life * 0.8); bCtx.strokeStyle = g.color; bCtx.lineWidth = 3 * g.life;
         bCtx.beginPath(); bCtx.arc(pad + g.x * cell, pad + g.y * cell, g.r * cell, 0, TAU); bCtx.stroke(); bCtx.restore();
       }
-      for (const pl of planes) { bCtx.save(); bCtx.shadowColor = "#BFD6FF"; bCtx.shadowBlur = 12; drawSatellite(bCtx, pad + pl.x * cell, pad + pl.y * cell, pl.angle, cell * 0.32 * (pl.s || 1), now); bCtx.restore(); }
+      for (const pl of planes) {
+        if (pl.cargo) {
+          // what it brings along: a probe on its back, or a meteor following on the pull of gravity alone
+          pl.hist.push([pl.x, pl.y]); if (pl.hist.length > 9) pl.hist.shift();
+          const [hx, hy] = pl.cargo === "meteor" ? pl.hist[0] : [pl.x, pl.y - 0.42], X = pad + hx * cell, Y = pad + hy * cell;
+          bCtx.save();
+          if (pl.cargo === "meteor") { bCtx.setLineDash([3, 5]); bCtx.strokeStyle = "rgba(191,214,255,0.95)"; bCtx.lineWidth = 2; bCtx.beginPath(); bCtx.moveTo(pad + pl.x * cell, pad + pl.y * cell); bCtx.lineTo(X, Y); bCtx.stroke(); bCtx.setLineDash([]); drawFireball(bCtx, X, Y, cell * 0.16); bCtx.fillStyle = "#6B5444"; bCtx.beginPath(); bCtx.arc(X, Y, cell * 0.22, 0, TAU); bCtx.fill(); }
+          else drawProbeCraft(bCtx, X, Y, pl.angle, cell * 0.2, now);
+          bCtx.restore();
+        }
+        bCtx.save(); bCtx.shadowColor = "#BFD6FF"; bCtx.shadowBlur = 12; drawSatellite(bCtx, pad + pl.x * cell, pad + pl.y * cell, pl.angle, cell * 0.32 * (pl.s || 1), now); bCtx.restore(); }
       for (const p of particles) {
         bCtx.globalAlpha = Math.max(0, p.life); bCtx.fillStyle = p.color;
         bCtx.beginPath(); bCtx.arc(pad + p.x * cell, pad + p.y * cell, p.size * p.life, 0, TAU); bCtx.fill();
@@ -7421,8 +7502,10 @@ const ShipLab = (() => {
       try { dronesDraw(bCtx, pad, cell, now); } catch (_) { drones = []; }
       if (flashT > 0) { bCtx.save(); bCtx.globalCompositeOperation = "source-atop"; bCtx.fillStyle = `rgba(255,248,230,${(flashT * 0.45).toFixed(3)})`; bCtx.fillRect(0, 0, size, size);  bCtx.restore(); }
       for (const bn of banners) {
+        // while a scene plays, its name keeps to the edge of the board farther from it, so it does not cover what happens
+        if (bn.y == null) { const e = cine.find(q => q.y != null); bn.y = e ? (e.y > GRID / 2 - 0.6 ? 0.075 : 0.925) : planes.length ? 0.075 : 0.42; }
         const k = 1 - bn.life, pop = k < 0.15 ? easeOutBack(k / 0.15, 2) : 1;
-        bCtx.save(); bCtx.globalAlpha = Math.min(1, bn.life * 3); bCtx.translate(size / 2, size * 0.42); bCtx.scale(pop, pop);
+        bCtx.save(); bCtx.globalAlpha = Math.min(1, bn.life * 3); bCtx.translate(size / 2, size * bn.y); bCtx.scale(pop, pop);
         bCtx.font = "900 26px 'Pretendard Variable', sans-serif"; bCtx.textAlign = "center"; bCtx.lineJoin = "round";
         bCtx.lineWidth = 6; bCtx.strokeStyle = "rgba(5,9,24,0.85)"; bCtx.strokeText(bn.text, 0, 0);
         bCtx.shadowColor = bn.color; bCtx.shadowBlur = 18; bCtx.fillStyle = bn.color; bCtx.fillText(bn.text, 0, 0);
@@ -7553,7 +7636,7 @@ const ShipLab = (() => {
         const k = fxK("sat");
         const sx = ln.fromC + 0.5, sy = ln.fromR + 0.5, ex = tg.c + 0.5, ey = tg.r + 0.5, cv = idx % 2 ? -1 : 1;
         const qx = (sx + ex) / 2 + (ey - sy) * 0.42 * cv, qy = (sy + ey) / 2 - (ex - sx) * 0.42 * cv;
-        const pl = { x: sx, y: sy, angle: 0, s: 1 }; planes.push(pl);
+        const pl = { x: sx, y: sy, angle: 0, s: 1, cargo: ln.payload === "bomb" ? "meteor" : ln.payload === "row" || ln.payload === "column" ? "probe" : null, hist: [] }; planes.push(pl);
         spawnRing(ln.fromC, ln.fromR, "#BFD6FF", 1.1);
         let px = sx, py = sy;
         // lift off toward the viewer (it grows), then dive to its target
@@ -7566,8 +7649,8 @@ const ShipLab = (() => {
         // one and a quarter turns around the target: the ring it traces is what breaks
         const orbit = ln.payload ? [] : [[-1, 0], [0, 1], [1, 0], [0, -1]].map(([dr, dc]) => [tg.r + dr, tg.c + dc]).filter(([rr, cc]) => inBoard(rr, cc));
         const hitDone = new Set();
-        await tween(dur(360 * k), raw => {
-          const a = -Math.PI / 2 + raw * TAU * 1.25, rr = 1 - 0.15 * raw;
+        await tween(dur((pl.cargo ? 230 : 360) * k), raw => {
+          const a = -Math.PI / 2 + raw * TAU * (pl.cargo ? 0.75 : 1.25), rr = 1 - 0.15 * raw;
           pl.x = ex + Math.cos(a) * rr; pl.y = ey + Math.sin(a) * rr * 0.92; pl.angle = a + Math.PI / 2; pl.s = 1;
           if (Math.random() < 0.8) particles.push({ x: pl.x, y: pl.y, vx: 0, vy: 0, size: 2.2, color: "#E3F0FF", life: 0.5 });
           for (const [orr, occ] of orbit) {
@@ -7581,34 +7664,39 @@ const ShipLab = (() => {
         sfx.boom(); haptic(30); spawnRing(tg.c, tg.r, "#BFD6FF", 1.6); spawnParticles(tg.c, tg.r, "#BFD6FF", 12);
         impacted.add(K(tg.r, tg.c));
         for (const [orr, occ] of orbit) impacted.add(K(orr, occ));
-        if (ln.payload === "row") { spawnBeam(tg.r, tg.c, "row"); for (let c = 0; c < GRID; c++) if (inBoard(tg.r, c)) impacted.add(K(tg.r, c)); }
-        else if (ln.payload === "column") { spawnBeam(tg.r, tg.c, "column"); for (let r = 0; r < GRID; r++) if (inBoard(r, tg.c)) impacted.add(K(r, tg.c)); }
-        else if (ln.payload === "bomb") { spawnRing(tg.c, tg.r, "#F0D394", 2); for (let r = tg.r - 1; r <= tg.r + 1; r++) for (let c = tg.c - 1; c <= tg.c + 1; c++) if (inBoard(r, c)) impacted.add(K(r, c)); }
+        if (pl.cargo === "probe") pairRelease(tg, ln.payload); else if (pl.cargo) pairTractor(tg, pl);
+        if (ln.payload === "row") { for (let c = 0; c < GRID; c++) if (inBoard(tg.r, c)) impacted.add(K(tg.r, c)); }
+        else if (ln.payload === "column") { for (let r = 0; r < GRID; r++) if (inBoard(r, tg.c)) impacted.add(K(r, tg.c)); }
+        else if (ln.payload === "bomb") { for (let r = tg.r - 1; r <= tg.r + 1; r++) for (let c = tg.c - 1; c <= tg.c + 1; c++) if (inBoard(r, c)) impacted.add(K(r, c)); }
       })()));
       return impacted;
     }
 
     function clearFog(r, c) {
-      fog[r][c] = 0; progress.fog = (progress.fog || 0) + 1; score += 30;
-      for (let i = 0; i < 6; i++) particles.push({ x: c + 0.5, y: r + 0.5, vx: (Math.random() - 0.5) * 0.12, vy: (Math.random() - 0.5) * 0.12, size: 4 + Math.random() * 4, color: "#B49AE8", life: 0.9 });
+      const dust = !!boss && boss.dusty.delete(K(r, c));   // dust a storm threw is not the place's own fog
+      fog[r][c] = 0; if (!dust) progress.fog = (progress.fog || 0) + 1; score += 30;
+      for (let i = 0; i < 6; i++) particles.push({ x: c + 0.5, y: r + 0.5, vx: (Math.random() - 0.5) * 0.12, vy: (Math.random() - 0.5) * 0.12, size: 4 + Math.random() * 4, color: dust ? "#D9A06C" : "#B49AE8", life: 0.9 });
     }
     function breakCloud(r, c) {
-      grid[r][c] = null; progress.cloud = (progress.cloud || 0) + 1; cfg._cloudHit = 1; score += 50;
+      if (!grid[r][c].fromBoss) { progress.cloud = (progress.cloud || 0) + 1; cfg._cloudHit = 1; }
+      grid[r][c] = null; score += 50;
       sfx.crack(); spawnParticles(c, r, "#D8E070", 10); spawnFloat(c, r, "+50", "#E6EC9A");
     }
-    // ice the comet has thrown that is still on the board; more than three pieces cost a star
-    const bossIceLeft = () => { let n = 0; if (boss) for (const k of boss.thrown) { const [r, c] = k.split(",").map(Number); if (ice[r] && ice[r][c]) n++; } return n; };
-    const bossPenalty = () => { const n = !boss || boss.kind !== "comet" ? 0 : boss.left == null ? bossIceLeft() : boss.left; return n > 3 ? 1 : 0; };
+    // what the boss has thrown (ice, rocks, dust, gas, chains) that is still on the board; more than three pieces cost a star
+    const bossMade = (t) => t && t.fromBoss && (t.kind === "rock" || t.kind === "cloud" || t.locked);
+    const bossIceLeft = () => { let n = 0; if (boss) { for (const k of boss.thrown) { const [r, c] = parseK(k); if (ice[r] && ice[r][c]) n++; } n += boss.dusty.size; for (const row of grid) for (const t of row) if (bossMade(t)) n++; } return n; };
+    const bossPenalty = () => { const n = !boss ? 0 : boss.left == null ? bossIceLeft() : boss.left; return n > 3 ? 1 : 0; };
     function hurtBoss(n) {
       boss.hp = Math.max(0, boss.hp - n); progress.boss = (progress.boss || 0) + n; boss.flash = 1; score += n * 25;
       const bx = boss.c + 0.5, by = boss.r + 0.5;
       spawnFloat(bx + 0.5, by, `-${n}`, "#FF9F8A"); sfx.rock(); haptic(20);
-      spawnParticles(bx + 0.5, by + 0.5, boss.kind === "blackhole" ? "#F0A040" : "#BFE8FF", 6 + n);
+      spawnParticles(bx + 0.5, by + 0.5, BOSS[boss.kind].col, 6 + n);
+      if (boss.kind === "asteroid" && !boss.split && boss.hp > 0 && boss.hp <= boss.max / 2) { boss.split = 1; boss.splitAt = vnow(); sfx.boom(); shakeT = 0.2; spawnParticles(bx + 0.5, by + 0.5, "#B49A7E", 18); setStatus(L("소행성이 둘로 쪼개졌어요. 이제 바위를 하나 더 떨어뜨려요.")); }
       if (boss.hp <= 0) {
         sfx.win(); shakeT = 0.35; flashT = 1; spawnRing(bx + 0.5, by + 0.5, "#FFFFFF", 4);
-        banner(boss.kind === "blackhole" ? L("블랙홀 봉인!") : L("혜성 격파!"), "#F0D394");
-        // the ice it threw goes with it, all at once; what was still lying about costs stars (see bossPenalty)
-        boss.left = bossIceLeft();
+        banner(BOSS[boss.kind].down, "#F0D394");
+        // everything it threw goes with it, all at once; what was still lying about costs stars (see bossPenalty)
+        boss.left = bossIceLeft(); bossClean();
         for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (ice[r][c] && boss.thrown.has(K(r, c))) { ice[r][c] = 0; spawnParticles(c, r, "#E3F5FF", 12); spawnRing(c + 0.5, r + 0.5, "#DDF0FF", 1.2); }
         if (boss.left) sfx.crack();
       }
@@ -7616,9 +7704,10 @@ const ShipLab = (() => {
     const banner = (text, color = "#F0D394") => banners.push({ text, color, life: 1 });
     function damageRock(r, c) {
       const t = grid[r][c];
-      t.hp--; t.scaleX = 1.2; t.scaleY = 0.85;
-      sfx.rock(); spawnParticles(c, r, "#B6A898", 9);
-      if (t.hp <= 0) { haptic(28); grid[r][c] = null; progress.rock++; track("rock"); score += 60; spawnFloat(c, r, "+60", "#D9DEEA"); }
+      if (t.hp > 1) spawnShards(t, r, c, c, r - 0.6, 0.7);   // the outer layer flies off and the next, weaker kind shows
+      spawnParticles(c, r, ROCK_COL[Math.min(4, t.hp)], 9);
+      t.hp--; t.scaleX = 1.2; t.scaleY = 0.85; sfx.rock();
+      if (t.hp <= 0) { haptic(28); grid[r][c] = null; if (!t.fromBoss) progress.rock++; track("rock"); score += 60; spawnFloat(c, r, "+60", "#D9DEEA"); }
     }
 
     // Apply one wave of damage. splashFrom = cells from natural matches (they chip adjacent rocks).
@@ -7626,12 +7715,14 @@ const ShipLab = (() => {
       let cleared = 0;
       const rockHit = new Set();
       const clearedCells = [];
+      if (boss && boss.aim) bossAnswer(keys);
       for (const key of keys) {
         if (protectedKeys.has(key)) continue;
         const [r, c] = parseK(key);
         if (!inBoard(r, c)) continue;
         const t = grid[r][c];
         if (ice[r][c] > 0) {
+          if (ice[r][c] > 1) spawnRing(c, r, "#DDF0FF", 0.8);
           ice[r][c]--; progress.ice++; score += 40; sfx.crack();
           spawnParticles(c, r, "#E3F5FF", 9);
           if (!twoStep) { cleared++; continue; }
@@ -7646,7 +7737,7 @@ const ShipLab = (() => {
         if (t.kind === "cloud") { breakCloud(r, c); cleared++; continue; }
         if (t.kind === "probe") continue;
         if (t.locked) {
-          t.locked = false; progress.lock++; score += 40; sfx.unlock();
+          t.locked = false; if (!t.fromBoss) progress.lock++; score += 40; sfx.unlock();
           spawnParticles(c, r, "#F0D394", 8); cleared++;
           if (!twoStep) continue;
         }
@@ -7818,7 +7909,7 @@ const ShipLab = (() => {
         for (const ns of created) {
           const t = grid[ns.anchor.r][ns.anchor.c];
           protectedKeys.add(K(ns.anchor.r, ns.anchor.c));
-          if (t) { if (t.locked) { progress.lock++; sfx.unlock(); } t.special = ns.type; t.locked = false; t.highlight = 0; t.scaleX = t.scaleY = 1.38; spawnRing(ns.anchor.c, ns.anchor.r, "#FFFFFF", 1.3); }
+          if (t) { if (t.locked) { if (!t.fromBoss) progress.lock++; sfx.unlock(); } t.special = ns.type; t.locked = false; t.highlight = 0; t.scaleX = t.scaleY = 1.38; spawnRing(ns.anchor.c, ns.anchor.r, "#FFFFFF", 1.3); }
         }
         fxChain = combo > 1;
         const { expanded, planeLaunches } = expandWave(matches, protectedKeys);
@@ -7852,7 +7943,8 @@ const ShipLab = (() => {
           for (const p of pops) {
             const t = p.t;
             if (p.fx) {
-              const kk = Math.min(1, ms / Math.max(1, Math.max(baseMs, cineHold) * 0.92)), e = kk * kk, dx = p.c - p.fx.c, dy = p.r - p.fx.r, ang = e * 2.2;
+              const own = p.fx.at ? p.fx.at.get(K(p.r, p.c)) || 0 : 0, kk = p.fx.at ? Math.max(0, Math.min(1, (ms - own) / p.fx.fall)) : Math.min(1, ms / Math.max(1, Math.max(baseMs, cineHold) * 0.92)), e = kk * kk, dx = p.c - p.fx.c, dy = p.r - p.fx.r, ang = e * (p.fx.turn || 2.2);
+              if (p.fx.at && kk <= 0) continue;
               t.x = p.fx.c + (dx * Math.cos(ang) - dy * Math.sin(ang)) * (1 - e);
               t.y = p.fx.r + (dx * Math.sin(ang) + dy * Math.cos(ang)) * (1 - e);
               // stretched toward the hole as it falls in
@@ -7975,7 +8067,7 @@ const ShipLab = (() => {
       // acid clouds spread when none was cleared during the move
       const cg = cfg.goals.find(g => g.type === "cloud");
       if (cg) {
-        const clouds = []; for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (grid[r][c] && grid[r][c].kind === "cloud") clouds.push([r, c]);
+        const clouds = []; for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (grid[r][c] && grid[r][c].kind === "cloud" && !grid[r][c].fromBoss) clouds.push([r, c]);
         // spreading is capped so a bad streak can't bury the board
         if (!cfg._cloudHit && clouds.length < (cfg.clouds || []).length + 4) {
           outer: for (const [r, c] of shuffled(clouds)) for (const [dr, dc] of shuffled([[0, 1], [0, -1], [1, 0], [-1, 0]])) {
@@ -8021,25 +8113,11 @@ const ShipLab = (() => {
         }
         if (list.length) { sfx.swap(); await animateMoves(list, 280); moved = true; }
       }
-      // the boss strikes every third move
+      // the boss shows its next cells after every second move and strikes them after the third (see p6d_boss.js)
       if (boss && boss.hp > 0) {
         boss.turn++;
-        if (boss.turn % 3 === 0) {
-          const cands = []; for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) { const t = inBoard(r, c) ? grid[r][c] : null; if (isMatchable(t) && !t.locked && !ice[r][c] && !t.falling) cands.push({ r, c, d: Math.hypot(r - boss.r - 0.5, c - boss.c - 0.5) }); }
-          if (boss.kind === "comet") {
-            for (const p of shuffled(cands).slice(0, 3)) { ice[p.r][p.c] = 1; boss.thrown.add(K(p.r, p.c)); spawnBeam(boss.r + 0.5, boss.c + 0.5, "ray", p.r, p.c, "#BFE8FF"); spawnParticles(p.c, p.r, "#E3F5FF", 8); }
-            sfx.crack(); boss.flash = 0.6; notes.push(L("혜성 꼬리가 천체 3개를 얼렸어요."));
-          } else {
-            const pick = cands.sort((a, b) => a.d - b.d).slice(0, 3);
-            const cx = boss.c + 0.5, cy = boss.r + 0.5, tiles = pick.map(p => grid[p.r][p.c]);
-            sfx.nuke(); shakeT = 0.25;
-            await tween(dur(420), k => { const e = k * k; tiles.forEach((t, i) => { const p = pick[i]; t.x = p.c + (cx - p.c) * e; t.y = p.r + (cy - p.r) * e; t.scaleX = t.scaleY = 1 - e * 0.85; t.alpha = 1 - e; }); });
-            for (const p of pick) grid[p.r][p.c] = null;
-            const heal = Math.min(2, boss.max - boss.hp); boss.hp += heal; progress.boss = Math.max(0, (progress.boss || 0) - heal);
-            if (heal) spawnFloat(cx + 0.5, cy, `+${heal}`, "#9FE8A8");
-            notes.push(L("블랙홀이 천체를 삼키고 회복했어요.")); if (pick.length) moved = true;
-          }
-        } else if (boss.turn % 3 === 2) notes.push(boss.kind === "comet" ? L("혜성이 꼬리를 휘두르려 해요. 다음 수에 얼음이 날아옵니다.") : L("블랙홀이 꿈틀거려요. 다음 수에 주변 천체를 삼킵니다."));
+        if (boss.turn % 3 === 0) { if (await bossStrike(notes)) moved = true; }
+        else if (boss.turn % 3 === 2) { bossAim(); if (boss.aim) notes.push(BOSS_SAY[boss.kind].next); }
       }
       // binary stars: the light swaps sides
       if (cfg.binary) { binaryActive ^= 1; selected = null; notes.push(binaryActive === 0 ? L("왼쪽 별이 빛나요. 왼쪽 절반에서 옮기세요.") : L("오른쪽 별이 빛나요. 오른쪽 절반에서 옮기세요.")); }
@@ -8078,23 +8156,21 @@ const ShipLab = (() => {
           grid[other.r][other.c] = null; sfx.nuke(); haptic(90, 3); shakeT = 0.5;
           const all = allCellsSet();
           if (osp === "rainbow") { startNova(bh.r, bh.c, all, "hyper", 1.7); phenSeen("hyper"); setStatus(L("초신성 두 개가 겹쳐 극초신성이 됩니다. 판 전체를 두 번 휩쓸어요.")); banner(L("극초신성!"), "#FFE8A8"); }
-          else { startNova(bh.r, bh.c, all, "grb", 1.4); startHole(other.r, other.c, 3, "grb"); phenSeen("grb"); setStatus(L("초신성이 블랙홀과 만나 감마선 폭발이 일어납니다. 판 전체를 휩쓸어요.")); banner(L("감마선 폭발!"), "#C9B6FF"); }
+          else { startNova(bh.r, bh.c, all, "grb", 1.4); startHole(other.r, other.c, 3, "grb"); startJets(other.r, other.c); phenSeen("grb"); setStatus(L("초신성이 블랙홀과 만나 감마선 폭발이 일어납니다. 판 전체를 휩쓸어요.")); banner(L("감마선 폭발!"), "#C9B6FF"); }
           await resolveCascade(all, [], [], osp === "rainbow"); return;
         }
         if (osp) {
           const col = mostCommonColor(), targets = [];
           for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (inBoard(r, c) && isMatchable(grid[r][c]) && grid[r][c].gemId === col) targets.push({ r, c });
           grid[other.r][other.c] = null;
-          setStatus(L`별의 재: 흩어진 원소가 ${GEMS[col].name} ${targets.length}개를 모두 특수 블록으로 바꿉니다.`);
-          banner(L("별의 재!"), "#FFE8A8"); flashT = 0.6; phenSeen("resonance");
-          const trig = new Set();
-          for (let i = 0; i < targets.length; i++) {
-            const tg = targets[i]; sfx.laser(); spawnBeam(bh.r, bh.c, "ray", tg.r, tg.c, GEMS[col].color);
-            const t = grid[tg.r][tg.c];
-            if (t) { if (t.locked) progress.lock++; t.special = (osp === "row" || osp === "column") ? (i % 2 ? "column" : "row") : osp; t.locked = false; t.scaleX = t.scaleY = 1.35; trig.add(K(tg.r, tg.c)); }
-            await wait(dur(70));
-          }
-          await wait(dur(180));
+          const nm = GEMS[col].name, n = targets.length, trig = new Set();
+          if (osp === "plane") { setStatus(L`초신성의 빛을 받은 ${nm} ${n}개가 인공위성이 되어 서로 이어집니다. 다 이어지면 한꺼번에 날아올라요.`); banner(L("위성 관측망!"), "#BFD6FF"); phenSeen("network"); }
+          else if (osp === "bomb") { setStatus(L`별의 재: 불타는 조각이 ${nm} ${n}개로 날아가 모두 유성으로 바꿉니다.`); banner(L("별의 재!"), "#FFB45A"); phenSeen("resonance"); }
+          else { setStatus(L`초신성 충격파가 번지며 ${nm} ${n}개를 모두 탐사선으로 바꿉니다.`); banner(L("초신성 충격파!"), "#FFE8A8"); phenSeen("shock"); }
+          await pairNova(bh, osp, targets, GEMS[col].color, (tg, i) => {
+            const t = grid[tg.r][tg.c]; if (!t) return;
+            if (t.locked) progress.lock++; t.special = (osp === "row" || osp === "column") ? (i % 2 ? "column" : "row") : osp; t.locked = false; t.scaleX = t.scaleY = 1.35; trig.add(K(tg.r, tg.c));
+          });
           await resolveCascade(trig, [], [], false); return;
         }
         const col = ot && ot.kind === "gem" ? ot.gemId : mostCommonColor();
@@ -8112,11 +8188,16 @@ const ShipLab = (() => {
         const dbl = isBH(sa) && isBH(sb);
         for (const ps of [posA, posB]) { const tt = grid[ps.r][ps.c]; if (tt && tt.special) grid[ps.r][ps.c] = null; }
         sfx.nuke(); haptic(90, 3); shakeT = 0.5;
+        const pair = !dbl && PAIR_HOLE[isBH(sa) ? sb : sa];
+        if (pair) {
+          const cells = pair.run(posA, posB); phenSeen(pair.id); setStatus(pair.say); banner(pair.name, "#F0A040");
+          await resolveCascade(cells, [], [], false); return;
+        }
         const keys = diamondKeys(posA.r, posA.c, dbl ? 4 : 3);
         absorbFx.push({ r: posA.r, c: posA.c, keys: new Set(keys) });
-        startHole(posA.r, posA.c, dbl ? 4 : 3, dbl ? "merger" : "collapse", dbl); phenSeen(dbl ? "merger" : "collapse");
-        setStatus(dbl ? L("블랙홀 두 개가 합쳐지며 중력파가 퍼집니다. 거대한 중력으로 두 번 빨아들여요.") : L("특수 블록이 블랙홀에 휘말려 중력 붕괴가 일어납니다. 더 넓게 빨아들여요."));
-        banner(dbl ? L("블랙홀 병합!") : L("중력 붕괴!"), "#F0A040");
+        startHole(posA.r, posA.c, dbl ? 4 : 3, dbl ? "merger" : "hole", dbl); if (dbl) phenSeen("merger");
+        setStatus(dbl ? L("블랙홀 두 개가 합쳐지며 중력파가 퍼집니다. 거대한 중력으로 두 번 빨아들여요.") : L("블랙홀이 주변을 더 넓게 빨아들입니다."));
+        if (dbl) banner(L("블랙홀 병합!"), "#F0A040");
         await resolveCascade(new Set(keys), [], [], dbl); return;
       }
       if (sa === "plane" || sb === "plane") {
@@ -8128,7 +8209,8 @@ const ShipLab = (() => {
             // three satellites, each hitting just its target (as the old fleet did), so the combo stays as strong as before
             await resolveCascade(new Set(), [], [{ fromR: posA.r, fromC: posA.c, payload: "pin" }, { fromR: posB.r, fromC: posB.c, payload: "pin" }, { fromR: posA.r, fromC: posA.c, payload: "pin" }], false); return;
           }
-          setStatus(osp === "bomb" ? L("인공위성이 유성을 싣고 궤도에 투입됩니다.") : L("인공위성이 탐사선을 싣고 궤도에 투입됩니다.")); banner(L("궤도 투입!"), "#BFD6FF"); phenSeen("orbitIns");
+          if (osp === "bomb") { setStatus(L("인공위성이 중력으로 유성을 끌고 가서 목표 위에 떨어뜨립니다.")); banner(L("중력 견인!"), "#FFB45A"); phenSeen("tractor"); }
+          else { setStatus(L("인공위성이 탐사선을 싣고 날아가 목표 위에서 내보냅니다.")); banner(L("탐사선 분리!"), "#BFD6FF"); phenSeen("release"); }
           await resolveCascade(new Set(), [], [{ fromR: posA.r, fromC: posA.c, payload: osp }], false); return;
         }
       }
@@ -8280,7 +8362,7 @@ const ShipLab = (() => {
       for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
         if (!inBoard(r, c) || bossCell(r, c)) continue;
         const t = grid[r][c];
-        const w = (ice[r][c] ? 3 + ice[r][c] : 0) + (t && t.kind === "rock" ? 4 : 0) + (t && t.locked ? 3.5 : 0) + (t && t.kind === "cloud" ? 3.5 : 0);
+        const w = (ice[r][c] ? 3 + ice[r][c] : 0) + (t && t.kind === "rock" ? 3 + t.hp : 0) + (t && t.locked ? 3.5 : 0) + (t && t.kind === "cloud" ? 3.5 : 0);
         if (w > 0) cand.push([w + Math.random(), r, c]);
       }
       if (!cand.length) { toast(L("지금은 드론이 부술 장애물이 없어요.")); return; }
@@ -8500,7 +8582,7 @@ const ShipLab = (() => {
     function spawnShards(t, r, c, ox, oy, power = 1) {
       if (!t || shards.length > SHARD_MAX) return;
       const gem = t.kind === "gem" && !t.special && GEMS[t.gemId];
-      const color = gem ? gem.color : t.special ? "#F0D394" : t.kind === "rock" ? "#9C8E80" : "#D9DEEA";
+      const color = gem ? gem.color : t.special ? "#F0D394" : t.kind === "rock" ? ROCK_COL[Math.min(4, t.hp)] : "#D9DEEA";
       const n = 4 + (Math.random() < 0.5 ? 1 : 0), R = 0.36, jx = (Math.random() - 0.5) * 0.12, jy = (Math.random() - 0.5) * 0.12;
       const corners = []; for (let i = 0; i < n; i++) { const a = (i / n) * TAU + Math.random() * 0.5; corners.push([Math.cos(a) * R * 1.25, Math.sin(a) * R * 1.25]); }
       let dx = c - ox, dy = r - oy; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
@@ -8617,11 +8699,11 @@ const ShipLab = (() => {
     }
 
     // ---------- meteor: T / L ----------
-    function startMeteor(r, c, kind = "meteor", delay = 0, big = 1) {
+    function startMeteor(r, c, kind = "meteor", delay = 0, big = 1, from = null) {
       const k = fxK(kind), T = delay + dur(320 * k);
       for (let rr = r - 1; rr <= r + 1; rr++) for (let cc = c - 1; cc <= c + 1; cc++) if (inBoard(rr, cc)) setDelay(K(rr, cc), T + Math.hypot(rr - r, cc - c) * dur(28));
       const side = c < GRID / 2 ? 1 : -1;
-      cine.push({ kind: "meteor", t0: vnow(), D: T + dur(700 * k), T, delay, x: c + 0.5, y: r + 0.5, fx: c + 0.5 + side * 3.2, fy: r + 0.5 - 5.5, big, seed: Math.random() * 99 });
+      cine.push({ kind: "meteor", t0: vnow(), D: T + dur(700 * k), T, delay, x: c + 0.5, y: r + 0.5, fx: from ? from[0] : c + 0.5 + side * 3.2, fy: from ? from[1] : r + 0.5 - 5.5, big, seed: Math.random() * 99 });
       fxAt(T, () => {
         sfx.impact(); haptic(60, 2); shakeT = Math.max(shakeT, 0.38 * big); flashT = Math.max(flashT, 0.85);
         decals.push({ x: c + 0.5, y: r + 0.5, life: 1, big, seed: Math.random() * 99 });
@@ -8763,7 +8845,8 @@ const ShipLab = (() => {
             ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, cell * 1.4 * (1 - k * 0.5), 0, TAU); ctx.fill();
           }
           ctx.restore();
-        } else if (e.kind === "hole") {
+        } else if (e.kind !== "hole") pairDraw(ctx, e, ms, now);
+        else {
           const [px, py] = boardPx(e.x, e.y), k = Math.min(1, ms / e.D), grow = Math.max(0, k < 0.8 ? Math.min(1, k * 3) : 1 - (k - 0.8) / 0.2);
           const R = cell * (0.55 + e.rad * 0.32) * grow;
           ctx.save(); ctx.translate(px, py);
@@ -8804,13 +8887,18 @@ const ShipLab = (() => {
       { id: "twinProbe", title: L("쌍둥이 보이저"), fact: L("보이저 2호와 1호는 1977년 16일 간격으로 발사되었고, 지금은 둘 다 태양권을 벗어나 성간 공간을 날고 있습니다."), src: "NASA JPL · Voyager" },
       { id: "probeFleet", title: L("탐사선 편대"), fact: L("2004년 발사된 로제타는 10년을 날아가 2014년 혜성 67P의 궤도에 들어갔고, 착륙선 필레를 혜성 표면에 내려보냈습니다."), src: "ESA · Rosetta" },
       { id: "satFleet", title: L("위성 편대"), fact: L("GPS는 적어도 24대의 위성이 여러 궤도에 나뉘어 지구를 돌기 때문에 지구 어디서나 위치를 알 수 있습니다."), src: "GPS.gov" },
-      { id: "orbitIns", title: L("궤도 투입"), fact: L("탐사선은 목적지에서 엔진을 반대로 분사해 속도를 줄여야 궤도에 들어갑니다. 주노는 2016년 7월 이렇게 목성 궤도에 들어갔습니다."), src: "NASA · Juno" },
+      { id: "release", title: L("탐사선 분리"), fact: L("카시니 탐사선은 2004년 12월 25일 싣고 온 하위헌스를 내보냈습니다. 하위헌스는 2005년 1월 14일 토성의 위성 타이탄에 내렸습니다."), src: "ESA · Cassini-Huygens" },
+      { id: "tractor", title: L("중력 견인"), fact: L("우주선이 소행성 가까이에 떠 있기만 해도 서로 당기는 중력으로 길을 조금씩 바꿀 수 있다는 방법이 2005년에 제안되었습니다. 아직 해 본 적은 없습니다."), src: "Lu & Love, Nature (2005)" },
       { id: "shower", title: L("유성우"), fact: L("12월 중순의 쌍둥이자리 유성우는 하늘이 어둡고 맑으면 한 시간에 100개가 넘는 별똥별을 보여 주기도 합니다."), src: "NASA Science · Geminids" },
       { id: "hyper", title: L("극초신성"), fact: L("극초신성은 보통 초신성보다 훨씬 강한 폭발입니다. 1998년 초신성 SN 1998bw가 감마선 폭발과 함께 관측되며 둘의 관계가 처음 드러났습니다."), src: "Galama et al., Nature (1998)" },
       { id: "grb", title: L("감마선 폭발"), fact: L("감마선 폭발은 우주에서 가장 밝은 폭발입니다. 1967년 핵실험을 감시하던 미국의 벨라 위성이 우연히 처음 잡아냈습니다."), src: "NASA · Swift" },
+      { id: "shock", title: L("초신성 충격파"), fact: L("1987년에 나타난 초신성 1987A의 충격파가 별을 둘러싼 가스 고리에 부딪혀 고리가 밝아지는 모습을 허블 우주망원경이 지켜보았습니다."), src: "NASA · Hubble" },
+      { id: "network", title: L("위성 관측망"), fact: L("여러 우주선이 같은 감마선 폭발을 본 시각의 차이를 비교하면 폭발이 일어난 방향을 알 수 있습니다. 1977년부터 이렇게 찾아 왔습니다."), src: "NASA HEASARC · IPN" },
       { id: "resonance", title: L("별의 재"), fact: L("초신성 폭발로 흩어진 원소는 새 별과 행성의 재료가 됩니다. 우리 몸의 칼슘과 철 가운데 많은 부분도 그렇게 만들어졌습니다."), src: "NASA Science" },
       { id: "merger", title: L("블랙홀 병합"), fact: L("2015년 9월 LIGO는 약 13억 광년 떨어진 곳에서 두 블랙홀이 합쳐지며 생긴 중력파를 처음으로 직접 관측했습니다."), src: "LIGO · GW150914" },
-      { id: "collapse", title: L("중력 붕괴"), fact: L("무거운 별의 중심이 자기 무게를 더는 버티지 못하면 순식간에 무너지며 중성자별이나 블랙홀이 됩니다."), src: "NASA Science" },
+      { id: "spiral", title: L("나선 추락"), fact: L("우리은하 중심의 블랙홀 둘레를 도는 별 S2는 약 16년에 한 바퀴를 돕니다. 2018년 5월에 블랙홀에 아주 가까이 다가갔습니다."), src: "ESO · S2" },
+      { id: "swing", title: L("블랙홀 스윙바이"), fact: L("매리너 10호는 1974년 2월 금성의 중력을 빌려 수성으로 향했습니다. 중력 도움으로 길을 바꾼 첫 탐사선입니다."), src: "NASA · Mariner 10" },
+      { id: "tidal", title: L("조석 파괴"), fact: L("슈메이커-레비 9 혜성은 1992년 목성 가까이를 지나다 목성의 힘에 20개가 넘는 조각으로 찢어졌고, 1994년 7월 목성에 차례로 부딪혔습니다."), src: "NASA · Shoemaker-Levy 9" },
     ];
     const PHEN_MAP = Object.fromEntries(PHENOMENA.map(p => [p.id, p]));
     function phenSeen(id) {
@@ -8830,9 +8918,9 @@ const ShipLab = (() => {
     // ---------- effects lab (test build only): set off any special or combination on the board, again and again ----------
     const LAB = [
       ["probe", L("탐사선"), ["row"]], ["sat", L("인공위성"), ["plane"]], ["meteor", L("유성"), ["bomb"]], ["nova", L("초신성"), ["rainbow", "gem"]], ["hole", L("블랙홀"), ["blackhole"]],
-      ["twinProbe", L("쌍둥이 보이저"), ["row", "column"]], ["probeFleet", L("탐사선 편대"), ["row", "bomb"]], ["satFleet", L("위성 편대"), ["plane", "plane"]], ["orbitIns", L("궤도 투입"), ["plane", "bomb"]],
-      ["shower", L("유성우"), ["bomb", "bomb"]], ["hyper", L("극초신성"), ["rainbow", "rainbow"]], ["grb", L("감마선 폭발"), ["rainbow", "blackhole"]], ["resonance", L("별의 재"), ["rainbow", "row"]],
-      ["merger", L("블랙홀 병합"), ["blackhole", "blackhole"]], ["collapse", L("중력 붕괴"), ["blackhole", "row"]],
+      ["twinProbe", L("쌍둥이 보이저"), ["row", "column"]], ["probeFleet", L("탐사선 편대"), ["row", "bomb"]], ["satFleet", L("위성 편대"), ["plane", "plane"]], ["release", L("탐사선 분리"), ["plane", "row"]], ["tractor", L("중력 견인"), ["plane", "bomb"]],
+      ["shower", L("유성우"), ["bomb", "bomb"]], ["hyper", L("극초신성"), ["rainbow", "rainbow"]], ["grb", L("감마선 폭발"), ["rainbow", "blackhole"]], ["shock", L("초신성 충격파"), ["rainbow", "row"]], ["network", L("위성 관측망"), ["rainbow", "plane"]], ["resonance", L("별의 재"), ["rainbow", "bomb"]],
+      ["merger", L("블랙홀 병합"), ["blackhole", "blackhole"]], ["spiral", L("나선 추락"), ["blackhole", "plane"]], ["swing", L("블랙홀 스윙바이"), ["blackhole", "row"]], ["tidal", L("조석 파괴"), ["blackhole", "bomb"]],
     ];
     function labFire(spec) {
       if (busy || roundEnded || !grid.length) { toast(L("지금은 움직이는 중이에요. 잠시 뒤에 눌러 주세요.")); return; }
@@ -8860,6 +8948,14 @@ const ShipLab = (() => {
         b.addEventListener("click", () => { pan.hidden = true; labFire(spec); });
         pan.appendChild(b);
       }
+      const hb = document.createElement("div"); hb.className = "lab-h"; hb.textContent = L("보스 판 바로 해보기"); pan.appendChild(hb);
+      for (const k in BOSS) {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = BOSS[k].name;
+        b.addEventListener("click", () => { pan.hidden = true; bossTry = k; launchLevel(); bossTry = null; });
+        pan.appendChild(b);
+      }
+      const tb = document.createElement("button"); tb.type = "button"; tb.textContent = L("운석·얼음 1~4단계 놓기");
+      tb.addEventListener("click", () => { pan.hidden = true; labTough(); }); pan.appendChild(tb);
       const hh = document.createElement("div"); hh.className = "lab-h"; hh.textContent = L("역사 임무 판 바로 해보기"); pan.appendChild(hh);
       for (const [key, name] of [["sputnik1", L("스푸트니크 1호 · 신호 잡기")], ["vostok1", L("보스토크 1호 · 캡슐 귀환")], ["apollo11", L("아폴로 11호 · 착륙")]]) {
         const b = document.createElement("button"); b.type = "button"; b.textContent = name;
@@ -8873,6 +8969,366 @@ const ShipLab = (() => {
       document.body.append(btn, pan);
       const sync = () => { const on = $("game-screen").classList.contains("active"); btn.hidden = !on; if (!on) pan.hidden = true; };
       new MutationObserver(sync).observe($("game-screen"), { attributes: true, attributeFilter: ["class"] }); sync();
+    }
+    // =====================================================
+    // 13c. PAIRS OF SPECIALS — each pair has its own event
+    //   black hole + satellite / probe / meteor, satellite + probe / meteor, supernova + probe / satellite / meteor.
+    //   (the same-kind pairs, the probe fleet and the gamma-ray burst are in p6_engine.js)
+    //   Strength: none of them clears more than the plain "bigger black hole" or cargo flight they replaced (tools/tests/combo_strength.py).
+    // =====================================================
+    // tile times are counted from the clearing beat, which starts one highlight pause after the scene
+    const pairLead = () => dur(110);
+    const pathAt = (P, ms) => {   // P: [x, y, ms] points
+      if (ms <= P[0][2]) return [P[0][0], P[0][1], 0];
+      for (let i = 1; i < P.length; i++) if (ms <= P[i][2]) { const a = P[i - 1], b = P[i], k = (ms - a[2]) / Math.max(1, b[2] - a[2]); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[1] - a[1], b[0] - a[0])]; }
+      const a = P[P.length - 2], b = P[P.length - 1]; return [b[0], b[1], Math.atan2(b[1] - a[1], b[0] - a[0])];
+    };
+    // when a path first comes near each cell
+    function passTimes(P, keys, reach) {
+      const out = new Map();
+      for (const key of keys) {
+        const [r, c] = parseK(key); let best = 1e9, bt = 0;
+        for (const [x, y, t] of P) { const d = Math.hypot(x - c - 0.5, y - r - 0.5); if (d < reach) { bt = t; break; } if (d < best) { best = d; bt = t; } }
+        out.set(key, bt);
+      }
+      return out;
+    }
+    function pairHole(r, c, rad, D) { cine.push({ kind: "hole", t0: vnow(), D, x: c + 0.5, y: r + 0.5, rad, twin: false }); fxAt(D * 0.9, () => { flashT = Math.max(flashT, 0.7); haptic(70, 3); }); }
+
+    // ---------- black hole + satellite: the satellite circles in, dragging what its orbit crosses down with it ----------
+    function pairSpiral(ps, from) {
+      const k = fxK("spiral"), D = dur(980 * k), fall = dur(300 * k), keys = diamondKeys(ps.r, ps.c, 3), P = [], x0 = ps.c + 0.5, y0 = ps.r + 0.5;
+      const a0 = Math.atan2(from.r - ps.r, from.c - ps.c), N = 120, turns = 2.1;
+      for (let i = 0; i <= N; i++) { const u = i / N, rr = u < 0.12 ? 1 + 1.9 * (u / 0.12) : 2.9 * Math.pow(1 - (u - 0.12) / 0.88, 0.8), a = a0 + turns * TAU * Math.pow(u, 1.25); P.push([x0 + Math.cos(a) * rr, y0 + Math.sin(a) * rr, u * (D - fall * 0.4)]); }
+      pairHole(ps.r, ps.c, 2, D + fall * 0.5); cine.push({ kind: "spiral", t0: vnow(), D, P, x: x0, y: y0 });
+      const at = passTimes(P, keys, 0.75), L = pairLead(); for (const [key, t] of at) at.set(key, Math.max(0, t - L));
+      absorbFx.push({ r: ps.r, c: ps.c, keys: new Set(keys), at, fall, turn: 3.4 }); cineHold = Math.max(cineHold, D + fall * 0.5 - L);
+      sfx.plane(); fxSeenMark("spiral"); return new Set(keys);
+    }
+    // ---------- black hole + probe: it whips round the hole and is thrown across the board, bending once more at the edge ----------
+    function swingCells(ps, from) {
+      // thrown along the longer side of the board, never aimed at a goal
+      const arms = [[0, 1], [0, -1], [1, 0], [-1, 0]].map(([dr, dc]) => { const l = []; for (let i = 1; i < GRID; i++) { const rr = ps.r + dr * i, cc = ps.c + dc * i; if (rr < 0 || rr >= GRID || cc < 0 || cc >= GRID) break; if (inBoard(rr, cc)) l.push([rr, cc]); } return { dr, dc, l }; }).sort((a, b) => b.l.length - a.l.length);
+      const A = arms[0], end = A.l.length ? A.l[A.l.length - 1] : [ps.r, ps.c], turnArm = (s) => { const o = []; for (let j = 1; j < GRID && o.length < 3; j++) { const rr = end[0] + A.dc * s * j, cc = end[1] + A.dr * s * j; if (rr < 0 || rr >= GRID || cc < 0 || cc >= GRID) break; if (inBoard(rr, cc)) o.push([rr, cc]); } return o; };
+      const u = turnArm(1), w = turnArm(-1), turn = u.length >= w.length ? u : w, core = diamondKeys(ps.r, ps.c, 2), max = diamondKeys(ps.r, ps.c, 3).length;
+      const out = []; for (const p of [...A.l, ...turn]) if (!core.includes(K(p[0], p[1])) && core.length + out.length < max) out.push(p);
+      return { A, end, turn, core, out };
+    }
+    function pairSwing(ps, from) {
+      const k = fxK("swing"), { A, end, turn, core, out } = swingCells(ps, from), P = [], x0 = ps.c + 0.5, y0 = ps.r + 0.5, T1 = dur(520 * k), step = dur(42 * k), tstep = dur(70 * k), fall = dur(320 * k);
+      const a0 = Math.atan2(from.r - ps.r, from.c - ps.c), aOut = Math.atan2(A.dr, A.dc); let da = aOut - Math.PI / 2 - a0; while (da < Math.PI * 1.1) da += TAU; while (da > Math.PI * 3.1) da -= TAU;
+      for (let i = 0; i <= 60; i++) { const u = i / 60, e = u * u * (1.6 - 0.6 * u), rr = 1 + 0.55 * Math.sin(u * Math.PI) - 0.25 * u, a = a0 + da * e; P.push([x0 + Math.cos(a) * rr, y0 + Math.sin(a) * rr, u * T1]); }
+      let t = T1; const times = new Map();
+      for (const [r, c] of A.l) { t += step; P.push([c + 0.5, r + 0.5, t]); times.set(K(r, c), t); }
+      if (turn.length) t += dur(90 * k);
+      for (const [r, c] of turn) { t += tstep; P.push([c + 0.5, r + 0.5, t]); times.set(K(r, c), t); }
+      const b = P[P.length - 1], q = P[P.length - 2]; P.push([b[0] + (b[0] - q[0]) * 2, b[1] + (b[1] - q[1]) * 2, t + dur(150 * k)]);
+      const L = pairLead(), D = t + dur(260 * k);
+      for (const [r, c] of out) setDelay(K(r, c), Math.max(0, times.get(K(r, c)) - L));
+      pairHole(ps.r, ps.c, 2, Math.max(T1 + fall, D * 0.8)); cine.push({ kind: "swing", t0: vnow(), D, P, T1 });
+      const at = passTimes(P.slice(0, 61), core, 0.6); for (const [key, v] of at) at.set(key, Math.max(0, v - L));
+      absorbFx.push({ r: ps.r, c: ps.c, keys: new Set(core), at, fall, turn: 2.8 }); cineHold = Math.max(cineHold, T1 + fall - L);
+      sfx.ignite(); fxAt(T1, () => { sfx.plane(); haptic(40, 2); shakeT = Math.max(shakeT, 0.3); });
+      fxSeenMark("swing"); return new Set([...core, ...out.map(([r, c]) => K(r, c))]);
+    }
+    // ---------- black hole + meteor: tides pull the meteor into a string of fragments that wraps round the hole ----------
+    function tidalCells(ps) {
+      const max = diamondKeys(ps.r, ps.c, 3).length, inner = [], ring = [];
+      for (let r = ps.r - 2; r <= ps.r + 2; r++) for (let c = ps.c - 2; c <= ps.c + 2; c++) if (r >= 0 && r < GRID && c >= 0 && c < GRID && inBoard(r, c)) (Math.max(Math.abs(r - ps.r), Math.abs(c - ps.c)) === 2 ? ring : inner).push(K(r, c));
+      return { inner, ring: ring.slice(0, Math.max(0, max - inner.length)) };
+    }
+    function pairTidal(ps, from) {
+      const k = fxK("tidal"), { inner, ring } = tidalCells(ps), P = [], x0 = ps.c + 0.5, y0 = ps.r + 0.5, D = dur(900 * k), fall = dur(300 * k), side = ps.c < GRID / 2 ? 1 : -1;
+      // falls in from above, then once and a quarter round, closing in
+      const N = 110, a0 = side > 0 ? -0.9 : Math.PI + 0.9;
+      for (let i = 0; i <= N; i++) { const u = i / N, w = Math.max(0, (u - 0.16) / 0.84), a = a0 + side * TAU * 1.3 * w, rr = 2.15 - 1.9 * w * w * w, f = u < 0.16 ? 1 - u / 0.16 : 0; P.push([x0 + Math.cos(a) * rr + side * 3 * f, y0 + Math.sin(a) * rr - 3.4 * f, u * (D - fall * 0.5)]); }
+      pairHole(ps.r, ps.c, 2, D + fall * 0.4); cine.push({ kind: "tidal", t0: vnow(), D, P, frag: Array.from({ length: 9 }, (_, i) => ({ lag: i * dur(26 * k), off: (Math.random() - 0.5) * 0.35, s: 1 - i * 0.07 })) });
+      const L = pairLead(), at = passTimes(P, ring, 0.8);
+      for (const [key, v] of at) setDelay(key, Math.max(0, v - L));
+      const ia = new Map(inner.map(key => { const [r, c] = parseK(key); return [key, Math.max(0, D * 0.52 + Math.hypot(r - ps.r, c - ps.c) * dur(60) - L)]; }));
+      absorbFx.push({ r: ps.r, c: ps.c, keys: new Set(inner), at: ia, fall, turn: 2.6 }); cineHold = Math.max(cineHold, D + fall * 0.4 - L);
+      sfx.whoosh(); fxAt(D * 0.2, () => { sfx.impact(); haptic(45, 2); shakeT = Math.max(shakeT, 0.35); });
+      fxSeenMark("tidal"); return new Set([...inner, ...ring]);
+    }
+    const PAIR_HOLE = {
+      plane: { id: "spiral", run: pairSpiral, name: L("나선 추락!"), say: L("인공위성이 블랙홀 둘레를 돌며 떨어집니다. 궤도에 걸린 천체도 함께 끌려 들어가요.") },
+      row: { id: "swing", run: pairSwing, name: L("블랙홀 스윙바이!"), say: L("탐사선이 블랙홀을 휘감아 돌고, 그 힘으로 판을 가로질러 튕겨 나갑니다.") },
+      bomb: { id: "tidal", run: pairTidal, name: L("조석 파괴!"), say: L("블랙홀의 힘에 유성이 길게 찢어집니다. 조각들이 둘레를 휩쓸며 빨려 들어가요.") },
+    };
+    PAIR_HOLE.column = PAIR_HOLE.row;
+
+    // ---------- satellite + probe / meteor: what the satellite does once it is over its target (called from launchPlanes) ----------
+    function pairRelease(tg, axis) { startProbe(probePath(tg.r, tg.c, axis, false), "release"); }
+    function pairTractor(tg, pl) { startMeteor(tg.r, tg.c, "tractor", 0, 1.1, [pl.x, pl.y - 1.6]); }
+
+    // ---------- supernova + probe / satellite / meteor: every tile of one colour turns into that special ----------
+    async function pairNova(bh, osp, targets, color, make) {
+      const D2 = (t) => Math.hypot(t.r - bh.r, t.c - bh.c), t0 = vnow(), until = async (ms) => { const w = t0 + ms - vnow(); if (w > 8) await wait(w); };
+      if (osp === "plane") {
+        // a network: from the star to the nearest one, and on to the next, until all are linked
+        const k = fxK("network"), left = targets.slice(), path = [{ r: bh.r, c: bh.c }]; let cur = path[0];
+        while (left.length) { left.sort((a, b) => Math.hypot(a.r - cur.r, a.c - cur.c) - Math.hypot(b.r - cur.r, b.c - cur.c)); cur = left.shift(); path.push(cur); }
+        const step = dur(62 * k), e = { kind: "net", t0, D: step * path.length + dur(420 * k), step, pts: path.map(p => [p.c + 0.5, p.r + 0.5]) }; cine.push(e); fxSeenMark("network");
+        for (let i = 1; i < path.length; i++) { await until(step * i); make(path[i], i); spawnRing(path[i].c, path[i].r, "#BFD6FF", 0.9); if (i % 2) sfx.laser(); }
+        await until(step * path.length + dur(90)); flashT = Math.max(flashT, 0.5); haptic(30, 2); await wait(dur(110)); return;
+      }
+      const list = targets.slice().sort((a, b) => D2(a) - D2(b)), far = list.length ? D2(list[list.length - 1]) : 1;
+      if (osp === "bomb") {
+        // stardust: burning fragments fly out to every one of them
+        const k = fxK("resonance"), T = dur(260 * k), fly = (t) => dur((230 + D2(t) * 48) * k);
+        cine.push({ kind: "dust", t0, D: T + dur((230 + far * 48) * k) + dur(260 * k), T, x: bh.c + 0.5, y: bh.r + 0.5, to: list.map((t, i) => ({ x: t.c + 0.5, y: t.r + 0.5, ms: fly(t), bow: (i % 2 ? 1 : -1) * (0.5 + (i % 3) * 0.35) })) });
+        sfx.nova(); fxSeenMark("resonance"); fxAt(T, () => { sfx.boom(); flashT = Math.max(flashT, 0.6); shakeT = Math.max(shakeT, 0.25); });
+        for (let i = 0; i < list.length; i++) { await until(T + fly(list[i])); make(list[i], i); spawnParticles(list[i].c, list[i].r, "#FFB45A", 6); if (i % 2 === 0) haptic(14); }
+        await wait(dur(170)); return;
+      }
+      // shock front: the wave turns each one into a probe as it passes, all pointing away from the star
+      const k = fxK("shock"), T = dur(330 * k), v = dur(74 * k);
+      cine.push({ kind: "nova", t0, D: T + far * v + dur(420 * k), T, v, x: bh.c + 0.5, y: bh.r + 0.5, scale: 1.2 }); sfx.nova(); fxSeenMark("shock");
+      fxAt(T, () => { sfx.boom(); haptic(55, 2); flashT = Math.max(flashT, 0.6); shakeT = Math.max(shakeT, 0.25); });
+      for (let i = 0; i < list.length; i++) { await until(T + D2(list[i]) * v); make(list[i], i); spawnRing(list[i].c, list[i].r, color, 1); }
+      await wait(dur(170));
+    }
+
+    // ---------- supernova + black hole: two jets leave the poles ----------
+    function startJets(r, c) { const k = fxK("grb"); cine.push({ kind: "jets", t0: vnow(), D: dur(900 * k), T: dur(300 * k), x: c + 0.5, y: r + 0.5, a: -Math.PI / 2 + 0.32 }); }
+
+    function drawFireball(ctx, px, py, R) {
+      const g = ctx.createRadialGradient(px, py, 0, px, py, R * 2.2); g.addColorStop(0, "rgba(255,248,225,1)"); g.addColorStop(0.35, "rgba(255,180,90,0.9)"); g.addColorStop(1, "rgba(255,110,40,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, R * 2.2, 0, TAU); ctx.fill();
+    }
+    function pairDraw(ctx, e, ms, now) {
+      const cell = metrics.cell;
+      const trail = (P, m0, m1, w, col) => { ctx.beginPath(); let on = false; const n = 22; for (let i = 0; i <= n; i++) { const p = pathAt(P, m0 + (m1 - m0) * i / n), [x, y] = boardPx(p[0], p[1]); on ? ctx.lineTo(x, y) : ctx.moveTo(x, y); on = true; } ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); };
+      ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+      if (e.kind === "spiral") {
+        const u = Math.min(1, ms / e.D), p = pathAt(e.P, ms), [px, py] = boardPx(p[0], p[1]);
+        trail(e.P, Math.max(0, ms - e.D * 0.3), ms, cell * 0.3, "rgba(134,182,255,0.28)"); trail(e.P, Math.max(0, ms - e.D * 0.2), ms, cell * 0.08, "rgba(235,244,255,0.95)");
+        if (u < 0.97) { const s = cell * 0.34 * (1 - u * 0.65); ctx.save(); ctx.translate(px, py); ctx.rotate(p[2]); ctx.scale(1 + u * 0.9, 1 - u * 0.35); ctx.rotate(-p[2]); drawSatellite(ctx, 0, 0, p[2] * 4, s, now); ctx.restore(); }
+      } else if (e.kind === "swing") {
+        const p = pathAt(e.P, ms), [px, py] = boardPx(p[0], p[1]), fast = ms > e.T1;
+        ctx.globalAlpha = Math.max(0, Math.min(1, (1 - ms / e.D) * 3));
+        trail(e.P, Math.max(0, ms - (fast ? 420 : 200)), ms, cell * (fast ? 0.5 : 0.3), "rgba(255,190,110,0.35)"); trail(e.P, Math.max(0, ms - (fast ? 420 : 200)), ms, cell * 0.11, "rgba(255,248,230,0.95)");
+        if (ms < e.P[e.P.length - 1][2]) drawProbeCraft(ctx, px, py, p[2], cell * 0.3, now);
+      } else if (e.kind === "tidal") {
+        for (let i = e.frag.length - 1; i >= 0; i--) {
+          const f = e.frag[i], m = ms - f.lag; if (m < 0 || m > e.P[e.P.length - 1][2]) continue;
+          const p = pathAt(e.P, m), q = pathAt(e.P, Math.max(0, m - dur(60))), [px, py] = boardPx(p[0] + Math.cos(p[2] + 1.57) * f.off, p[1] + Math.sin(p[2] + 1.57) * f.off), [qx, qy] = boardPx(q[0], q[1]);
+          ctx.strokeStyle = "rgba(255,150,70,0.55)"; ctx.lineWidth = cell * 0.3 * f.s; ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(px, py); ctx.stroke();
+          drawFireball(ctx, px, py, cell * 0.15 * f.s); ctx.fillStyle = "#6B5444"; ctx.beginPath(); ctx.arc(px, py, cell * 0.12 * f.s, 0, TAU); ctx.fill();
+        }
+      } else if (e.kind === "net") {
+        const n = Math.min(e.pts.length - 1, ms / e.step), full = e.step * (e.pts.length - 1), out = Math.max(0, Math.min(1, (e.D - ms) / Math.max(1, e.D - full) * 1.4)), pulse = ms > full ? 1 : 0;
+        ctx.globalAlpha = out; const draw = (w, col) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); let [x, y] = boardPx(...e.pts[0]); ctx.moveTo(x, y); for (let i = 1; i <= Math.ceil(n); i++) { const f = Math.min(1, n - (i - 1)), a = e.pts[i - 1], b = e.pts[i]; [x, y] = boardPx(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); ctx.lineTo(x, y); } if (pulse) { [x, y] = boardPx(...e.pts[0]); ctx.lineTo(x, y); } ctx.stroke(); };
+        draw(cell * (pulse ? 0.26 : 0.16), "rgba(134,182,255,0.4)"); draw(cell * 0.05, "rgba(240,247,255,0.98)");
+      } else if (e.kind === "dust") {
+        const [ox, oy] = boardPx(e.x, e.y);
+        if (ms < e.T) drawFireball(ctx, ox, oy, cell * (0.3 + 0.7 * ms / e.T));
+        else for (const t of e.to) {
+          const u = (ms - e.T) / t.ms; if (u >= 1) continue;
+          const at = (w) => { const dx = t.x - e.x, dy = t.y - e.y, l = Math.hypot(dx, dy) || 1, b = Math.sin(w * Math.PI) * t.bow; return boardPx(e.x + dx * w - dy / l * b, e.y + dy * w + dx / l * b); };
+          const [px, py] = at(u), [qx, qy] = at(Math.max(0, u - 0.22)); ctx.strokeStyle = "rgba(255,160,80,0.6)"; ctx.lineWidth = cell * 0.18; ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(px, py); ctx.stroke(); drawFireball(ctx, px, py, cell * 0.14);
+        }
+      } else if (e.kind === "jets" && ms > e.T) {
+        const u = (ms - e.T) / (e.D - e.T), len = metrics.size * Math.min(1, u * 3.2), [px, py] = boardPx(e.x, e.y), dx = Math.cos(e.a), dy = Math.sin(e.a);
+        ctx.globalAlpha = Math.max(0, 1 - u) ;
+        for (const s of [1, -1]) for (const [w, col] of [[0.95, "rgba(160,130,255,0.35)"], [0.45, "rgba(200,190,255,0.7)"], [0.16, "#FFFFFF"]]) { ctx.strokeStyle = col; ctx.lineWidth = cell * w * (1 - u * 0.5); ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + dx * len * s, py + dy * len * s); ctx.stroke(); }
+      }
+      ctx.restore();
+    }
+    // =====================================================
+    // 9d. BOSSES: seven kinds. Every third move each does its own thing to the cells it marked one move earlier.
+    //     Clearing a marked cell in between answers it. What they throw goes with them when they fall (bossClean).
+    // =====================================================
+    // next: said when the cells are marked · icon: what its pieces look like in the header · left: their name on the result
+    const BOSS_SAY = {
+      comet: { icon: "ice", left: L("얼음"), next: L("다음 수에 표시된 칸이 얼어요. 먼저 없애면 막을 수 있어요.") },
+      asteroid: { icon: "rock", left: L("바위"), next: L("다음 수에 표시된 칸에 바위가 떨어져요. 먼저 없애면 막을 수 있어요.") },
+      storm: { icon: "fog", left: L("먼지"), next: L("다음 수에 표시된 3×3이 돌고 먼지로 덮여요. 4칸 이상 없애면 흩어져요.") },
+      flare: { icon: "energy", left: "", next: L("다음 수에 표시된 칸의 색이 바뀌고 특수 블록은 꺼져요. 먼저 쓰거나 없애세요.") },
+      volcano: { icon: "cloud", left: L("화산 가스"), next: L("다음 수에 표시된 칸이 화산 가스로 덮여요. 먼저 없애면 막을 수 있어요.") },
+      magnetar: { icon: "lock", left: L("사슬"), next: L("다음 수에 표시된 칸이 사슬에 묶여요. 먼저 없애면 막을 수 있어요.") },
+      blackhole: { icon: "energy", left: "", next: L("다음 수에 표시된 칸을 삼키고 체력을 되찾아요. 먼저 없애면 막을 수 있어요.") }
+    };
+    const AIM_COL = "#FF9A7A";
+    const bossFree = (r, c) => { const t = inBoard(r, c) ? grid[r][c] : null; return isMatchable(t) && !t.locked && !ice[r][c] && !t.falling && !fog[r][c]; };
+    function bossAim() {
+      const b = boss, all = []; b.aim = null; b.box = null;
+      for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (bossFree(r, c)) all.push({ r, c, d: Math.hypot(r - b.r - 0.5, c - b.c - 0.5) });
+      if (b.kind === "storm") {   // a whole 3x3 patch
+        const spots = [];
+        for (let r = 1; r < GRID - 1; r++) for (let c = 1; c < GRID - 1; c++) { let ok = true; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (!inBoard(r + i, c + j) || !grid[r + i][c + j]) ok = false; if (ok) spots.push([r, c]); }
+        if (spots.length) { const [r, c] = shuffled(spots)[0]; b.box = { r, c }; b.aim = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) b.aim.push({ r: r + i, c: c + j }); return; }
+      }
+      if (b.kind === "flare") {   // a jet along one of its own rows or columns: the longest free side, special blocks first
+        const lines = [];
+        for (const k of [0, 1]) for (const [dr, dc] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+          const out = []; let r = dr ? (dr > 0 ? b.r + 2 : b.r - 1) : b.r + k, c = dc ? (dc > 0 ? b.c + 2 : b.c - 1) : b.c + k;
+          for (; r >= 0 && r < GRID && c >= 0 && c < GRID; r += dr, c += dc) { const t = inBoard(r, c) ? grid[r][c] : null; if (t && t.kind === "gem" && !t.locked && !ice[r][c]) out.push({ r, c }); }
+          if (out.length > 1) lines.push(out);
+        }
+        const val = (l) => l.length + Math.random() * 3 + l.filter(p => grid[p.r][p.c].special).length;
+        const v = lines.map(l => [val(l), l]).sort((x, y) => y[0] - x[0]); if (v.length) { b.aim = v[0][1]; return; }
+      }
+      const n = { asteroid: b.split ? 4 : 3, volcano: 3 }[b.kind] || 4;
+      const pick = b.kind === "blackhole" ? shuffled(all.sort((x, y) => x.d - y.d).slice(0, 9)) : shuffled(all);
+      b.aim = pick.slice(0, n).map(p => ({ r: p.r, c: p.c })); if (!b.aim.length) b.aim = null;
+    }
+    // a marked cell that is cleared (or hit) before the strike is safe
+    function bossAnswer(keys) {
+      const was = boss.aim.length, gone = boss.aim.filter(p => keys.has(K(p.r, p.c))); if (!gone.length) return;
+      boss.aim = boss.aim.filter(p => !keys.has(K(p.r, p.c))); boss.blocked += was - boss.aim.length;
+      for (const p of gone) spawnRing(p.c, p.r, "#BFF0D8", 0.95);
+    }
+    // the strike itself: true when tiles moved or changed colour, so matches are looked for again
+    async function bossStrike(notes) {
+      const b = boss, aim = b.aim, box = b.box; b.aim = null; b.box = null;
+      if (!aim) return false;
+      const safe = () => { notes.push(L("표시된 칸을 모두 막았어요!")); sfx.star(1); return false; };
+      if (!aim.length) return safe();
+      const col = BOSS[b.kind].col, from = [b.r + 0.5, b.c + 0.5];
+      const shoot = (p, c2 = col) => { spawnBeam(from[0], from[1], "ray", p.r, p.c, c2); spawnParticles(p.c, p.r, c2, 8); };
+      b.flash = 0.6;
+      if (b.kind === "storm" && box) {
+        if (aim.length <= 5) return safe();
+        const ring = [[-1, -1], [-1, 0], [-1, 1], [0, 1], [1, 1], [1, 0], [1, -1], [0, -1]].map(([i, j]) => [box.r + i, box.c + j]); let moved = false;
+        if (ring.every(([r, c]) => grid[r][c])) {
+          const tiles = ring.map(([r, c]) => grid[r][c]), list = [];
+          ring.forEach(([r, c], i) => { const [nr, nc] = ring[(i + 1) % 8]; grid[nr][nc] = tiles[i]; list.push({ t: tiles[i], fx: c, fy: r, tx: nc, ty: nr }); });
+          sfx.whoosh(); await animateMoves(list, 320); moved = true;
+        }
+        const dust = shuffled(aim.filter(p => !fog[p.r][p.c] && inBoard(p.r, p.c) && grid[p.r][p.c] && grid[p.r][p.c].kind === "gem")).slice(0, 4);
+        for (const p of dust) { fog[p.r][p.c] = 1; b.dusty.add(K(p.r, p.c)); spawnParticles(p.c, p.r, col, 9); }
+        notes.push(L("폭풍이 천체를 돌리고 먼지로 덮었어요. 먼지를 4칸 이상 남기고 이기면 별이 줄어요.")); return moved;
+      }
+      if (b.kind === "flare") {
+        const hit = aim.filter(p => { const t = inBoard(p.r, p.c) ? grid[p.r][p.c] : null; return t && t.kind === "gem" && !t.locked && !ice[p.r][p.c]; });
+        if (!hit.length) return safe();
+        sfx.boom(); shakeT = 0.12; let off = 0;
+        for (const p of hit) {
+          const t = grid[p.r][p.c], old = t.gemId; if (t.special) { off++; t.special = null; }
+          for (let k = 0; k < 12; k++) { t.gemId = randGem(); if (t.gemId !== old && !findMatches().has(K(p.r, p.c))) break; }   // it stirs the colours, it does not hand out matches
+          t.scaleX = t.scaleY = 0.5; shoot(p);
+        }
+        notes.push(off ? L`플레어가 천체 ${hit.length}개의 색을 바꾸고 특수 블록 ${off}개를 껐어요.` : L`플레어가 천체 ${hit.length}개의 색을 바꿨어요.`); return true;
+      }
+      const hit = aim.filter(p => bossFree(p.r, p.c)), n = hit.length; if (!n) return safe();
+      if (b.kind === "blackhole") {
+        const cx = b.c + 0.5, cy = b.r + 0.5, tiles = hit.map(p => grid[p.r][p.c]);
+        sfx.nuke(); shakeT = 0.25;
+        await tween(dur(420), k => { const e = k * k; tiles.forEach((t, i) => { const p = hit[i]; t.x = p.c + (cx - p.c) * e; t.y = p.r + (cy - p.r) * e; t.scaleX = t.scaleY = 1 - e * 0.85; t.alpha = 1 - e; }); });
+        for (const p of hit) grid[p.r][p.c] = null;
+        const heal = Math.min(n, 3, b.max - b.hp); b.hp += heal; progress.boss = Math.max(0, (progress.boss || 0) - heal);
+        if (heal) spawnFloat(cx + 0.5, cy, `+${heal}`, "#9FE8A8");
+        notes.push(L("블랙홀이 천체를 삼키고 회복했어요.")); return true;
+      }
+      for (const p of hit) {
+        const t = grid[p.r][p.c];
+        if (b.kind === "comet") { ice[p.r][p.c] = 1; b.thrown.add(K(p.r, p.c)); shoot(p, "#BFE8FF"); }
+        else {
+          t.fromBoss = 1; shoot(p);
+          if (b.kind === "asteroid") { t.kind = "rock"; t.gemId = -1; t.hp = 1; t.scaleX = t.scaleY = 0.3; }
+          else if (b.kind === "volcano") { t.kind = "cloud"; t.gemId = -1; t.scaleX = t.scaleY = 0.3; }
+          else if (b.kind === "magnetar") t.locked = true;
+        }
+      }
+      if (b.kind === "comet") { sfx.crack(); notes.push(L`혜성이 천체 ${n}개를 얼렸어요. 얼음을 4개 이상 남기고 이기면 별이 줄어요.`); }
+      else if (b.kind === "asteroid") { sfx.rock(); notes.push(L`바위 ${n}개가 떨어졌어요. 바위를 4개 이상 남기고 이기면 별이 줄어요.`); }
+      else if (b.kind === "volcano") { sfx.whoosh(); notes.push(L`화산 가스가 ${n}칸을 덮었어요. 옆에서 매치하면 걷혀요. 4칸 이상 남기고 이기면 별이 줄어요.`); }
+      else { sfx.unlock(); notes.push(L`자기력 사슬이 천체 ${n}개를 묶었어요. 사슬을 4개 이상 남기고 이기면 별이 줄어요.`); }
+      return false;
+    }
+    // the boss has fallen: its ice, rocks, dust, gas and chains go at once
+    function bossClean() {
+      const b = boss; b.aim = null; b.box = null; let any = 0;
+      for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
+        const k = K(r, c), t = grid[r][c]; let hit = 0;
+        if (ice[r][c] && b.thrown.has(k)) { ice[r][c] = 0; hit = 1; }
+        if (fog[r][c] && b.dusty.has(k)) { fog[r][c] = 0; hit = 1; }
+        if (bossMade(t)) { if (t.locked) t.locked = false; else { t.kind = "gem"; t.gemId = randGem(); t.scaleX = t.scaleY = 0.4; } hit = 1; }
+        if (t) t.fromBoss = 0;
+        if (hit) { any++; spawnParticles(c, r, b.kind === "comet" ? "#E3F5FF" : BOSS[b.kind].col, 12); spawnRing(c + 0.5, r + 0.5, "#DDF0FF", 1.2); }
+      }
+      b.dusty.clear(); if (any) sfx.crack();
+    }
+
+    // ---------- the marks on the board ----------
+    const AIM_ICON = {
+      comet(g, s) { g.lineWidth = s * 0.2; for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3 + Math.PI / 6; g.beginPath(); g.moveTo(-Math.cos(a) * s, -Math.sin(a) * s); g.lineTo(Math.cos(a) * s, Math.sin(a) * s); g.stroke(); } },
+      asteroid(g, s) { g.beginPath(); [[-0.9, -0.1], [-0.4, -0.85], [0.45, -0.75], [0.95, 0], [0.5, 0.8], [-0.5, 0.75]].forEach(([x, y], i) => i ? g.lineTo(x * s, y * s) : g.moveTo(x * s, y * s)); g.closePath(); g.fill(); },
+      storm(g, s) { g.lineWidth = s * 0.24; for (const f of [0, Math.PI]) { g.beginPath(); for (let i = 0; i <= 14; i++) { const a = f + i * 0.26, q = s * (0.12 + i * 0.066); i ? g.lineTo(Math.cos(a) * q, Math.sin(a) * q) : g.moveTo(Math.cos(a) * q, Math.sin(a) * q); } g.stroke(); } },
+      flare(g, s) { g.beginPath(); g.moveTo(0, -s); g.bezierCurveTo(s * 0.2, -s * 0.4, s * 0.85, -s * 0.1, s * 0.75, s * 0.4); g.bezierCurveTo(s * 0.6, s * 1.05, -s * 0.6, s * 1.05, -s * 0.75, s * 0.4); g.bezierCurveTo(-s * 0.8, 0, -s * 0.3, -s * 0.2, 0, -s); g.fill(); },
+      volcano(g, s) { g.beginPath(); for (const [x, y, q] of [[-0.45, 0.2, 0.45], [0.4, 0.25, 0.42], [0, -0.25, 0.55]]) { g.moveTo(x * s + q * s, y * s); g.arc(x * s, y * s, q * s, 0, TAU); } g.fill(); },
+      magnetar(g, s) { g.lineWidth = s * 0.26; for (const x of [-0.4, 0.4]) { g.beginPath(); g.ellipse(x * s, 0, s * 0.55, s * 0.36, 0, 0, TAU); g.stroke(); } },
+      blackhole(g, s) { g.lineWidth = s * 0.24; g.beginPath(); g.arc(0, 0, s * 0.8, 0, TAU); g.stroke(); g.beginPath(); g.arc(0, 0, s * 0.3, 0, TAU); g.fill(); }
+    };
+    function drawBossAim(ctx, now) {
+      const { pad, cell } = metrics, b = boss, pu = 0.82 + 0.18 * Math.sin(now * 0.006), s = cell * (0.47 - 0.02 * Math.sin(now * 0.006)), m = cell * 0.2;
+      ctx.save(); ctx.lineCap = ctx.lineJoin = "round";
+      const corners = (h, l, w) => { ctx.lineWidth = w; for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { ctx.beginPath(); ctx.moveTo(i * h, j * (h - l)); ctx.lineTo(i * h, j * h); ctx.lineTo(i * (h - l), j * h); ctx.stroke(); } };
+      for (const p of b.aim) {
+        ctx.save(); ctx.translate(pad + (p.c + 0.5) * cell, pad + (p.r + 0.5) * cell);
+        ctx.globalAlpha = 0.2 * pu; ctx.fillStyle = AIM_COL; ctx.beginPath(); ctx.roundRect(-cell / 2 + 1.5, -cell / 2 + 1.5, cell - 3, cell - 3, 8); ctx.fill();
+        ctx.globalAlpha = pu; ctx.strokeStyle = AIM_COL; if (!b.box) corners(s, m, 2.4);
+        if (!b.box) {   // a small badge says what is coming
+          const q = cell * 0.17; ctx.globalAlpha = 1; ctx.translate(cell * 0.31, -cell * 0.31);
+          ctx.fillStyle = "#2A0F0A"; ctx.beginPath(); ctx.arc(0, 0, q, 0, TAU); ctx.fill(); ctx.fillStyle = ctx.strokeStyle = "#FFD9CB"; AIM_ICON[b.kind](ctx, q * 0.64);
+        }
+        ctx.restore();
+      }
+      if (b.box) {
+        ctx.translate(pad + (b.box.c + 0.5) * cell, pad + (b.box.r + 0.5) * cell); ctx.globalAlpha = pu; ctx.strokeStyle = AIM_COL; corners(cell * 1.47, cell * 0.5, 3);
+        const q = cell * 0.24; ctx.globalAlpha = 1; ctx.translate(cell * 1.3, -cell * 1.3); ctx.fillStyle = "#2A0F0A"; ctx.beginPath(); ctx.arc(0, 0, q, 0, TAU); ctx.fill();
+        ctx.fillStyle = ctx.strokeStyle = "#FFD9CB"; ctx.rotate(now * 0.003); AIM_ICON.storm(ctx, q * 0.68);
+      }
+      ctx.restore();
+    }
+
+    // ---------- how they look: at rest, when hit (b.flash 1 -> 0) and falling (b.alive 1 -> 0) ----------
+    function bossBody(ctx, R, b, now) {
+      const hit = b.flash, k = 1 - b.alive, w = Math.sin(now * 0.0016), spin = b.spin || 0;
+      const P = (key, r, al = 1, add = 0) => { const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * Math.max(0, Math.min(1, al)); pic(ctx, key, r); if (add > 0) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = a0 * Math.min(1, add); pic(ctx, key, r); ctx.globalCompositeOperation = "source-over"; } ctx.globalAlpha = a0; };
+      const at = (x, y, a, fn) => { ctx.save(); ctx.translate(x, y); if (a) ctx.rotate(a); fn(); ctx.restore(); };
+      const bits = (n, col, reach, size, fall = 0) => { ctx.save(); ctx.fillStyle = col; for (let i = 0; i < n; i++) { const a = i * 2.4 + 0.4, d = R * reach * (0.2 + 0.8 * ((i * 0.618) % 1)) * (1 - (1 - k) * (1 - k)); ctx.globalAlpha = Math.min(1, (1 - k) * 1.6); ctx.beginPath(); const x = Math.cos(a) * d, y = Math.sin(a) * d + fall * R * k * k, q = R * size * (0.6 + 0.8 * ((i * 0.37) % 1)) * (1 - k * 0.5); ctx.moveTo(x, y - q); ctx.lineTo(x + q * 0.8, y + q * 0.2); ctx.lineTo(x - q * 0.3, y + q); ctx.lineTo(x - q * 0.8, y - q * 0.2); ctx.fill(); } ctx.restore(); };
+      const glow = (r, rgb, al) => { if (al <= 0) return; const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(${rgb},${Math.min(1, al).toFixed(3)})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); };
+      ctx.globalAlpha = 1;
+      if (b.kind === "comet") {   // hit: the tail flares up. Falls: the ice head bursts and the tail blows away
+        const r = R * 1.42 * (1 + 0.02 * w + 0.07 * hit), o = r * 0.26;
+        at(o + k * R * 0.6, -o - k * R * 0.6, 0, () => P("g1", r * (1 + k * 0.25), 1 - k * 1.5, hit * 0.7));
+        if (k) { bits(16, "#DDF1FF", 2.3, 0.15); glow(R * 1.4, "225,243,255", 0.9 - k * 1.6); }
+      } else if (b.kind === "asteroid") {   // hit: the lobes grind against each other. At half health they part. Falls: everything drifts apart
+        const r = R * 1.16, sp = b.split ? Math.min(1, (vnow() - (b.splitAt || 0)) / 380) : 0, e = 1 - (1 - sp) * (1 - sp);
+        if (!sp && !k) at(0, 0, w * 0.04 + Math.sin(now * 0.05) * 0.06 * hit, () => P("b_ast", r, 1, hit * 0.5));
+        else { const d = R * (0.13 * e + 0.05 * hit + 1.25 * k), al = 1.5 - k * 1.5; at(-d, -d * 0.62 + w * R * 0.03, -0.12 * e - k * 0.9 - 0.05 * w, () => P("b_astL", r, al, hit * 0.5)); at(d, d * 0.62 - w * R * 0.03, 0.16 * e + k * 1.2 + 0.06 * w, () => P("b_astR", r, al, hit * 0.5)); }
+        if (k) bits(14, "#A08C78", 2.1, 0.17); else if (sp) for (let i = 0; i < 4; i++) at(Math.cos(i * 1.7 + 2.1) * R * 0.34 * e - R * 0.02, Math.sin(i * 1.7 + 2.1) * R * 0.3 * e, i, () => P("pebble", R * 0.1));
+      } else if (b.kind === "storm") {   // hit: it wobbles and races. Falls: it unwinds and thins out
+        const r = R * 1.16 * (1 + 0.02 * w + k * 0.7);
+        ctx.save(); ctx.scale(1 + 0.13 * hit * Math.sin(now * 0.03), 1 - 0.13 * hit * Math.sin(now * 0.03)); at(0, 0, -spin - k * 2.6, () => P("b_stm", r, 1 - k * 1.25, hit * 0.45)); ctx.restore();
+        if (k) bits(20, "#E9B98C", 2.4, 0.08);
+      } else if (b.kind === "flare") {   // hit: a loop of hot gas jumps off. Falls: it calms down and fades to a dim ember
+        const r = R * 1.2 * (1 + 0.025 * Math.sin(now * 0.004) + 0.08 * hit) * (1 - 0.55 * k);
+        glow(R * (1.5 + 0.5 * hit), "255,120,60", (0.28 + 0.45 * hit) * (1 - k)); P("b_flr", r, 1 - Math.max(0, k - 0.45) * 1.8, hit * 0.6 * (1 - k));
+        if (hit > 0.05 && !k) { ctx.save(); ctx.strokeStyle = `rgba(255,190,130,${(hit * 0.9).toFixed(2)})`; ctx.lineWidth = R * 0.07; ctx.beginPath(); ctx.ellipse(R * 0.52, -R * (0.66 + 0.3 * (1 - hit)), R * 0.3, R * (0.3 + 0.35 * (1 - hit)), 0.6, Math.PI, TAU); ctx.stroke(); ctx.restore(); }
+        if (k) { ctx.save(); ctx.strokeStyle = `rgba(255,150,90,${(0.8 * (1 - k)).toFixed(2)})`; ctx.lineWidth = R * 0.1 * (1 - k); ctx.beginPath(); ctx.arc(0, 0, R * (0.8 + 1.5 * k), 0, TAU); ctx.stroke(); ctx.restore(); }
+      } else if (b.kind === "volcano") {   // an umbrella plume at its edge, higher when hit. Falls: one last great eruption, then only cinders
+        const r = R * 0.98, H = R * (0.42 + 0.06 * w + 0.6 * hit) * (1 + 1.4 * k);
+        if (k < 0.75) { ctx.save(); ctx.translate(R * 0.34, -R * 0.66); ctx.rotate(0.45); for (let i = 0; i < 15; i++) { const u = (i / 15 + now * 0.0007) % 1, a = ((i * 0.618) % 1 - 0.5) * 2; ctx.globalAlpha = Math.min(1, (1 - u) * 1.5) * (i % 3 ? 0.55 : 0.95) * (1 - k); ctx.fillStyle = i % 3 ? "#EBD79A" : "#FF9A4A"; ctx.beginPath(); ctx.arc(a * H * 0.85 * u, -H * 4 * u * (1 - u) * (1 - Math.abs(a) * 0.35), R * (i % 3 ? 0.06 + 0.1 * u : 0.04), 0, TAU); ctx.fill(); } ctx.restore(); }
+        at(0, 0, Math.sin(now * 0.05) * 0.04 * hit, () => P("b_vol", r * (1 - 0.15 * k), 1 - Math.max(0, k - 0.35) * 1.6, hit * 0.55 + (k ? 0.7 * (1 - k) : 0)));
+        if (k) { bits(18, "#FF9A4A", 1.9, 0.09, 1.1); bits(9, "#5A3A28", 1.4, 0.15, 0.8); }
+      } else if (b.kind === "magnetar") {   // hit: a starquake shakes the field loops. Falls: the loops snap outward and the star goes quiet
+        const r = R * 1.14 * (1 + 0.015 * w), j = 0.14 * hit * Math.sin(now * 0.06);
+        glow(R * 1.2, "150,170,255", 0.35 * hit * (1 - k));
+        ctx.save(); ctx.rotate(0.1 * w + k * 0.5); ctx.scale(1 + j + k * 0.9, 1 - j + k * 0.9); P("b_mag", r, 1 - k * 1.7, hit * 0.7); ctx.restore();
+        if (k) { ctx.save(); for (let i = 0; i < 3; i++) { const u = Math.max(0, k * 1.25 - i * 0.12); if (!u || u > 1) continue; ctx.strokeStyle = `rgba(178,190,255,${(0.9 * (1 - u)).toFixed(2)})`; ctx.lineWidth = R * 0.07; ctx.beginPath(); ctx.ellipse(0, 0, R * 2.3 * u, R * 1.3 * u, 0.42, 0, TAU); ctx.stroke(); } ctx.restore(); glow(R * 0.5 * (1 - k), "235,242,255", 1 - k); }
+      } else {   // black hole: hit: the disc tilts and flares. Falls: it draws itself in to a point, with one last flash
+        const r = R * 1.12 * (1 + 0.02 * w) * (1 - k * k);
+        at(0, 0, 0.16 * hit + k * 2, () => P("hole", Math.max(0.5, r), 1, hit * 0.7));
+        if (k > 0.55) glow(R * 1.5 * (1 - Math.abs(k - 0.8) * 4), "255,226,170", 1.1 - Math.abs(k - 0.8) * 5);
+      }
+    }
+    // test build: every strength of rock and ice on the board at once
+    function labTough() {
+      let n = 0;
+      for (let r = GRID - 1; r >= 0 && n < 8; r--) for (let c = 0; c < GRID && n < 8; c++) if (bossFree(r, c)) { const t = grid[r][c]; if (n < 4) { t.kind = "rock"; t.gemId = -1; t.hp = n + 1; } else ice[r][c] = n - 3; n++; }
     }
 
     // =====================================================
@@ -12200,7 +12656,7 @@ const ShipLab = (() => {
       grantStore(id); sfx.coin(); toast(L("구매했어요 (테스트용: 실제 결제 없음)"));
     }
     // =====================================================
-    // 12c. SUB PUZZLES — two a week in a three-week rotation; nav chips pay for each stage (stage n costs 2n−1)
+    // 12c. SUB PUZZLES — two a week in a three-week rotation, twelve stages each; nav chips pay for each stage
     //      every stage is rated with 1–3 stars; cleared stages can be replayed for free to earn more stars
     // =====================================================
     const SUB_DEFS = {
@@ -12209,45 +12665,60 @@ const ShipLab = (() => {
       blocks: { name: L("블록 맞추기"), desc: L("도형 조각을 끌어다 놓아 줄을 채워 지워요.") },
       cons: { name: L("별자리 잇기"), desc: L("흩어진 별을 실제 별자리 모양대로 이어요.") },
       lander: { name: L("착륙선 조종"), desc: L("엔진을 끊어 뿜으며 달·화성·타이탄의 착륙장에 살짝 내려앉아요.") },
-      belt: { name: L("소행성대 통과"), desc: L("쏟아지는 소행성 사이로 탐사선을 몰아 소행성대를 빠져나가요.") },
+      belt: { name: L("소행성대 돌파"), desc: L("소행성을 부수고, 날아오는 파편을 피하며 연료와 미사일을 챙겨요.") },
       sling: { name: L("중력 새총"), desc: L("움직이는 행성의 중력을 빌려 탐사선을 목표까지 날려요.") }
     };
     // a three-week rotation. Joining constellations is not in it: it lives in the night sky now.
     const SUB_WEEKS = [["lander", "sling"], ["merge", "capture"], ["blocks", "belt"]];
-    const SUB_STAGES = 30, SUB_CARRY = 300;
+    const SUB_STAGES = 12, SUB_CARRY = 300;
+    // the games know difficulties 1–30; the twelve stages climb through them, slowly at first, and the last one is the hardest
+    const SUB_D = [0, 1, 3, 6, 8, 11, 14, 17, 20, 23, 25, 28, 30], subD = (n) => SUB_D[Math.max(1, Math.min(SUB_STAGES, n))];
+    // each stage is named after a constellation the Sun passes through in a year, in the old order
+    const SUB_SIGNS = ["con-Ari", "con-Tau", "con-Gem", "con-Cnc", "con-Leo", "con-Vir", "con-Lib", "con-Sco", "con-Sgr", "con-Cap", "con-Aqr", "con-Psc"];
+    const subSign = (n) => DEST_MAP[SUB_SIGNS[n - 1]];
+    // TRIAL: while the puzzles are being tried out, all six and all their stages are open, free and without gifts.
+    // Set SUB_TRIAL to false to go back to two puzzles a week (?subweek in the address does the same for one visit).
+    const SUB_TRIAL = !/[?&]subweek/.test(location.search), SUB_OPEN = TEST_BUILD || SUB_TRIAL;
     // design B: each puzzle has its own colour
     const SUB_COL = { merge: "#F2B45A", capture: "#A98BFF", blocks: "#7FD4D8", cons: "#F2EAD6", lander: "#FFC46B", belt: "#FF9A7E", sling: "#8CC8FF" };
     // weeks start on Monday 00:00 local time; the rotation starts with the week of 2026-12-14
     function subWeekId() { const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)); return Math.round((mon - new Date(2026, 11, 14)) / (7 * 86400000)); }
     // this week's two puzzles; the test build opens all of them at once
     const subWeekPair = () => { const w = subWeekId(), n = SUB_WEEKS.length; return SUB_WEEKS[(((w - 2) % n) + n) % n]; };
-    const subPair = () => TEST_BUILD ? Object.keys(SUB_DEFS).filter(k => k !== "cons") : subWeekPair();
+    const subPair = () => SUB_OPEN ? Object.keys(SUB_DEFS).filter(k => k !== "cons") : subWeekPair();
     function subState() {
       const wk = subWeekId();
       if (!save.sub || (save.sub.week !== wk && save.sub.week !== wk + 1)) {   // one week ahead: the clock went back a little (time zone); keep it
         if (save.sub) {
           // leftover chips carry over, up to 300 (said on the sheet); a stage that was paid for but never cleared is paid back in full on top
-          const cut = Math.max(0, save.chips - SUB_CARRY), back = Object.values(save.sub.paid || {}).reduce((a, n) => a + (n > 0 ? subCost(n) : 0), 0);
+          const cut = Math.max(0, save.chips - SUB_CARRY), back = Object.values(save.sub.paid || {}).reduce((a, n) => a + (n > 0 ? (save.sub.v === 12 ? subCost(n) : 2 * n - 1) : 0), 0);
           save.chips = Math.min(save.chips, SUB_CARRY) + back;
           const msg = [back ? L`못 깬 단계의 칩 ${back}개를 돌려받았어요` : "", cut ? L`남은 칩은 ${SUB_CARRY}개까지만 이어졌어요` : ""].filter(Boolean).join(" · ");
           if (msg) noteLater(msg);
         }
-        save.sub = { week: wk, done: {}, paid: {}, stars: {} }; persistSave();
+        save.sub = { week: wk, v: 12, done: {}, paid: {}, stars: {} }; persistSave();
       }
       if (!save.sub.stars) save.sub.stars = {};
+      // a week begun with thirty stages: what was cleared counts for the new stage of the same difficulty, a paid stage is paid back
+      if (save.sub.v !== 12) {
+        const o = save.sub; let back = 0;
+        for (const k in o.paid || {}) if (o.paid[k] > 0) back += 2 * o.paid[k] - 1;
+        for (const k in o.done) { let m = 0; while (m < SUB_STAGES && SUB_D[m + 1] <= o.done[k]) m++; o.done[k] = m; }
+        for (const k in o.stars) { const t = {}; for (let m = 1; m <= SUB_STAGES; m++) if (o.stars[k][SUB_D[m]]) t[m] = o.stars[k][SUB_D[m]]; o.stars[k] = t; }
+        o.paid = {}; o.v = 12; save.chips += back; persistSave();
+        if (back) noteLater(L`못 깬 단계의 칩 ${back}개를 돌려받았어요`);
+      }
       // joining constellations has left the sub-puzzles: a stage paid for and not cleared is paid back
       if (save.sub.paid && save.sub.paid.cons) { const back = subCost(save.sub.paid.cons); delete save.sub.paid.cons; save.chips += back; persistSave(); noteLater(L`못 깬 단계의 칩 ${back}개를 돌려받았어요`); }
       return save.sub;
     }
-    const subTp = (n) => n <= 10 ? 10 : n <= 20 ? 15 : 20;   // exploration points for a stage's first clear each week
-    const subCost = (n) => 2 * n - 1;
+    const subTp = (n) => n <= 4 ? 15 : n <= 8 ? 20 : 25;   // exploration points for a stage's first clear each week
+    const subCost = (n) => 2 * subD(n) - 1;                 // the chips a stage of this difficulty has always cost
+    const SUB_GIFTS = [null, [20, "energy", 30], [20, "heart", 1], [25, "energy", 30], [100, "laser"], [40, "plusMoves"], [45, "plusMoves"], [50, "laser"], [200, "blackhole"], [70, "plusMoves"], [75, "laser"], [80, "plusMoves"], [400, "energy", 300]];
     function subReward(n) {
-      if (n === 30) return { am: 400, energy: 300, txt: L("반물질 400 · 별빛 에너지 300") };
-      if (n === 10 || n === 20) return { am: 200, boost: "blackhole", txt: L("반물질 200 · 초신성 부스터") };
-      if (n % 10 === 5) return { am: 100, boost: "laser", txt: L("반물질 100 · 탐사선 부스터") };
-      const am = n < 10 ? 15 + (n % 3) * 5 : n < 20 ? 30 + (n % 3) * 10 : 60 + (n % 3) * 10;
-      const extra = n < 10 ? (n % 2 ? { energy: 30, t: L("별빛 에너지 30") } : { heart: 1, t: L("하트 1개") }) : n < 20 ? { boost: "plusMoves", t: L("이동 +3 부스터") } : { boost: n % 2 ? "laser" : "plusMoves", t: n % 2 ? L("탐사선 부스터") : L("이동 +3 부스터") };
-      return { am, ...extra, txt: L`반물질 ${am} · ${extra.t}` };
+      const [am, k, v] = SUB_GIFTS[n];
+      const t = k === "energy" ? L`별빛 에너지 ${v}` : k === "heart" ? L("하트 1개") : k === "laser" ? L("탐사선 부스터") : k === "blackhole" ? L("초신성 부스터") : L("이동 +3 부스터");
+      return { am, ...(k === "energy" ? { energy: v } : k === "heart" ? { heart: 1 } : { boost: k }), txt: L`반물질 ${am} · ${t}` };
     }
     function giveSubReward(n) {
       const r = subReward(n);
@@ -12258,34 +12729,36 @@ const ShipLab = (() => {
     }
     const SUB_STAR_AM = 5;   // antimatter for each new star earned on a stage
 
-    // ---- the sub-puzzle screen: the week's puzzles, each a path of 30 stages ----
+    // ---- the sub-puzzle screen: the week's puzzles, each a path of 12 stages ----
     let subTab = null;
     function openSub(tab) {
       const st = subState(), pair = subPair();
       subTab = tab || subTab && pair.includes(subTab) && subTab || pair[0];
       openModal("sub-modal");
-      $("sub-chips").textContent = TEST_BUILD ? "∞" : save.chips.toLocaleString();
+      $("sub-chip-pic").replaceChildren(rewardPic("chips", 26));
+      $("sub-chips").textContent = SUB_OPEN ? "∞" : save.chips.toLocaleString();
       const tabs = $("sub-tabs"); tabs.replaceChildren(); tabs.classList.toggle("wrap", pair.length > 2);
       for (const id of pair) { const b = document.createElement("button"); b.type = "button"; b.textContent = SUB_DEFS[id].name; b.className = id === subTab ? "active" : ""; b.addEventListener("click", () => { sfx.click(); openSub(id); }); tabs.appendChild(b); }
       const def = SUB_DEFS[subTab], done = st.done[subTab] || 0, next = done + 1, stars = st.stars[subTab] || {};
       const starSum = Object.values(stars).reduce((a, b) => a + b, 0);
       $("sub-desc").textContent = def.desc + " " + L`이번 주 ${done}/${SUB_STAGES}단계 · 별 ${starSum}/${SUB_STAGES * 3}`;
+      if (SUB_TRIAL && !TEST_BUILD) $("sub-desc").textContent = def.desc;
       // stages as a row of cards: the one to play sits in the middle, its neighbours peek in by half
       const path = $("sub-path"); path.replaceChildren();
       const cards = [];
       for (let n = 1; n <= SUB_STAGES; n++) {
-        const open = TEST_BUILD || n <= next, sN = stars[n] || 0;
+        const open = SUB_OPEN || n <= next, sN = stars[n] || 0;
         const el = document.createElement("button"); el.type = "button";
-        el.className = "sc-card" + (n <= done ? " done" : n === next ? " cur" : "") + (n % 5 === 0 ? " big" : "") + (open ? "" : " shut");
-        el.innerHTML = `<span class="sc-tag"></span><canvas class="sc-ic" aria-hidden="true"></canvas><b class="sc-n tnum"></b><span class="sc-stars"></span><small class="sc-gift"></small>`;
+        el.className = "sc-card" + (n <= done ? " done" : n === next ? " cur" : "") + (n % 4 === 0 ? " big" : "") + (open ? "" : " shut");
+        el.innerHTML = `<span class="sc-tag"></span><canvas class="sc-ic" aria-hidden="true"></canvas><b class="sc-n tnum"></b><small class="sc-sign"></small><span class="sc-stars"></span><small class="sc-gift"></small>`;
         el.querySelector(".sc-tag").textContent = n <= done ? L("완료") : n === next ? L("이번 단계") : open ? L("열림") : L("잠김");
-        el.querySelector(".sc-n").textContent = L`${n}단계`;
+        el.querySelector(".sc-n").textContent = L`${n}단계`; el.querySelector(".sc-sign").textContent = subSign(n).name;
         el.querySelector(".sc-stars").innerHTML = [0, 1, 2].map(i => `<i class="${i < sN ? "on" : ""}">★</i>`).join("");
-        el.querySelector(".sc-gift").textContent = n % 5 === 0 ? L`큰 선물 · ${subReward(n).txt}` : L`선물 · ${subReward(n).txt}`;
+        el.querySelector(".sc-gift").textContent = n % 4 === 0 ? L`큰 선물 · ${subReward(n).txt}` : L`선물 · ${subReward(n).txt}`;
         el.addEventListener("click", () => { const i = n - 1; if (i !== sel) { sfx.click(); go2(i, true); } else $("sub-go").click(); });
         path.appendChild(el); cards.push(el);
       }
-      cards.forEach(c => paintSubIcon(c.querySelector("canvas"), subTab));
+      cards.forEach((c, i) => paintSubSign(c.querySelector("canvas"), i + 1, SUB_COL[subTab]));
       const info = $("sub-next"), go = $("sub-go");
       let sel = Math.min(next, SUB_STAGES) - 1;
       const center = (i) => cards[i].offsetLeft - (path.clientWidth - cards[i].offsetWidth) / 2;
@@ -12301,8 +12774,8 @@ const ShipLab = (() => {
         const m = sel + 1, paid = st.paid[subTab] === m, cost = subCost(m);
         cards.forEach((c, i) => c.classList.toggle("sel", i === sel));
         go.onclick = null; go.disabled = false;
-        if (TEST_BUILD) {
-          info.textContent = L("테스트용: 아무 단계나 골라 바로 해 볼 수 있어요 (칩 안 씀).");
+        if (SUB_OPEN) {
+          info.textContent = TEST_BUILD ? L("테스트용: 아무 단계나 골라 바로 해 볼 수 있어요 (칩 안 씀).") : L("시험 기간: 모든 게임과 단계가 열려 있어요. 칩은 안 쓰고 선물도 없어요.");
           go.textContent = L`${m}단계 시작`;
           go.onclick = () => { sfx.click(); closeModal("sub-modal"); startSubGame(subTab, m, { test: 1 }); };
         } else if (m <= done) {
@@ -12324,8 +12797,27 @@ const ShipLab = (() => {
       }
       paintSel();
       const fit = () => { const W = path.clientWidth; path.style.setProperty("--sp-cw", Math.round(W * 0.5) + "px"); path.style.setProperty("--sp-pad", Math.round(W * 0.25) + "px"); };
-      fit(); cards.forEach(c => paintSubIcon(c.querySelector("canvas"), subTab));
+      fit(); cards.forEach((c, i) => paintSubSign(c.querySelector("canvas"), i + 1, SUB_COL[subTab]));
       requestAnimationFrame(() => { fit(); path.scrollLeft = center(sel); scaleCards(); });
+    }
+    // a stage card shows the figure of its constellation, drawn from the real star positions
+    function paintSubSign(cv, n, col) {
+      const px = Math.round((cv.clientWidth || 96) * Math.min(3, devicePixelRatio || 1)); if (cv.width !== px) cv.width = cv.height = px;
+      const x = cv.getContext("2d"), d = subSign(n), R = Math.PI / 180, all = d.lines.flat(); x.clearRect(0, 0, px, px);
+      const m = all.reduce((t, p) => [t[0] + Math.cos(p[0] * R), t[1] + Math.sin(p[0] * R), t[2] + p[1]], [0, 0, 0]), ra = Math.atan2(m[1], m[0]) / R, de = m[2] / all.length;
+      const pr = ([a, b]) => [-(((a - ra + 900) % 360) - 180) * Math.cos(de * R), -(b - de)], P = all.map(pr);
+      const x0 = Math.min(...P.map(p => p[0])), x1 = Math.max(...P.map(p => p[0])), y0 = Math.min(...P.map(p => p[1])), y1 = Math.max(...P.map(p => p[1]));
+      const k = px * 0.8 / Math.max(x1 - x0, y1 - y0, 1), at = (p) => { const q = pr(p); return [px / 2 + (q[0] - (x0 + x1) / 2) * k, px / 2 + (q[1] - (y0 + y1) / 2) * k]; };
+      x.strokeStyle = col; x.lineWidth = px * 0.013; x.lineJoin = x.lineCap = "round";
+      for (const l of d.lines) { x.beginPath(); l.forEach((p, i) => { const [a, b] = at(p); i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.stroke(); }
+      const seen = new Set(); let near = null; try { near = skyStarsNear((ra + 360) % 360, de, 40); } catch (_) {}
+      for (const p of all) {
+        const [a, b] = at(p), id = Math.round(a) + "," + Math.round(b); if (seen.has(id)) continue; seen.add(id);
+        let mag = 3.5; if (near) for (const q of near) if (Math.abs(((q[0] - p[0] + 900) % 360) - 180) < 0.4 && Math.abs(q[1] - p[1]) < 0.3) { mag = Math.min(mag, q[2]); }
+        const r = px * (0.036 - 0.005 * Math.max(0, Math.min(4, mag)));
+        const g = x.createRadialGradient(a, b, 0, a, b, r * 3); g.addColorStop(0, "rgba(255,255,255,0.75)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.beginPath(); x.arc(a, b, r * 3, 0, TAU); x.fill();
+        x.fillStyle = "#fff"; x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill();
+      }
     }
     // a stage won with s stars: first clear pays the stage gift; new stars pay a little antimatter
     function subWon(id, n, s) {
@@ -12343,12 +12835,12 @@ const ShipLab = (() => {
     const SG = { id: null, n: 0, game: null, raf: 0, fx: [], txt: [], bg: null, opt: {}, hintT0: 0 };
     function startSubGame(id, n, opt) {
       const ov = $("sub-game"); ov.classList.add("show");
-      $("sg-title").textContent = SUB_DEFS[id].name; $("sg-stage").textContent = L`${n}단계` + (opt && opt.replay ? " · " + L("다시 하기") : opt && opt.test ? " · " + L("테스트") : "");
+      $("sg-title").textContent = SUB_DEFS[id].name; $("sg-stage").textContent = L`${n}단계` + (opt && opt.replay ? " · " + L("다시 하기") : "");
       $("sg-msg").textContent = ""; $("sg-retry").hidden = true; $("sg-result").hidden = true;
       SG.id = id; SG.n = n; SG.opt = opt || {}; SG.fx = []; SG.txt = []; SG.t0 = performance.now();
       ov.style.setProperty("--sgc", SUB_COL[id] || "#F2CC7A");
-      try { paintSubWorld(id, n); } catch (_) {}
-      SG.game = ({ merge: mergeGame, capture: captureGame, blocks: blocksGame, cons: consGame, lander: landerGame, belt: beltGame, sling: slingGame })[id](n, SG.opt.sky);
+      try { paintSubWorld(id, subD(n)); } catch (_) {}
+      SG.game = ({ merge: mergeGame, capture: captureGame, blocks: blocksGame, cons: consGame, lander: landerGame, belt: beltGame, sling: slingGame })[id](subD(n), SG.opt.sky);
       if (SG.opt.sky) { $("sg-title").textContent = SG.opt.sky.name; $("sg-stage").textContent = innerWidth < 360 ? "" : L("별 잇기"); }
       $("sg-goal").textContent = SG.game.goal;
       save.subTut = save.subTut || {};
@@ -12376,7 +12868,7 @@ const ShipLab = (() => {
       const k = id === "lander" ? (n <= 10 ? "moon" : n <= 20 ? "mars" : "saturn") : SUB_WORLD[id] || "moon", R = w / 2 - 2;
       ctx.save(); ctx.translate(w / 2, h / 2); if (!(k === "saturn" ? pic(ctx, "p_saturn", R * 0.82) : pic(ctx, "p_" + k, R, 1.02))) drawCelestial(ctx, 0, 0, R * (k === "saturn" ? 0.5 : 0.94), DEST_MAP[k], 0); ctx.restore();
     }
-    pcThen.push(() => { if (SG.game) paintSubWorld(SG.id, SG.n); });
+    pcThen.push(() => { if (SG.game) paintSubWorld(SG.id, subD(SG.n)); });
     function syncSubHud() {
       const g = SG.game; if (!g) return;
       $("sg-hud").textContent = g.hud ? g.hud() : "";
@@ -12412,14 +12904,14 @@ const ShipLab = (() => {
       box.querySelector(".sgr-title").textContent = s === 3 ? L("완벽해요!") : s === 2 ? L("잘했어요!") : L("성공!");
       const g = SG.game, lines = [];
       if (g && g.doneNote) lines.push(g.doneNote);
-      if (res.test) lines.push(L`테스트용이라 선물은 받지 않아요 · 원래 선물: ${res.r.txt}` + L` · 탐사 포인트 +${subTp(SG.n)}`);
+      if (res.test) lines.push(L`시험 기간이라 선물은 받지 않아요 · 원래 선물: ${res.r.txt}` + L` · 탐사 포인트 +${subTp(SG.n)}`);
       else { if (res.first && res.r) lines.push(L`선물: ${res.r.txt}`, L`탐사 포인트 +${subTp(SG.n)}`); if (res.gain) lines.push(L`새로 얻은 별 · 반물질 +${res.gain}`); else if (!res.first) lines.push(res.prev >= s ? L("이전 기록과 같거나 낮아요.") : ""); }
       if (s < 3 && g && g.starTip) lines.push(g.starTip);
       box.querySelector(".sgr-rew").textContent = lines.filter(Boolean).join("\n");
       const st = subState(), nextN = SG.n + 1, nb = $("sgr-next");
-      const canNext = nextN <= SUB_STAGES && (TEST_BUILD || nextN <= (st.done[SG.id] || 0) + 1);
+      const canNext = nextN <= SUB_STAGES && (SUB_OPEN || nextN <= (st.done[SG.id] || 0) + 1);
       nb.hidden = !canNext;
-      nb.textContent = TEST_BUILD || nextN <= (st.done[SG.id] || 0) ? L`${nextN}단계` : L`${nextN}단계 · 칩 ${subCost(nextN)}`;
+      nb.textContent = SUB_OPEN || nextN <= (st.done[SG.id] || 0) ? L`${nextN}단계` : L`${nextN}단계 · 칩 ${subCost(nextN)}`;
     }
     // background: slow twinkling stars
     function subBg(ctx, w, h, now) {
@@ -12743,8 +13235,18 @@ const ShipLab = (() => {
     // =====================================================
     // 3) BLOCK FIT — drag shape pieces onto an 8×8 hull; full rows and columns clear
     // =====================================================
-    const PIECES = [[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[1,0],[1,1]],[[0,1],[1,0],[1,1]],[[0,0],[0,1],[1,1]],
-      [[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,1],[1,0],[1,1],[1,2]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],[[0,0],[0,1],[0,2],[0,3],[0,4]]];
+    // Shapes of the block puzzle, drawn as rows ("#" = a cell); every turned and mirrored form is made from the one drawing.
+    // [first stage, weight at stage 1, weight from stage 20, drawing]: long and large ones turn up from the start, but rarely, and grow more common.
+    const BLOCK_KINDS = [
+      [1, 7, 5, "#"], [1, 14, 9, "##"], [1, 16, 11, "###"], [1, 17, 11, "#./##"], [1, 11, 9, "##/##"],
+      [1, 7, 8, "####"], [1, 5, 9, "#../###"], [1, 4, 7, ".#./###"], [3, 2, 6, "##./.##"], [1, 4, 6, "###/###"],
+      [1, 4, 6, "#####"], [1, 3, 5, "###/###/###"], [4, 1, 5, "#../#../###"], [6, 1, 4, "#./.#"], [10, 0, 3, "#../.#./..#"], [12, 0, 3, "#.#/###"], [14, 0, 2, ".#./###/.#."],
+    ].map(([from, w0, w1, art]) => {
+      const base = art.split("/").flatMap((row, r) => [...row].map((ch, c) => ch === "#" ? [r, c] : null).filter(Boolean)), forms = new Map();
+      const tidy = (cells) => { const r0 = Math.min(...cells.map(q => q[0])), c0 = Math.min(...cells.map(q => q[1])); return cells.map(([r, c]) => [r - r0, c - c0]).sort((x, y) => x[0] - y[0] || x[1] - y[1]); };
+      let f = base; for (let m = 0; m < 2; m++) { for (let k = 0; k < 4; k++) { f = tidy(f.map(([r, c]) => [c, -r])); forms.set(JSON.stringify(f), f); } f = f.map(([r, c]) => [r, -c]); }
+      return { from, w0, w1, size: base.length, forms: [...forms.values()] };
+    });
     const PIECE_COL = ["#E8C77E", "#7FD4D8", "#EE8A7A", "#A88BE8", "#9FD08A", "#F0A0C8"];
     function blockCell(ctx, x, y, s, col, a = 1) {
       ctx.globalAlpha = a;
@@ -12767,14 +13269,23 @@ const ShipLab = (() => {
       const rocks = n >= 8 ? Math.min(12, 2 + Math.floor((n - 8) / 2)) : 0;
       for (let k = 0, tries = 0; k < rocks && tries < 400; tries++) { const r = Math.floor(Math.random() * N), c = Math.floor(Math.random() * N); if (B[r][c]) continue; B[r][c] = -1; if (B[r].every(Boolean) || B.every(row => row[c])) { B[r][c] = 0; continue; } k++; }
       let lines = 0, pieces = 0, streak = 0, sel = -1, geo = null, flash = [], drag = null;
-      const pool = n < 6 ? 9 : n < 14 ? 14 : PIECES.length;
-      const newPiece = () => ({ cells: PIECES[Math.floor(Math.random() * pool)], col: 1 + Math.floor(Math.random() * PIECE_COL.length), used: false, born: performance.now() });
-      const deal = () => Array.from({ length: 3 }, newPiece);
-      let tray = deal();
+      const grow = Math.min(1, (n - 1) / 19), kinds = BLOCK_KINDS.filter(k => n >= k.from).map(k => ({ k, w: k.w0 + (k.w1 - k.w0) * grow })).filter(o => o.w > 0), wSum = kinds.reduce((t, o) => t + o.w, 0);
+      const BIG = 5, bigMax = n < 10 ? 1 : 2;   // at most this many large pieces in the hand at once
+      const pickKind = (max) => { for (let t = 0; t < 30; t++) { let x = Math.random() * wSum; for (const o of kinds) if ((x -= o.w) < 0) { if (o.k.size <= max) return o.k; break; } } return BLOCK_KINDS[1]; };
+      // a new piece for the hand; "hand" = the pieces that stay
+      const newPiece = (hand = []) => {
+        const make = (max) => { const k = pickKind(max); return { cells: k.forms[Math.floor(Math.random() * k.forms.length)], col: 1 + Math.floor(Math.random() * PIECE_COL.length), used: false, born: performance.now() }; };
+        let p = make(hand.filter(q => q && !q.used && q.cells.length >= BIG).length >= bigMax ? BIG - 1 : 9);
+        // the game never ends because a large piece was drawn: if nothing in the hand can be put down, that one is drawn again as a smaller one
+        if (p.cells.length >= BIG - 1 && ![...hand, p].some(q => q && !q.used && canPut(q))) p = make(BIG - 2);
+        return p;
+      };
       const fits = (p, r0, c0) => p.cells.every(([r, c]) => r0 + r >= 0 && r0 + r < N && c0 + c >= 0 && c0 + c < N && !B[r0 + r][c0 + c]);
-      const anyFit = () => tray.some(p => !p.used && [...Array(N * N).keys()].some(k => fits(p, Math.floor(k / N), k % N)));
+      const canPut = (p) => { for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (fits(p, r, c)) return true; return false; };
+      const anyFit = () => tray.some(p => !p.used && canPut(p));
+      let tray = []; while (tray.length < 3) tray.push(newPiece(tray));
       // pieces a tidy player needs: the cells to fill divided by the average piece size of this stage's pool
-      const avg = PIECES.slice(0, pool).reduce((t, p) => t + p.length, 0) / pool, par3 = Math.ceil(goal * 8 / avg * 1.1), par2 = Math.ceil(par3 * 1.45);
+      const avg = kinds.reduce((t, o) => t + o.w * o.k.size, 0) / wSum, par3 = Math.ceil(goal * 8 / avg * 1.1), par2 = Math.ceil(par3 * 1.45);
       const place = (i, r, c) => {
         const p = tray[i]; if (!p || p.used || !fits(p, r, c)) { sfx.invalid(); return false; }
         for (const [dr, dc] of p.cells) B[r + dr][c + dc] = p.col;
@@ -12793,7 +13304,7 @@ const ShipLab = (() => {
             const cx = geo.x0 + geo.S / 2, cy = geo.y0 + geo.S / 2;
             if (nl >= 2) subFloat(cx, cy, L`콤보 ×${nl}`, "#FFE6A0"); else if (streak >= 2) subFloat(cx, cy, L`연속 ${streak}`, "#7FD4D8"); }
         } else streak = 0;
-        tray[i] = newPiece();
+        tray[i] = newPiece(tray.filter((q, j) => j !== i));
         syncSubHud();
         if (lines >= goal) subFinish(true); else if (!anyFit()) subFinish(false);
         return true;
@@ -12802,7 +13313,7 @@ const ShipLab = (() => {
       // where a dragged piece would land: its top-left cell under the lifted piece
       const dropCell = (x, y, p) => { const mr = Math.max(...p.cells.map(q => q[0])) + 1, mc = Math.max(...p.cells.map(q => q[1])) + 1; return [Math.round((y - geo.cs * (mr + 1.1) - geo.y0) / geo.cs), Math.round((x - geo.cs * mc / 2 - geo.x0) / geo.cs)]; };
       const g = {
-        dbg: { B, tray: () => tray, fits, place, goal, lines: () => lines, pieces: () => pieces, par3, par2, geo: () => geo },
+        dbg: { B, tray: () => tray, setTray: (cells) => { tray = cells.map((q, j) => ({ cells: q, col: 1 + j, used: false, born: 0 })); }, avg, fits, place, goal, lines: () => lines, pieces: () => pieces, par3, par2, geo: () => geo },
         goal: L`목표: 줄 ${goal}개 지우기` + (rocks ? " · " + L("소행성 조각도 줄과 함께 지워져요") : ""), failMsg: L("더 놓을 자리가 없어요."),
         hud: () => L`지운 줄 ${lines}/${goal} · 쓴 조각 ${pieces}`,
         hint: (w, h) => { if (!geo || tray[0].used) return null; const t = geo.tray[0]; return { x0: t.x + t.w / 2, y0: t.y + t.h / 2, x1: geo.x0 + geo.cs * 2, y1: geo.y0 + geo.cs * 5, text: L("조각을 판으로 끌어다 놓아요") }; },
@@ -13260,70 +13771,216 @@ const ShipLab = (() => {
     function startCue(ctx, w, y, text) { ctx.font = "800 15px Pretendard Variable, sans-serif"; const tw = ctx.measureText(text).width + 28; ctx.fillStyle = "rgba(10,16,40,0.9)"; ctx.beginPath(); ctx.roundRect(w / 2 - tw / 2, y - 18, tw, 36, 18); ctx.fill(); ctx.fillStyle = "#FFE0A0"; ctx.textAlign = "center"; ctx.fillText(text, w / 2, y + 5); }
 
     // =====================================================
-    // 9) ASTEROID BELT RUN — drag to weave a probe through falling rocks to the far side of the belt
-    //    from stage 6 the probe burns fuel and needs the blue cells; from 16 some rocks drift sideways fast
+    // 9) ASTEROID BELT SHOOTER — hold to fire, drag to fly; a broken asteroid throws its pieces at the ship one by one,
+    //    and one of the pieces is fuel or missiles, because both only last about ten seconds
     // =====================================================
+    // small baked rocks. The look says how many hits are left: 1 a heap of rubble, 2 a cratered stone, 3 a sharp-edged slab, 4 an iron block
+    // with a bright rim and crossed bands; the fifth is the gas pocket. The second five are the same ones, white for a moment after a hit
+    let beltSpr = null;
+    function beltSprites() {
+      if (beltSpr || !pcReady || !PC.rock || !PC.rock2) return beltSpr;
+      const poly = (x, m, f) => { x.beginPath(); for (let i = 0; i < m; i++) { const a = i * TAU / m - 0.3, q = f(i); i ? x.lineTo(Math.cos(a) * q, Math.sin(a) * q) : x.moveTo(Math.cos(a) * q, Math.sin(a) * q); } x.closePath(); };
+      const tint = (x, col) => { x.save(); x.globalCompositeOperation = "source-atop"; x.fillStyle = col; x.fillRect(-60, -60, 120, 120); x.restore(); };
+      const looks = [
+        (x) => { for (const [a, b, q] of [[-27, -16, 19], [-4, -31, 13], [24, -18, 22], [35, 10, 12], [-33, 13, 11], [17, 26, 18], [-14, 25, 20], [-36, -1, 9], [2, 38, 9], [1, 0, 25]]) { x.save(); x.translate(a, b); x.rotate(a); pic(x, "rock2", q); x.restore(); } tint(x, "rgba(214,160,96,0.42)"); },
+        (x) => { pic(x, "rock", 44); },
+        (x) => { const q = [47, 34, 45, 38, 48, 33, 43], f = (i) => q[i % 7]; x.save(); poly(x, 7, f); x.clip(); pic(x, "rock", 62); tint(x, "rgba(58,84,120,0.55)");
+          for (let i = 0; i < 7; i++) { const a = i * TAU / 7 - 0.3, b = (i + 1) * TAU / 7 - 0.3; x.beginPath(); x.moveTo(-5, -4); x.lineTo(Math.cos(a) * 50, Math.sin(a) * 50); x.lineTo(Math.cos(b) * 50, Math.sin(b) * 50); x.closePath(); x.fillStyle = `rgba(${i % 2 ? "205,226,255" : "8,14,30"},${[0.3, 0.34, 0.16, 0.44, 0.22, 0.3, 0.42][i]})`; x.fill(); }
+          x.restore(); poly(x, 7, f); x.strokeStyle = "#A9C2E4"; x.lineWidth = 2.5; x.lineJoin = "round"; x.stroke(); },
+        (x) => { const f = () => 46; x.save(); poly(x, 8, f); x.clip(); pic(x, "rock2", 66); const m = x.createLinearGradient(-40, -40, 40, 40); m.addColorStop(0, "rgba(236,242,250,0.8)"); m.addColorStop(0.45, "rgba(92,104,122,0.8)"); m.addColorStop(1, "rgba(24,30,42,0.88)"); x.fillStyle = m; x.fillRect(-60, -60, 120, 120);
+          x.lineWidth = 3; x.strokeStyle = "rgba(240,246,255,0.5)"; x.beginPath(); for (const u of [-24, 0, 24]) { x.moveTo(u - 40, 40); x.lineTo(u + 40, -40); x.moveTo(u - 40, -40); x.lineTo(u + 40, 40); } x.stroke(); x.restore(); poly(x, 8, () => 43); x.strokeStyle = "#F2F6FC"; x.lineWidth = 6; x.lineJoin = "round"; x.stroke(); },
+        (x) => { pic(x, "rock2", 44); tint(x, "rgba(20,8,6,0.62)"); x.lineCap = "round"; x.lineJoin = "round"; for (const [c, lw] of [["#FF7A2E", 7], ["#FFE9B0", 3]]) { x.strokeStyle = c; x.lineWidth = lw; x.beginPath(); for (const l of [[-30, -14, -12, -6, 0, 0, 12, -14, 26, -20], [0, 0, 4, 16, -6, 32], [4, 16, 24, 20]]) { x.moveTo(l[0], l[1]); for (let i = 2; i < l.length; i += 2) x.lineTo(l[i], l[i + 1]); } x.stroke(); } x.fillStyle = "#FFE9B0"; x.beginPath(); x.arc(0, 0, 8, 0, TAU); x.fill(); }];
+      const mk = (f, white) => { const c = document.createElement("canvas"); c.width = c.height = 120; const x = c.getContext("2d"); x.translate(60, 60); f(x); if (white) tint(x, "rgba(255,246,228,0.8)"); return c; };
+      return beltSpr = [...looks.map(f => mk(f)), ...looks.map(f => mk(f, 1))];
+    }
+    // twelve stages, each with something of its own. w: weights of 1- to 4-hit asteroids; bin/gas/moon/wall: chance that an arrival is that kind;
+    // comet: seconds between comets; split: pieces that break again; two: pieces that take two hits; look: the picture on the start card
+    const BELT_ROWS = {
+      1: { w: [1, 0, 0, 0], every: 2.0, loose: 0, target: 140, look: 0, tip: L("한 번에 부서지는 돌무더기") },
+      3: { w: [0.3, 0.7, 0, 0], every: 2.0, loose: 0, target: 170, look: 1, tip: L("두 번 맞아야 깨지는 돌") },
+      6: { w: [0.4, 0.6, 0, 0], every: 2.0, loose: 0, comet: 3.2, target: 200, look: "comet", tip: L("옆에서 스쳐 가는 혜성") },
+      8: { w: [0.15, 0.25, 0.6, 0], every: 1.9, loose: 0.2, target: 220, look: 2, tip: L("세 번 맞아야 깨지는 모난 돌") },
+      11: { w: [0.3, 0.45, 0.25, 0], every: 1.9, loose: 0, split: 0.5, target: 260, look: 0, tip: L("파편이 한 번 더 쪼개져요") },
+      14: { w: [0.25, 0.5, 0.25, 0], every: 2.3, loose: 0.2, bin: 0.65, target: 280, look: "bin", tip: L("서로 도는 쌍둥이 소행성") },
+      17: { w: [0.1, 0.15, 0.2, 0.55], every: 1.75, loose: 0.5, two: 0.3, target: 290, look: 3, tip: L("네 번 맞아야 깨지는 쇳덩이") },
+      20: { w: [0.2, 0.4, 0.3, 0.1], every: 1.3, loose: 1.1, gas: 0.35, target: 360, look: 4, tip: L("맞으면 주변까지 터지는 가스 소행성") },
+      23: { w: [0.2, 0.4, 0.3, 0.1], every: 1.7, loose: 0.3, wall: 0.38, target: 270, look: "wall", tip: L("틈이 하나뿐인 돌 벽") },
+      25: { w: [0, 0.4, 0.4, 0.2], every: 1.8, loose: 0.4, moon: 0.6, target: 360, look: "moon", tip: L("작은 돌을 두르고 오는 소행성") },
+      28: { w: [0.2, 0.35, 0.3, 0.15], every: 1.5, loose: 0.45, comet: 1.1, bin: 0.25, gas: 0.12, target: 380, look: "comets", tip: L("쉴 새 없이 지나가는 혜성 떼") },
+      30: { w: [0.15, 0.3, 0.3, 0.25], every: 1.26, loose: 0.85, comet: 2.2, split: 0.25, two: 0.15, bin: 0.14, gas: 0.12, moon: 0.13, wall: 0.1, target: 400, look: "all", tip: L("지금까지 나온 게 모두 몰려와요") }
+    };
+    // our own ship, painted once from the hangar's model (only from act 3 on: before that the story's probe flies)
+    function beltShip() {
+      if (!(save.voy && save.voy.act >= 3)) return null;
+      const c = document.createElement("canvas"); c.width = c.height = 240; const x = c.getContext("2d"); x.scale(3, 3); x.beginPath(); x.arc(40, 40, 37.5, 0, TAU); x.clip();
+      try { drawPlayerShip(x, 40, 40, -Math.PI / 2, 1.6, getSkin(), 0, 0.15); } catch (_) { return null; }
+      return c;
+    }
     function beltGame(n) {
-      const k = (n - 1) / 29;
-      const len = 1400 + k * 1600, rate = 1.3 + k * 2.0, speed = 140 + k * 110, fuelOn = n >= 6, drift = n >= 16 ? 30 + k * 60 : 20;
-      const s = { x: 0.5, tx: 0.5, dist: 0, hp: 3, rocks: [], cells: [], got: 0, inv: 0, spawn: 0.6, cspawn: 1.2, fuel: 100 };
-      let over = false, W = 390, H = 600;
+      const k = (n - 1) / 29, HP = 5, CAP = 64;
+      const M = BELT_ROWS[n] || BELT_ROWS[Object.keys(BELT_ROWS).map(Number).reduce((a, b) => Math.abs(b - n) < Math.abs(a - n) ? b : a)];
+      const target = M.target, every = M.every, loose = M.loose, split = M.split || 0, aim = 135 + 84 * k, fall = 62 + 48 * k, burn = 100 / (12 - 2 * k);
+      const s = { x: 0, y: 0, tx: 0, ty: 0, hp: HP, score: 0, fuel: 100, ammo: 100, rocks: [], items: [], shots: [], rings: [], inv: 0, held: false, big: 0.2, small: 2, fire: 0, need: 0, gap: 0, shake: 0, t: 0, idle: 0, comets: [], comet: M.comet ? 2.5 : 0 };
+      const ship = beltShip(), streaks = Array.from({ length: 26 }, () => [Math.random(), Math.random(), 0.4 + Math.random() * 0.6]);
+      let W = 390, H = 600, main = null, ox = 0, oy = 0, dirty = 0, beat = 0;
+      const R = (a, b) => a + Math.random() * (b - a), heat = () => Math.min(1, s.score / target);
+      const place = (x, y) => { s.tx = Math.max(22, Math.min(W - 22, x)); s.ty = Math.max(H * 0.42, Math.min(H - 40, y)); };
+      const end = (won, msg) => { if (g.done) return; g.done = true; if (msg) g.failMsg = msg; syncSubHud(); subFinish(won); };
+      // the lower of the two supplies is the likelier one
+      const item = (x, y, vx, vy, wait) => { const lowFuel = s.fuel < s.ammo; const kind = Math.random() < 0.72 ? (lowFuel ? "fuel" : "ammo") : (lowFuel ? "ammo" : "fuel"); s.items.push({ kind, x, y, vx, vy, wait, r: 14 }); };
+      const rock = (x, y, r, vx, vy, hp, o) => { if (s.rocks.length < CAP) s.rocks.push(Object.assign({ x, y, r, vx, vy, hp, max: hp, rot: R(0, 6), vr: R(-2, 2), wait: 0, hit: 0, size: 0 }, o)); };
+      const strength = () => { let q = Math.random() * M.w.reduce((a, b) => a + b, 0); for (let i = 0; i < 4; i++) if ((q -= M.w[i]) <= 0 && M.w[i]) return i + 1; return 2; };
+      function smash(o) {
+        if (o.dead) return; o.dead = true; s.rings.push({ x: o.x, y: o.y, r: o.r, t: 0 });
+        const was = Math.floor(s.score / 80); s.score += o.size === 2 ? 3 + o.max : o.size === 1 ? 2 : o.max; dirty = 1;
+        if (Math.floor(s.score / 80) > was && s.hp < HP && s.score < target) { s.hp++; subFloat(s.x, s.y - 58, L("선체 +1"), "#A9F0AE"); sfx.star(1); }   // every eighty points mend one plate
+        if (SG.fx.length < 120) subBurst(o.x, o.y, o.size === 2 ? "#FFC07A" : "#E8D3B4", o.size === 2 ? 14 : 5, o.size === 2 ? 170 : 90);
+        if (o.size === 2) { sfx.boom(); haptic(18, 1); s.shake = Math.max(s.shake, 0.16); } else sfx.tone(170, 0.09, "triangle", 0.03);
+        // whatever was circling it (or with it) is let go
+        if (o.orb) { let j = 0; for (const q of s.rocks) if (q !== o && !q.dead && q.orb && q.orb.c === o.orb.c && (o.size === 2)) { q.orb = null; if (q.size === 2) { q.vx = R(-35, 35); q.vy = fall; } else q.wait = 0.25 + 0.16 * j++; } }
+        if (o.gas) {   // a gas pocket: the blast breaks everything near it and leaves one supply behind
+          s.rings.push({ x: o.x, y: o.y, r: 74, t: 0 }); s.shake = 0.25; sfx.impact(); item(o.x, o.y, 0, 20, 0.6);
+          for (const q of s.rocks.slice()) if (!q.dead && Math.hypot(q.x - o.x, q.y - o.y) < 118 + q.r) smash(q);
+          return;
+        }
+        if (o.size === 0) return;
+        // about one piece in five is a supply, flying at the ship with the others
+        const cnt = o.size === 2 ? 5 + Math.round(k * 2) : 3, a0 = R(0, 6), gifts = new Set(); if (o.size === 2) { gifts.add(Math.floor(Math.random() * cnt)); if (Math.random() < cnt / 5 - 1) gifts.add(Math.floor(Math.random() * cnt)); }
+        for (let i = 0; i < cnt; i++) {
+          const a = a0 + i * TAU / cnt, v = o.size === 2 ? 95 : 70, wait = 0.38 + i * (0.24 - 0.12 * k), vx = Math.cos(a) * v, vy = Math.sin(a) * v;
+          if (gifts.has(i)) { item(o.x, o.y, vx, vy, wait); continue; }
+          const mid = o.size === 2 && Math.random() < split, hard = mid || Math.random() < (M.two || 0);
+          rock(o.x + Math.cos(a) * o.r * 0.4, o.y + Math.sin(a) * o.r * 0.4, mid ? R(15, 18) : hard ? 12 : R(8, 11 + 2 * k), vx, vy, hard ? 2 : 1, { size: mid ? 1 : 0, wait, vr: R(-6, 6) });
+        }
+      }
+      // one arrival: plain, a circling pair, a gas pocket, one with small moons, or a wall with a gap
+      function arrive(h01) {
+        let q = Math.random(); const kind = ["bin", "gas", "moon", "wall"].find(z => (q -= M[z] || 0) < 0) || "one", vy = fall * R(0.85, 1.2) * (1 + 0.25 * h01), r = R(25, 34 + 5 * k);
+        if (kind === "wall") {
+          const m = Math.max(6, Math.round(W / 46)), gap = 1 + Math.floor(Math.random() * (m - 2)), cw = W / m;
+          for (let i = 0; i < m; i++) if (i !== gap) rock((i + 0.5) * cw, -30, cw * 0.4, 0, 105, Math.random() < 0.5 ? 2 : 1, { size: 0, vr: R(-1, 1) });
+          s.items.push({ kind: s.fuel < s.ammo ? "fuel" : "ammo", x: (gap + 0.5) * cw, y: -30, vx: 0, vy: 105, wait: 0, r: 14 }); s.big += 1; return;
+        }
+        if (kind === "gas") { rock(R(40, W - 40), -34, 27, R(-14, 14), vy, 1, { size: 2, gas: 1, vr: R(-0.8, 0.8) }); return; }
+        if (kind === "one") { rock(R(r, W - r), -r, r, R(-14, 14) * (1 + 2 * k), vy, strength(), { size: 2, vr: R(-0.9, 0.9) }); return; }
+        const c = { x: R(86, W - 86), y: -90, vx: 0, vy: vy * 0.9, t: s.t }, sp = (Math.random() < 0.5 ? -1 : 1) * (kind === "bin" ? 1.9 : 1.6);
+        if (kind === "bin") for (let i = 0; i < 2; i++) rock(c.x, c.y, 24, 0, 0, strength(), { size: 2, orb: { c, a: i * Math.PI, R: 36, sp }, vr: R(-1, 1) });
+        else { rock(c.x, c.y, 28, 0, 0, Math.max(2, strength()), { size: 2, orb: { c, a: 0, R: 0, sp }, vr: 0.5 }); for (let i = 0; i < 6; i++) rock(c.x, c.y, 10, 0, 0, 1, { size: 0, orb: { c, a: i * TAU / 6, R: 54, sp }, vr: 2 }); }
+      }
+      // a loose piece waits a moment, then flies straight at where the ship is now
+      const launch = (o, v) => { const d = Math.hypot(s.x - o.x, s.y - o.y) || 1; if (o.y > s.y - 40) { o.vy = v; o.vx *= 0.5; return; } o.vx = (s.x - o.x) / d * v; o.vy = Math.max(60, (s.y - o.y) / d * v); };
+      const drift = (o, dt, v) => { if (o.wait > 0) { o.wait -= dt; const f = Math.exp(-dt * 2.4); o.vx *= f; o.vy *= f; if (o.wait <= 0) launch(o, v); } o.x += o.vx * dt; o.y += o.vy * dt; };
+      function hurt() {
+        s.hp--; s.inv = 1.3; s.shake = 0.3; dirty = 1; haptic(80, 2); sfx.impact(); subBurst(s.x, s.y, "#FF9A88", 14, 150);
+        if (s.hp <= 0) { subBurst(s.x, s.y, "#FFC46B", 30, 240); sfx.boom(); end(false, L`부딪혀서 부서졌어요. ${s.score}점까지 갔어요.`); }
+      }
+      function step(dt) {
+        const h01 = heat(); s.t += dt; s.inv = Math.max(0, s.inv - dt); s.shake = Math.max(0, s.shake - dt); s.gap -= dt;
+        const f = 1 - Math.exp(-dt * 26); s.x += (s.tx - s.x) * f; s.y += (s.ty - s.y) * f;
+        s.fuel -= burn * dt;
+        if (s.fuel <= 0) { s.fuel = 0; end(false, L`연료가 떨어졌어요. ${s.score}점까지 갔어요.`); return; }
+        // firing: ten seconds of missiles
+        s.fire -= dt; s.idle = s.held ? 0 : s.idle + dt;
+        if (s.held && s.fire <= 0) {
+          if (s.ammo > 0) { s.fire = 0.125; s.ammo = Math.max(0, s.ammo - 1.25); s.shots.push({ x: s.x, y: s.y - 26 }); if (beat++ % 2 === 0) sfx.tone(620, 0.05, "triangle", 0.014); if (s.ammo <= 0) { subFloat(s.x, s.y - 46, L("미사일 없음"), "#FFB06A"); sfx.tone(200, 0.2, "sine", 0.05); s.need = 0.9; } }
+          else s.fire = 0.05;
+        }
+        // never stuck: with no missiles left a crate always comes, and a low tank gets one now and then
+        s.need -= dt;
+        if (s.ammo <= 0 && s.need <= 0 && !s.items.some(i => i.kind === "ammo")) { s.items.push({ kind: "ammo", x: R(0.2, 0.8) * W, y: -20, vx: 0, vy: 210, wait: 0, r: 14 }); s.need = 1.5; }
+        if (s.fuel < 45 && s.gap <= 0 && !s.items.some(i => i.kind === "fuel")) { s.items.push({ kind: "fuel", x: R(0.12, 0.88) * W, y: -20, vx: 0, vy: 230, wait: 0, r: 14 }); s.gap = 4 + 2 * k; }
+        // arrivals
+        s.big -= dt; s.small -= dt;
+        if (s.big <= 0) { s.big = every * R(0.8, 1.2) / (1 + 0.5 * h01); arrive(h01); }
+        if (loose && s.small <= 0) { s.small = R(0.7, 1.3) / (loose * (1 + 0.8 * h01)); const o = { x: R(0, W), y: -14, vx: 0, vy: 0 }; launch(o, aim * R(0.9, 1.2)); rock(o.x, o.y, R(9, 14), o.vx + R(-30, 30), o.vy, 1, { size: 0, vr: R(-4, 4) }); }
+        if (M.comet && (s.comet -= dt) <= 0) { s.comet = M.comet * R(0.7, 1.2); const L0 = Math.random() < 0.5, y = R(0.08, 0.5) * H; s.comets.push({ left: L0, y, t: 0.75 }); }
+        for (const c of s.comets) if ((c.t -= dt) <= 0 && !c.dead) { c.dead = true; const v = 300 + 60 * k; rock(c.left ? -14 : W + 14, c.y, 12, c.left ? v : -v, R(110, 210), 1, { size: 0, comet: 1, vr: 5 }); sfx.tone(300, 0.18, "sine", 0.02); }
+        s.comets = s.comets.filter(c => !c.dead);
+        for (const b of s.shots) b.y -= 640 * dt;
+        for (const o of s.rocks) {
+          if (o.orb) { const u = o.orb, a = u.a + (s.t - u.c.t) * u.sp, x = u.c.x + Math.cos(a) * u.R, y = u.c.y + u.c.vy * (s.t - u.c.t) + Math.sin(a) * u.R; o.vx = (x - o.x) / dt; o.vy = (y - o.y) / dt; if (Math.abs(o.vy) > 400) o.vx = o.vy = 0; o.x = x; o.y = y; } else drift(o, dt, aim * (0.9 + 0.35 * h01));
+          o.rot += o.vr * dt; o.hit = Math.max(0, o.hit - dt);
+          for (const b of s.shots) if (!b.dead && b.y > -10 && Math.abs(b.x - o.x) < o.r + 4 && Math.abs(b.y - o.y) < o.r + 7) { b.dead = true; o.hp--; o.hit = 0.06; if (o.hp <= 0) { smash(o); break; } o.r *= 0.95; if (SG.fx.length < 120) subBurst(b.x, o.y + o.r * 0.7, "#D9E2F0", 4, 80); }
+          if (o.dead) continue; if (!s.inv && !g.done && Math.hypot(o.x - s.x, o.y - s.y) < o.r * 0.85 + 8) { o.dead = true; s.rings.push({ x: o.x, y: o.y, r: o.r, t: 0 }); hurt(); if (g.done) break; }
+        }
+        for (const i of s.items) {
+          drift(i, dt, 165 + 30 * k); const d = Math.hypot(i.x - s.x, i.y - s.y);
+          if (d < 74 && i.wait <= 0) { i.x += (s.x - i.x) / d * 260 * dt; i.y += (s.y - i.y) / d * 260 * dt; }
+          if (d < 32) { i.dead = true; if (i.kind === "fuel") { s.fuel = Math.min(100, s.fuel + 38); subFloat(i.x, i.y - 22, L("연료 +"), "#8FE9EE"); } else { s.ammo = Math.min(100, s.ammo + 38); subFloat(i.x, i.y - 22, L("미사일 +"), "#FFC98A"); } sfx.coin(); haptic(12, 1); }
+        }
+        for (const r of s.rings) r.t += dt;
+        const out = (o) => o.dead || o.y > H + 50 || o.x < -70 || o.x > W + 70 || o.y < -120;
+        s.rocks = s.rocks.filter(o => !out(o)); s.items = s.items.filter(o => !out(o)); s.shots = s.shots.filter(b => !b.dead && b.y > -14); s.rings = s.rings.filter(r => r.t < 0.3);
+        if (!g.done && s.score >= target) { for (const o of s.rocks) { s.rings.push({ x: o.x, y: o.y, r: o.r, t: 0 }); if (SG.fx.length < 160) subBurst(o.x, o.y, "#FFC07A", 5, 120); } s.rocks = []; s.items = []; s.held = false; sfx.boom(); end(true); }
+      }
+      const gauge = (ctx, x, y, w, v, col, label) => {
+        ctx.font = "800 13px Pretendard Variable, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; const low = v < 25 && Math.floor(performance.now() / 220) % 2;
+        ctx.fillStyle = v < 25 ? "#FF9A88" : "#F4F8FF"; ctx.fillText(label, x, y);
+        ctx.fillStyle = "#1E2A44"; ctx.beginPath(); ctx.roundRect(x, y + 7, w, 7, 3.5); ctx.fill();
+        if (v > 0) { ctx.fillStyle = v < 25 ? (low ? "#FFD2C8" : "#FF7A66") : col; ctx.beginPath(); ctx.roundRect(x, y + 7, Math.max(7, w * v / 100), 7, 3.5); ctx.fill(); }
+      };
       const g = {
-        goal: fuelOn ? L("목표: 소행성을 피해 끝까지 가요 · 파란 연료 전지로 연료를 채워요") : L("목표: 소행성을 피해 소행성대 끝까지 가요"),
-        failMsg: L("탐사선이 멈췄어요."),
-        hud: () => L`진행 ${Math.min(100, Math.round(s.dist / len * 100))}% · 선체 ${s.hp}/3` + (fuelOn ? " · " + L`연료 ${Math.round(s.fuel)}%` : ""),
-        hint: (w, h) => ({ x0: w * 0.3, y0: h - 90, x1: w * 0.7, y1: h - 90, text: L("화면을 좌우로 끌어 피해요") }),
-        stars: () => s.hp >= 3 ? 3 : s.hp === 2 ? 2 : 1,
-        meter: () => ({ big: Math.min(100, Math.round(s.dist / len * 100)), unit: L("% 지났어요"), side: L`선체 ${s.hp}/3` + (fuelOn ? " · " + L`연료 ${Math.round(s.fuel)}%` : ""), frac: Math.min(1, s.dist / len), low: s.hp <= 1 || (fuelOn && s.fuel < 20) }),
-        rules: () => [L("한 번도 안 부딪히기"), L("1번까지 부딪히기"), L("끝까지 가기")],
-        starTip: L("별 3개: 한 번도 부딪히지 않고 지나가기."),
+        goal: L`목표: 소행성을 부수고 ${target}점을 모아요`,
+        failMsg: L("더 날 수 없어요."),
+        hud: () => L`${s.score}/${target}점 · 선체 ${s.hp}/${HP}`,
+        hint: (w, h) => ({ x0: w * 0.3, y0: h - 80, x1: w * 0.7, y1: h - 80, text: L("누르고 있으면 쏘고, 끌면 움직여요"), ty: Math.max(h * 0.54, h * 0.27 + 86) }),
+        stars: () => s.hp >= HP - 1 ? 3 : s.hp >= 2 ? 2 : 1,
+        meter: () => ({ big: s.score, unit: L`/ ${target}점`, side: L`선체 ${s.hp}/${HP}`, frac: heat(), low: s.hp <= 1 }),
+        rules: () => [L("선체 4칸 이상"), L("선체 2칸 이상"), L("목표 점수 채우기")],
+        starTip: L("별 3개: 선체를 4칸 이상 남기고 목표 점수 채우기."),
         doneNote: L("실제 소행성대는 소행성 사이가 평균 100만 km 안팎으로 멀어서, 탐사선이 부딪힐 일은 거의 없어요. 1972~73년 파이어니어 10호가 처음 무사히 건넜어요."),
-        dbg: { s, len, auto: null },
-        pdown(id, x) { subTouched(); g.started = true; s.tx = Math.max(0.06, Math.min(0.94, x / W)); }, pmove(id, x) { s.tx = Math.max(0.06, Math.min(0.94, x / W)); }, pup() {},
+        dbg: { s, target, auto: null },
+        // the ship moves as much as the finger does, so the finger never has to cover it
+        pdown(id, x, y) { subTouched(); g.started = true; main = id; s.held = true; ox = s.tx - x; oy = s.ty - y; },
+        pmove(id, x, y) { if (id !== main || !s.held) return; const ux = x + ox, uy = y + oy; place(ux, uy); ox = s.tx - x; oy = s.ty - y; },
+        pup(id) { if (id === undefined || id === main) { s.held = false; main = null; } },
         draw(ctx, w, h, now) {
-          W = w; H = h; const dt = g.started || g.dbg.auto ? pilotDt(g, now) : (g.last = now, 0), py = h - 80;
-          if (g.dbg.auto) s.tx = g.dbg.auto(s, w, h, py);
-          if (!over && dt) {
-            s.x += (s.tx - s.x) * Math.min(1, dt * 12);
-            const sp = speed * (1 + s.dist / len * 0.4);
-            s.dist += sp * dt * 0.6; s.spawn -= dt; s.cspawn -= dt; s.inv = Math.max(0, s.inv - dt);
-            if (fuelOn) { s.fuel -= dt * (9 + k * 2.5); if (s.fuel <= 0) { s.fuel = 0; over = true; g.failMsg = L("연료가 떨어졌어요. 파란 연료 전지를 챙겨요."); subFinish(false); } }
-            if (s.spawn <= 0) { s.spawn = 1 / (rate * (1 + s.dist / len * 0.6)); const fast = n >= 16 && Math.random() < 0.3; s.rocks.push({ x: Math.random(), y: -40, r: 12 + Math.random() * 22, vx: (Math.random() - 0.5) * (fast ? drift * 3 : drift), rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 2, seed: Math.random() * 99 }); }
-            if (s.cspawn <= 0) { s.cspawn = (fuelOn ? 1.9 : 2.6) + Math.random() * 1.4; s.cells.push({ x: 0.1 + Math.random() * 0.8, y: -20 }); }
-            const px = s.x * w;
-            for (const o of s.rocks) { o.y += sp * dt; o.x += o.vx * dt / w; o.rot += o.vr * dt; if (o.x < -0.1 || o.x > 1.1) o.y = h + 999;
-              if (!over && !s.inv && Math.hypot(o.x * w - px, o.y - py) < o.r + 11) { s.hp--; s.inv = 1.2; haptic(80, 2); sfx.invalid(); subBurst(px, py, "#FF9A88", 12, 120); o.y = h + 999; syncSubHud();
-                if (s.hp <= 0) { over = true; g.failMsg = L`탐사선이 부서졌어요. 소행성대를 ${Math.round(s.dist / len * 100)}%까지 지났어요.`; subFinish(false); } } }
-            for (const c of s.cells) { c.y += sp * dt; if (Math.hypot(c.x * w - px, c.y - py) < 24) { c.y = h + 999; s.got++; s.fuel = Math.min(100, s.fuel + 25); sfx.coin(); subFloat(c.x * w, py - 20, fuelOn ? L("연료 +25") : L("연료 전지"), "#7FD4D8"); } }
-            s.rocks = s.rocks.filter(o => o.y < h + 60); s.cells = s.cells.filter(c => c.y < h + 40);
-            if (!over && s.dist >= len) { over = true; sfx.coin(); subFinish(true); }
-            if (Math.floor(s.dist / 50) !== Math.floor((s.dist - sp * dt * 0.6) / 50)) syncSubHud();
-          }
+          if (!s.x) { s.x = s.tx = w / 2; s.y = s.ty = h - 84; } W = w; H = h;
+          let dt = g.last && now > g.last ? Math.min(0.1, (now - g.last) / 1000) : 0; g.last = now;
+          const run = (g.started || g.dbg.auto) && !g.done;
+          if (run && g.dbg.auto) { const a = g.dbg.auto(s, w, h); place(a.x, a.y); s.held = a.fire !== false; }
+          const sky = dt * (run ? 1 : 0.3);
+          if (run) { while (dt > 0.0001 && !g.done) { const d = Math.min(1 / 60, dt); step(d); dt -= d; } } else if (g.done) { for (const r of s.rings) r.t += dt; s.rings = s.rings.filter(r => r.t < 0.3); }
+          if (dirty && now - (g.hudT || 0) > 90) { dirty = 0; g.hudT = now; syncSubHud(); }
+          ctx.save(); if (s.shake > 0) ctx.translate(Math.sin(now / 11) * s.shake * 14, Math.cos(now / 13) * s.shake * 14);
+          ctx.fillStyle = "#AFC3E6"; for (const q of streaks) { q[1] += sky * q[2] * 0.42; if (q[1] > 1) { q[1] = 0; q[0] = Math.random(); } ctx.fillRect(q[0] * w, q[1] * h, 1.2, 5 + q[2] * 9); }
+          const S = beltSprites(), stone = (o) => S[(o.gas ? 4 : Math.max(0, Math.min(3, o.hp - 1))) + (o.hit > 0 ? 5 : 0)];
+          for (const o of s.rocks) if (o.comet) { const v = Math.hypot(o.vx, o.vy) || 1, ux = o.vx / v, uy = o.vy / v; ctx.fillStyle = "#9FD4F2"; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.moveTo(o.x - uy * 9, o.y + ux * 9); ctx.lineTo(o.x + uy * 9, o.y - ux * 9); ctx.lineTo(o.x - ux * 74, o.y - uy * 74); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; }
+          for (const c of s.comets) if (Math.floor(c.t * 9) % 2 === 0) { const x = c.left ? 8 : w - 8, z = c.left ? 1 : -1; ctx.fillStyle = "#BFE6FF"; ctx.beginPath(); ctx.moveTo(x, c.y - 13); ctx.lineTo(x + 15 * z, c.y); ctx.lineTo(x, c.y + 13); ctx.closePath(); ctx.fill(); }
           for (const o of s.rocks) {
-            ctx.save(); ctx.translate(o.x * w, o.y); ctx.rotate(o.rot);
-            if (pic(ctx, o.seed % 2 < 1 ? "rock" : "rock2", o.r * 1.18)) { ctx.restore(); continue; }
-            ctx.fillStyle = "#7A6E62"; ctx.beginPath(); for (let i = 0; i < 9; i++) { const a = i * TAU / 9, rr = o.r * (0.78 + 0.22 * Math.sin(o.seed + i * 2.3)); i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill();
-            ctx.fillStyle = "rgba(30,22,16,0.4)"; ctx.beginPath(); ctx.arc(o.r * 0.2, -o.r * 0.1, o.r * 0.22, 0, TAU); ctx.arc(-o.r * 0.3, o.r * 0.25, o.r * 0.14, 0, TAU); ctx.fill();
-            ctx.fillStyle = "rgba(255,240,220,0.18)"; ctx.beginPath(); ctx.arc(-o.r * 0.25, -o.r * 0.3, o.r * 0.3, 0, TAU); ctx.fill();
+            const c = Math.cos(o.rot), n1 = Math.sin(o.rot); ctx.save(); ctx.transform(c, n1, -n1, c, o.x, o.y);
+            if (S) { const d = o.r * 2.62; ctx.drawImage(stone(o), -d / 2, -d / 2, d, d); } else { ctx.fillStyle = "#8A7B6C"; ctx.beginPath(); ctx.arc(0, 0, o.r, 0, TAU); ctx.fill(); }
             ctx.restore();
           }
-          for (const c of s.cells) { ctx.fillStyle = `rgba(127,224,230,${0.6 + 0.4 * Math.sin(now / 150)})`; ctx.beginPath(); ctx.roundRect(c.x * w - 8, c.y - 11, 16, 22, 4); ctx.fill(); ctx.fillStyle = "#04171A"; ctx.fillRect(c.x * w - 3, c.y - 7, 6, 2); }
-          const px = s.x * w;
-          if (!(s.inv && Math.floor(now / 90) % 2)) {
-            ctx.save(); ctx.translate(px, py);
-            if (!over) { ctx.fillStyle = "#FFC46B"; ctx.beginPath(); ctx.moveTo(-4, 14); ctx.lineTo(4, 14); ctx.lineTo(0, 24 + Math.random() * 8); ctx.closePath(); ctx.fill(); }
-            ctx.rotate(-Math.PI / 2); if (pic(ctx, "probe", 25)) { ctx.restore(); } else { ctx.rotate(Math.PI / 2);
-            ctx.strokeStyle = "#D8DCE4"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(0, -22); ctx.stroke();
-            ctx.fillStyle = "#E8ECF4"; ctx.beginPath(); ctx.arc(0, -24, 6, Math.PI, 0); ctx.fill();
-            ctx.fillStyle = "#E8B84A"; ctx.fillRect(-8, -6, 16, 18); ctx.fillStyle = "#3E6FD0"; ctx.fillRect(-20, 0, 10, 6); ctx.fillRect(10, 0, 10, 6);
-            ctx.restore(); }
+          if (s.shots.length) { ctx.lineCap = "round"; ctx.strokeStyle = "#FF9A4A"; ctx.lineWidth = 3; ctx.beginPath(); for (const b of s.shots) { ctx.moveTo(b.x, b.y + 5); ctx.lineTo(b.x, b.y + 15); } ctx.stroke(); ctx.strokeStyle = "#FFF6E2"; ctx.lineWidth = 4; ctx.beginPath(); for (const b of s.shots) { ctx.moveTo(b.x, b.y - 5); ctx.lineTo(b.x, b.y + 4); } ctx.stroke(); }
+          for (const r of s.rings) { const p = r.t / 0.3; if (p < 0.4) { ctx.globalAlpha = 1 - p * 2; ctx.fillStyle = "#FFE9C4"; ctx.beginPath(); ctx.arc(r.x, r.y, r.r * (0.7 + p), 0, TAU); ctx.fill(); } ctx.globalAlpha = 1 - p; ctx.strokeStyle = "#FFC07A"; ctx.lineWidth = 2.5 * (1 - p) + 0.5; ctx.beginPath(); ctx.arc(r.x, r.y, r.r * (0.9 + p * 1.1), 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
+          // supplies: a bright round capsule with a drop (fuel) or a missile (ammunition) on it
+          for (const i of s.items) {
+            const fuel = i.kind === "fuel", pr = 15 + Math.sin(now / 130) * 1.2; ctx.save(); ctx.translate(i.x, i.y);
+            ctx.fillStyle = fuel ? "#5FD9E2" : "#FFA94D"; ctx.beginPath(); ctx.arc(0, 0, pr, 0, TAU); ctx.fill(); ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = "#0B1426"; ctx.beginPath();
+            if (fuel) { ctx.moveTo(0, -9); ctx.bezierCurveTo(3, -4, 6.5, -0.5, 6.5, 3); ctx.arc(0, 3, 6.5, 0, Math.PI); ctx.bezierCurveTo(-6.5, -0.5, -3, -4, 0, -9); }
+            else { ctx.moveTo(0, -10); ctx.quadraticCurveTo(4, -6, 4, -1); ctx.lineTo(4, 3); ctx.lineTo(7, 8); ctx.lineTo(-7, 8); ctx.lineTo(-4, 3); ctx.lineTo(-4, -1); ctx.quadraticCurveTo(-4, -6, 0, -10); }
+            ctx.fill(); ctx.restore();
           }
-          const left = len - s.dist; if (left < 420) { const y = (1 - left / 420) * (py - 30); ctx.fillStyle = "rgba(159,224,160,0.85)"; ctx.fillRect(0, y, w, 3); ctx.fillStyle = "#9FE0A0"; ctx.font = "800 14px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillText(L("소행성대 끝"), w / 2, y - 8); }
-          // progress rail and fuel
-          ctx.fillStyle = "rgba(10,16,40,0.85)"; ctx.beginPath(); ctx.roundRect(w - 14, 10, 6, h - 120, 3); ctx.fill();
-          ctx.fillStyle = "#9FE0A0"; const ph2 = (h - 120) * Math.min(1, s.dist / len); ctx.beginPath(); ctx.roundRect(w - 14, 10 + (h - 120) - ph2, 6, ph2, 3); ctx.fill();
-          if (fuelOn) { ctx.fillStyle = "rgba(10,16,40,0.85)"; ctx.beginPath(); ctx.roundRect(10, 10, 120, 10, 5); ctx.fill(); ctx.fillStyle = s.fuel < 25 ? "#FF9A88" : "#7FD4D8"; ctx.beginPath(); ctx.roundRect(10, 10, 120 * s.fuel / 100, 10, 5); ctx.fill(); }
-          if (!g.started && !g.dbg.auto) startCue(ctx, w, h * 0.45, L("화면을 누르면 출발해요"));
+          if (s.hp > 0 && !(s.inv && Math.floor(now / 90) % 2)) {
+            ctx.save(); ctx.translate(s.x, s.y);
+            if (ship) ctx.drawImage(ship, -40, -40, 80, 80);
+            else {
+              if (!g.done || s.fuel > 0) { ctx.fillStyle = "#FFC46B"; ctx.beginPath(); ctx.moveTo(-4, 14); ctx.lineTo(4, 14); ctx.lineTo(0, 24 + (now % 90) / 11); ctx.closePath(); ctx.fill(); }
+              ctx.rotate(-Math.PI / 2); if (!pic(ctx, "probe", 25)) { ctx.fillStyle = "#E8B84A"; ctx.fillRect(-10, -8, 20, 16); }
+            }
+            ctx.restore();
+          }
+          ctx.restore();
+          if (!g.started && !g.dbg.auto && S) {   // the start card: what is new in this stage
+            const y = h * 0.27, put = (i, x, yy, q) => ctx.drawImage(S[i], x - q, yy - q, q * 2, q * 2), tail = (x, yy) => { ctx.fillStyle = "#6E9DBD"; ctx.beginPath(); ctx.moveTo(x - 5, yy - 9); ctx.lineTo(x + 5, yy + 9); ctx.lineTo(x - 62, yy + 24 - 50); ctx.closePath(); ctx.fill(); put(0, x, yy, 17); }, u = M.look, m = w / 2;
+            if (typeof u === "number") put(u, m, y, 46); else if (u === "comet") tail(m + 20, y); else if (u === "comets") { tail(m - 40, y - 12); tail(m + 28, y + 14); tail(m + 96, y - 14); }
+            else if (u === "bin") { put(1, m - 34, y - 8, 36); put(2, m + 34, y + 8, 36); } else if (u === "wall") { for (let i = 0; i < 7; i++) if (i !== 4) put(i % 2, m + (i - 3) * 38, y, 21); }
+            else if (u === "moon") { put(3, m, y, 38); for (let i = 0; i < 6; i++) put(0, m + Math.cos(i * TAU / 6) * 58, y + Math.sin(i * TAU / 6) * 58 * 0.7, 14); } else for (let i = 0; i < 5; i++) put(i, m + (i - 2) * 58, y, 30);
+            ctx.font = "800 15px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#F4F8FF"; ctx.fillText(M.tip, m, y + 66);
+          }
+          const gw = Math.min(150, (w - 44) / 2); gauge(ctx, 14, 22, gw, s.fuel, "#5FD9E2", L("연료")); gauge(ctx, w - 14 - gw, 22, gw, s.ammo, "#FFA94D", L("미사일"));
+          if (!SG.hint && !g.done && !g.dbg.auto) { if (!g.started) startCue(ctx, w, Math.max(h * 0.5, h * 0.27 + 104), L("화면을 누르고 있으면 출발해요")); else if (!s.held && s.idle > 0.7) startCue(ctx, w, h * 0.5, L("누르고 있어야 쏘고 움직여요")); }
         }
       };
       return g;
@@ -13357,10 +14014,10 @@ const ShipLab = (() => {
       $("sg-retry").addEventListener("click", () => { sfx.click(); startSubGame(SG.id, SG.n, SG.opt); });
       $("sg-act").addEventListener("click", () => { if (SG.game && SG.game.act) { SG.game.act(); syncSubHud(); } });
       $("sgr-path").addEventListener("click", () => { sfx.click(); const id = SG.id; endSubGame(); openSub(id); });
-      $("sgr-again").addEventListener("click", () => { sfx.click(); startSubGame(SG.id, SG.n, TEST_BUILD ? { test: 1 } : { replay: 1 }); });
+      $("sgr-again").addEventListener("click", () => { sfx.click(); startSubGame(SG.id, SG.n, SUB_OPEN ? { test: 1 } : { replay: 1 }); });
       $("sgr-next").addEventListener("click", () => {
         sfx.click(); const id = SG.id, nn = SG.n + 1, st = subState();
-        if (TEST_BUILD) { startSubGame(id, nn, { test: 1 }); return; }
+        if (SUB_OPEN) { startSubGame(id, nn, { test: 1 }); return; }
         if (nn <= (st.done[id] || 0)) { startSubGame(id, nn, { replay: 1 }); return; }
         const cost = subCost(nn);
         if (st.paid[id] !== nn) { if (save.chips < cost) { toast(L`항법 칩 ${cost - save.chips}개가 더 필요해요.`); endSubGame(); openSub(id); return; } save.chips -= cost; st.paid[id] = nn; persistSave(); }
@@ -13909,8 +14566,8 @@ const ShipLab = (() => {
         const cur = Math.min(g.target, goalCurrent(g)), done = cur >= g.target;
         gb.appendChild(goalChip(g, "goal-pill" + (done ? " done" : ""), done ? L("완료") : `${g.target - cur}`));
       }
-      if (boss && boss.kind === "comet" && boss.hp > 0) {   // the comet's ice: a warning once it starts to cost stars
-        const n = bossIceLeft(), pn = bossPenalty(); if (n) gb.appendChild(goalChip({ type: "ice" }, "goal-pill" + (pn ? " cost" : ""), pn ? `${n} · ★−${pn}` : String(n)));
+      if (boss && boss.hp > 0) {   // what the boss has thrown: a warning once it starts to cost stars
+        const n = bossIceLeft(), pn = bossPenalty(); if (n) gb.appendChild(goalChip({ type: BOSS_SAY[boss.kind].icon, dust: 1 }, "goal-pill" + (pn ? " cost" : ""), pn ? `${n} · ★−${pn}` : String(n)));
       }
       $("moves-left").textContent = Math.max(0, movesLeft);
       $("moves-box").classList.toggle("low", movesLeft <= 4);
@@ -15541,21 +16198,33 @@ const ShipLab = (() => {
       const level = save.level, d = curDest();
       const c = getLevelConfig(level, d);
       const vg = voyGoal();
-      $("pre-sector").textContent = L`${d.name} 궤도 · ${zoneOf(d).name}` + (vg.sub ? " · " + vg.sub : "");
-      $("pre-title").textContent = L`레벨 ${level.toLocaleString()}` + (c.hist ? L(" · 역사 임무") : c.isBoss ? L(" · 보스") : c.shower ? L(" · 유성우 보너스") : c.hard ? L(" · 어려운 판") : "");
+      $("pre-sector").textContent = L`${d.name} 궤도 · ${zoneOf(d).name}`;
+      if (vg.sub) { const n = document.createElement("div"); n.textContent = vg.sub; $("pre-sector").appendChild(n); }
+      const kind = (c.hist ? L(" · 역사 임무") : c.isBoss ? L(" · 보스") : c.shower ? L(" · 유성우 보너스") : c.hard ? L(" · 어려운 판") : "");
+      const ti = $("pre-title"); ti.textContent = L`레벨 ${level.toLocaleString()}`;
+      if (kind) { const k = document.createElement("span"); k.className = "pre-kind"; k.textContent = kind.replace(/^[ ·]+/, ""); ti.append(" ", k); }
       const pg = $("pre-goals"); pg.replaceChildren();
-      c.goals.forEach(g => pg.appendChild(goalChip(g)));
-      const mv = document.createElement("span"); mv.className = "goal-chip moves tnum"; mv.textContent = L`이동 ${c.moves}회`; pg.appendChild(mv);
+      // each goal as a picture, how many, and what; the moves stand beside them as a plain number
+      const was = cfg; cfg = c;   // names and pictures of a boss come from the level being shown, not the last one played
+      for (const g of c.goals) {
+        const el = document.createElement("div"), n = document.createElement("b"), t = document.createElement("small"); el.className = "pg";
+        n.className = "tnum"; n.textContent = g.target.toLocaleString(); t.textContent = GOAL_LABEL[g.type](g); el.append(goalIcon(g), n, t); pg.appendChild(el);
+      }
+      cfg = was;
+      const mv = document.createElement("div"); mv.className = "pg moves"; mv.setAttribute("aria-label", L`이동 ${c.moves}회`);
+      { const n = document.createElement("b"), t = document.createElement("small"); n.className = "tnum"; n.textContent = c.moves; t.textContent = L("이동"); mv.append(n, t); } pg.appendChild(mv);
       $("pre-best").textContent = c.intro ? MECH_TIPS[c.intro] : (foundCount(d) < d.cards.length ? L`깨면 ${d.name}의 이름 붙은 천체를 ${perLevel(d) > 1 ? L`약 ${perLevel(d).toLocaleString()}개` : L("하나")} 발견해요.` : save.voy.act === 3 ? L("이곳의 이름은 모두 찾았어요. 탐사 포인트를 모아 다음 목적지로 가 보세요.") : L("이곳의 이름은 모두 찾았어요. 깨면 탐사 포인트를 받아요."));
       const skM = save.lastRes === "fail" ? 0 : Math.min(3, Math.floor((save.streak || 0) / 2));   // the same moves the level will start with (see launchLevel)
       $("pre-stars").textContent = L`별 3개: 이동 ${starNeed(3, c.moves + skM + (preSel.plusMoves ? 3 : 0))}회 이상 남기기`;
       const g = $("booster-grid"); g.replaceChildren();
-      for (const [key, label, icon] of [["laser", L("탐사선 2개"), "laser"], ["plusMoves", L("이동 +3"), "plus"], ["blackhole", L("초신성"), "hole"]]) {
+      for (const [key, label] of [["laser", L("탐사선 2개")], ["plusMoves", L("이동 +3")], ["blackhole", L("초신성")]]) {
         const n = save.boosters[key] || 0;
         if (preSel[key] && n <= 0) preSel[key] = false;
         const b = document.createElement("button"); b.type = "button";
         b.className = "booster" + (preSel[key] ? " on" : "") + (n <= 0 ? " empty" : "");
-        b.innerHTML = `${ICONS[icon]}${label}<span class="count tnum">${n}</span>`;
+        const pc = document.createElement("span"); pc.className = "bp"; pc.appendChild(rewardPic(key, 46));
+        const ct = document.createElement("span"); ct.className = "count tnum"; if (preSel[key]) ct.innerHTML = CHECK_SVG; else ct.textContent = n;
+        pc.appendChild(ct); const lb = document.createElement("small"); lb.textContent = label; b.append(pc, lb); b.setAttribute("aria-label", L`${label} · 보유 ${n}`);
         b.setAttribute("aria-pressed", preSel[key] ? "true" : "false");
         b.addEventListener("click", () => { if (n <= 0) { toast(L("정비소 보급품에서 살 수 있어요.")); return; } sfx.click(); preSel[key] = !preSel[key]; openPreLevel(); });
         g.appendChild(b);
@@ -15564,10 +16233,10 @@ const ShipLab = (() => {
       heartsTick();
       const ps = $("pre-start"), noHeart = !heartFree() && save.hearts.n <= 0;
       ps.dataset.buy = noHeart ? "1" : "";
-      ps.textContent = noHeart ? (save.am >= HEART_PRICE ? L`하트 1개 받기 · 반물질 ${HEART_PRICE}` : L`다음 하트까지 ${mmss(heartLeftMs())}`) : L("출발");
+      $("pre-start-t").textContent = noHeart ? (save.am >= HEART_PRICE ? L`하트 1개 받기 · 반물질 ${HEART_PRICE}` : L`다음 하트까지 ${mmss(heartLeftMs())}`) : L("출발");
       ps.disabled = noHeart && save.am < HEART_PRICE;
       const skN = save.lastRes === "fail" ? 0 : (save.streak || 0);
-      $("pre-hearts").textContent = (c.hard ? L("깨면 반물질 100 · ") : "") + (skN >= 2 ? L`${skN}연승 중 · ` : "") + (heartFree() ? L`처음 ${FREE_LV}판은 하트가 줄지 않아요` : L`하트 ${save.hearts.n}/${heartMax()} · 실패하면 1개가 줄어요` + (save.hearts.n < heartMax() ? L` · 다음 하트 ${mmss(heartLeftMs())}` : ""));
+      $("pre-hearts").textContent = (c.hard ? L("깨면 반물질 100 · ") : "") + (skN >= 2 ? L`${skN}연승 중 · ` : "") + (heartFree() ? L`처음 ${FREE_LV}판은 하트가 줄지 않아요` : L`하트 ${save.hearts.n}/${heartMax()} · 실패하면 1개가 줄어요` + (save.hearts.n < heartMax() && !ps.disabled ? L` · 다음 하트 ${mmss(heartLeftMs())}` : ""));
       openModal("pre-modal");
     }
     $("pre-start").addEventListener("click", () => {
@@ -15616,13 +16285,17 @@ const ShipLab = (() => {
       if (cfg.level === 1) tip = L("천체를 옆 칸으로 밀어 같은 색 3개를 맞추세요. 4개는 탐사선, 2×2는 인공위성이 됩니다.");
       else if (cfg.intro) tip = MECH_TIPS[cfg.intro];
       else if (cfg.level === 6) tip = MECH_TIPS.shape;
-      else if (cfg.isBoss) tip = L("보스 레벨이에요. 특수 블록을 서로 바꾸면 훨씬 강해집니다.");
-      const wk = cfg.boss ? (cfg.world === "blackhole" ? "blackhole" : cfg.boss.kind) : cfg.world;
+      else if (cfg.isBoss && !cfg.boss) tip = L("보스 레벨이에요. 특수 블록을 서로 바꾸면 훨씬 강해집니다.");
+      const wk = cfg.boss ? cfg.boss.kind : cfg.world;
       if (wk && WORLD_TIPS[wk] && !cfg.intro) {
         tip = WORLD_TIPS[wk];
         if (!save.seenWorld[wk]) { save.seenWorld[wk] = 1; persistSave(); setTimeout(() => toast(tip), 900); }
       }
       if (cfg.mission && !cfg.hist) { tip = MISSION_TIP[cfg.mission.kind]; if (!save.seenWorld["m_" + cfg.mission.kind]) { save.seenWorld["m_" + cfg.mission.kind] = 1; persistSave(); setTimeout(() => toast(tip), 1000); } }
+      if (!cfg.hist && !cfg.boss && !cfg.intro) {   // a rock or ice of a strength not met before: said once
+        const top = { rock: Math.max(0, ...cfg.rocks.map(x => x[2] || 1)), ice: Math.max(0, ...cfg.ice.map(x => x[2] || 1)) };
+        for (const k of ["rock", "ice"]) for (let n = 2; n <= top[k]; n++) if (!save.seenWorld[k + n] && (k === "rock" ? cfg.rocks : cfg.ice).some(x => x[2] === n)) { save.seenWorld[k + n] = 1; persistSave(); tip = TOUGH_TIP[k + n]; const say = tip; setTimeout(() => toast(say), 1000); n = 9; }
+      }
       if (cfg.shower) tip = L("유성우 보너스 판이에요. 판을 하는 동안 특수 블록이 쏟아져요!");
       else if (cfg.hard && !cfg.isBoss) tip = L("어려운 판이에요. 깨면 반물질 100개와 항법 칩을 더 받아요.");
       if (cfg.hist) tip = HIST_MISSIONS[cfg.hist].tip;
@@ -15630,7 +16303,8 @@ const ShipLab = (() => {
       setStatus(tip); resetHintTimer();
       histIntro();
       playWarp(L`${d.name} · 레벨 ${cfg.level.toLocaleString()}`);
-      if (cfg.shower) setTimeout(() => banner(L("유성우 보너스!"), "#F0D394"), 900);
+      if (cfg.boss) { const bn = BOSS[cfg.boss.kind]; setTimeout(() => banner(L`보스 · ${bn.name}`, bn.col), 900); }
+      else if (cfg.shower) setTimeout(() => banner(L("유성우 보너스!"), "#F0D394"), 900);
       else if (cfg.hard && !cfg.isBoss) setTimeout(() => banner(L("어려운 판"), "#EE8A7A"), 900);
     }
 
@@ -15694,7 +16368,7 @@ const ShipLab = (() => {
       for (let i = 0; i < 3; i++) starBox.insertAdjacentHTML("beforeend", STAR_SVG(false));
       $("result-title").textContent = L`레벨 ${lv.toLocaleString()} 클리어`;
       $("result-copy").textContent = L`남은 이동 ${bonusMoves}회가 불꽃놀이로 바뀌었어요. 총 ${score.toLocaleString()}점.` + (save.streak >= 2 ? L` · ${save.streak}연승! 다음 판은 이동 +${Math.min(3, Math.floor(save.streak / 2))}` : "");
-      if (full > stars) $("result-copy").textContent += " " + L`치우지 않은 얼음 ${boss.left}개 때문에 별이 ${full - stars}개 줄었어요.`;
+      if (full > stars) $("result-copy").textContent += " " + L`치우지 않은 ${BOSS_SAY[boss.kind].left} ${boss.left}개 때문에 별이 ${full - stars}개 줄었어요.`;
       $("result-reward").innerHTML = L`<span class="reward-line" style="color:var(--teal);background:rgba(127,212,216,0.1);">${ICONS.compass}<span class="tnum">탐사 포인트 +${tp + bonus}</span></span> <span class="reward-line">${ICONS.energy}<span class="tnum">+${energy}</span></span> <span class="reward-line" style="color:#C8B8FF;background:rgba(168,139,232,0.12);">${ICONS.anti}<span class="tnum">반물질 +${rw.am}</span></span> <span class="reward-line">${ICONS.chip}<span class="tnum">항법 칩 +${rw.chips}</span></span>` + ` <span class="reward-line" style="color:#D8C8FF;background:rgba(168,139,232,0.12);">${ICONS.ticket}<span class="tnum">${pa.after > pa.before ? L`패스 ${pa.after}단계 열림!` : L`패스 +${pa.pts}점`}</span></span>`;
       const rc = $("result-cards"); rc.replaceChildren();
       if (got.length) {
@@ -16362,8 +17036,8 @@ const ShipLab = (() => {
       ["bomb", L("유성"), L("ㄱ자나 ㅜ자로 맞추면 생겨요. 하늘에서 떨어져 주변 9칸을 부숩니다.")],
       ["rainbow", L("초신성"), L("5개를 한 줄로 맞추면 생겨요. 옆 천체와 바꾸면 폭발해서 그 색 천체를 모두 부숩니다.")],
       ["blackhole", L("블랙홀"), L("6개 이상 이어 맞추거나 워프 게이지를 채우면 생겨요. 주변 12칸(마름모 모양)을 빨아들입니다.")],
-      ["ice", L("성간 얼음"), MECH_TIPS.ice.split(": ")[1]],
-      ["rock", L("운석"), MECH_TIPS.rock.split(": ")[1]],
+      ["ice", L("성간 얼음"), MECH_TIPS.ice.split(": ")[1] + " " + L("테두리의 턱이 남은 겹 수예요.")],
+      ["rock", L("운석"), MECH_TIPS.rock.split(": ")[1] + " " + L("돌무더기는 1번, 석질은 2번, 석철질은 3번, 철질은 4번 맞혀야 해요.")],
       ["lock", L("중력 사슬"), MECH_TIPS.lock.split(": ")[1]],
       ["probe", L("착륙선"), MECH_TIPS.probe.split(": ")[1]]
     ];
@@ -16373,8 +17047,8 @@ const ShipLab = (() => {
       for (const [key, name, desc] of HELP) {
         const cv = document.createElement("canvas"); cv.width = 88; cv.height = 88;
         const c = cv.getContext("2d"); c.scale(2, 2); c.translate(22, 22);
-        if (key === "ice") { drawGem(c, 1, 13); drawIce(c, 38, 1, 5); }
-        else if (key === "rock") drawRock(c, 16, 1, 9);
+        if (key === "ice") for (let i = 0; i < 4; i++) { c.save(); c.translate(i % 2 ? 10.5 : -10.5, i > 1 ? 10.5 : -10.5); drawGem(c, 1, 7); drawIce(c, 21, i + 1, 5); c.restore(); }
+        else if (key === "rock") for (let i = 0; i < 4; i++) { c.save(); c.translate(i % 2 ? 10.5 : -10.5, i > 1 ? 10.5 : -10.5); drawRock(c, 9, i + 1, 2); c.restore(); }
         else if (key === "lock") { drawGem(c, 3, 13); drawLock(c, 13, 0); }
         else if (key === "probe") drawProbe(c, 16, 0);
         else drawSpecial(c, key, 1, 16, 0);
@@ -16484,9 +17158,9 @@ const ShipLab = (() => {
 
     if (/[?&]debug/.test(location.search)) {
       window.__so = {
-        subState, probePath, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
+        subState, probePath, swingCells, tidalCells, diamondKeys, handleSpecialSwap, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
-        craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, playApollo, playBlackHole, playFlyIn, solarDone, zoomAt, CraftFile, hurtBoss, bossPenalty, bossIceLeft, get iceGrid() { return ice; }, skyJoin, skyJoinHas, subWeekPair, flyTo, voyClock, spineOK, showStory, voyStoryFor, MODS, modLv, voyN, shipUpgrade, observe, robotTrip, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
+        craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, playApollo, playBlackHole, playFlyIn, solarDone, zoomAt, CraftFile, hitCells: (ks) => applyDamage(new Set(ks), new Set()), hurtBoss, bossPenalty, bossIceLeft, bossAim, bossStrike, setBossTry: (k) => { bossTry = k; }, bossKindOf, BOSS, get fog() { return fog; }, get iceGrid() { return ice; }, skyJoin, skyJoinHas, subWeekPair, flyTo, voyClock, spineOK, showStory, voyStoryFor, MODS, modLv, voyN, shipUpgrade, observe, robotTrip, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
       };
     }

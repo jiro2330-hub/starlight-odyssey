@@ -11,6 +11,8 @@ p4_level_audio.js
 p5_render.js
 p6_engine.js
 p6b_fx.js
+p6c_combo.js
+p6d_boss.js
 p68_meta.js
 p69_sky.js
 p67_voyage.js

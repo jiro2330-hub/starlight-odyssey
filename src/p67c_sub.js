@@ -1,5 +1,5 @@
     // =====================================================
-    // 12c. SUB PUZZLES — two a week in a three-week rotation; nav chips pay for each stage (stage n costs 2n−1)
+    // 12c. SUB PUZZLES — two a week in a three-week rotation, twelve stages each; nav chips pay for each stage
     //      every stage is rated with 1–3 stars; cleared stages can be replayed for free to earn more stars
     // =====================================================
     const SUB_DEFS = {
@@ -8,45 +8,60 @@
       blocks: { name: L("블록 맞추기"), desc: L("도형 조각을 끌어다 놓아 줄을 채워 지워요.") },
       cons: { name: L("별자리 잇기"), desc: L("흩어진 별을 실제 별자리 모양대로 이어요.") },
       lander: { name: L("착륙선 조종"), desc: L("엔진을 끊어 뿜으며 달·화성·타이탄의 착륙장에 살짝 내려앉아요.") },
-      belt: { name: L("소행성대 통과"), desc: L("쏟아지는 소행성 사이로 탐사선을 몰아 소행성대를 빠져나가요.") },
+      belt: { name: L("소행성대 돌파"), desc: L("소행성을 부수고, 날아오는 파편을 피하며 연료와 미사일을 챙겨요.") },
       sling: { name: L("중력 새총"), desc: L("움직이는 행성의 중력을 빌려 탐사선을 목표까지 날려요.") }
     };
     // a three-week rotation. Joining constellations is not in it: it lives in the night sky now.
     const SUB_WEEKS = [["lander", "sling"], ["merge", "capture"], ["blocks", "belt"]];
-    const SUB_STAGES = 30, SUB_CARRY = 300;
+    const SUB_STAGES = 12, SUB_CARRY = 300;
+    // the games know difficulties 1–30; the twelve stages climb through them, slowly at first, and the last one is the hardest
+    const SUB_D = [0, 1, 3, 6, 8, 11, 14, 17, 20, 23, 25, 28, 30], subD = (n) => SUB_D[Math.max(1, Math.min(SUB_STAGES, n))];
+    // each stage is named after a constellation the Sun passes through in a year, in the old order
+    const SUB_SIGNS = ["con-Ari", "con-Tau", "con-Gem", "con-Cnc", "con-Leo", "con-Vir", "con-Lib", "con-Sco", "con-Sgr", "con-Cap", "con-Aqr", "con-Psc"];
+    const subSign = (n) => DEST_MAP[SUB_SIGNS[n - 1]];
+    // TRIAL: while the puzzles are being tried out, all six and all their stages are open, free and without gifts.
+    // Set SUB_TRIAL to false to go back to two puzzles a week (?subweek in the address does the same for one visit).
+    const SUB_TRIAL = !/[?&]subweek/.test(location.search), SUB_OPEN = TEST_BUILD || SUB_TRIAL;
     // design B: each puzzle has its own colour
     const SUB_COL = { merge: "#F2B45A", capture: "#A98BFF", blocks: "#7FD4D8", cons: "#F2EAD6", lander: "#FFC46B", belt: "#FF9A7E", sling: "#8CC8FF" };
     // weeks start on Monday 00:00 local time; the rotation starts with the week of 2026-12-14
     function subWeekId() { const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)); return Math.round((mon - new Date(2026, 11, 14)) / (7 * 86400000)); }
     // this week's two puzzles; the test build opens all of them at once
     const subWeekPair = () => { const w = subWeekId(), n = SUB_WEEKS.length; return SUB_WEEKS[(((w - 2) % n) + n) % n]; };
-    const subPair = () => TEST_BUILD ? Object.keys(SUB_DEFS).filter(k => k !== "cons") : subWeekPair();
+    const subPair = () => SUB_OPEN ? Object.keys(SUB_DEFS).filter(k => k !== "cons") : subWeekPair();
     function subState() {
       const wk = subWeekId();
       if (!save.sub || (save.sub.week !== wk && save.sub.week !== wk + 1)) {   // one week ahead: the clock went back a little (time zone); keep it
         if (save.sub) {
           // leftover chips carry over, up to 300 (said on the sheet); a stage that was paid for but never cleared is paid back in full on top
-          const cut = Math.max(0, save.chips - SUB_CARRY), back = Object.values(save.sub.paid || {}).reduce((a, n) => a + (n > 0 ? subCost(n) : 0), 0);
+          const cut = Math.max(0, save.chips - SUB_CARRY), back = Object.values(save.sub.paid || {}).reduce((a, n) => a + (n > 0 ? (save.sub.v === 12 ? subCost(n) : 2 * n - 1) : 0), 0);
           save.chips = Math.min(save.chips, SUB_CARRY) + back;
           const msg = [back ? L`못 깬 단계의 칩 ${back}개를 돌려받았어요` : "", cut ? L`남은 칩은 ${SUB_CARRY}개까지만 이어졌어요` : ""].filter(Boolean).join(" · ");
           if (msg) noteLater(msg);
         }
-        save.sub = { week: wk, done: {}, paid: {}, stars: {} }; persistSave();
+        save.sub = { week: wk, v: 12, done: {}, paid: {}, stars: {} }; persistSave();
       }
       if (!save.sub.stars) save.sub.stars = {};
+      // a week begun with thirty stages: what was cleared counts for the new stage of the same difficulty, a paid stage is paid back
+      if (save.sub.v !== 12) {
+        const o = save.sub; let back = 0;
+        for (const k in o.paid || {}) if (o.paid[k] > 0) back += 2 * o.paid[k] - 1;
+        for (const k in o.done) { let m = 0; while (m < SUB_STAGES && SUB_D[m + 1] <= o.done[k]) m++; o.done[k] = m; }
+        for (const k in o.stars) { const t = {}; for (let m = 1; m <= SUB_STAGES; m++) if (o.stars[k][SUB_D[m]]) t[m] = o.stars[k][SUB_D[m]]; o.stars[k] = t; }
+        o.paid = {}; o.v = 12; save.chips += back; persistSave();
+        if (back) noteLater(L`못 깬 단계의 칩 ${back}개를 돌려받았어요`);
+      }
       // joining constellations has left the sub-puzzles: a stage paid for and not cleared is paid back
       if (save.sub.paid && save.sub.paid.cons) { const back = subCost(save.sub.paid.cons); delete save.sub.paid.cons; save.chips += back; persistSave(); noteLater(L`못 깬 단계의 칩 ${back}개를 돌려받았어요`); }
       return save.sub;
     }
-    const subTp = (n) => n <= 10 ? 10 : n <= 20 ? 15 : 20;   // exploration points for a stage's first clear each week
-    const subCost = (n) => 2 * n - 1;
+    const subTp = (n) => n <= 4 ? 15 : n <= 8 ? 20 : 25;   // exploration points for a stage's first clear each week
+    const subCost = (n) => 2 * subD(n) - 1;                 // the chips a stage of this difficulty has always cost
+    const SUB_GIFTS = [null, [20, "energy", 30], [20, "heart", 1], [25, "energy", 30], [100, "laser"], [40, "plusMoves"], [45, "plusMoves"], [50, "laser"], [200, "blackhole"], [70, "plusMoves"], [75, "laser"], [80, "plusMoves"], [400, "energy", 300]];
     function subReward(n) {
-      if (n === 30) return { am: 400, energy: 300, txt: L("반물질 400 · 별빛 에너지 300") };
-      if (n === 10 || n === 20) return { am: 200, boost: "blackhole", txt: L("반물질 200 · 초신성 부스터") };
-      if (n % 10 === 5) return { am: 100, boost: "laser", txt: L("반물질 100 · 탐사선 부스터") };
-      const am = n < 10 ? 15 + (n % 3) * 5 : n < 20 ? 30 + (n % 3) * 10 : 60 + (n % 3) * 10;
-      const extra = n < 10 ? (n % 2 ? { energy: 30, t: L("별빛 에너지 30") } : { heart: 1, t: L("하트 1개") }) : n < 20 ? { boost: "plusMoves", t: L("이동 +3 부스터") } : { boost: n % 2 ? "laser" : "plusMoves", t: n % 2 ? L("탐사선 부스터") : L("이동 +3 부스터") };
-      return { am, ...extra, txt: L`반물질 ${am} · ${extra.t}` };
+      const [am, k, v] = SUB_GIFTS[n];
+      const t = k === "energy" ? L`별빛 에너지 ${v}` : k === "heart" ? L("하트 1개") : k === "laser" ? L("탐사선 부스터") : k === "blackhole" ? L("초신성 부스터") : L("이동 +3 부스터");
+      return { am, ...(k === "energy" ? { energy: v } : k === "heart" ? { heart: 1 } : { boost: k }), txt: L`반물질 ${am} · ${t}` };
     }
     function giveSubReward(n) {
       const r = subReward(n);
@@ -57,34 +72,36 @@
     }
     const SUB_STAR_AM = 5;   // antimatter for each new star earned on a stage
 
-    // ---- the sub-puzzle screen: the week's puzzles, each a path of 30 stages ----
+    // ---- the sub-puzzle screen: the week's puzzles, each a path of 12 stages ----
     let subTab = null;
     function openSub(tab) {
       const st = subState(), pair = subPair();
       subTab = tab || subTab && pair.includes(subTab) && subTab || pair[0];
       openModal("sub-modal");
-      $("sub-chips").textContent = TEST_BUILD ? "∞" : save.chips.toLocaleString();
+      $("sub-chip-pic").replaceChildren(rewardPic("chips", 26));
+      $("sub-chips").textContent = SUB_OPEN ? "∞" : save.chips.toLocaleString();
       const tabs = $("sub-tabs"); tabs.replaceChildren(); tabs.classList.toggle("wrap", pair.length > 2);
       for (const id of pair) { const b = document.createElement("button"); b.type = "button"; b.textContent = SUB_DEFS[id].name; b.className = id === subTab ? "active" : ""; b.addEventListener("click", () => { sfx.click(); openSub(id); }); tabs.appendChild(b); }
       const def = SUB_DEFS[subTab], done = st.done[subTab] || 0, next = done + 1, stars = st.stars[subTab] || {};
       const starSum = Object.values(stars).reduce((a, b) => a + b, 0);
       $("sub-desc").textContent = def.desc + " " + L`이번 주 ${done}/${SUB_STAGES}단계 · 별 ${starSum}/${SUB_STAGES * 3}`;
+      if (SUB_TRIAL && !TEST_BUILD) $("sub-desc").textContent = def.desc;
       // stages as a row of cards: the one to play sits in the middle, its neighbours peek in by half
       const path = $("sub-path"); path.replaceChildren();
       const cards = [];
       for (let n = 1; n <= SUB_STAGES; n++) {
-        const open = TEST_BUILD || n <= next, sN = stars[n] || 0;
+        const open = SUB_OPEN || n <= next, sN = stars[n] || 0;
         const el = document.createElement("button"); el.type = "button";
-        el.className = "sc-card" + (n <= done ? " done" : n === next ? " cur" : "") + (n % 5 === 0 ? " big" : "") + (open ? "" : " shut");
-        el.innerHTML = `<span class="sc-tag"></span><canvas class="sc-ic" aria-hidden="true"></canvas><b class="sc-n tnum"></b><span class="sc-stars"></span><small class="sc-gift"></small>`;
+        el.className = "sc-card" + (n <= done ? " done" : n === next ? " cur" : "") + (n % 4 === 0 ? " big" : "") + (open ? "" : " shut");
+        el.innerHTML = `<span class="sc-tag"></span><canvas class="sc-ic" aria-hidden="true"></canvas><b class="sc-n tnum"></b><small class="sc-sign"></small><span class="sc-stars"></span><small class="sc-gift"></small>`;
         el.querySelector(".sc-tag").textContent = n <= done ? L("완료") : n === next ? L("이번 단계") : open ? L("열림") : L("잠김");
-        el.querySelector(".sc-n").textContent = L`${n}단계`;
+        el.querySelector(".sc-n").textContent = L`${n}단계`; el.querySelector(".sc-sign").textContent = subSign(n).name;
         el.querySelector(".sc-stars").innerHTML = [0, 1, 2].map(i => `<i class="${i < sN ? "on" : ""}">★</i>`).join("");
-        el.querySelector(".sc-gift").textContent = n % 5 === 0 ? L`큰 선물 · ${subReward(n).txt}` : L`선물 · ${subReward(n).txt}`;
+        el.querySelector(".sc-gift").textContent = n % 4 === 0 ? L`큰 선물 · ${subReward(n).txt}` : L`선물 · ${subReward(n).txt}`;
         el.addEventListener("click", () => { const i = n - 1; if (i !== sel) { sfx.click(); go2(i, true); } else $("sub-go").click(); });
         path.appendChild(el); cards.push(el);
       }
-      cards.forEach(c => paintSubIcon(c.querySelector("canvas"), subTab));
+      cards.forEach((c, i) => paintSubSign(c.querySelector("canvas"), i + 1, SUB_COL[subTab]));
       const info = $("sub-next"), go = $("sub-go");
       let sel = Math.min(next, SUB_STAGES) - 1;
       const center = (i) => cards[i].offsetLeft - (path.clientWidth - cards[i].offsetWidth) / 2;
@@ -100,8 +117,8 @@
         const m = sel + 1, paid = st.paid[subTab] === m, cost = subCost(m);
         cards.forEach((c, i) => c.classList.toggle("sel", i === sel));
         go.onclick = null; go.disabled = false;
-        if (TEST_BUILD) {
-          info.textContent = L("테스트용: 아무 단계나 골라 바로 해 볼 수 있어요 (칩 안 씀).");
+        if (SUB_OPEN) {
+          info.textContent = TEST_BUILD ? L("테스트용: 아무 단계나 골라 바로 해 볼 수 있어요 (칩 안 씀).") : L("시험 기간: 모든 게임과 단계가 열려 있어요. 칩은 안 쓰고 선물도 없어요.");
           go.textContent = L`${m}단계 시작`;
           go.onclick = () => { sfx.click(); closeModal("sub-modal"); startSubGame(subTab, m, { test: 1 }); };
         } else if (m <= done) {
@@ -123,8 +140,27 @@
       }
       paintSel();
       const fit = () => { const W = path.clientWidth; path.style.setProperty("--sp-cw", Math.round(W * 0.5) + "px"); path.style.setProperty("--sp-pad", Math.round(W * 0.25) + "px"); };
-      fit(); cards.forEach(c => paintSubIcon(c.querySelector("canvas"), subTab));
+      fit(); cards.forEach((c, i) => paintSubSign(c.querySelector("canvas"), i + 1, SUB_COL[subTab]));
       requestAnimationFrame(() => { fit(); path.scrollLeft = center(sel); scaleCards(); });
+    }
+    // a stage card shows the figure of its constellation, drawn from the real star positions
+    function paintSubSign(cv, n, col) {
+      const px = Math.round((cv.clientWidth || 96) * Math.min(3, devicePixelRatio || 1)); if (cv.width !== px) cv.width = cv.height = px;
+      const x = cv.getContext("2d"), d = subSign(n), R = Math.PI / 180, all = d.lines.flat(); x.clearRect(0, 0, px, px);
+      const m = all.reduce((t, p) => [t[0] + Math.cos(p[0] * R), t[1] + Math.sin(p[0] * R), t[2] + p[1]], [0, 0, 0]), ra = Math.atan2(m[1], m[0]) / R, de = m[2] / all.length;
+      const pr = ([a, b]) => [-(((a - ra + 900) % 360) - 180) * Math.cos(de * R), -(b - de)], P = all.map(pr);
+      const x0 = Math.min(...P.map(p => p[0])), x1 = Math.max(...P.map(p => p[0])), y0 = Math.min(...P.map(p => p[1])), y1 = Math.max(...P.map(p => p[1]));
+      const k = px * 0.8 / Math.max(x1 - x0, y1 - y0, 1), at = (p) => { const q = pr(p); return [px / 2 + (q[0] - (x0 + x1) / 2) * k, px / 2 + (q[1] - (y0 + y1) / 2) * k]; };
+      x.strokeStyle = col; x.lineWidth = px * 0.013; x.lineJoin = x.lineCap = "round";
+      for (const l of d.lines) { x.beginPath(); l.forEach((p, i) => { const [a, b] = at(p); i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.stroke(); }
+      const seen = new Set(); let near = null; try { near = skyStarsNear((ra + 360) % 360, de, 40); } catch (_) {}
+      for (const p of all) {
+        const [a, b] = at(p), id = Math.round(a) + "," + Math.round(b); if (seen.has(id)) continue; seen.add(id);
+        let mag = 3.5; if (near) for (const q of near) if (Math.abs(((q[0] - p[0] + 900) % 360) - 180) < 0.4 && Math.abs(q[1] - p[1]) < 0.3) { mag = Math.min(mag, q[2]); }
+        const r = px * (0.036 - 0.005 * Math.max(0, Math.min(4, mag)));
+        const g = x.createRadialGradient(a, b, 0, a, b, r * 3); g.addColorStop(0, "rgba(255,255,255,0.75)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.beginPath(); x.arc(a, b, r * 3, 0, TAU); x.fill();
+        x.fillStyle = "#fff"; x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill();
+      }
     }
     // a stage won with s stars: first clear pays the stage gift; new stars pay a little antimatter
     function subWon(id, n, s) {
@@ -142,12 +178,12 @@
     const SG = { id: null, n: 0, game: null, raf: 0, fx: [], txt: [], bg: null, opt: {}, hintT0: 0 };
     function startSubGame(id, n, opt) {
       const ov = $("sub-game"); ov.classList.add("show");
-      $("sg-title").textContent = SUB_DEFS[id].name; $("sg-stage").textContent = L`${n}단계` + (opt && opt.replay ? " · " + L("다시 하기") : opt && opt.test ? " · " + L("테스트") : "");
+      $("sg-title").textContent = SUB_DEFS[id].name; $("sg-stage").textContent = L`${n}단계` + (opt && opt.replay ? " · " + L("다시 하기") : "");
       $("sg-msg").textContent = ""; $("sg-retry").hidden = true; $("sg-result").hidden = true;
       SG.id = id; SG.n = n; SG.opt = opt || {}; SG.fx = []; SG.txt = []; SG.t0 = performance.now();
       ov.style.setProperty("--sgc", SUB_COL[id] || "#F2CC7A");
-      try { paintSubWorld(id, n); } catch (_) {}
-      SG.game = ({ merge: mergeGame, capture: captureGame, blocks: blocksGame, cons: consGame, lander: landerGame, belt: beltGame, sling: slingGame })[id](n, SG.opt.sky);
+      try { paintSubWorld(id, subD(n)); } catch (_) {}
+      SG.game = ({ merge: mergeGame, capture: captureGame, blocks: blocksGame, cons: consGame, lander: landerGame, belt: beltGame, sling: slingGame })[id](subD(n), SG.opt.sky);
       if (SG.opt.sky) { $("sg-title").textContent = SG.opt.sky.name; $("sg-stage").textContent = innerWidth < 360 ? "" : L("별 잇기"); }
       $("sg-goal").textContent = SG.game.goal;
       save.subTut = save.subTut || {};
@@ -175,7 +211,7 @@
       const k = id === "lander" ? (n <= 10 ? "moon" : n <= 20 ? "mars" : "saturn") : SUB_WORLD[id] || "moon", R = w / 2 - 2;
       ctx.save(); ctx.translate(w / 2, h / 2); if (!(k === "saturn" ? pic(ctx, "p_saturn", R * 0.82) : pic(ctx, "p_" + k, R, 1.02))) drawCelestial(ctx, 0, 0, R * (k === "saturn" ? 0.5 : 0.94), DEST_MAP[k], 0); ctx.restore();
     }
-    pcThen.push(() => { if (SG.game) paintSubWorld(SG.id, SG.n); });
+    pcThen.push(() => { if (SG.game) paintSubWorld(SG.id, subD(SG.n)); });
     function syncSubHud() {
       const g = SG.game; if (!g) return;
       $("sg-hud").textContent = g.hud ? g.hud() : "";
@@ -211,14 +247,14 @@
       box.querySelector(".sgr-title").textContent = s === 3 ? L("완벽해요!") : s === 2 ? L("잘했어요!") : L("성공!");
       const g = SG.game, lines = [];
       if (g && g.doneNote) lines.push(g.doneNote);
-      if (res.test) lines.push(L`테스트용이라 선물은 받지 않아요 · 원래 선물: ${res.r.txt}` + L` · 탐사 포인트 +${subTp(SG.n)}`);
+      if (res.test) lines.push(L`시험 기간이라 선물은 받지 않아요 · 원래 선물: ${res.r.txt}` + L` · 탐사 포인트 +${subTp(SG.n)}`);
       else { if (res.first && res.r) lines.push(L`선물: ${res.r.txt}`, L`탐사 포인트 +${subTp(SG.n)}`); if (res.gain) lines.push(L`새로 얻은 별 · 반물질 +${res.gain}`); else if (!res.first) lines.push(res.prev >= s ? L("이전 기록과 같거나 낮아요.") : ""); }
       if (s < 3 && g && g.starTip) lines.push(g.starTip);
       box.querySelector(".sgr-rew").textContent = lines.filter(Boolean).join("\n");
       const st = subState(), nextN = SG.n + 1, nb = $("sgr-next");
-      const canNext = nextN <= SUB_STAGES && (TEST_BUILD || nextN <= (st.done[SG.id] || 0) + 1);
+      const canNext = nextN <= SUB_STAGES && (SUB_OPEN || nextN <= (st.done[SG.id] || 0) + 1);
       nb.hidden = !canNext;
-      nb.textContent = TEST_BUILD || nextN <= (st.done[SG.id] || 0) ? L`${nextN}단계` : L`${nextN}단계 · 칩 ${subCost(nextN)}`;
+      nb.textContent = SUB_OPEN || nextN <= (st.done[SG.id] || 0) ? L`${nextN}단계` : L`${nextN}단계 · 칩 ${subCost(nextN)}`;
     }
     // background: slow twinkling stars
     function subBg(ctx, w, h, now) {
@@ -542,8 +578,18 @@
     // =====================================================
     // 3) BLOCK FIT — drag shape pieces onto an 8×8 hull; full rows and columns clear
     // =====================================================
-    const PIECES = [[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[1,0],[1,1]],[[0,1],[1,0],[1,1]],[[0,0],[0,1],[1,1]],
-      [[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,1],[1,0],[1,1],[1,2]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],[[0,0],[0,1],[0,2],[0,3],[0,4]]];
+    // Shapes of the block puzzle, drawn as rows ("#" = a cell); every turned and mirrored form is made from the one drawing.
+    // [first stage, weight at stage 1, weight from stage 20, drawing]: long and large ones turn up from the start, but rarely, and grow more common.
+    const BLOCK_KINDS = [
+      [1, 7, 5, "#"], [1, 14, 9, "##"], [1, 16, 11, "###"], [1, 17, 11, "#./##"], [1, 11, 9, "##/##"],
+      [1, 7, 8, "####"], [1, 5, 9, "#../###"], [1, 4, 7, ".#./###"], [3, 2, 6, "##./.##"], [1, 4, 6, "###/###"],
+      [1, 4, 6, "#####"], [1, 3, 5, "###/###/###"], [4, 1, 5, "#../#../###"], [6, 1, 4, "#./.#"], [10, 0, 3, "#../.#./..#"], [12, 0, 3, "#.#/###"], [14, 0, 2, ".#./###/.#."],
+    ].map(([from, w0, w1, art]) => {
+      const base = art.split("/").flatMap((row, r) => [...row].map((ch, c) => ch === "#" ? [r, c] : null).filter(Boolean)), forms = new Map();
+      const tidy = (cells) => { const r0 = Math.min(...cells.map(q => q[0])), c0 = Math.min(...cells.map(q => q[1])); return cells.map(([r, c]) => [r - r0, c - c0]).sort((x, y) => x[0] - y[0] || x[1] - y[1]); };
+      let f = base; for (let m = 0; m < 2; m++) { for (let k = 0; k < 4; k++) { f = tidy(f.map(([r, c]) => [c, -r])); forms.set(JSON.stringify(f), f); } f = f.map(([r, c]) => [r, -c]); }
+      return { from, w0, w1, size: base.length, forms: [...forms.values()] };
+    });
     const PIECE_COL = ["#E8C77E", "#7FD4D8", "#EE8A7A", "#A88BE8", "#9FD08A", "#F0A0C8"];
     function blockCell(ctx, x, y, s, col, a = 1) {
       ctx.globalAlpha = a;
@@ -566,14 +612,23 @@
       const rocks = n >= 8 ? Math.min(12, 2 + Math.floor((n - 8) / 2)) : 0;
       for (let k = 0, tries = 0; k < rocks && tries < 400; tries++) { const r = Math.floor(Math.random() * N), c = Math.floor(Math.random() * N); if (B[r][c]) continue; B[r][c] = -1; if (B[r].every(Boolean) || B.every(row => row[c])) { B[r][c] = 0; continue; } k++; }
       let lines = 0, pieces = 0, streak = 0, sel = -1, geo = null, flash = [], drag = null;
-      const pool = n < 6 ? 9 : n < 14 ? 14 : PIECES.length;
-      const newPiece = () => ({ cells: PIECES[Math.floor(Math.random() * pool)], col: 1 + Math.floor(Math.random() * PIECE_COL.length), used: false, born: performance.now() });
-      const deal = () => Array.from({ length: 3 }, newPiece);
-      let tray = deal();
+      const grow = Math.min(1, (n - 1) / 19), kinds = BLOCK_KINDS.filter(k => n >= k.from).map(k => ({ k, w: k.w0 + (k.w1 - k.w0) * grow })).filter(o => o.w > 0), wSum = kinds.reduce((t, o) => t + o.w, 0);
+      const BIG = 5, bigMax = n < 10 ? 1 : 2;   // at most this many large pieces in the hand at once
+      const pickKind = (max) => { for (let t = 0; t < 30; t++) { let x = Math.random() * wSum; for (const o of kinds) if ((x -= o.w) < 0) { if (o.k.size <= max) return o.k; break; } } return BLOCK_KINDS[1]; };
+      // a new piece for the hand; "hand" = the pieces that stay
+      const newPiece = (hand = []) => {
+        const make = (max) => { const k = pickKind(max); return { cells: k.forms[Math.floor(Math.random() * k.forms.length)], col: 1 + Math.floor(Math.random() * PIECE_COL.length), used: false, born: performance.now() }; };
+        let p = make(hand.filter(q => q && !q.used && q.cells.length >= BIG).length >= bigMax ? BIG - 1 : 9);
+        // the game never ends because a large piece was drawn: if nothing in the hand can be put down, that one is drawn again as a smaller one
+        if (p.cells.length >= BIG - 1 && ![...hand, p].some(q => q && !q.used && canPut(q))) p = make(BIG - 2);
+        return p;
+      };
       const fits = (p, r0, c0) => p.cells.every(([r, c]) => r0 + r >= 0 && r0 + r < N && c0 + c >= 0 && c0 + c < N && !B[r0 + r][c0 + c]);
-      const anyFit = () => tray.some(p => !p.used && [...Array(N * N).keys()].some(k => fits(p, Math.floor(k / N), k % N)));
+      const canPut = (p) => { for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (fits(p, r, c)) return true; return false; };
+      const anyFit = () => tray.some(p => !p.used && canPut(p));
+      let tray = []; while (tray.length < 3) tray.push(newPiece(tray));
       // pieces a tidy player needs: the cells to fill divided by the average piece size of this stage's pool
-      const avg = PIECES.slice(0, pool).reduce((t, p) => t + p.length, 0) / pool, par3 = Math.ceil(goal * 8 / avg * 1.1), par2 = Math.ceil(par3 * 1.45);
+      const avg = kinds.reduce((t, o) => t + o.w * o.k.size, 0) / wSum, par3 = Math.ceil(goal * 8 / avg * 1.1), par2 = Math.ceil(par3 * 1.45);
       const place = (i, r, c) => {
         const p = tray[i]; if (!p || p.used || !fits(p, r, c)) { sfx.invalid(); return false; }
         for (const [dr, dc] of p.cells) B[r + dr][c + dc] = p.col;
@@ -592,7 +647,7 @@
             const cx = geo.x0 + geo.S / 2, cy = geo.y0 + geo.S / 2;
             if (nl >= 2) subFloat(cx, cy, L`콤보 ×${nl}`, "#FFE6A0"); else if (streak >= 2) subFloat(cx, cy, L`연속 ${streak}`, "#7FD4D8"); }
         } else streak = 0;
-        tray[i] = newPiece();
+        tray[i] = newPiece(tray.filter((q, j) => j !== i));
         syncSubHud();
         if (lines >= goal) subFinish(true); else if (!anyFit()) subFinish(false);
         return true;
@@ -601,7 +656,7 @@
       // where a dragged piece would land: its top-left cell under the lifted piece
       const dropCell = (x, y, p) => { const mr = Math.max(...p.cells.map(q => q[0])) + 1, mc = Math.max(...p.cells.map(q => q[1])) + 1; return [Math.round((y - geo.cs * (mr + 1.1) - geo.y0) / geo.cs), Math.round((x - geo.cs * mc / 2 - geo.x0) / geo.cs)]; };
       const g = {
-        dbg: { B, tray: () => tray, fits, place, goal, lines: () => lines, pieces: () => pieces, par3, par2, geo: () => geo },
+        dbg: { B, tray: () => tray, setTray: (cells) => { tray = cells.map((q, j) => ({ cells: q, col: 1 + j, used: false, born: 0 })); }, avg, fits, place, goal, lines: () => lines, pieces: () => pieces, par3, par2, geo: () => geo },
         goal: L`목표: 줄 ${goal}개 지우기` + (rocks ? " · " + L("소행성 조각도 줄과 함께 지워져요") : ""), failMsg: L("더 놓을 자리가 없어요."),
         hud: () => L`지운 줄 ${lines}/${goal} · 쓴 조각 ${pieces}`,
         hint: (w, h) => { if (!geo || tray[0].used) return null; const t = geo.tray[0]; return { x0: t.x + t.w / 2, y0: t.y + t.h / 2, x1: geo.x0 + geo.cs * 2, y1: geo.y0 + geo.cs * 5, text: L("조각을 판으로 끌어다 놓아요") }; },
@@ -1059,70 +1114,216 @@
     function startCue(ctx, w, y, text) { ctx.font = "800 15px Pretendard Variable, sans-serif"; const tw = ctx.measureText(text).width + 28; ctx.fillStyle = "rgba(10,16,40,0.9)"; ctx.beginPath(); ctx.roundRect(w / 2 - tw / 2, y - 18, tw, 36, 18); ctx.fill(); ctx.fillStyle = "#FFE0A0"; ctx.textAlign = "center"; ctx.fillText(text, w / 2, y + 5); }
 
     // =====================================================
-    // 9) ASTEROID BELT RUN — drag to weave a probe through falling rocks to the far side of the belt
-    //    from stage 6 the probe burns fuel and needs the blue cells; from 16 some rocks drift sideways fast
+    // 9) ASTEROID BELT SHOOTER — hold to fire, drag to fly; a broken asteroid throws its pieces at the ship one by one,
+    //    and one of the pieces is fuel or missiles, because both only last about ten seconds
     // =====================================================
+    // small baked rocks. The look says how many hits are left: 1 a heap of rubble, 2 a cratered stone, 3 a sharp-edged slab, 4 an iron block
+    // with a bright rim and crossed bands; the fifth is the gas pocket. The second five are the same ones, white for a moment after a hit
+    let beltSpr = null;
+    function beltSprites() {
+      if (beltSpr || !pcReady || !PC.rock || !PC.rock2) return beltSpr;
+      const poly = (x, m, f) => { x.beginPath(); for (let i = 0; i < m; i++) { const a = i * TAU / m - 0.3, q = f(i); i ? x.lineTo(Math.cos(a) * q, Math.sin(a) * q) : x.moveTo(Math.cos(a) * q, Math.sin(a) * q); } x.closePath(); };
+      const tint = (x, col) => { x.save(); x.globalCompositeOperation = "source-atop"; x.fillStyle = col; x.fillRect(-60, -60, 120, 120); x.restore(); };
+      const looks = [
+        (x) => { for (const [a, b, q] of [[-27, -16, 19], [-4, -31, 13], [24, -18, 22], [35, 10, 12], [-33, 13, 11], [17, 26, 18], [-14, 25, 20], [-36, -1, 9], [2, 38, 9], [1, 0, 25]]) { x.save(); x.translate(a, b); x.rotate(a); pic(x, "rock2", q); x.restore(); } tint(x, "rgba(214,160,96,0.42)"); },
+        (x) => { pic(x, "rock", 44); },
+        (x) => { const q = [47, 34, 45, 38, 48, 33, 43], f = (i) => q[i % 7]; x.save(); poly(x, 7, f); x.clip(); pic(x, "rock", 62); tint(x, "rgba(58,84,120,0.55)");
+          for (let i = 0; i < 7; i++) { const a = i * TAU / 7 - 0.3, b = (i + 1) * TAU / 7 - 0.3; x.beginPath(); x.moveTo(-5, -4); x.lineTo(Math.cos(a) * 50, Math.sin(a) * 50); x.lineTo(Math.cos(b) * 50, Math.sin(b) * 50); x.closePath(); x.fillStyle = `rgba(${i % 2 ? "205,226,255" : "8,14,30"},${[0.3, 0.34, 0.16, 0.44, 0.22, 0.3, 0.42][i]})`; x.fill(); }
+          x.restore(); poly(x, 7, f); x.strokeStyle = "#A9C2E4"; x.lineWidth = 2.5; x.lineJoin = "round"; x.stroke(); },
+        (x) => { const f = () => 46; x.save(); poly(x, 8, f); x.clip(); pic(x, "rock2", 66); const m = x.createLinearGradient(-40, -40, 40, 40); m.addColorStop(0, "rgba(236,242,250,0.8)"); m.addColorStop(0.45, "rgba(92,104,122,0.8)"); m.addColorStop(1, "rgba(24,30,42,0.88)"); x.fillStyle = m; x.fillRect(-60, -60, 120, 120);
+          x.lineWidth = 3; x.strokeStyle = "rgba(240,246,255,0.5)"; x.beginPath(); for (const u of [-24, 0, 24]) { x.moveTo(u - 40, 40); x.lineTo(u + 40, -40); x.moveTo(u - 40, -40); x.lineTo(u + 40, 40); } x.stroke(); x.restore(); poly(x, 8, () => 43); x.strokeStyle = "#F2F6FC"; x.lineWidth = 6; x.lineJoin = "round"; x.stroke(); },
+        (x) => { pic(x, "rock2", 44); tint(x, "rgba(20,8,6,0.62)"); x.lineCap = "round"; x.lineJoin = "round"; for (const [c, lw] of [["#FF7A2E", 7], ["#FFE9B0", 3]]) { x.strokeStyle = c; x.lineWidth = lw; x.beginPath(); for (const l of [[-30, -14, -12, -6, 0, 0, 12, -14, 26, -20], [0, 0, 4, 16, -6, 32], [4, 16, 24, 20]]) { x.moveTo(l[0], l[1]); for (let i = 2; i < l.length; i += 2) x.lineTo(l[i], l[i + 1]); } x.stroke(); } x.fillStyle = "#FFE9B0"; x.beginPath(); x.arc(0, 0, 8, 0, TAU); x.fill(); }];
+      const mk = (f, white) => { const c = document.createElement("canvas"); c.width = c.height = 120; const x = c.getContext("2d"); x.translate(60, 60); f(x); if (white) tint(x, "rgba(255,246,228,0.8)"); return c; };
+      return beltSpr = [...looks.map(f => mk(f)), ...looks.map(f => mk(f, 1))];
+    }
+    // twelve stages, each with something of its own. w: weights of 1- to 4-hit asteroids; bin/gas/moon/wall: chance that an arrival is that kind;
+    // comet: seconds between comets; split: pieces that break again; two: pieces that take two hits; look: the picture on the start card
+    const BELT_ROWS = {
+      1: { w: [1, 0, 0, 0], every: 2.0, loose: 0, target: 140, look: 0, tip: L("한 번에 부서지는 돌무더기") },
+      3: { w: [0.3, 0.7, 0, 0], every: 2.0, loose: 0, target: 170, look: 1, tip: L("두 번 맞아야 깨지는 돌") },
+      6: { w: [0.4, 0.6, 0, 0], every: 2.0, loose: 0, comet: 3.2, target: 200, look: "comet", tip: L("옆에서 스쳐 가는 혜성") },
+      8: { w: [0.15, 0.25, 0.6, 0], every: 1.9, loose: 0.2, target: 220, look: 2, tip: L("세 번 맞아야 깨지는 모난 돌") },
+      11: { w: [0.3, 0.45, 0.25, 0], every: 1.9, loose: 0, split: 0.5, target: 260, look: 0, tip: L("파편이 한 번 더 쪼개져요") },
+      14: { w: [0.25, 0.5, 0.25, 0], every: 2.3, loose: 0.2, bin: 0.65, target: 280, look: "bin", tip: L("서로 도는 쌍둥이 소행성") },
+      17: { w: [0.1, 0.15, 0.2, 0.55], every: 1.75, loose: 0.5, two: 0.3, target: 290, look: 3, tip: L("네 번 맞아야 깨지는 쇳덩이") },
+      20: { w: [0.2, 0.4, 0.3, 0.1], every: 1.3, loose: 1.1, gas: 0.35, target: 360, look: 4, tip: L("맞으면 주변까지 터지는 가스 소행성") },
+      23: { w: [0.2, 0.4, 0.3, 0.1], every: 1.7, loose: 0.3, wall: 0.38, target: 270, look: "wall", tip: L("틈이 하나뿐인 돌 벽") },
+      25: { w: [0, 0.4, 0.4, 0.2], every: 1.8, loose: 0.4, moon: 0.6, target: 360, look: "moon", tip: L("작은 돌을 두르고 오는 소행성") },
+      28: { w: [0.2, 0.35, 0.3, 0.15], every: 1.5, loose: 0.45, comet: 1.1, bin: 0.25, gas: 0.12, target: 380, look: "comets", tip: L("쉴 새 없이 지나가는 혜성 떼") },
+      30: { w: [0.15, 0.3, 0.3, 0.25], every: 1.26, loose: 0.85, comet: 2.2, split: 0.25, two: 0.15, bin: 0.14, gas: 0.12, moon: 0.13, wall: 0.1, target: 400, look: "all", tip: L("지금까지 나온 게 모두 몰려와요") }
+    };
+    // our own ship, painted once from the hangar's model (only from act 3 on: before that the story's probe flies)
+    function beltShip() {
+      if (!(save.voy && save.voy.act >= 3)) return null;
+      const c = document.createElement("canvas"); c.width = c.height = 240; const x = c.getContext("2d"); x.scale(3, 3); x.beginPath(); x.arc(40, 40, 37.5, 0, TAU); x.clip();
+      try { drawPlayerShip(x, 40, 40, -Math.PI / 2, 1.6, getSkin(), 0, 0.15); } catch (_) { return null; }
+      return c;
+    }
     function beltGame(n) {
-      const k = (n - 1) / 29;
-      const len = 1400 + k * 1600, rate = 1.3 + k * 2.0, speed = 140 + k * 110, fuelOn = n >= 6, drift = n >= 16 ? 30 + k * 60 : 20;
-      const s = { x: 0.5, tx: 0.5, dist: 0, hp: 3, rocks: [], cells: [], got: 0, inv: 0, spawn: 0.6, cspawn: 1.2, fuel: 100 };
-      let over = false, W = 390, H = 600;
+      const k = (n - 1) / 29, HP = 5, CAP = 64;
+      const M = BELT_ROWS[n] || BELT_ROWS[Object.keys(BELT_ROWS).map(Number).reduce((a, b) => Math.abs(b - n) < Math.abs(a - n) ? b : a)];
+      const target = M.target, every = M.every, loose = M.loose, split = M.split || 0, aim = 135 + 84 * k, fall = 62 + 48 * k, burn = 100 / (12 - 2 * k);
+      const s = { x: 0, y: 0, tx: 0, ty: 0, hp: HP, score: 0, fuel: 100, ammo: 100, rocks: [], items: [], shots: [], rings: [], inv: 0, held: false, big: 0.2, small: 2, fire: 0, need: 0, gap: 0, shake: 0, t: 0, idle: 0, comets: [], comet: M.comet ? 2.5 : 0 };
+      const ship = beltShip(), streaks = Array.from({ length: 26 }, () => [Math.random(), Math.random(), 0.4 + Math.random() * 0.6]);
+      let W = 390, H = 600, main = null, ox = 0, oy = 0, dirty = 0, beat = 0;
+      const R = (a, b) => a + Math.random() * (b - a), heat = () => Math.min(1, s.score / target);
+      const place = (x, y) => { s.tx = Math.max(22, Math.min(W - 22, x)); s.ty = Math.max(H * 0.42, Math.min(H - 40, y)); };
+      const end = (won, msg) => { if (g.done) return; g.done = true; if (msg) g.failMsg = msg; syncSubHud(); subFinish(won); };
+      // the lower of the two supplies is the likelier one
+      const item = (x, y, vx, vy, wait) => { const lowFuel = s.fuel < s.ammo; const kind = Math.random() < 0.72 ? (lowFuel ? "fuel" : "ammo") : (lowFuel ? "ammo" : "fuel"); s.items.push({ kind, x, y, vx, vy, wait, r: 14 }); };
+      const rock = (x, y, r, vx, vy, hp, o) => { if (s.rocks.length < CAP) s.rocks.push(Object.assign({ x, y, r, vx, vy, hp, max: hp, rot: R(0, 6), vr: R(-2, 2), wait: 0, hit: 0, size: 0 }, o)); };
+      const strength = () => { let q = Math.random() * M.w.reduce((a, b) => a + b, 0); for (let i = 0; i < 4; i++) if ((q -= M.w[i]) <= 0 && M.w[i]) return i + 1; return 2; };
+      function smash(o) {
+        if (o.dead) return; o.dead = true; s.rings.push({ x: o.x, y: o.y, r: o.r, t: 0 });
+        const was = Math.floor(s.score / 80); s.score += o.size === 2 ? 3 + o.max : o.size === 1 ? 2 : o.max; dirty = 1;
+        if (Math.floor(s.score / 80) > was && s.hp < HP && s.score < target) { s.hp++; subFloat(s.x, s.y - 58, L("선체 +1"), "#A9F0AE"); sfx.star(1); }   // every eighty points mend one plate
+        if (SG.fx.length < 120) subBurst(o.x, o.y, o.size === 2 ? "#FFC07A" : "#E8D3B4", o.size === 2 ? 14 : 5, o.size === 2 ? 170 : 90);
+        if (o.size === 2) { sfx.boom(); haptic(18, 1); s.shake = Math.max(s.shake, 0.16); } else sfx.tone(170, 0.09, "triangle", 0.03);
+        // whatever was circling it (or with it) is let go
+        if (o.orb) { let j = 0; for (const q of s.rocks) if (q !== o && !q.dead && q.orb && q.orb.c === o.orb.c && (o.size === 2)) { q.orb = null; if (q.size === 2) { q.vx = R(-35, 35); q.vy = fall; } else q.wait = 0.25 + 0.16 * j++; } }
+        if (o.gas) {   // a gas pocket: the blast breaks everything near it and leaves one supply behind
+          s.rings.push({ x: o.x, y: o.y, r: 74, t: 0 }); s.shake = 0.25; sfx.impact(); item(o.x, o.y, 0, 20, 0.6);
+          for (const q of s.rocks.slice()) if (!q.dead && Math.hypot(q.x - o.x, q.y - o.y) < 118 + q.r) smash(q);
+          return;
+        }
+        if (o.size === 0) return;
+        // about one piece in five is a supply, flying at the ship with the others
+        const cnt = o.size === 2 ? 5 + Math.round(k * 2) : 3, a0 = R(0, 6), gifts = new Set(); if (o.size === 2) { gifts.add(Math.floor(Math.random() * cnt)); if (Math.random() < cnt / 5 - 1) gifts.add(Math.floor(Math.random() * cnt)); }
+        for (let i = 0; i < cnt; i++) {
+          const a = a0 + i * TAU / cnt, v = o.size === 2 ? 95 : 70, wait = 0.38 + i * (0.24 - 0.12 * k), vx = Math.cos(a) * v, vy = Math.sin(a) * v;
+          if (gifts.has(i)) { item(o.x, o.y, vx, vy, wait); continue; }
+          const mid = o.size === 2 && Math.random() < split, hard = mid || Math.random() < (M.two || 0);
+          rock(o.x + Math.cos(a) * o.r * 0.4, o.y + Math.sin(a) * o.r * 0.4, mid ? R(15, 18) : hard ? 12 : R(8, 11 + 2 * k), vx, vy, hard ? 2 : 1, { size: mid ? 1 : 0, wait, vr: R(-6, 6) });
+        }
+      }
+      // one arrival: plain, a circling pair, a gas pocket, one with small moons, or a wall with a gap
+      function arrive(h01) {
+        let q = Math.random(); const kind = ["bin", "gas", "moon", "wall"].find(z => (q -= M[z] || 0) < 0) || "one", vy = fall * R(0.85, 1.2) * (1 + 0.25 * h01), r = R(25, 34 + 5 * k);
+        if (kind === "wall") {
+          const m = Math.max(6, Math.round(W / 46)), gap = 1 + Math.floor(Math.random() * (m - 2)), cw = W / m;
+          for (let i = 0; i < m; i++) if (i !== gap) rock((i + 0.5) * cw, -30, cw * 0.4, 0, 105, Math.random() < 0.5 ? 2 : 1, { size: 0, vr: R(-1, 1) });
+          s.items.push({ kind: s.fuel < s.ammo ? "fuel" : "ammo", x: (gap + 0.5) * cw, y: -30, vx: 0, vy: 105, wait: 0, r: 14 }); s.big += 1; return;
+        }
+        if (kind === "gas") { rock(R(40, W - 40), -34, 27, R(-14, 14), vy, 1, { size: 2, gas: 1, vr: R(-0.8, 0.8) }); return; }
+        if (kind === "one") { rock(R(r, W - r), -r, r, R(-14, 14) * (1 + 2 * k), vy, strength(), { size: 2, vr: R(-0.9, 0.9) }); return; }
+        const c = { x: R(86, W - 86), y: -90, vx: 0, vy: vy * 0.9, t: s.t }, sp = (Math.random() < 0.5 ? -1 : 1) * (kind === "bin" ? 1.9 : 1.6);
+        if (kind === "bin") for (let i = 0; i < 2; i++) rock(c.x, c.y, 24, 0, 0, strength(), { size: 2, orb: { c, a: i * Math.PI, R: 36, sp }, vr: R(-1, 1) });
+        else { rock(c.x, c.y, 28, 0, 0, Math.max(2, strength()), { size: 2, orb: { c, a: 0, R: 0, sp }, vr: 0.5 }); for (let i = 0; i < 6; i++) rock(c.x, c.y, 10, 0, 0, 1, { size: 0, orb: { c, a: i * TAU / 6, R: 54, sp }, vr: 2 }); }
+      }
+      // a loose piece waits a moment, then flies straight at where the ship is now
+      const launch = (o, v) => { const d = Math.hypot(s.x - o.x, s.y - o.y) || 1; if (o.y > s.y - 40) { o.vy = v; o.vx *= 0.5; return; } o.vx = (s.x - o.x) / d * v; o.vy = Math.max(60, (s.y - o.y) / d * v); };
+      const drift = (o, dt, v) => { if (o.wait > 0) { o.wait -= dt; const f = Math.exp(-dt * 2.4); o.vx *= f; o.vy *= f; if (o.wait <= 0) launch(o, v); } o.x += o.vx * dt; o.y += o.vy * dt; };
+      function hurt() {
+        s.hp--; s.inv = 1.3; s.shake = 0.3; dirty = 1; haptic(80, 2); sfx.impact(); subBurst(s.x, s.y, "#FF9A88", 14, 150);
+        if (s.hp <= 0) { subBurst(s.x, s.y, "#FFC46B", 30, 240); sfx.boom(); end(false, L`부딪혀서 부서졌어요. ${s.score}점까지 갔어요.`); }
+      }
+      function step(dt) {
+        const h01 = heat(); s.t += dt; s.inv = Math.max(0, s.inv - dt); s.shake = Math.max(0, s.shake - dt); s.gap -= dt;
+        const f = 1 - Math.exp(-dt * 26); s.x += (s.tx - s.x) * f; s.y += (s.ty - s.y) * f;
+        s.fuel -= burn * dt;
+        if (s.fuel <= 0) { s.fuel = 0; end(false, L`연료가 떨어졌어요. ${s.score}점까지 갔어요.`); return; }
+        // firing: ten seconds of missiles
+        s.fire -= dt; s.idle = s.held ? 0 : s.idle + dt;
+        if (s.held && s.fire <= 0) {
+          if (s.ammo > 0) { s.fire = 0.125; s.ammo = Math.max(0, s.ammo - 1.25); s.shots.push({ x: s.x, y: s.y - 26 }); if (beat++ % 2 === 0) sfx.tone(620, 0.05, "triangle", 0.014); if (s.ammo <= 0) { subFloat(s.x, s.y - 46, L("미사일 없음"), "#FFB06A"); sfx.tone(200, 0.2, "sine", 0.05); s.need = 0.9; } }
+          else s.fire = 0.05;
+        }
+        // never stuck: with no missiles left a crate always comes, and a low tank gets one now and then
+        s.need -= dt;
+        if (s.ammo <= 0 && s.need <= 0 && !s.items.some(i => i.kind === "ammo")) { s.items.push({ kind: "ammo", x: R(0.2, 0.8) * W, y: -20, vx: 0, vy: 210, wait: 0, r: 14 }); s.need = 1.5; }
+        if (s.fuel < 45 && s.gap <= 0 && !s.items.some(i => i.kind === "fuel")) { s.items.push({ kind: "fuel", x: R(0.12, 0.88) * W, y: -20, vx: 0, vy: 230, wait: 0, r: 14 }); s.gap = 4 + 2 * k; }
+        // arrivals
+        s.big -= dt; s.small -= dt;
+        if (s.big <= 0) { s.big = every * R(0.8, 1.2) / (1 + 0.5 * h01); arrive(h01); }
+        if (loose && s.small <= 0) { s.small = R(0.7, 1.3) / (loose * (1 + 0.8 * h01)); const o = { x: R(0, W), y: -14, vx: 0, vy: 0 }; launch(o, aim * R(0.9, 1.2)); rock(o.x, o.y, R(9, 14), o.vx + R(-30, 30), o.vy, 1, { size: 0, vr: R(-4, 4) }); }
+        if (M.comet && (s.comet -= dt) <= 0) { s.comet = M.comet * R(0.7, 1.2); const L0 = Math.random() < 0.5, y = R(0.08, 0.5) * H; s.comets.push({ left: L0, y, t: 0.75 }); }
+        for (const c of s.comets) if ((c.t -= dt) <= 0 && !c.dead) { c.dead = true; const v = 300 + 60 * k; rock(c.left ? -14 : W + 14, c.y, 12, c.left ? v : -v, R(110, 210), 1, { size: 0, comet: 1, vr: 5 }); sfx.tone(300, 0.18, "sine", 0.02); }
+        s.comets = s.comets.filter(c => !c.dead);
+        for (const b of s.shots) b.y -= 640 * dt;
+        for (const o of s.rocks) {
+          if (o.orb) { const u = o.orb, a = u.a + (s.t - u.c.t) * u.sp, x = u.c.x + Math.cos(a) * u.R, y = u.c.y + u.c.vy * (s.t - u.c.t) + Math.sin(a) * u.R; o.vx = (x - o.x) / dt; o.vy = (y - o.y) / dt; if (Math.abs(o.vy) > 400) o.vx = o.vy = 0; o.x = x; o.y = y; } else drift(o, dt, aim * (0.9 + 0.35 * h01));
+          o.rot += o.vr * dt; o.hit = Math.max(0, o.hit - dt);
+          for (const b of s.shots) if (!b.dead && b.y > -10 && Math.abs(b.x - o.x) < o.r + 4 && Math.abs(b.y - o.y) < o.r + 7) { b.dead = true; o.hp--; o.hit = 0.06; if (o.hp <= 0) { smash(o); break; } o.r *= 0.95; if (SG.fx.length < 120) subBurst(b.x, o.y + o.r * 0.7, "#D9E2F0", 4, 80); }
+          if (o.dead) continue; if (!s.inv && !g.done && Math.hypot(o.x - s.x, o.y - s.y) < o.r * 0.85 + 8) { o.dead = true; s.rings.push({ x: o.x, y: o.y, r: o.r, t: 0 }); hurt(); if (g.done) break; }
+        }
+        for (const i of s.items) {
+          drift(i, dt, 165 + 30 * k); const d = Math.hypot(i.x - s.x, i.y - s.y);
+          if (d < 74 && i.wait <= 0) { i.x += (s.x - i.x) / d * 260 * dt; i.y += (s.y - i.y) / d * 260 * dt; }
+          if (d < 32) { i.dead = true; if (i.kind === "fuel") { s.fuel = Math.min(100, s.fuel + 38); subFloat(i.x, i.y - 22, L("연료 +"), "#8FE9EE"); } else { s.ammo = Math.min(100, s.ammo + 38); subFloat(i.x, i.y - 22, L("미사일 +"), "#FFC98A"); } sfx.coin(); haptic(12, 1); }
+        }
+        for (const r of s.rings) r.t += dt;
+        const out = (o) => o.dead || o.y > H + 50 || o.x < -70 || o.x > W + 70 || o.y < -120;
+        s.rocks = s.rocks.filter(o => !out(o)); s.items = s.items.filter(o => !out(o)); s.shots = s.shots.filter(b => !b.dead && b.y > -14); s.rings = s.rings.filter(r => r.t < 0.3);
+        if (!g.done && s.score >= target) { for (const o of s.rocks) { s.rings.push({ x: o.x, y: o.y, r: o.r, t: 0 }); if (SG.fx.length < 160) subBurst(o.x, o.y, "#FFC07A", 5, 120); } s.rocks = []; s.items = []; s.held = false; sfx.boom(); end(true); }
+      }
+      const gauge = (ctx, x, y, w, v, col, label) => {
+        ctx.font = "800 13px Pretendard Variable, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; const low = v < 25 && Math.floor(performance.now() / 220) % 2;
+        ctx.fillStyle = v < 25 ? "#FF9A88" : "#F4F8FF"; ctx.fillText(label, x, y);
+        ctx.fillStyle = "#1E2A44"; ctx.beginPath(); ctx.roundRect(x, y + 7, w, 7, 3.5); ctx.fill();
+        if (v > 0) { ctx.fillStyle = v < 25 ? (low ? "#FFD2C8" : "#FF7A66") : col; ctx.beginPath(); ctx.roundRect(x, y + 7, Math.max(7, w * v / 100), 7, 3.5); ctx.fill(); }
+      };
       const g = {
-        goal: fuelOn ? L("목표: 소행성을 피해 끝까지 가요 · 파란 연료 전지로 연료를 채워요") : L("목표: 소행성을 피해 소행성대 끝까지 가요"),
-        failMsg: L("탐사선이 멈췄어요."),
-        hud: () => L`진행 ${Math.min(100, Math.round(s.dist / len * 100))}% · 선체 ${s.hp}/3` + (fuelOn ? " · " + L`연료 ${Math.round(s.fuel)}%` : ""),
-        hint: (w, h) => ({ x0: w * 0.3, y0: h - 90, x1: w * 0.7, y1: h - 90, text: L("화면을 좌우로 끌어 피해요") }),
-        stars: () => s.hp >= 3 ? 3 : s.hp === 2 ? 2 : 1,
-        meter: () => ({ big: Math.min(100, Math.round(s.dist / len * 100)), unit: L("% 지났어요"), side: L`선체 ${s.hp}/3` + (fuelOn ? " · " + L`연료 ${Math.round(s.fuel)}%` : ""), frac: Math.min(1, s.dist / len), low: s.hp <= 1 || (fuelOn && s.fuel < 20) }),
-        rules: () => [L("한 번도 안 부딪히기"), L("1번까지 부딪히기"), L("끝까지 가기")],
-        starTip: L("별 3개: 한 번도 부딪히지 않고 지나가기."),
+        goal: L`목표: 소행성을 부수고 ${target}점을 모아요`,
+        failMsg: L("더 날 수 없어요."),
+        hud: () => L`${s.score}/${target}점 · 선체 ${s.hp}/${HP}`,
+        hint: (w, h) => ({ x0: w * 0.3, y0: h - 80, x1: w * 0.7, y1: h - 80, text: L("누르고 있으면 쏘고, 끌면 움직여요"), ty: Math.max(h * 0.54, h * 0.27 + 86) }),
+        stars: () => s.hp >= HP - 1 ? 3 : s.hp >= 2 ? 2 : 1,
+        meter: () => ({ big: s.score, unit: L`/ ${target}점`, side: L`선체 ${s.hp}/${HP}`, frac: heat(), low: s.hp <= 1 }),
+        rules: () => [L("선체 4칸 이상"), L("선체 2칸 이상"), L("목표 점수 채우기")],
+        starTip: L("별 3개: 선체를 4칸 이상 남기고 목표 점수 채우기."),
         doneNote: L("실제 소행성대는 소행성 사이가 평균 100만 km 안팎으로 멀어서, 탐사선이 부딪힐 일은 거의 없어요. 1972~73년 파이어니어 10호가 처음 무사히 건넜어요."),
-        dbg: { s, len, auto: null },
-        pdown(id, x) { subTouched(); g.started = true; s.tx = Math.max(0.06, Math.min(0.94, x / W)); }, pmove(id, x) { s.tx = Math.max(0.06, Math.min(0.94, x / W)); }, pup() {},
+        dbg: { s, target, auto: null },
+        // the ship moves as much as the finger does, so the finger never has to cover it
+        pdown(id, x, y) { subTouched(); g.started = true; main = id; s.held = true; ox = s.tx - x; oy = s.ty - y; },
+        pmove(id, x, y) { if (id !== main || !s.held) return; const ux = x + ox, uy = y + oy; place(ux, uy); ox = s.tx - x; oy = s.ty - y; },
+        pup(id) { if (id === undefined || id === main) { s.held = false; main = null; } },
         draw(ctx, w, h, now) {
-          W = w; H = h; const dt = g.started || g.dbg.auto ? pilotDt(g, now) : (g.last = now, 0), py = h - 80;
-          if (g.dbg.auto) s.tx = g.dbg.auto(s, w, h, py);
-          if (!over && dt) {
-            s.x += (s.tx - s.x) * Math.min(1, dt * 12);
-            const sp = speed * (1 + s.dist / len * 0.4);
-            s.dist += sp * dt * 0.6; s.spawn -= dt; s.cspawn -= dt; s.inv = Math.max(0, s.inv - dt);
-            if (fuelOn) { s.fuel -= dt * (9 + k * 2.5); if (s.fuel <= 0) { s.fuel = 0; over = true; g.failMsg = L("연료가 떨어졌어요. 파란 연료 전지를 챙겨요."); subFinish(false); } }
-            if (s.spawn <= 0) { s.spawn = 1 / (rate * (1 + s.dist / len * 0.6)); const fast = n >= 16 && Math.random() < 0.3; s.rocks.push({ x: Math.random(), y: -40, r: 12 + Math.random() * 22, vx: (Math.random() - 0.5) * (fast ? drift * 3 : drift), rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 2, seed: Math.random() * 99 }); }
-            if (s.cspawn <= 0) { s.cspawn = (fuelOn ? 1.9 : 2.6) + Math.random() * 1.4; s.cells.push({ x: 0.1 + Math.random() * 0.8, y: -20 }); }
-            const px = s.x * w;
-            for (const o of s.rocks) { o.y += sp * dt; o.x += o.vx * dt / w; o.rot += o.vr * dt; if (o.x < -0.1 || o.x > 1.1) o.y = h + 999;
-              if (!over && !s.inv && Math.hypot(o.x * w - px, o.y - py) < o.r + 11) { s.hp--; s.inv = 1.2; haptic(80, 2); sfx.invalid(); subBurst(px, py, "#FF9A88", 12, 120); o.y = h + 999; syncSubHud();
-                if (s.hp <= 0) { over = true; g.failMsg = L`탐사선이 부서졌어요. 소행성대를 ${Math.round(s.dist / len * 100)}%까지 지났어요.`; subFinish(false); } } }
-            for (const c of s.cells) { c.y += sp * dt; if (Math.hypot(c.x * w - px, c.y - py) < 24) { c.y = h + 999; s.got++; s.fuel = Math.min(100, s.fuel + 25); sfx.coin(); subFloat(c.x * w, py - 20, fuelOn ? L("연료 +25") : L("연료 전지"), "#7FD4D8"); } }
-            s.rocks = s.rocks.filter(o => o.y < h + 60); s.cells = s.cells.filter(c => c.y < h + 40);
-            if (!over && s.dist >= len) { over = true; sfx.coin(); subFinish(true); }
-            if (Math.floor(s.dist / 50) !== Math.floor((s.dist - sp * dt * 0.6) / 50)) syncSubHud();
-          }
+          if (!s.x) { s.x = s.tx = w / 2; s.y = s.ty = h - 84; } W = w; H = h;
+          let dt = g.last && now > g.last ? Math.min(0.1, (now - g.last) / 1000) : 0; g.last = now;
+          const run = (g.started || g.dbg.auto) && !g.done;
+          if (run && g.dbg.auto) { const a = g.dbg.auto(s, w, h); place(a.x, a.y); s.held = a.fire !== false; }
+          const sky = dt * (run ? 1 : 0.3);
+          if (run) { while (dt > 0.0001 && !g.done) { const d = Math.min(1 / 60, dt); step(d); dt -= d; } } else if (g.done) { for (const r of s.rings) r.t += dt; s.rings = s.rings.filter(r => r.t < 0.3); }
+          if (dirty && now - (g.hudT || 0) > 90) { dirty = 0; g.hudT = now; syncSubHud(); }
+          ctx.save(); if (s.shake > 0) ctx.translate(Math.sin(now / 11) * s.shake * 14, Math.cos(now / 13) * s.shake * 14);
+          ctx.fillStyle = "#AFC3E6"; for (const q of streaks) { q[1] += sky * q[2] * 0.42; if (q[1] > 1) { q[1] = 0; q[0] = Math.random(); } ctx.fillRect(q[0] * w, q[1] * h, 1.2, 5 + q[2] * 9); }
+          const S = beltSprites(), stone = (o) => S[(o.gas ? 4 : Math.max(0, Math.min(3, o.hp - 1))) + (o.hit > 0 ? 5 : 0)];
+          for (const o of s.rocks) if (o.comet) { const v = Math.hypot(o.vx, o.vy) || 1, ux = o.vx / v, uy = o.vy / v; ctx.fillStyle = "#9FD4F2"; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.moveTo(o.x - uy * 9, o.y + ux * 9); ctx.lineTo(o.x + uy * 9, o.y - ux * 9); ctx.lineTo(o.x - ux * 74, o.y - uy * 74); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; }
+          for (const c of s.comets) if (Math.floor(c.t * 9) % 2 === 0) { const x = c.left ? 8 : w - 8, z = c.left ? 1 : -1; ctx.fillStyle = "#BFE6FF"; ctx.beginPath(); ctx.moveTo(x, c.y - 13); ctx.lineTo(x + 15 * z, c.y); ctx.lineTo(x, c.y + 13); ctx.closePath(); ctx.fill(); }
           for (const o of s.rocks) {
-            ctx.save(); ctx.translate(o.x * w, o.y); ctx.rotate(o.rot);
-            if (pic(ctx, o.seed % 2 < 1 ? "rock" : "rock2", o.r * 1.18)) { ctx.restore(); continue; }
-            ctx.fillStyle = "#7A6E62"; ctx.beginPath(); for (let i = 0; i < 9; i++) { const a = i * TAU / 9, rr = o.r * (0.78 + 0.22 * Math.sin(o.seed + i * 2.3)); i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill();
-            ctx.fillStyle = "rgba(30,22,16,0.4)"; ctx.beginPath(); ctx.arc(o.r * 0.2, -o.r * 0.1, o.r * 0.22, 0, TAU); ctx.arc(-o.r * 0.3, o.r * 0.25, o.r * 0.14, 0, TAU); ctx.fill();
-            ctx.fillStyle = "rgba(255,240,220,0.18)"; ctx.beginPath(); ctx.arc(-o.r * 0.25, -o.r * 0.3, o.r * 0.3, 0, TAU); ctx.fill();
+            const c = Math.cos(o.rot), n1 = Math.sin(o.rot); ctx.save(); ctx.transform(c, n1, -n1, c, o.x, o.y);
+            if (S) { const d = o.r * 2.62; ctx.drawImage(stone(o), -d / 2, -d / 2, d, d); } else { ctx.fillStyle = "#8A7B6C"; ctx.beginPath(); ctx.arc(0, 0, o.r, 0, TAU); ctx.fill(); }
             ctx.restore();
           }
-          for (const c of s.cells) { ctx.fillStyle = `rgba(127,224,230,${0.6 + 0.4 * Math.sin(now / 150)})`; ctx.beginPath(); ctx.roundRect(c.x * w - 8, c.y - 11, 16, 22, 4); ctx.fill(); ctx.fillStyle = "#04171A"; ctx.fillRect(c.x * w - 3, c.y - 7, 6, 2); }
-          const px = s.x * w;
-          if (!(s.inv && Math.floor(now / 90) % 2)) {
-            ctx.save(); ctx.translate(px, py);
-            if (!over) { ctx.fillStyle = "#FFC46B"; ctx.beginPath(); ctx.moveTo(-4, 14); ctx.lineTo(4, 14); ctx.lineTo(0, 24 + Math.random() * 8); ctx.closePath(); ctx.fill(); }
-            ctx.rotate(-Math.PI / 2); if (pic(ctx, "probe", 25)) { ctx.restore(); } else { ctx.rotate(Math.PI / 2);
-            ctx.strokeStyle = "#D8DCE4"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(0, -22); ctx.stroke();
-            ctx.fillStyle = "#E8ECF4"; ctx.beginPath(); ctx.arc(0, -24, 6, Math.PI, 0); ctx.fill();
-            ctx.fillStyle = "#E8B84A"; ctx.fillRect(-8, -6, 16, 18); ctx.fillStyle = "#3E6FD0"; ctx.fillRect(-20, 0, 10, 6); ctx.fillRect(10, 0, 10, 6);
-            ctx.restore(); }
+          if (s.shots.length) { ctx.lineCap = "round"; ctx.strokeStyle = "#FF9A4A"; ctx.lineWidth = 3; ctx.beginPath(); for (const b of s.shots) { ctx.moveTo(b.x, b.y + 5); ctx.lineTo(b.x, b.y + 15); } ctx.stroke(); ctx.strokeStyle = "#FFF6E2"; ctx.lineWidth = 4; ctx.beginPath(); for (const b of s.shots) { ctx.moveTo(b.x, b.y - 5); ctx.lineTo(b.x, b.y + 4); } ctx.stroke(); }
+          for (const r of s.rings) { const p = r.t / 0.3; if (p < 0.4) { ctx.globalAlpha = 1 - p * 2; ctx.fillStyle = "#FFE9C4"; ctx.beginPath(); ctx.arc(r.x, r.y, r.r * (0.7 + p), 0, TAU); ctx.fill(); } ctx.globalAlpha = 1 - p; ctx.strokeStyle = "#FFC07A"; ctx.lineWidth = 2.5 * (1 - p) + 0.5; ctx.beginPath(); ctx.arc(r.x, r.y, r.r * (0.9 + p * 1.1), 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
+          // supplies: a bright round capsule with a drop (fuel) or a missile (ammunition) on it
+          for (const i of s.items) {
+            const fuel = i.kind === "fuel", pr = 15 + Math.sin(now / 130) * 1.2; ctx.save(); ctx.translate(i.x, i.y);
+            ctx.fillStyle = fuel ? "#5FD9E2" : "#FFA94D"; ctx.beginPath(); ctx.arc(0, 0, pr, 0, TAU); ctx.fill(); ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = "#0B1426"; ctx.beginPath();
+            if (fuel) { ctx.moveTo(0, -9); ctx.bezierCurveTo(3, -4, 6.5, -0.5, 6.5, 3); ctx.arc(0, 3, 6.5, 0, Math.PI); ctx.bezierCurveTo(-6.5, -0.5, -3, -4, 0, -9); }
+            else { ctx.moveTo(0, -10); ctx.quadraticCurveTo(4, -6, 4, -1); ctx.lineTo(4, 3); ctx.lineTo(7, 8); ctx.lineTo(-7, 8); ctx.lineTo(-4, 3); ctx.lineTo(-4, -1); ctx.quadraticCurveTo(-4, -6, 0, -10); }
+            ctx.fill(); ctx.restore();
           }
-          const left = len - s.dist; if (left < 420) { const y = (1 - left / 420) * (py - 30); ctx.fillStyle = "rgba(159,224,160,0.85)"; ctx.fillRect(0, y, w, 3); ctx.fillStyle = "#9FE0A0"; ctx.font = "800 14px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillText(L("소행성대 끝"), w / 2, y - 8); }
-          // progress rail and fuel
-          ctx.fillStyle = "rgba(10,16,40,0.85)"; ctx.beginPath(); ctx.roundRect(w - 14, 10, 6, h - 120, 3); ctx.fill();
-          ctx.fillStyle = "#9FE0A0"; const ph2 = (h - 120) * Math.min(1, s.dist / len); ctx.beginPath(); ctx.roundRect(w - 14, 10 + (h - 120) - ph2, 6, ph2, 3); ctx.fill();
-          if (fuelOn) { ctx.fillStyle = "rgba(10,16,40,0.85)"; ctx.beginPath(); ctx.roundRect(10, 10, 120, 10, 5); ctx.fill(); ctx.fillStyle = s.fuel < 25 ? "#FF9A88" : "#7FD4D8"; ctx.beginPath(); ctx.roundRect(10, 10, 120 * s.fuel / 100, 10, 5); ctx.fill(); }
-          if (!g.started && !g.dbg.auto) startCue(ctx, w, h * 0.45, L("화면을 누르면 출발해요"));
+          if (s.hp > 0 && !(s.inv && Math.floor(now / 90) % 2)) {
+            ctx.save(); ctx.translate(s.x, s.y);
+            if (ship) ctx.drawImage(ship, -40, -40, 80, 80);
+            else {
+              if (!g.done || s.fuel > 0) { ctx.fillStyle = "#FFC46B"; ctx.beginPath(); ctx.moveTo(-4, 14); ctx.lineTo(4, 14); ctx.lineTo(0, 24 + (now % 90) / 11); ctx.closePath(); ctx.fill(); }
+              ctx.rotate(-Math.PI / 2); if (!pic(ctx, "probe", 25)) { ctx.fillStyle = "#E8B84A"; ctx.fillRect(-10, -8, 20, 16); }
+            }
+            ctx.restore();
+          }
+          ctx.restore();
+          if (!g.started && !g.dbg.auto && S) {   // the start card: what is new in this stage
+            const y = h * 0.27, put = (i, x, yy, q) => ctx.drawImage(S[i], x - q, yy - q, q * 2, q * 2), tail = (x, yy) => { ctx.fillStyle = "#6E9DBD"; ctx.beginPath(); ctx.moveTo(x - 5, yy - 9); ctx.lineTo(x + 5, yy + 9); ctx.lineTo(x - 62, yy + 24 - 50); ctx.closePath(); ctx.fill(); put(0, x, yy, 17); }, u = M.look, m = w / 2;
+            if (typeof u === "number") put(u, m, y, 46); else if (u === "comet") tail(m + 20, y); else if (u === "comets") { tail(m - 40, y - 12); tail(m + 28, y + 14); tail(m + 96, y - 14); }
+            else if (u === "bin") { put(1, m - 34, y - 8, 36); put(2, m + 34, y + 8, 36); } else if (u === "wall") { for (let i = 0; i < 7; i++) if (i !== 4) put(i % 2, m + (i - 3) * 38, y, 21); }
+            else if (u === "moon") { put(3, m, y, 38); for (let i = 0; i < 6; i++) put(0, m + Math.cos(i * TAU / 6) * 58, y + Math.sin(i * TAU / 6) * 58 * 0.7, 14); } else for (let i = 0; i < 5; i++) put(i, m + (i - 2) * 58, y, 30);
+            ctx.font = "800 15px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#F4F8FF"; ctx.fillText(M.tip, m, y + 66);
+          }
+          const gw = Math.min(150, (w - 44) / 2); gauge(ctx, 14, 22, gw, s.fuel, "#5FD9E2", L("연료")); gauge(ctx, w - 14 - gw, 22, gw, s.ammo, "#FFA94D", L("미사일"));
+          if (!SG.hint && !g.done && !g.dbg.auto) { if (!g.started) startCue(ctx, w, Math.max(h * 0.5, h * 0.27 + 104), L("화면을 누르고 있으면 출발해요")); else if (!s.held && s.idle > 0.7) startCue(ctx, w, h * 0.5, L("누르고 있어야 쏘고 움직여요")); }
         }
       };
       return g;
@@ -1156,10 +1357,10 @@
       $("sg-retry").addEventListener("click", () => { sfx.click(); startSubGame(SG.id, SG.n, SG.opt); });
       $("sg-act").addEventListener("click", () => { if (SG.game && SG.game.act) { SG.game.act(); syncSubHud(); } });
       $("sgr-path").addEventListener("click", () => { sfx.click(); const id = SG.id; endSubGame(); openSub(id); });
-      $("sgr-again").addEventListener("click", () => { sfx.click(); startSubGame(SG.id, SG.n, TEST_BUILD ? { test: 1 } : { replay: 1 }); });
+      $("sgr-again").addEventListener("click", () => { sfx.click(); startSubGame(SG.id, SG.n, SUB_OPEN ? { test: 1 } : { replay: 1 }); });
       $("sgr-next").addEventListener("click", () => {
         sfx.click(); const id = SG.id, nn = SG.n + 1, st = subState();
-        if (TEST_BUILD) { startSubGame(id, nn, { test: 1 }); return; }
+        if (SUB_OPEN) { startSubGame(id, nn, { test: 1 }); return; }
         if (nn <= (st.done[id] || 0)) { startSubGame(id, nn, { replay: 1 }); return; }
         const cost = subCost(nn);
         if (st.paid[id] !== nn) { if (save.chips < cost) { toast(L`항법 칩 ${cost - save.chips}개가 더 필요해요.`); endSubGame(); openSub(id); return; } save.chips -= cost; st.paid[id] = nn; persistSave(); }

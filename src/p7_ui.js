@@ -49,8 +49,8 @@
         const cur = Math.min(g.target, goalCurrent(g)), done = cur >= g.target;
         gb.appendChild(goalChip(g, "goal-pill" + (done ? " done" : ""), done ? L("완료") : `${g.target - cur}`));
       }
-      if (boss && boss.kind === "comet" && boss.hp > 0) {   // the comet's ice: a warning once it starts to cost stars
-        const n = bossIceLeft(), pn = bossPenalty(); if (n) gb.appendChild(goalChip({ type: "ice" }, "goal-pill" + (pn ? " cost" : ""), pn ? `${n} · ★−${pn}` : String(n)));
+      if (boss && boss.hp > 0) {   // what the boss has thrown: a warning once it starts to cost stars
+        const n = bossIceLeft(), pn = bossPenalty(); if (n) gb.appendChild(goalChip({ type: BOSS_SAY[boss.kind].icon, dust: 1 }, "goal-pill" + (pn ? " cost" : ""), pn ? `${n} · ★−${pn}` : String(n)));
       }
       $("moves-left").textContent = Math.max(0, movesLeft);
       $("moves-box").classList.toggle("low", movesLeft <= 4);
@@ -1681,21 +1681,33 @@
       const level = save.level, d = curDest();
       const c = getLevelConfig(level, d);
       const vg = voyGoal();
-      $("pre-sector").textContent = L`${d.name} 궤도 · ${zoneOf(d).name}` + (vg.sub ? " · " + vg.sub : "");
-      $("pre-title").textContent = L`레벨 ${level.toLocaleString()}` + (c.hist ? L(" · 역사 임무") : c.isBoss ? L(" · 보스") : c.shower ? L(" · 유성우 보너스") : c.hard ? L(" · 어려운 판") : "");
+      $("pre-sector").textContent = L`${d.name} 궤도 · ${zoneOf(d).name}`;
+      if (vg.sub) { const n = document.createElement("div"); n.textContent = vg.sub; $("pre-sector").appendChild(n); }
+      const kind = (c.hist ? L(" · 역사 임무") : c.isBoss ? L(" · 보스") : c.shower ? L(" · 유성우 보너스") : c.hard ? L(" · 어려운 판") : "");
+      const ti = $("pre-title"); ti.textContent = L`레벨 ${level.toLocaleString()}`;
+      if (kind) { const k = document.createElement("span"); k.className = "pre-kind"; k.textContent = kind.replace(/^[ ·]+/, ""); ti.append(" ", k); }
       const pg = $("pre-goals"); pg.replaceChildren();
-      c.goals.forEach(g => pg.appendChild(goalChip(g)));
-      const mv = document.createElement("span"); mv.className = "goal-chip moves tnum"; mv.textContent = L`이동 ${c.moves}회`; pg.appendChild(mv);
+      // each goal as a picture, how many, and what; the moves stand beside them as a plain number
+      const was = cfg; cfg = c;   // names and pictures of a boss come from the level being shown, not the last one played
+      for (const g of c.goals) {
+        const el = document.createElement("div"), n = document.createElement("b"), t = document.createElement("small"); el.className = "pg";
+        n.className = "tnum"; n.textContent = g.target.toLocaleString(); t.textContent = GOAL_LABEL[g.type](g); el.append(goalIcon(g), n, t); pg.appendChild(el);
+      }
+      cfg = was;
+      const mv = document.createElement("div"); mv.className = "pg moves"; mv.setAttribute("aria-label", L`이동 ${c.moves}회`);
+      { const n = document.createElement("b"), t = document.createElement("small"); n.className = "tnum"; n.textContent = c.moves; t.textContent = L("이동"); mv.append(n, t); } pg.appendChild(mv);
       $("pre-best").textContent = c.intro ? MECH_TIPS[c.intro] : (foundCount(d) < d.cards.length ? L`깨면 ${d.name}의 이름 붙은 천체를 ${perLevel(d) > 1 ? L`약 ${perLevel(d).toLocaleString()}개` : L("하나")} 발견해요.` : save.voy.act === 3 ? L("이곳의 이름은 모두 찾았어요. 탐사 포인트를 모아 다음 목적지로 가 보세요.") : L("이곳의 이름은 모두 찾았어요. 깨면 탐사 포인트를 받아요."));
       const skM = save.lastRes === "fail" ? 0 : Math.min(3, Math.floor((save.streak || 0) / 2));   // the same moves the level will start with (see launchLevel)
       $("pre-stars").textContent = L`별 3개: 이동 ${starNeed(3, c.moves + skM + (preSel.plusMoves ? 3 : 0))}회 이상 남기기`;
       const g = $("booster-grid"); g.replaceChildren();
-      for (const [key, label, icon] of [["laser", L("탐사선 2개"), "laser"], ["plusMoves", L("이동 +3"), "plus"], ["blackhole", L("초신성"), "hole"]]) {
+      for (const [key, label] of [["laser", L("탐사선 2개")], ["plusMoves", L("이동 +3")], ["blackhole", L("초신성")]]) {
         const n = save.boosters[key] || 0;
         if (preSel[key] && n <= 0) preSel[key] = false;
         const b = document.createElement("button"); b.type = "button";
         b.className = "booster" + (preSel[key] ? " on" : "") + (n <= 0 ? " empty" : "");
-        b.innerHTML = `${ICONS[icon]}${label}<span class="count tnum">${n}</span>`;
+        const pc = document.createElement("span"); pc.className = "bp"; pc.appendChild(rewardPic(key, 46));
+        const ct = document.createElement("span"); ct.className = "count tnum"; if (preSel[key]) ct.innerHTML = CHECK_SVG; else ct.textContent = n;
+        pc.appendChild(ct); const lb = document.createElement("small"); lb.textContent = label; b.append(pc, lb); b.setAttribute("aria-label", L`${label} · 보유 ${n}`);
         b.setAttribute("aria-pressed", preSel[key] ? "true" : "false");
         b.addEventListener("click", () => { if (n <= 0) { toast(L("정비소 보급품에서 살 수 있어요.")); return; } sfx.click(); preSel[key] = !preSel[key]; openPreLevel(); });
         g.appendChild(b);
@@ -1704,10 +1716,10 @@
       heartsTick();
       const ps = $("pre-start"), noHeart = !heartFree() && save.hearts.n <= 0;
       ps.dataset.buy = noHeart ? "1" : "";
-      ps.textContent = noHeart ? (save.am >= HEART_PRICE ? L`하트 1개 받기 · 반물질 ${HEART_PRICE}` : L`다음 하트까지 ${mmss(heartLeftMs())}`) : L("출발");
+      $("pre-start-t").textContent = noHeart ? (save.am >= HEART_PRICE ? L`하트 1개 받기 · 반물질 ${HEART_PRICE}` : L`다음 하트까지 ${mmss(heartLeftMs())}`) : L("출발");
       ps.disabled = noHeart && save.am < HEART_PRICE;
       const skN = save.lastRes === "fail" ? 0 : (save.streak || 0);
-      $("pre-hearts").textContent = (c.hard ? L("깨면 반물질 100 · ") : "") + (skN >= 2 ? L`${skN}연승 중 · ` : "") + (heartFree() ? L`처음 ${FREE_LV}판은 하트가 줄지 않아요` : L`하트 ${save.hearts.n}/${heartMax()} · 실패하면 1개가 줄어요` + (save.hearts.n < heartMax() ? L` · 다음 하트 ${mmss(heartLeftMs())}` : ""));
+      $("pre-hearts").textContent = (c.hard ? L("깨면 반물질 100 · ") : "") + (skN >= 2 ? L`${skN}연승 중 · ` : "") + (heartFree() ? L`처음 ${FREE_LV}판은 하트가 줄지 않아요` : L`하트 ${save.hearts.n}/${heartMax()} · 실패하면 1개가 줄어요` + (save.hearts.n < heartMax() && !ps.disabled ? L` · 다음 하트 ${mmss(heartLeftMs())}` : ""));
       openModal("pre-modal");
     }
     $("pre-start").addEventListener("click", () => {
@@ -1756,13 +1768,17 @@
       if (cfg.level === 1) tip = L("천체를 옆 칸으로 밀어 같은 색 3개를 맞추세요. 4개는 탐사선, 2×2는 인공위성이 됩니다.");
       else if (cfg.intro) tip = MECH_TIPS[cfg.intro];
       else if (cfg.level === 6) tip = MECH_TIPS.shape;
-      else if (cfg.isBoss) tip = L("보스 레벨이에요. 특수 블록을 서로 바꾸면 훨씬 강해집니다.");
-      const wk = cfg.boss ? (cfg.world === "blackhole" ? "blackhole" : cfg.boss.kind) : cfg.world;
+      else if (cfg.isBoss && !cfg.boss) tip = L("보스 레벨이에요. 특수 블록을 서로 바꾸면 훨씬 강해집니다.");
+      const wk = cfg.boss ? cfg.boss.kind : cfg.world;
       if (wk && WORLD_TIPS[wk] && !cfg.intro) {
         tip = WORLD_TIPS[wk];
         if (!save.seenWorld[wk]) { save.seenWorld[wk] = 1; persistSave(); setTimeout(() => toast(tip), 900); }
       }
       if (cfg.mission && !cfg.hist) { tip = MISSION_TIP[cfg.mission.kind]; if (!save.seenWorld["m_" + cfg.mission.kind]) { save.seenWorld["m_" + cfg.mission.kind] = 1; persistSave(); setTimeout(() => toast(tip), 1000); } }
+      if (!cfg.hist && !cfg.boss && !cfg.intro) {   // a rock or ice of a strength not met before: said once
+        const top = { rock: Math.max(0, ...cfg.rocks.map(x => x[2] || 1)), ice: Math.max(0, ...cfg.ice.map(x => x[2] || 1)) };
+        for (const k of ["rock", "ice"]) for (let n = 2; n <= top[k]; n++) if (!save.seenWorld[k + n] && (k === "rock" ? cfg.rocks : cfg.ice).some(x => x[2] === n)) { save.seenWorld[k + n] = 1; persistSave(); tip = TOUGH_TIP[k + n]; const say = tip; setTimeout(() => toast(say), 1000); n = 9; }
+      }
       if (cfg.shower) tip = L("유성우 보너스 판이에요. 판을 하는 동안 특수 블록이 쏟아져요!");
       else if (cfg.hard && !cfg.isBoss) tip = L("어려운 판이에요. 깨면 반물질 100개와 항법 칩을 더 받아요.");
       if (cfg.hist) tip = HIST_MISSIONS[cfg.hist].tip;
@@ -1770,7 +1786,8 @@
       setStatus(tip); resetHintTimer();
       histIntro();
       playWarp(L`${d.name} · 레벨 ${cfg.level.toLocaleString()}`);
-      if (cfg.shower) setTimeout(() => banner(L("유성우 보너스!"), "#F0D394"), 900);
+      if (cfg.boss) { const bn = BOSS[cfg.boss.kind]; setTimeout(() => banner(L`보스 · ${bn.name}`, bn.col), 900); }
+      else if (cfg.shower) setTimeout(() => banner(L("유성우 보너스!"), "#F0D394"), 900);
       else if (cfg.hard && !cfg.isBoss) setTimeout(() => banner(L("어려운 판"), "#EE8A7A"), 900);
     }
 
@@ -1834,7 +1851,7 @@
       for (let i = 0; i < 3; i++) starBox.insertAdjacentHTML("beforeend", STAR_SVG(false));
       $("result-title").textContent = L`레벨 ${lv.toLocaleString()} 클리어`;
       $("result-copy").textContent = L`남은 이동 ${bonusMoves}회가 불꽃놀이로 바뀌었어요. 총 ${score.toLocaleString()}점.` + (save.streak >= 2 ? L` · ${save.streak}연승! 다음 판은 이동 +${Math.min(3, Math.floor(save.streak / 2))}` : "");
-      if (full > stars) $("result-copy").textContent += " " + L`치우지 않은 얼음 ${boss.left}개 때문에 별이 ${full - stars}개 줄었어요.`;
+      if (full > stars) $("result-copy").textContent += " " + L`치우지 않은 ${BOSS_SAY[boss.kind].left} ${boss.left}개 때문에 별이 ${full - stars}개 줄었어요.`;
       $("result-reward").innerHTML = L`<span class="reward-line" style="color:var(--teal);background:rgba(127,212,216,0.1);">${ICONS.compass}<span class="tnum">탐사 포인트 +${tp + bonus}</span></span> <span class="reward-line">${ICONS.energy}<span class="tnum">+${energy}</span></span> <span class="reward-line" style="color:#C8B8FF;background:rgba(168,139,232,0.12);">${ICONS.anti}<span class="tnum">반물질 +${rw.am}</span></span> <span class="reward-line">${ICONS.chip}<span class="tnum">항법 칩 +${rw.chips}</span></span>` + ` <span class="reward-line" style="color:#D8C8FF;background:rgba(168,139,232,0.12);">${ICONS.ticket}<span class="tnum">${pa.after > pa.before ? L`패스 ${pa.after}단계 열림!` : L`패스 +${pa.pts}점`}</span></span>`;
       const rc = $("result-cards"); rc.replaceChildren();
       if (got.length) {
@@ -2502,8 +2519,8 @@
       ["bomb", L("유성"), L("ㄱ자나 ㅜ자로 맞추면 생겨요. 하늘에서 떨어져 주변 9칸을 부숩니다.")],
       ["rainbow", L("초신성"), L("5개를 한 줄로 맞추면 생겨요. 옆 천체와 바꾸면 폭발해서 그 색 천체를 모두 부숩니다.")],
       ["blackhole", L("블랙홀"), L("6개 이상 이어 맞추거나 워프 게이지를 채우면 생겨요. 주변 12칸(마름모 모양)을 빨아들입니다.")],
-      ["ice", L("성간 얼음"), MECH_TIPS.ice.split(": ")[1]],
-      ["rock", L("운석"), MECH_TIPS.rock.split(": ")[1]],
+      ["ice", L("성간 얼음"), MECH_TIPS.ice.split(": ")[1] + " " + L("테두리의 턱이 남은 겹 수예요.")],
+      ["rock", L("운석"), MECH_TIPS.rock.split(": ")[1] + " " + L("돌무더기는 1번, 석질은 2번, 석철질은 3번, 철질은 4번 맞혀야 해요.")],
       ["lock", L("중력 사슬"), MECH_TIPS.lock.split(": ")[1]],
       ["probe", L("착륙선"), MECH_TIPS.probe.split(": ")[1]]
     ];
@@ -2513,8 +2530,8 @@
       for (const [key, name, desc] of HELP) {
         const cv = document.createElement("canvas"); cv.width = 88; cv.height = 88;
         const c = cv.getContext("2d"); c.scale(2, 2); c.translate(22, 22);
-        if (key === "ice") { drawGem(c, 1, 13); drawIce(c, 38, 1, 5); }
-        else if (key === "rock") drawRock(c, 16, 1, 9);
+        if (key === "ice") for (let i = 0; i < 4; i++) { c.save(); c.translate(i % 2 ? 10.5 : -10.5, i > 1 ? 10.5 : -10.5); drawGem(c, 1, 7); drawIce(c, 21, i + 1, 5); c.restore(); }
+        else if (key === "rock") for (let i = 0; i < 4; i++) { c.save(); c.translate(i % 2 ? 10.5 : -10.5, i > 1 ? 10.5 : -10.5); drawRock(c, 9, i + 1, 2); c.restore(); }
         else if (key === "lock") { drawGem(c, 3, 13); drawLock(c, 13, 0); }
         else if (key === "probe") drawProbe(c, 16, 0);
         else drawSpecial(c, key, 1, 16, 0);
@@ -2624,9 +2641,9 @@
 
     if (/[?&]debug/.test(location.search)) {
       window.__so = {
-        subState, probePath, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
+        subState, probePath, swingCells, tidalCells, diamondKeys, handleSpecialSwap, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
-        craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, playApollo, playBlackHole, playFlyIn, solarDone, zoomAt, CraftFile, hurtBoss, bossPenalty, bossIceLeft, get iceGrid() { return ice; }, skyJoin, skyJoinHas, subWeekPair, flyTo, voyClock, spineOK, showStory, voyStoryFor, MODS, modLv, voyN, shipUpgrade, observe, robotTrip, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
+        craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, playApollo, playBlackHole, playFlyIn, solarDone, zoomAt, CraftFile, hitCells: (ks) => applyDamage(new Set(ks), new Set()), hurtBoss, bossPenalty, bossIceLeft, bossAim, bossStrike, setBossTry: (k) => { bossTry = k; }, bossKindOf, BOSS, get fog() { return fog; }, get iceGrid() { return ice; }, skyJoin, skyJoinHas, subWeekPair, flyTo, voyClock, spineOK, showStory, voyStoryFor, MODS, modLv, voyN, shipUpgrade, observe, robotTrip, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
       };
     }

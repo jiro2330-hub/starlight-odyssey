@@ -732,13 +732,12 @@
       ctx.restore();
     }
 
+    const ROCK_PIC = ["rk1", "rock", "rk3", "rk4"], ROCK_COL = ["#B6A898", "#B6A898", "#A8A29C", "#B9BE6A", "#AEB9CC"];
     function drawRock(ctx, rad, hp, seed) {
       if (pcReady) {
-        ctx.save(); ctx.rotate((seed % 7) * 0.9); pic(ctx, hp > 1 ? "rock" : "rock2", rad * 1.12);
-        if (hp <= 1) {   // one hit left: it is split
-          ctx.lineCap = ctx.lineJoin = "round"; for (const [w, c] of [[rad * 0.15, "#0A0B10"], [rad * 0.05, "#FFB067"]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(-rad * 0.62, -rad * 0.34); ctx.lineTo(-rad * 0.18, -rad * 0.02); ctx.lineTo(rad * 0.12, -rad * 0.22); ctx.lineTo(rad * 0.6, rad * 0.24); ctx.moveTo(-rad * 0.18, -rad * 0.02); ctx.lineTo(-rad * 0.08, rad * 0.52); ctx.stroke(); }
-        }
-        ctx.restore(); return;
+        // 1 a loose heap, 2 plain stone, 3 green crystals in metal, 4 iron with a cut, banded face; turned only a little, so the light stays where it is
+        const k = ROCK_PIC[Math.max(1, Math.min(4, hp || 1)) - 1];
+        ctx.save(); ctx.rotate(((seed % 5) - 2) * 0.09); pic(ctx, PC[k] ? k : "rock", rad * (hp > 1 ? 1.12 : 1.18)); ctx.restore(); return;
       }
       const rng = mulberry32(seed);
       ctx.save(); ctx.translate(0, rad * 0.08);
@@ -834,6 +833,7 @@
     }
     function drawIce(ctx, size, layers, seed) {
       const s = size * 0.46;
+      if (pcReady && PC.ice1) { const i = PC["ice" + Math.max(1, Math.min(4, layers))]; ctx.imageSmoothingQuality = "high"; ctx.drawImage(i, -s * 1.03, -s * 1.03, s * 2.06, s * 2.06); return; }   // each layer adds a ledge at the edge; three and four grow crystals
       ctx.save();
       // a slab of clear ice: frost gathers at the edge, brighter towards the light; two layers are thicker and whiter
       ctx.beginPath(); ctx.roundRect(-s, -s, s * 2, s * 2, size * 0.18); ctx.clip();
@@ -872,16 +872,16 @@
       for (let i = 0; i < 3; i++) { const a = t * 0.7 + i * 2.1; ctx.beginPath(); ctx.arc(Math.cos(a) * rad * 0.38, Math.sin(a) * rad * 0.3, rad * 0.1, 0, TAU); ctx.fill(); }
     }
     // nebula fog: hides what lies beneath
-    function drawNebulaFog(ctx, cell, now, seed) {
+    function drawNebulaFog(ctx, cell, now, seed, dust = false) {
       const t = now * 0.0009 + seed;
       ctx.save();
       for (let i = 0; i < 4; i++) {
         const a = t * (i % 2 ? 0.6 : -0.5) + i * 1.6, x = Math.cos(a) * cell * 0.14, y = Math.sin(a * 1.3) * cell * 0.12;
         const g = ctx.createRadialGradient(x, y, 0, x, y, cell * 0.62);
-        g.addColorStop(0, i % 2 ? "rgba(150,110,220,0.85)" : "rgba(220,120,170,0.7)"); g.addColorStop(1, "rgba(60,40,110,0)");
+        g.addColorStop(0, dust ? (i % 2 ? "rgba(206,146,92,0.9)" : "rgba(236,190,140,0.75)") : i % 2 ? "rgba(150,110,220,0.85)" : "rgba(220,120,170,0.7)"); g.addColorStop(1, dust ? "rgba(110,64,34,0)" : "rgba(60,40,110,0)");
         ctx.fillStyle = g; ctx.fillRect(-cell * 0.62, -cell * 0.62, cell * 1.24, cell * 1.24);
       }
-      ctx.fillStyle = "rgba(38,26,74,0.55)"; ctx.beginPath(); ctx.roundRect(-cell / 2 + 2, -cell / 2 + 2, cell - 4, cell - 4, 8); ctx.fill();
+      ctx.fillStyle = dust ? "rgba(92,56,32,0.6)" : "rgba(38,26,74,0.55)"; ctx.beginPath(); ctx.roundRect(-cell / 2 + 2, -cell / 2 + 2, cell - 4, cell - 4, 8); ctx.fill();
       ctx.fillStyle = "rgba(255,240,255,0.75)";
       for (let i = 0; i < 3; i++) { const a = seed * 2.3 + i * 2.1; ctx.beginPath(); ctx.arc(Math.cos(a) * cell * 0.26, Math.sin(a) * cell * 0.22, 1 + (i === 0 ? 0.8 : 0), 0, TAU); ctx.fill(); }
       ctx.restore();
@@ -891,6 +891,7 @@
       ctx.save(); ctx.translate(x, y); ctx.globalAlpha = b.alive;
       const R = cell * 0.95, hit = b.flash;
       if (hit > 0) ctx.translate((Math.random() - 0.5) * hit * 5, (Math.random() - 0.5) * hit * 5);
+      if (pcReady && PC.b_ast) { bossBody(ctx, R, b, now); bossBar(ctx, R, cell, b); ctx.restore(); return; }
       const flash = (k, r) => { if (hit > 0) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = Math.min(1, hit) * 0.8; pic(ctx, k, r); ctx.restore(); } };
       if (pcReady) { const k = b.kind === "comet" ? "g1" : "hole", r = R * (b.kind === "comet" ? 1.42 : 1.12) * (1 + 0.02 * Math.sin(now * 0.003)), o = b.kind === "comet" ? r * 0.26 : 0; ctx.save(); ctx.translate(o, -o); pic(ctx, k, r); flash(k, r); ctx.restore(); }
       else if (b.kind === "comet") {
@@ -918,14 +919,15 @@
         ctx.strokeStyle = hit > 0 ? "#FFFFFF" : "rgba(255,225,170,0.9)"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0, 0, R * 0.45, 0, TAU); ctx.stroke();
       }
       ctx.globalAlpha = 1;
-      // health bar
+      bossBar(ctx, R, cell, b); ctx.restore();
+    }
+    function bossBar(ctx, R, cell, b) {
       if (b.hp > 0) {
         const w = cell * 1.7, h = 6, y0 = R * 1.02, f = b.hp / b.max;
         ctx.fillStyle = "rgba(5,9,24,0.85)"; ctx.beginPath(); ctx.roundRect(-w / 2 - 2, y0 - 2, w + 4, h + 4, 5); ctx.fill();
-        ctx.fillStyle = b.kind === "comet" ? "#8FD4FF" : "#F0A040"; ctx.beginPath(); ctx.roundRect(-w / 2, y0, w * f, h, 3); ctx.fill();
-        ctx.font = "800 10px 'Pretendard Variable', sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#F2EAD6"; ctx.fillText(String(b.hp), 0, y0 - 4);
+        ctx.fillStyle = BOSS[b.kind].col; ctx.beginPath(); ctx.roundRect(-w / 2, y0, w * f, h, 3); ctx.fill();
+        ctx.font = "800 10px 'Pretendard Variable', sans-serif"; ctx.textAlign = "center"; const tw = ctx.measureText(String(b.hp)).width + 8; ctx.fillStyle = "rgba(5,9,24,0.72)"; ctx.beginPath(); ctx.roundRect(-tw / 2, y0 - 14, tw, 13, 5); ctx.fill(); ctx.fillStyle = "#F2EAD6"; ctx.fillText(String(b.hp), 0, y0 - 4);
       }
-      ctx.restore();
     }
     function goalIcon(g) {
       const cv = document.createElement("canvas");
@@ -937,7 +939,7 @@
       else if (g.type === "lock") { drawGem(ctx, 3, 11); drawLock(ctx, 12, 0); }
       else if (g.type === "probe") { if (g.look === "vostok") drawVostok(ctx, 17, 0); else drawProbe(ctx, 17, 0); }
       else if (g.type === "cloud") drawAcidCloud(ctx, 14, 0, 3);
-      else if (g.type === "fog") drawNebulaFog(ctx, 34, 0, 4);
+      else if (g.type === "fog") drawNebulaFog(ctx, 34, 0, 4, !!g.dust);
       else if (g.type === "mission") { drawMissionMark(ctx, 34, g.kind, 1, 0, 5); if (g.kind === "rover") drawRover(ctx, 34, false, 0); if (g.kind === "beep") drawSputnik(ctx, 3, -2, 6.5, 0); }
       else if (g.type === "boss") drawBoss(ctx, 0, 0, 9.5, { kind: cfg && cfg.boss ? cfg.boss.kind : "comet", hp: 0, max: 1, alive: 1, flash: 0 }, 0);
       else {   // starlight energy: the same little sun as its icon
