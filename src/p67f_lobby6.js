@@ -153,13 +153,13 @@
       ["am", 30], ["energy", 50], ["laser", 1], ["heart", 1], ["inf", 30], ["chips", 15], ["am", 40], ["plusMoves", 1], ["tp", 60], ["blackhole", 1],
       ["am", 50], ["energy", 80], ["heart", 2], ["chips", 20], ["inf", 60], ["laser", 2], ["am", 60], ["tp", 100], ["plusMoves", 2], ["am", 150],
       ["energy", 120], ["chips", 25], ["heart", 3], ["blackhole", 1], ["inf", 120], ["am", 80], ["tp", 150], ["laser", 3], ["chips", 30], ["am", 300]];
-    const PASS_ICON = { am: "anti", energy: "energy", laser: "laser", plusMoves: "plus", blackhole: "hole", heart: "heart", inf: "heart", chips: "chip", tp: "compass" };
+    const PASS_ICON = { am: "anti", energy: "energy", laser: "laser", plusMoves: "plus", blackhole: "hole", heart: "heart", inf: "heart", chips: "plus", tp: "compass" };
     function passLabel(k, v) {
       return k === "am" ? L`반물질 ${v}` : k === "energy" ? L`별빛 에너지 ${v}` : k === "laser" ? L`탐사선 부스터 ${v}` : k === "plusMoves" ? L`이동 +3 부스터 ${v}` : k === "blackhole" ? L`초신성 부스터 ${v}`
-        : k === "heart" ? L`하트 ${v}` : k === "inf" ? (v >= 60 ? L`무제한 하트 ${v / 60}시간` : L`무제한 하트 ${v}분`) : k === "chips" ? L`항법 칩 ${v}` : L`탐사 포인트 ${v}`;
+        : k === "heart" ? L`하트 ${v}` : k === "inf" ? (v >= 60 ? L`무제한 하트 ${v / 60}시간` : L`무제한 하트 ${v}분`) : k === "chips" ? L`서브 퍼즐 이동 ${v}` : L`탐사 포인트 ${v}`;
     }
     // the pictures of rewards: the same lit objects as the pieces on the board (data/pieces.js); a line icon if that file is missing
-    const RW_PIC = { am: "trap", energy: "g0", laser: "probe", blackhole: "nova", heart: "r_heart", inf: "r_inf", chips: "r_chip", tp: "r_tp", plusMoves: "r_plus", hammer: "i_hammer", flip: "i_flip", box: "r_box" };
+    const RW_PIC = { am: "trap", energy: "g0", laser: "probe", blackhole: "nova", heart: "r_heart", inf: "r_inf", chips: "r_plus", tp: "r_tp", plusMoves: "r_plus", hammer: "i_hammer", flip: "i_flip", box: "r_box" };
     const RW_ICON = Object.assign({}, PASS_ICON, { hammer: "hammer", flip: "flip", box: "gift" });
     const CHECK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
     function rewardPic(k, size) {
@@ -170,13 +170,13 @@
     const takeBtn = (fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "take"; b.innerHTML = "<i></i>"; b.firstChild.textContent = L("받기"); b.addEventListener("click", fn); return b; };
     // a reward as a name and an amount
     function rewardParts(k, v) {
-      const n = { am: L("반물질"), energy: L("별빛 에너지"), laser: L("탐사선 부스터"), plusMoves: L("이동 +3"), blackhole: L("초신성 부스터"), heart: L("하트"), inf: L("무제한 하트"), chips: L("항법 칩"), tp: L("탐사 포인트") }[k];
+      const n = { am: L("반물질"), energy: L("별빛 에너지"), laser: L("탐사선 부스터"), plusMoves: L("이동 +3"), blackhole: L("초신성 부스터"), heart: L("하트"), inf: L("무제한 하트"), chips: L("서브 퍼즐 이동"), tp: L("탐사 포인트") }[k];
       return [n, k === "inf" ? (v >= 60 ? L`${v / 60}시간` : L`${v}분`) : v.toLocaleString()];
     }
     function passState() {
       const s = passSeason();
       if (!save.pass || (save.pass.season !== s && save.pass.season !== s + 1)) {   // one season ahead: the clock went back a little; keep it
-        subState();   // the new week trims leftover chips first, so chips given below are not cut
+        subState();   // the new week trims leftover moves first, so moves given below are not cut
         const old = save.pass; save.pass = { season: s, pts: 0, free: {}, prem: {}, bought: false };
         // a season never ends with rewards lost: whatever was earned and not collected is handed over now, once
         let n = 0; const top = old ? passTier(old.pts || 0) : 0;
@@ -195,7 +195,7 @@
     function passAdd(pts) { const P = passState(), before = passTier(P.pts); P.pts += pts; persistSave(); const after = passTier(P.pts); return { pts, before, after }; }
     function passClaimable() { const P = passState(), t = passTier(P.pts); let n = 0; for (let i = 1; i <= t; i++) { if (!P.free[i]) n++; if (P.bought && !P.prem[i]) n++; } return n; }
     function passGrant(k, v) {
-      if (k === "am") save.am += v; else if (k === "energy") save.wallet += v; else if (k === "tp") save.tp += v; else if (k === "chips") save.chips += v;
+      if (k === "am") save.am += v; else if (k === "energy") save.wallet += v; else if (k === "tp") save.tp += v; else if (k === "chips") save.subMoves += v;
       else if (k === "heart") { heartsTick(); save.hearts.n = Math.min(heartMax() + 10, save.hearts.n + v); }
       else if (k === "inf") { const H = save.hearts; H.inf = Math.max(Date.now(), H.inf || 0) + v * 60000; }
       else save.boosters[k] = (save.boosters[k] || 0) + v;
@@ -248,7 +248,7 @@
     }
     function passBuy() {
       const P = passState(); if (P.bought) return;
-      if (!TEST_BUILD) { toast(L("결제는 출시할 때 연결돼요. 지금은 살 수 없어요.")); return; }
+      if (!TEST_ANY) { toast(L("결제는 출시할 때 연결돼요. 지금은 살 수 없어요.")); return; }
       P.bought = true; persistSave(); sfx.win(); toast(L("항해 패스를 열었어요 (테스트용: 실제 결제 없음) · 지난 단계 보상도 받을 수 있어요")); renderPass();
     }
 

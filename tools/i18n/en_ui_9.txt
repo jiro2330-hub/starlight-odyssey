@@ -167,7 +167,7 @@ X선으로 블랙홀 주변의 뜨거운 가스를 보기 시작했어요.	It be
 하트 {0}/{1} · 실패하면 1개가 줄어요	Hearts {0}/{1} · you lose one if you fail
  · 다음 하트 {0}	 · next heart in {0}
 하트 1개를 받았어요	You got 1 heart
-<span class="reward-line" style="color:var(--teal);background:rgba(127,212,216,0.1);">{0}<span class="tnum">탐사 포인트 +{1}</span></span> <span class="reward-line">{2}<span class="tnum">+{3}</span></span> <span class="reward-line" style="color:#C8B8FF;background:rgba(168,139,232,0.12);">{4}<span class="tnum">반물질 +{5}</span></span> <span class="reward-line">{6}<span class="tnum">항법 칩 +{7}</span></span>	<span class="reward-line" style="color:var(--teal);background:rgba(127,212,216,0.1);">{0}<span class="tnum">Exploration points +{1}</span></span> <span class="reward-line">{2}<span class="tnum">+{3}</span></span> <span class="reward-line" style="color:#C8B8FF;background:rgba(168,139,232,0.12);">{4}<span class="tnum">Antimatter +{5}</span></span> <span class="reward-line">{6}<span class="tnum">Nav chips +{7}</span></span>
+<span class="reward-line" style="color:var(--teal);background:rgba(127,212,216,0.1);">{0}<span class="tnum">탐사 포인트 +{1}</span></span> <span class="reward-line">{2}<span class="tnum">+{3}</span></span> <span class="reward-line" style="color:#C8B8FF;background:rgba(168,139,232,0.12);">{4}<span class="tnum">반물질 +{5}</span></span>	<span class="reward-line" style="color:var(--teal);background:rgba(127,212,216,0.1);">{0}<span class="tnum">Exploration points +{1}</span></span> <span class="reward-line">{2}<span class="tnum">+{3}</span></span> <span class="reward-line" style="color:#C8B8FF;background:rgba(168,139,232,0.12);">{4}<span class="tnum">Antimatter +{5}</span></span>
 이동 5회 더 하기 · 반물질 {0}	5 more moves · {0} antimatter
 반물질 {0}개 · 판을 깨면 20~40개, 어려운 판은 100개를 받아요	{0} antimatter · you get 20–40 per level cleared, 100 for hard levels
 가진 반물질 {0}	Antimatter: {0}
@@ -1441,3 +1441,99 @@ NASA 대형 관측소 넷 가운데 마지막으로 떠났다.	It was the last o
 꽁꽁 언 곳	Deep freeze
 암흑 물질	Dark matter
 웜홀	Wormhole
+서브 퍼즐 이동 +{0}	Sub-puzzle moves +{0}
+이동 {0}번	{0} moves
+하는 중	In progress
+이동 횟수를 다 썼어요. 메인 퍼즐을 깨면 한 판에 20번씩 늘어요.	You are out of moves. Each main level you clear adds 20.
+멈춘 판이 있어요 · 지금까지 {0}번 움직였어요	A board is waiting · {0} moves so far
+이동 횟수는 모든 단계가 함께 써요. 메인 퍼즐을 깨면 한 판에 20번씩 늘어요.	All stages share one store of moves. Each main level you clear adds 20.
+메인 퍼즐 하러 가기	Play the main puzzle
+이동 횟수를 다 썼어요. 이 판은 그대로 저장했어요.	You are out of moves. This board is saved as it is.
+번 더 움직일 수 있어요	moves left
+이 판 {0}번 · 빈칸 {1}/{2}	This board {0} · free {1}/{2}
+움직일 곳이 없어 처음부터 해야 해요.	The board is stuck, so this stage starts over.
+메인 퍼즐을 깨면 이동이 모여요. 천체 키우기와 블록 맞추기는 움직일 때마다 한 번씩 쓰고, 나머지는 단계 번호의 10배를 내면 열려요. 매주 월요일에 두 가지가 새로 열리고, 남은 이동은 300번까지 이어져요.	Clearing main levels earns moves. Grow a world and Block fit use one per move; the others open for ten times the stage number. Two new puzzles open every Monday, and up to 300 leftover moves carry over.
+별 칸 {0}개 지우기	Clear {0} star cells
+소행성 조각 {0}개 치우기	Clear {0} asteroid pieces
+한 번에 두 줄 이상 지우기 {0}번	Clear 2+ lines at once, {0} times
+줄 {0}개 지우기	Clear {0} lines
+초록 조각은 두 번 지워야 해요	Green pieces take two clears
+조각 {0}개마다 표시된 칸에 운석이 떨어져요	Every {0} pieces a meteor lands on the marked cell
+처음부터 다시 해 볼 수 있어요.	You can start this stage again.
+{0}줄 한 번에! 이동 +{1}	{0} lines at once! Moves +{1}
+번 더 놓을 수 있어요	pieces left to place
+목표 채우기	Meet the goal
+별 3개: 조각 {0}개 이내로 목표를 채워요 (여러 줄을 한 번에 지우면 유리해요).	3 stars: meet the goal within {0} pieces (clearing several lines at once helps).
+원래는 이동 {0}번을 내고 열어요. 시험 기간이라 지금은 그냥 할 수 있어요.	Normally this stage opens for {0} moves. It is free during the trial.
+이미 연 단계예요. 깰 때까지 몇 번이든 할 수 있어요.	You have opened this stage. Try it as often as you like.
+이동 {0}번을 내면 열려요 · 관은 마음껏 돌려도 돼요	Opens for {0} moves · turn the conduits as often as you like
+이동 {0}번 더 필요 · 메인 퍼즐 하러 가기	{0} more moves needed · play the main puzzle
+{0}단계 열기 · 이동 {1}	Open stage {0} · {1} moves
+{0}단계 · 이동 {1}	Stage {0} · {1} moves
+이동이 {0}번 더 필요해요. 메인 퍼즐을 깨면 모여요.	You need {0} more moves. Clear main levels to earn them.
+회전 {0}번 · 불 켜진 관 {1}/{2}	{0} turns · conduits lit {1}/{2}
+번 돌렸어요	turns so far
+관을 모두 잇기	Join every conduit
+절벽 사이로 내려가요	Go down between the cliffs
+튀어나온 바위 선반을 돌아가요	Go round the rock ledges
+지나가는 돌을 피해요	Dodge the passing rocks
+먼지 회오리는 옆으로 밀어내요	Dust devils push you aside
+바람이 불어요	It is windy
+쿵! 연료 -7%	Bump! Fuel -7%
+바늘이 초록 안에 있을 때 {0}의 노란 착륙장에 내려앉아요	Touch down on the yellow pad ({0}) while both needles are in the green
+다시 해 볼까요?	Try again?
+엔진을 누르고 있으면 바늘이 초록 쪽으로 돌아와요	Hold the engine to bring the needle back to green
+연료 35%↑ · 살살	Fuel 35%↑ · gently
+별 3개: 연료를 35% 넘게 남기고, 바늘이 초록 안쪽 깊숙이 있을 때 내려앉기.	3 stars: land with over 35% fuel left and the needle deep in the green.
+너무 빨리 닿았어요. 아래쪽 바늘이 초록을 벗어났어요.	Too fast on the way down: the big needle was out of the green.
+옆으로 미끄러졌어요. 좌우 바늘이 초록을 벗어났어요.	You slid sideways: the small needle was out of the green.
+엔진!	Engine!
+올라가요	Rising
+좋아요	Good
+빨라요	Too fast
+좌우	Side
+이동 {0}번을 내면 열려요 · 깰 때까지 몇 번이든 다시 해요	Opens for {0} moves · then try it as often as you like
+번호 고리를 차례로 지나요	Pass the numbered rings in order
+목표가 움직여요	The target moves
+떠도는 바위를 피해요	Avoid the drifting rocks
+웜홀에 들어가면 짝 웜홀로 나와요	A wormhole sends you out of its twin
+태양풍이 옆으로 밀어요	The solar wind pushes sideways
+별 조각을 모으며 탐사선을 목표 고리까지 보내요	Collect star shards on the way to the target ring
+별 조각 {0}/3	Shards {0}/3
+별 조각 3개	3 star shards
+2개 · 또는 한 번에	2 shards · or first shot
+별 3개: 별 조각 3개를 모두 모아요. 모은 조각은 다음 발사에도 남아요. 행성 뒤쪽을 스치면 속도를 얻어요.	3 stars: collect all three shards. They stay collected for the next shot. Pass behind a planet to gain speed.
+웜홀!	Wormhole!
+스윙바이! 속도 +{0}%	Fly-by! Speed +{0}%
+속도 {0}%	Speed {0}%
+레벨 바로 가기	Jump to a level
+바늘이 초록일 때 {0}의 노란 착륙장에 내려앉아요	Touch down on the yellow pad ({0}) while the needle is in the green
+너무 빨리 닿았어요. 바늘이 초록을 벗어났어요.	Too fast: the needle was out of the green.
+성운	Nebula
+확산탄	Spread shot
+펄서	Pulsar
+관통탄	Piercing shot
+마그네타	Magnetar
+유도탄	Homing shot
+아기별	Young star
+보급 가득	Full supplies
+블랙홀	Black hole
+무기 +2 · 선체 -1	Weapon +2 · hull -1
+선체 -1 · 무기 -1	Hull -1 · weapon -1
+선체 -1	Hull -1
+연료와 미사일 가득!	Fuel and missiles full!
+무기 {0}단계 · 선체 -1	Weapon level {0} · hull -1
+{0} {1}단계	{0} level {1}
+{0} +1	{0} +1
+소행성을 부숴 {0}점을 모아요 · 부딪히면 선체 한 칸이 깨져요	Break asteroids for {0} points · each crash costs one hull plate
+못 깬 단계에 낸 이동 {0}번을 돌려받았어요	Moves paid for uncleared stages returned: {0}
+남은 이동은 {0}번까지만 이어졌어요	Only {0} leftover moves carried over
+항법 칩 {0}개를 서브 퍼즐 이동 {1}번으로 바꿨어요	{0} nav chips became {1} sub-puzzle moves
+테스트용: 아무 단계나 골라 바로 해 볼 수 있어요.	Test build: play any stage right away.
+깬 단계예요 · 다시 해서 별을 채울 수 있어요	Cleared · play again for more stars
+이동은 이미 냈으니 다시 해도 돼요.	The moves are already paid, so try again freely.
+서브 퍼즐 이동 20% 더	20% more sub-puzzle moves
+서브 퍼즐 이동	Sub-puzzle moves
+서브 퍼즐 이동 {0}	Sub-puzzle moves {0}
+어려운 판이에요. 깨면 반물질 100개와 서브 퍼즐 이동을 더 받아요.	A hard level. Clearing it gives 100 antimatter and extra sub-puzzle moves.
+전설 카드 보기	Show a legend card

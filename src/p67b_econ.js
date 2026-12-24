@@ -11,6 +11,13 @@
     const lateNotes = [];
     function noteLater(m) { lateNotes.push(m); if (lateNotes.length === 1) setTimeout(() => toast(lateNotes.splice(0).join(" · ")), 1300); }
     save.am = Number(save.am) || 0; save.chips = Number(save.chips) || 0;
+    // CELESTIAL MERGE and BLOCK FIT run on one shared store of moves: levels fill it, every slide or placed piece uses one up.
+    // A board stopped halfway (out of moves, or simply left) is kept in save.subRun, one for each stage.
+    const MERGE_START = 40, MERGE_CARRY = 300;
+    if (!Number.isFinite(save.subMoves)) save.subMoves = MERGE_START;
+    if (!save.subRun || typeof save.subRun !== "object") save.subRun = {};
+    for (const k of ["merge", "blocks"]) if (!save.subRun[k] || typeof save.subRun[k] !== "object") save.subRun[k] = {};
+    if (!save.subLast || typeof save.subLast !== "object") save.subLast = {};
     function heartsTick() {
       const H = save.hearts, max = heartMax(), now = Date.now();
       if (H.n >= max) { H.t = 0; return; }
@@ -46,13 +53,35 @@
     const contCost = () => 800 * Math.pow(2, contCount);
     function levelRewards(stars, hard) {
       const am = hard ? 100 : 20 + stars * 5 + Math.floor(Math.random() * 6);
-      const chips = Math.round((20 + (stars === 3 ? 5 : 0) + (hard ? 15 : 0)) * (save.perks && save.perks.captain ? 1.2 : 1));
-      save.am += am; save.chips += chips;
-      return { am, chips };
+      const slides = Math.round((20 + (stars === 3 ? 5 : 0) + (hard ? 10 : 0)) * (save.perks && save.perks.captain ? 1.2 : 1));
+      save.am += am; save.subMoves += slides;
+      return { am, slides };
     }
     const HEART_PRICE = 300;
     // ---- what antimatter buys, and the store (real money; payment is connected at release) ----
     const TEST_BUILD = false;
+    const TEST_ANY = TEST_BUILD || ALL_OPEN;
+    // opens the whole game in the trial save: every place, ship, photo, card and chapter, with supplies to spare
+    function openEverything() {
+      const v = save.voy;
+      Object.assign(v, { act: 3, hi: VOY_H_TOTAL, part: SHIP_PARTS.length, ch: SPINE.length - 1, done: 99 });
+      for (const e of VOY_HIST) if (e.kind === "L") v.launched[e.p.key] = 1;
+      v.sig = DESTS.map(d => d.id); Object.assign(v.seen, { intro: 1, act2: 1, shipdone: 1, bh_gaiabh1: 1, bh_a0620: 1, bh_sgrA: 1, bh_m87: 1 });
+      save.visited = [...new Set([...save.visited, ...DESTS.map(d => d.id)])];
+      save.ship.engine = Math.max(...DESTS.map(d => d.zi)); save.ship.tank = 3;
+      save.fleet.owned = [1, 2, 3, 4, 5]; for (let t = 1; t <= 5; t++) save.fleet.mods[t] = [...FULL_MODS];
+      save.skinsOwned = [...new Set([...save.skinsOwned, ...SKINS.map(s => s.key)])];
+      for (const d of DESTS) { save.foundN[d.id] = d.cards.length; save.completed[d.id] = 1; }
+      for (const sd of SET_DEFS) save.sets[sd.id] = setStages(sd).length;
+      save.album = save.album || {}; for (const p of ALBUM) save.album[p.id] = 1;
+      save.phen = save.phen || {}; for (const p of PHENOMENA) if (!save.phen[p.id]) save.phen[p.id] = 1;
+      save.signal = SIGNAL_N;
+      for (const k in save.tools) save.tools[k] = Math.max(save.tools[k], 50); for (const k in save.boosters) save.boosters[k] = Math.max(save.boosters[k], 50);
+      for (const k of ["am", "tp", "wallet"]) save[k] = Math.max(Number(save[k]) || 0, 50000);
+      save.subMoves = Math.max(save.subMoves, 500); save.hearts.inf = Date.now() + 864e5;
+      { const P = passState(); P.pts = Math.max(P.pts, passNeed(PASS_TIERS)); P.bought = true; }
+      persistSave();
+    }
     const tpMul = () => (save.perks && save.perks.accel) || (save.boostUntil || 0) > Date.now() ? 2 : 1;
     function scannerPulse() {
       const d = curDest(), f = foundCount(d), n = Math.min(3, d.cards.length - f);
@@ -71,7 +100,7 @@
       { id: "boost24", icon: "engine", name: L("항해 가속 24시간"), desc: L("24시간 동안 탐사 포인트를 2배로 받아요. 사면 이어서 늘어나요."), cost: 1500, ok: () => !(save.perks && save.perks.accel), give: () => { save.boostUntil = Math.max(Date.now(), save.boostUntil || 0) + 24 * 3600 * 1000; } }
     ];
     const STORE = [
-      { id: "captain", name: L("선장 면허"), price: 5900, once: 1, lines: [L("광고 없이 보상을 바로 받아요"), L("하트 최대 8개, 다시 차는 속도 2배"), L("반물질 3,000 + 매일 보급 때 100"), L("항법 칩 20% 더"), L("선장 전용 도장과 칭호 '선장'")] },
+      { id: "captain", name: L("선장 면허"), price: 5900, once: 1, lines: [L("광고 없이 보상을 바로 받아요"), L("하트 최대 8개, 다시 차는 속도 2배"), L("반물질 3,000 + 매일 보급 때 100"), L("서브 퍼즐 이동 20% 더"), L("선장 전용 도장과 칭호 '선장'")] },
       { id: "accel", name: L("항해 가속"), price: 3900, once: 1, lines: [L("탐사 포인트를 영원히 2배로 받아요"), L("엔진이 빨리 올라가 다음 목적지에 빨리 닿아요")] },
       { id: "bundle", name: L("선장 면허 + 항해 가속"), price: 7900, once: 1, lines: [L("두 상품을 함께, 따로 살 때보다 1,900원 싸게")] },
       { id: "first", name: L("첫 구매 특가"), price: 2500, once: 1, lines: [L("반물질 3,000 + 반물질 결정 도장")] },
@@ -93,6 +122,6 @@
       save.bought[id] = (save.bought[id] || 0) + 1; persistSave();
     }
     function buyStore(id) {
-      if (!TEST_BUILD) { toast(L("결제는 출시할 때 연결돼요. 지금은 살 수 없어요.")); return; }
+      if (!TEST_ANY) { toast(L("결제는 출시할 때 연결돼요. 지금은 살 수 없어요.")); return; }
       grantStore(id); sfx.coin(); toast(L("구매했어요 (테스트용: 실제 결제 없음)"));
     }

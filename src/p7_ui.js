@@ -20,7 +20,7 @@
       for (const id of ["wallet-lobby", "wallet-lobby2", "wallet-shop"]) if ($(id)) $(id).textContent = save.wallet.toLocaleString();
       for (const id of ["tp-lobby", "tp-map", "tp-shop"]) if ($(id)) $(id).textContent = save.tp.toLocaleString();
       for (const id of ["am-lobby", "am-lobby2", "am-shop"]) if ($(id)) $(id).textContent = save.am.toLocaleString();
-      if ($("chips-lobby")) $("chips-lobby").textContent = save.chips.toLocaleString();
+      if ($("chips-lobby")) $("chips-lobby").textContent = save.subMoves.toLocaleString();
       syncHearts();
     }
     function syncTools() {
@@ -1781,7 +1781,7 @@
         for (const k of ["rock", "ice"]) for (let n = 2; n <= top[k]; n++) if (!save.seenWorld[k + n] && (k === "rock" ? cfg.rocks : cfg.ice).some(x => x[2] === n)) { save.seenWorld[k + n] = 1; persistSave(); tip = TOUGH_TIP[k + n]; const say = tip; setTimeout(() => toast(say), 1000); n = 9; }
       }
       if (cfg.shower) tip = L("유성우 보너스 판이에요. 판을 하는 동안 특수 블록이 쏟아져요!");
-      else if (cfg.hard && !cfg.isBoss) tip = L("어려운 판이에요. 깨면 반물질 100개와 항법 칩을 더 받아요.");
+      else if (cfg.hard && !cfg.isBoss) tip = L("어려운 판이에요. 깨면 반물질 100개와 서브 퍼즐 이동을 더 받아요.");
       if (cfg.hist) tip = HIST_MISSIONS[cfg.hist].tip;
       if (sk >= 2) setTimeout(() => toast(L`${sk}연승 · 이동 +${skMoves}`), 700);
       setStatus(tip); resetHintTimer();
@@ -1853,7 +1853,7 @@
       $("result-title").textContent = L`레벨 ${lv.toLocaleString()} 클리어`;
       $("result-copy").textContent = L`남은 이동 ${bonusMoves}회가 불꽃놀이로 바뀌었어요. 총 ${score.toLocaleString()}점.` + (save.streak >= 2 ? L` · ${save.streak}연승! 다음 판은 이동 +${Math.min(3, Math.floor(save.streak / 2))}` : "");
       if (full > stars) $("result-copy").textContent += " " + L`치우지 않은 ${BOSS_SAY[boss.kind].left} ${boss.left}개 때문에 별이 ${full - stars}개 줄었어요.`;
-      $("result-reward").innerHTML = L`<span class="reward-line" style="color:var(--teal);background:rgba(127,212,216,0.1);">${ICONS.compass}<span class="tnum">탐사 포인트 +${tp + bonus}</span></span> <span class="reward-line">${ICONS.energy}<span class="tnum">+${energy}</span></span> <span class="reward-line" style="color:#C8B8FF;background:rgba(168,139,232,0.12);">${ICONS.anti}<span class="tnum">반물질 +${rw.am}</span></span> <span class="reward-line">${ICONS.chip}<span class="tnum">항법 칩 +${rw.chips}</span></span>` + ` <span class="reward-line" style="color:#D8C8FF;background:rgba(168,139,232,0.12);">${ICONS.ticket}<span class="tnum">${pa.after > pa.before ? L`패스 ${pa.after}단계 열림!` : L`패스 +${pa.pts}점`}</span></span>`;
+      $("result-reward").innerHTML = L`<span class="reward-line" style="color:var(--teal);background:rgba(127,212,216,0.1);">${ICONS.compass}<span class="tnum">탐사 포인트 +${tp + bonus}</span></span> <span class="reward-line">${ICONS.energy}<span class="tnum">+${energy}</span></span> <span class="reward-line" style="color:#C8B8FF;background:rgba(168,139,232,0.12);">${ICONS.anti}<span class="tnum">반물질 +${rw.am}</span></span>` + ` <span class="reward-line">${ICONS.plus}<span class="tnum">` + L`서브 퍼즐 이동 +${rw.slides}` + `</span></span>` + ` <span class="reward-line" style="color:#D8C8FF;background:rgba(168,139,232,0.12);">${ICONS.ticket}<span class="tnum">${pa.after > pa.before ? L`패스 ${pa.after}단계 열림!` : L`패스 +${pa.pts}점`}</span></span>`;
       const rc = $("result-cards"); rc.replaceChildren();
       if (got.length) {
         const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = L`${d.name}에서 새로 발견 ${got.length.toLocaleString()}개` + (ev ? L` · 이벤트 ${evMulText()}배` : ""); rc.appendChild(tt);
@@ -2386,7 +2386,7 @@
         }
       } else if (shopTab === "store") {
         const head = document.createElement("p"); head.className = "shop-zone";
-        head.textContent = TEST_BUILD ? L("테스트용: 누르면 결제 없이 바로 받아요.") : L("결제는 출시할 곳(앱인토스 등)이 정해지면 연결돼요. 지금은 둘러보기만 할 수 있어요.");
+        head.textContent = TEST_ANY ? L("테스트용: 누르면 결제 없이 바로 받아요.") : L("결제는 출시할 곳(앱인토스 등)이 정해지면 연결돼요. 지금은 둘러보기만 할 수 있어요.");
         list.appendChild(head);
         for (const p of STORE) {
           const owned = p.once && storeOwned(p.id), clash = p.id === "bundle" && !owned && save.bought && (save.bought.captain || save.bought.accel) || p.id === "first" && save.bought && Object.keys(save.bought).length && !save.bought.first;
@@ -2583,7 +2583,7 @@
       if (perf3D.ema > 24 && perf3D.q > 0.55 && Space3D.mapScale) { perf3D.q *= 0.8; Space3D.mapScale(perf3D.q); perf3D.ema = 16.7; }
     }
     // a full-screen layer or a dialog covers the screens below: nothing underneath needs drawing
-    const covered = () => SV.open || $("sub-game").classList.contains("show") || $("story-overlay").classList.contains("show") || $("launch-ov").classList.contains("show") || !!document.querySelector(".modal.show");
+    const covered = () => SV.open || $("sub-game").classList.contains("show") || $("story-overlay").classList.contains("show") || $("legend-overlay").classList.contains("show") || $("launch-ov").classList.contains("show") || !!document.querySelector(".modal.show");
     // frame meter: shown with ?debug or ?fps, or after tapping the version line in the profile five times
     let fpsEl = null; const fpsS = { n: 0, worst: 0, t: 0 };
     function fpsShow(on) { if (on && !fpsEl) { fpsEl = document.createElement("div"); fpsEl.id = "fps-meter"; document.body.appendChild(fpsEl); } else if (!on && fpsEl) { fpsEl.remove(); fpsEl = null; } }
@@ -2624,7 +2624,7 @@
     document.addEventListener("visibilitychange", () => { if (document.hidden) music.stop(); else if (save.music && audioCtx) music.start(); });
 
     if (/[?&]debug/.test(location.search)) {
-      window.__so = { get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
+      window.__so = { levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
         subState, probePath, swingCells, tidalCells, diamondKeys, handleSpecialSwap, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, litCell, setPlaceTry: (k) => { placeTry = k; }, setSignalTry: (v) => { signalTry = v; }, openSignal, worldOf, FAR_RULES, get frostAim() { return frostAim; }, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
         craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, playApollo, playBlackHole, playFlyIn, solarDone, zoomAt, CraftFile, hitCells: (ks) => applyDamage(new Set(ks), new Set()), hurtBoss, bossPenalty, bossIceLeft, bossAim, bossStrike, setBossTry: (k) => { bossTry = k; }, bossKindOf, BOSS, get fog() { return fog; }, get iceGrid() { return ice; }, skyJoin, skyJoinHas, subWeekPair, flyTo, voyClock, spineOK, showStory, voyStoryFor, MODS, modLv, voyN, shipUpgrade, observe, robotTrip, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
@@ -2636,6 +2636,7 @@
     catalogInit();
     lobby6Init();
     labInit();
+    if (ALL_OPEN) openEverything();
     initSpaceBg();
     updateLobby();
     syncTools();

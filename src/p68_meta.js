@@ -38,12 +38,18 @@
       if (sd.dests) SET_TOTAL[sd.id] = sd.dests.length;
       else { let n = 0; for (const d of DESTS) for (const c of d.cards) if (c.s && c.s.includes(sd.id)) n++; SET_TOTAL[sd.id] = n; }
     }
-    let setFoundCache = null;
+    let setFoundCache = null; const setPart = {};
+    const setFoundFull = () => { for (const k in setPart) delete setPart[k]; setFoundCache = null; return setFound(); };   // for the tests: everything from the beginning
     function setFound() {
       if (setFoundCache) return setFoundCache;
       const out = {};
       for (const sd of SET_DEFS) out[sd.id] = 0;
-      for (const d of DESTS) { const f = foundCount(d); for (let i = 0; i < f; i++) { const s = d.cards[i].s; if (s) for (const id of s) out[id]++; } }
+      // 36,000 names: only a place whose count (or order) changed is counted again, so a cleared level does not stall the phone
+      for (const d of DESTS) {
+        const f = foundCount(d), sw = (save.swaps[d.id] || []).length; let k = setPart[d.id];
+        if (!k || k.f !== f || k.sw !== sw) { k = setPart[d.id] = { f, sw, n: {} }; for (let i = 0; i < f; i++) { const s = d.cards[i].s; if (s) for (const id of s) k.n[id] = (k.n[id] || 0) + 1; } }
+        for (const id in k.n) out[id] += k.n[id];
+      }
       for (const sd of SET_DEFS) if (sd.dests) out[sd.id] = sd.dests.filter(id => sd.mode === "visit" ? save.visited.includes(id) : (DEST_MAP[id] && foundCount(DEST_MAP[id]) >= DEST_MAP[id].cards.length)).length;
       return (setFoundCache = out);
     }
@@ -279,14 +285,17 @@
       });
       return wrap;
     }
-    function showLegend(c) {
+    async function showLegend(c) {
+      // everything the card needs is ready before it moves: the letters of the name (the serif comes in pieces) and one quiet frame
+      if (document.fonts && document.fonts.load) await Promise.race([document.fonts.load(`700 28px Hahmlet`, cardName(c)).catch(() => 0), new Promise(r => setTimeout(r, 350))]);
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       return new Promise((res) => {
         const ov = $("legend-overlay");
         ov.querySelector(".lg-name").textContent = cardName(c);
         ov.querySelector(".lg-kind").textContent = kindL(c[2]);
         ov.querySelector(".lg-desc").textContent = cardSub(c) || "";
-        ov.classList.remove("go"); void ov.offsetWidth; ov.classList.add("show", "go");
-        sfx.warp(); haptic(60, 3);
+        ov.classList.remove("go"); ov.classList.add("show");
+        requestAnimationFrame(() => requestAnimationFrame(() => { ov.classList.add("go"); sfx.warp(); haptic(60, 3); }));   // drawn once while still hidden, then it only turns
         const done = () => { ov.classList.remove("show", "go"); ov.removeEventListener("click", done); res(); };
         setTimeout(() => ov.addEventListener("click", done), 500);
         setTimeout(done, 4200);

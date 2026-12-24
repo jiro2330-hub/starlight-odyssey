@@ -179,7 +179,7 @@
     const voyComplete = () => save.voy.act === 3 && save.voy.done >= voyN(voyCh());
     function voyNext() { if (save.voy.act !== 3) return null; const c = voyCh(); for (let i = c.i + 1; i < SPINE.length; i++) if (SPINE[i].dest !== c.dest) return SPINE[i]; return null; }
     // the Solar System counts as finished once its last stop (Pluto) is done, or the ship is already beyond it
-    const solarDone = () => TEST_BUILD || save.visited.some(id => DEST_MAP[id] && DEST_MAP[id].zi > 6) || (save.voy.act === 3 && (voyCh().i >= SPINE_OF.alphacen || (voyCh().i === SPINE_OF.alphacen - 1 && voyComplete())));
+    const solarDone = () => TEST_ANY || save.visited.some(id => DEST_MAP[id] && DEST_MAP[id].zi > 6) || (save.voy.act === 3 && (voyCh().i >= SPINE_OF.alphacen || (voyCh().i === SPINE_OF.alphacen - 1 && voyComplete())));
     const voyAfter = () => SPINE[voyCh().i + 1] || null;
     // shown on the map: the Earth and the Moon, every place the ship has been, and the signals the probes sent back
     const voySignal = (d) => save.voy.sig.includes(d.id);

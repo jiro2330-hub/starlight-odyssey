@@ -404,7 +404,7 @@
       setTimeout(() => trySwap(a, b), 250);
     }
     function labInit() {
-      if (!TEST_BUILD) return;
+      if (!TEST_ANY) return;
       const btn = document.createElement("button"); btn.type = "button"; btn.id = "lab-btn"; btn.textContent = L("연출 실험실");
       const pan = document.createElement("div"); pan.id = "lab-panel"; pan.hidden = true;
       const head = document.createElement("div"); head.className = "lab-h"; head.textContent = L("누르면 판 가운데에 놓고 바로 터뜨려요");
@@ -414,6 +414,8 @@
         b.addEventListener("click", () => { pan.hidden = true; labFire(spec); });
         pan.appendChild(b);
       }
+      const lh = document.createElement("div"); lh.className = "lab-h"; lh.textContent = L("레벨 바로 가기"); pan.appendChild(lh);
+      for (const lv of [1, 10, 20, 40, 61, 92, 112, 152, 172, 200, 300, 500]) { const b = document.createElement("button"); b.type = "button"; b.textContent = L`레벨 ${lv}`; b.addEventListener("click", () => { pan.hidden = true; save.level = lv; persistSave(); launchLevel(); }); pan.appendChild(b); }
       const hb = document.createElement("div"); hb.className = "lab-h"; hb.textContent = L("보스 판 바로 해보기"); pan.appendChild(hb);
       for (const k in BOSS) {
         const b = document.createElement("button"); b.type = "button"; b.textContent = BOSS[k].name;
@@ -426,6 +428,8 @@
         b.addEventListener("click", () => { pan.hidden = true; if (k === "signal") signalTry = true; else placeTry = k; launchLevel(); placeTry = null; signalTry = false; });
         pan.appendChild(b);
       }
+      const lb = document.createElement("button"); lb.type = "button"; lb.textContent = L("전설 카드 보기");
+      lb.addEventListener("click", () => { pan.hidden = true; const all = curDest().cards.filter(c => c.r === 2), from = all.length ? all : DEST_MAP.moon.cards.filter(c => c.r === 2); showLegend(from[Math.floor(Math.random() * from.length)]); }); pan.appendChild(lb);
       const tb = document.createElement("button"); tb.type = "button"; tb.textContent = L("운석·얼음 1~4단계 놓기");
       tb.addEventListener("click", () => { pan.hidden = true; labTough(); }); pan.appendChild(tb);
       const hh = document.createElement("div"); hh.className = "lab-h"; hh.textContent = L("역사 임무 판 바로 해보기"); pan.appendChild(hh);
