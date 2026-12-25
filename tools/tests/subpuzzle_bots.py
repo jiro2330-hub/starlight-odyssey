@@ -24,7 +24,7 @@ BOT_CONS = """async (n)=>{ __so.startSubGame('cons', n, {test:1}); await new Pro
   const g=__so.SG.game; const E=g.dbg.edges(); for(const k of E){ const [a,b]=k.split('-').map(Number); const A=g.dbg.pt(a), B=g.dbg.pt(b); g.down(A[0],A[1]); g.up(); g.down(B[0],B[1]); g.up(); g.down(-99,-99); g.up(); } await new Promise(r=>setTimeout(r,1600));
   return { n, edges: E.length, name: g.dbg.name, stars: g.dbg.n, decoys: g.dbg.decoys, over: !!g.over, s: g.stars() }; }"""
 BOT_SLING = """async (n)=>{ __so.startSubGame('sling', n, {test:1}); await new Promise(r=>setTimeout(r,500));
-  const g=__so.SG.game, D=g.dbg, r=D.search(500), t0=performance.now(); let near=0; const S=D.dust.shot; D.aim(S[0], S[1]);
+  const g=__so.SG.game, D=g.dbg, r=D.search(500), t0=performance.now(); let near=0; if(D.dust.length!==3) throw new Error('no shards'); const S=D.dust.shot; D.aim(S[0], S[1]);
   while(D.state().fly && performance.now()-t0<30000) await new Promise(r=>setTimeout(r,60));
   return { n, ok: r.ok, tries: r.tries, won: !!g.over, shards: D.state().got, rings: D.state().cps, flight: +((performance.now()-t0)/1000).toFixed(1), stars: g.stars() }; }"""
 

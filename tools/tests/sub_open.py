@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[2].as_uri() + '/'
 SHIFT = "(()=>{const D=Date.now.bind(Date),k=%d*7*864e5,O=Date;window.Date=class extends O{constructor(...a){a.length?super(...a):super(D()+k)}static now(){return D()+k}}})()"
 GO = """async(id)=>{const S=__so,W=ms=>new Promise(r=>setTimeout(r,ms)),go=document.getElementById('sub-go');S.save.chips=0;S.save.subTut={capture:1,lander:1,sling:1,belt:1,blocks:1};const o=[];
-  S.save.subMoves=7;S.openSub(id);await W(300);o.push(go.textContent);go.click();await W(200);o.push([S.save.subMoves,!!(S.SG&&S.SG.game)]);
+  S.save.subMoves=7;S.openSub(id);await W(300);o.push(document.getElementById('sub-next').textContent);go.click();await W(200);o.push([S.save.subMoves,!!(S.SG&&S.SG.game)]);
   S.save.subMoves=25;S.openSub(id);await W(300);o.push(go.textContent);go.click();await W(500);o.push([S.save.subMoves,S.SG.id,S.SG.n]);
   document.getElementById('sg-close').click();await W(300);S.openSub(id);await W(300);o.push(go.textContent);go.click();await W(300);o.push(S.save.subMoves);
   const s=JSON.parse(JSON.stringify(S.subState()));S.save.sub.week-=1;S.save.sub.pv=1;S.subState();o.push(S.save.subMoves);return o}"""

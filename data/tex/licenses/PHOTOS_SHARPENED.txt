@@ -1,0 +1,2 @@
+ph_*.js, gal_*.js, mk_*.js : photographs credited in the game (PHOTO_CREDIT in src/p7_ui.js), enlarged and sharpened for the 3D home and the maps (Real-ESRGAN general x4v3, BSD-3-Clause, mixed with the untouched picture, 2026-12-25).
+pc_*.js : the same photographs, cut out with soft edges but not sharpened, for the cards.

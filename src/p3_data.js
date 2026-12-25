@@ -110,10 +110,11 @@
     // 1. GEMS
     // =====================================================
     const GRID = 8;
-    // while the owner is trying things out, everything is open. It runs on a second save (a copy of the real one, opened up), so the real
+    // while the owner is trying things out, everything can be open (trial over since 2026-12-25; "?open" still shows it). It runs on a second save (a copy of the real one, opened up), so the real
     // voyage is never touched: set OPEN_TRIAL to false and the game is back exactly where it was. "?locked" shows the normal game at any time.
-    const OPEN_TRIAL = true, ALL_OPEN = /[?&]open\b/.test(location.search) || (OPEN_TRIAL && !/[?&](locked|debug)\b/.test(location.search));
+    const OPEN_TRIAL = false, ALL_OPEN = /[?&]open\b/.test(location.search) || (OPEN_TRIAL && !/[?&](locked|debug)\b/.test(location.search));
     const REAL_KEY = "starlightOdysseySave_v5", SAVE_KEY = ALL_OPEN ? REAL_KEY + "_open" : REAL_KEY;
+    if (!ALL_OPEN && !OPEN_TRIAL) try { localStorage.removeItem(REAL_KEY + "_open"); } catch (_) {}   // the trial copy has done its work
     if (ALL_OPEN) try { if (!localStorage.getItem(SAVE_KEY) && localStorage.getItem(REAL_KEY)) localStorage.setItem(SAVE_KEY, localStorage.getItem(REAL_KEY)); } catch (_) {}
     const GAME_VERSION = "6.0";
     const OLD_SAVE_KEY = "starlightOdysseySave_v4";
@@ -408,6 +409,101 @@
       }
     }
     const STYLE_MAP = Object.fromEntries(STYLE_BODIES.map(b => [b.id, b]));
+    // ---- places added later than data/universe.js. At the end of the list, so that no place changes its number ----
+    const NEW_PLACES = new Set(["ltt9779", "mycn18", "cartwheel", "hd189733", "kelt9", "k218", "k2141", "pso318", "wasp12", "veil", "bubble", "rspup", "blackeye"]);
+    {
+      const c = (n, en, type, text, rare) => { const a = [LANG === "en" ? en.split(" · ")[0] : n, en, type, text]; a.r = rare; return a; };   // r: 2 legend, 1 famous, 0 common
+      const add = (zone, id, name, en, o, cards) => { U.dests.push({ id, zone, name: LANG === "en" ? en : name, nameKo: name, en, ...o, cards }); const z = U.zones.find(x => x.id === zone); if (z) z.count++; };
+      add("z7", "ltt9779", "거울 행성", "Mirror planet LTT 9779 b", { cat: "planet", catLabel: L("외계 행성"), parent: L("조각가자리"), dist: L("약 264광년"), num: 264, style: "51peg", ra: 358.67, dec: -37.63, range: 1, p1: "#EAF2FF", p2: "#9FB8E0", p3: "#8A6A52",
+        fact: L("금속이 섞인 구름이 별빛의 약 80%를 되비춰요. 지금까지 알려진 가장 큰 '거울'이라고 불리는 행성이에요."), more: L("별에 너무 가까워 한 바퀴를 19시간 만에 돌아요. 이렇게 뜨거운 곳에 해왕성만 한 행성이 남아 있는 것은 아주 드문 일이에요.") }, [
+        c("쿠안코아", "Cuancoá · LTT 9779 b", L("외계 행성"), L("콜롬비아 우와족 말로 '샛별'. 2022년 이름 공모로 붙은 정식 이름"), 1),
+        c("우우바", "Uúba · LTT 9779", L("별"), L("콜롬비아 우와족 말로 '별', '씨앗', '눈'을 뜻하는 이름"), 0),
+        c("금속 구름", "Metal clouds", L("구름"), L("유리 성분과 티타늄이 섞인 것으로 보이는 구름. 별빛을 거울처럼 되비춤"), 0),
+        c("해왕성 사막", "Neptunian desert", L("우주 용어"), L("별 가까이에 해왕성만 한 행성이 거의 없는 구간. 이 행성은 그 드문 예외"), 0),
+        c("비추", "Bichu", L("상상의 생물"), L("거울 구름 속에 사는 유리 나방. 이 게임이 지어낸 생물"), 1)]);
+      add("z11", "mycn18", "모래시계 성운", "Engraved Hourglass Nebula", { cat: "deep", catLabel: L("행성상 성운"), parent: L("파리자리"), dist: L("약 8,000광년"), num: 8000, style: "ring", l: 307.5, range: 1, p1: "#FFC27A", p2: "#E0603A", p3: "#3FA89A",
+        fact: L("죽어 가는 별이 내뿜은 가스가 모래시계 모양으로 퍼진 젊은 성운이에요."), more: L("느리게 퍼지는 구름이 허리 쪽에서 더 짙어서, 나중에 불어온 빠른 바람이 위아래로 밀려난 것으로 짐작해요. 가운데 별이 한쪽으로 치우쳐 있는 까닭은 아직 몰라요.") }, [
+        c("모래시계 성운", "MyCn 18", L("행성상 성운"), L("하버드 천문대의 애니 점프 캐넌과 마거릿 메이올이 찾은 성운"), 1),
+        c("새겨진 고리", "Etched rings", L("성운 무늬"), L("모래시계 벽에 새긴 듯 겹겹이 난 둥근 무늬. 허블 사진에서 또렷하게 보임"), 0),
+        c("성운의 눈", "The eye", L("성운 중심"), L("좁은 목에 있는 밝은 타원. 사람의 눈을 닮음"), 0),
+        c("또르", "Toru", L("상상의 생물"), L("모래시계 속을 구르는 투명한 씨앗. 이 게임이 지어낸 생물"), 1)]);
+      add("z13", "cartwheel", "수레바퀴 은하", "Cartwheel Galaxy", { cat: "deep", catLabel: L("고리 은하"), parent: L("조각가자리"), dist: L("약 5억 광년"), num: 500000000, style: "whirlpool", ra: 9.42, dec: -33.72, range: 1, p1: "#CFE0FF", p2: "#6A8AE8", p3: "#FFB066", ring: "#A9C6FF",
+        fact: L("작은 은하가 한가운데를 뚫고 지나간 뒤, 연못의 물결처럼 고리가 퍼지고 있는 은하예요."), more: L("바깥 고리는 약 4억 4천만 년 동안 퍼져 왔고, 고리가 가스를 밀어 누르는 곳에서 새 별이 태어나요.") }, [
+        c("수레바퀴 은하", "ESO 350-40", L("고리 은하"), L("1941년 프리츠 츠비키가 찾은 은하"), 1),
+        c("바깥 고리", "Outer ring", L("은하 고리"), L("충돌 물결이 지나가며 새 별이 태어나는 곳"), 0),
+        c("안쪽 고리", "Inner ring", L("은하 고리"), L("늙은 별과 뜨거운 먼지가 모인 밝은 고리"), 0),
+        c("바큇살", "Spokes", L("은하 구조"), L("두 고리 사이를 잇는 먼지와 별의 줄기. 이름이 여기에서 나옴"), 0),
+        c("파도리", "Padori", L("상상의 생물"), L("충돌 물결을 타는 얇은 날개 생물. 이 게임이 지어낸 생물"), 1)]);
+      add("z7", "hd189733", "유리 비 행성", "Glass rain planet HD 189733 b", { cat: "planet", catLabel: L("외계 행성"), parent: L("작은여우자리"), dist: L("약 64광년"), num: 64, style: "51peg", ra: 300.18, dec: 22.71, range: 1, p1: "#4E9BFF", p2: "#123E9E", p3: "#EAF6FF",
+        fact: L("짙푸른 행성이에요. 바람이 한 시간에 약 8,700km까지 불고, 녹은 유리가 비처럼 옆으로 쏟아질지 몰라요."), more: L("푸른빛은 바다가 아니라, 구름 속 유리 알갱이가 푸른빛을 흩어 놓기 때문으로 짐작해요. 별에 바짝 붙어 이틀 조금 넘는 시간에 한 바퀴를 돌아요.") }, [
+        c("HD 189733 b", "HD 189733 b", L("외계 행성"), L("2005년에 찾은 뜨거운 목성. 별 앞을 지나는 행성 가운데 가까운 편"), 1),
+        c("유리 비", "Glass rain", L("날씨"), L("강한 바람에 옆으로 날릴 것으로 짐작하는 녹은 유리 방울"), 0),
+        c("뜨거운 목성", "Hot Jupiter", L("행성 종류"), L("별에 아주 가까이 붙어 도는 거대한 가스 행성"), 0),
+        c("뾰리", "Ppyori", L("상상의 생물"), L("유리 비를 맞고 자라는 유리 고슴도치. 이 게임이 지어낸 생물"), 1)]);
+      add("z7", "kelt9", "가장 뜨거운 행성", "Hottest planet KELT-9 b", { cat: "planet", catLabel: L("외계 행성"), parent: L("백조자리"), dist: L("약 670광년"), num: 670, style: "51peg", ra: 307.86, dec: 39.94, range: 1, p1: "#FFE9A8", p2: "#FF9A2E", p3: "#C9300C",
+        fact: L("낮 쪽이 약 4,300°C로, 웬만한 별보다 뜨거운 행성이에요."), more: L("너무 뜨거워 낮 쪽에서는 수소 분자마저 쪼개져요. 별빛에 데워진 가스가 우주로 새어 나가고 있어요.") }, [
+        c("KELT-9 b", "KELT-9 b", L("외계 행성"), L("작은 망원경으로 하늘을 훑는 KELT 관측이 2017년에 발표한 행성"), 1),
+        c("초고온 목성", "Ultra-hot Jupiter", L("행성 종류"), L("낮 쪽이 2,000°C를 훌쩍 넘는 거대한 가스 행성"), 0),
+        c("쇠 증기", "Iron vapour", L("대기"), L("대기에서 찾아낸 기체 상태의 쇠와 타이타늄"), 0),
+        c("이글이", "Igeuri", L("상상의 생물"), L("끓는 구름 속에 사는 불덩이. 이 게임이 지어낸 생물"), 1)]);
+      add("z7", "k218", "따뜻한 바다 행성", "Possible ocean planet K2-18 b", { cat: "planet", catLabel: L("외계 행성"), parent: L("사자자리"), dist: L("약 124광년"), num: 124, style: "51peg", ra: 172.56, dec: 7.59, range: 1, p1: "#7FF0DD", p2: "#1D8A96", p3: "#F3DCC8",
+        fact: L("붉은 별 둘레를 33일에 한 바퀴 도는, 지구보다 2.6배쯤 큰 행성이에요."), more: L("제임스 웹 우주망원경이 대기에서 메탄과 이산화 탄소를 찾았어요. 바다가 있을지도 모른다는 생각이 있지만 아직 확인되지 않았어요.") }, [
+        c("K2-18 b", "K2-18 b", L("외계 행성"), L("케플러 우주망원경의 두 번째 임무 K2가 2015년에 찾은 행성"), 1),
+        c("하이션 행성", "Hycean planet", L("행성 종류"), L("수소 대기 아래 바다가 있을 것으로 상상한 행성. 아직 가설"), 0),
+        c("적색 왜성", "Red dwarf", L("별 종류"), L("태양보다 작고 붉은 별. K2-18이 여기에 속함"), 0),
+        c("몰랑이", "Mollangi", L("상상의 생물"), L("따뜻한 바다를 떠다니는 물고기. 이 게임이 지어낸 생물"), 1)]);
+      add("z7", "k2141", "용암 바다 행성", "Lava planet K2-141 b", { cat: "planet", catLabel: L("외계 행성"), parent: L("물병자리"), dist: L("약 200광년"), num: 200, style: "51peg", ra: 350.92, dec: -1.19, range: 1, p1: "#FFC05A", p2: "#E2480F", p3: "#2A1512",
+        fact: L("한쪽은 늘 낮이라 바위가 녹아 바다를 이루고, 바위 증기가 비처럼 내릴 것으로 짐작하는 행성이에요."), more: L("별을 6시간 42분 만에 한 바퀴 돌아요. 계산으로는 용암 바다의 깊이가 100km나 되고, 바람은 소리보다 빨라요.") }, [
+        c("K2-141 b", "K2-141 b", L("외계 행성"), L("2018년에 발표된 용암 행성. 지구보다 1.5배쯤 큼"), 1),
+        c("바위 비", "Rock rain", L("날씨"), L("증발한 바위가 식어 다시 떨어질 것으로 계산한 비"), 0),
+        c("용암 바다", "Magma ocean", L("지형"), L("늘 낮인 쪽에 펼쳐져 있을 것으로 짐작하는 녹은 바위의 바다"), 0),
+        c("김몽이", "Gimmongi", L("상상의 생물"), L("용암이 식을 때 태어나는 김. 이 게임이 지어낸 생물"), 1)]);
+      add("z7", "pso318", "떠돌이 행성", "Rogue planet PSO J318.5-22", { cat: "planet", catLabel: L("떠돌이 행성"), parent: L("염소자리"), dist: L("약 80광년"), num: 80, style: "51peg", ra: 318.53, dec: -22.86, range: 1, p1: "#FF9A4A", p2: "#7A2412", p3: "#140A10",
+        fact: L("어느 별도 돌지 않고 홀로 우주를 떠도는, 목성보다 몇 배 무거운 천체예요."), more: L("태어난 지 얼마 되지 않아 아직 스스로 뜨거워요. 구름 속 온도가 800°C를 넘어, 뜨거운 먼지와 녹은 쇠의 구름이 떠 있을 것으로 짐작해요.") }, [
+        c("PSO J318.5-22", "PSO J318.5-22", L("떠돌이 행성"), L("2013년 하와이의 판스타스 망원경 사진에서 찾은 천체"), 1),
+        c("떠돌이 행성", "Rogue planet", L("행성 종류"), L("별에 묶이지 않고 홀로 떠도는 행성급 천체"), 0),
+        c("깜박이", "Kkambagi", L("상상의 생물"), L("별 없는 밤에 스스로 빛나는 벌레. 이 게임이 지어낸 생물"), 1)]);
+      add("z11", "wasp12", "먹히는 행성", "Doomed planet WASP-12 b", { cat: "planet", catLabel: L("외계 행성"), parent: L("마차부자리"), dist: L("약 1,400광년"), num: 1400, style: "51peg", l: 183.7, range: 1, p1: "#FFB066", p2: "#8A2F16", p3: "#1A0C0C",
+        fact: L("별이 너무 가까이에서 끌어당겨 달걀처럼 늘어난 행성이에요. 가스가 별로 흘러 들어가고 있어요."), more: L("별빛의 94%를 삼켜 갓 깐 아스팔트처럼 어두워요. 도는 길이 조금씩 줄어들어, 몇백만 년 뒤에는 별에 삼켜질 것으로 봐요.") }, [
+        c("WASP-12 b", "WASP-12 b", L("외계 행성"), L("2008년 광각 탐색 관측 슈퍼와스프가 찾은 행성"), 1),
+        c("조석력", "Tidal force", L("우주 용어"), L("가까운 쪽을 더 세게 끌어당겨 천체를 길쭉하게 늘이는 힘"), 0),
+        c("동동이", "Dongdongi", L("상상의 생물"), L("별에게서 도망치고 싶은 알. 이 게임이 지어낸 생물"), 1)]);
+      add("z11", "veil", "베일 성운", "Veil Nebula", { cat: "deep", catLabel: L("초신성 잔해"), parent: L("백조자리"), dist: L("약 2,400광년"), num: 2400, style: "ring", l: 74, range: 1, p1: "#8FF0F5", p2: "#FF7A5C", p3: "#FFE3D0",
+        fact: L("약 1만~2만 년 전에 폭발한 별이 남긴 가스가 비단실처럼 퍼져 있어요."), more: L("한가운데 있던 별은 태양보다 스무 배쯤 무거웠을 것으로 봐요. 폭발의 물결이 옆으로 비껴 보이는 곳이 가느다란 실처럼 빛나요.") }, [
+        c("베일 성운", "NGC 6960 · 6992", L("초신성 잔해"), L("1784년 윌리엄 허셜이 찾은, 면사포를 닮은 성운"), 1),
+        c("백조자리 고리", "Cygnus Loop", L("초신성 잔해"), L("베일 성운을 한 부분으로 품은 커다란 둥근 껍질"), 0),
+        c("마녀의 빗자루", "Witch's Broom", L("성운"), L("베일 성운 서쪽 끝 조각의 별명"), 0)]);
+      add("z11", "bubble", "거품 성운", "Bubble Nebula", { cat: "deep", catLabel: L("성운"), parent: L("카시오페이아자리"), dist: L("약 7,100광년"), num: 7100, style: "ring", l: 112.2, range: 1, p1: "#DDF0FF", p2: "#3E8FE8", p3: "#E0A060",
+        fact: L("무겁고 뜨거운 별 하나가 불어 낸 지름 약 7광년의 둥근 가스 거품이에요."), more: L("별에서 나온 바람이 한 시간에 600만km가 넘는 빠르기로 둘레의 가스를 밀어내요. 가스가 한쪽이 더 짙어서 별은 거품 한가운데에 있지 않아요.") }, [
+        c("거품 성운", "NGC 7635", L("성운"), L("1787년 윌리엄 허셜이 찾은 성운"), 1),
+        c("별바람", "Stellar wind", L("우주 용어"), L("별이 쉬지 않고 내뿜는 입자의 흐름. 거품을 부풀린 힘"), 0)]);
+      add("z11", "rspup", "빛 메아리 별", "Light echo star RS Puppis", { cat: "star", catLabel: L("맥동 변광성"), parent: L("고물자리"), dist: L("약 6,500광년"), num: 6500, style: "vega", l: 252.4, range: 1, p1: "#FFF3D2", p2: "#FFCB57", p3: "#8FA8E0",
+        fact: L("약 6주마다 밝아졌다 어두워지는 별이에요. 그 빛이 둘레 먼지에 차례로 닿아 물결처럼 퍼져 보여요."), more: L("이렇게 퍼져 보이는 빛을 '빛 메아리'라고 해요. 메아리가 퍼지는 시간을 재면 별까지의 거리를 알 수 있어요.") }, [
+        c("고물자리 RS", "RS Puppis", L("별"), L("먼지 구름에 싸인 세페이드 변광성"), 1),
+        c("빛 메아리", "Light echo", L("우주 현상"), L("먼지에 부딪혀 늦게 도착한 빛이 퍼지는 고리처럼 보이는 것"), 0),
+        c("세페이드 변광성", "Cepheid variable", L("별 종류"), L("밝을수록 느리게 깜박여 우주의 거리를 재는 자로 쓰는 별"), 0)]);
+      add("z13", "blackeye", "검은 눈 은하", "Black Eye Galaxy", { cat: "deep", catLabel: L("나선 은하"), parent: L("머리털자리"), dist: L("약 1,700만 광년"), num: 17000000, style: "whirlpool", ra: 194.18, dec: 21.68, range: 1, p1: "#FFE3B8", p2: "#8FA0D8", p3: "#3A2018",
+        fact: L("밝은 가운데를 검은 먼지 띠가 가려, 멍든 눈처럼 보이는 은하예요."), more: L("바깥쪽 가스는 안쪽의 별과 반대 방향으로 돌아요. 옛날에 작은 은하를 삼킨 흔적으로 봐요.") }, [
+        c("검은 눈 은하", "M64", L("나선 은하"), L("1779년 에드워드 피곳이 찾은 은하. 메시에 목록 64번"), 1),
+        c("거꾸로 도는 가스", "Counter-rotating gas", L("은하 구조"), L("안쪽의 별과 반대로 도는 바깥쪽 가스"), 0),
+        c("잠자는 미녀 은하", "Sleeping Beauty Galaxy", L("나선 은하"), L("검은 눈 은하의 또 다른 별명"), 0)]);
+      const info = (LANG === "en" ? window.DEST_INFO_EN : window.DEST_INFO);
+      if (info) {
+        info.ltt9779 = { f: L("2020년 · TESS 우주망원경 자료"), k: [[L("거리"), L("약 264광년")], [L("크기"), L("지구 지름의 약 4.5배")], [L("1년"), L("19시간")], [L("낮 쪽 온도"), L("약 2,000°C")]], t: [L("TESS 우주망원경이 별 앞을 지나는 그림자로 찾았고, 유럽의 키옵스 위성이 행성이 별 뒤로 숨을 때 줄어드는 빛을 재서 별빛의 약 80%를 되비춘다는 것을 알아냈어요."), L("표면을 찍은 사진은 없어요. 게임 속 모습은 알려진 사실에 맞춰 그린 상상도예요.")] };
+        info.mycn18 = { f: L("애니 점프 캐넌, 마거릿 메이올"), k: [[L("거리"), L("약 8,000광년")], [L("종류"), L("행성상 성운")], [L("허블 사진"), L("1996년 1월 공개")]], t: [L("처음에는 작고 흐린 성운으로만 적혔다가, 1990년대에 모래시계 모양이 드러났어요. 1996년에 공개된 허블 사진에는 벽에 새긴 듯한 고리 무늬까지 보여요."), L("게임 속 모습은 관측된 모양을 본떠 새로 그린 입체예요. 뒤쪽 생김새는 짐작이에요.")] };
+        info.cartwheel = { f: L("1941년 · 프리츠 츠비키"), k: [[L("거리"), L("약 5억 광년")], [L("지름"), L("약 14만 광년")], [L("목록 번호"), "ESO 350-40"]], t: [L("츠비키는 이 은하를 별의 움직임으로 풀어야 할 가장 복잡한 모습 가운데 하나라고 적었어요. 지금은 작은 은하가 가운데를 뚫고 지나간 흔적으로 봐요."), L("2022년 제임스 웹 우주망원경이 고리 속 어린 별 무리와 바큇살의 먼지를 찍었어요. 게임 속 모습은 관측된 모양을 본떠 그린 그림이에요.")] };
+        info.hd189733 = { f: L("2005년"), k: [[L("거리"), L("약 64광년")], [L("크기"), L("목성과 비슷")], [L("1년"), L("2.2일")]], t: [L("2013년 허블 우주망원경이 행성이 별 뒤로 숨을 때 사라지는 빛을 재서, 행성의 색이 짙은 파랑이라는 것을 알아냈어요."), L("표면을 찍은 사진은 없어요. 게임 속 모습은 알려진 사실에 맞춰 그린 상상도예요.")] };
+        info.kelt9 = { f: L("2017년 발표"), k: [[L("거리"), L("약 670광년")], [L("1년"), L("1.5일")], [L("낮 쪽 온도"), L("약 4,300°C")]], t: [L("별 자체도 1만 도에 가까워요. 태양 겉면의 두 배쯤 되는 온도예요."), L("표면을 찍은 사진은 없어요. 게임 속 모습은 알려진 사실에 맞춰 그린 상상도예요.")] };
+        info.k218 = { f: L("2015년 · 케플러 우주망원경"), k: [[L("거리"), L("약 124광년")], [L("크기"), L("지구 지름의 약 2.6배")], [L("1년"), L("33일")]], t: [L("생명과 관련된 물질이 보인다는 발표가 있었지만, 다시 살펴본 연구들은 증거가 모자란다고 봐요. 지금도 관측이 이어지고 있어요."), L("표면을 찍은 사진은 없어요. 게임 속 모습은 알려진 사실에 맞춰 그린 상상도예요.")] };
+        info.k2141 = { f: L("2018년 발표"), k: [[L("거리"), L("약 200광년")], [L("크기"), L("지구 지름의 약 1.5배")], [L("1년"), L("6시간 42분")], [L("낮 쪽 온도"), L("약 3,000°C")]], t: [L("늘 밤인 쪽은 영하 200도까지 내려갈 것으로 계산해요. 한 행성에 불과 얼음이 함께 있는 셈이에요."), L("표면을 찍은 사진은 없어요. 게임 속 모습은 알려진 사실에 맞춰 그린 상상도예요.")] };
+        info.pso318 = { f: L("2013년 · 판스타스 망원경"), k: [[L("거리"), L("약 80광년")], [L("무게"), L("목성의 약 6~8배")], [L("하루"), L("약 8.6시간")]], t: [L("행성으로 부를지, 아주 작은 갈색 왜성으로 부를지는 학자마다 생각이 달라요."), L("표면을 찍은 사진은 없어요. 게임 속 모습은 알려진 사실에 맞춰 그린 상상도예요.")] };
+        info.wasp12 = { f: L("2008년 · 슈퍼와스프 관측"), k: [[L("거리"), L("약 1,400광년")], [L("크기"), L("목성 지름의 약 1.9배")], [L("1년"), L("1.1일")]], t: [L("허블 우주망원경이 행성 둘레에 퍼진 가스 구름을 찾아내 별이 행성을 먹고 있다는 것을 보여 줬어요."), L("표면을 찍은 사진은 없어요. 게임 속 모습은 알려진 사실에 맞춰 그린 상상도예요.")] };
+        info.veil = { f: L("1784년 · 윌리엄 허셜"), k: [[L("거리"), L("약 2,400광년")], [L("종류"), L("초신성 잔해")], [L("목록 번호"), "NGC 6960, 6992, 6995"]], t: [L("하늘에서 보름달 여섯 개를 나란히 놓은 만큼 넓게 퍼져 있어요. 어두워서 맨눈으로는 보이지 않아요."), L("게임 속 모습은 관측된 모양을 본떠 그린 그림이에요.")] };
+        info.bubble = { f: L("1787년 · 윌리엄 허셜"), k: [[L("거리"), L("약 7,100광년")], [L("지름"), L("약 7광년")], [L("목록 번호"), "NGC 7635"]], t: [L("허블 우주망원경의 26번째 생일을 기념해 2016년에 거품 전체를 담은 사진이 공개됐어요."), L("게임 속 모습은 관측된 모양을 본떠 그린 그림이에요.")] };
+        info.rspup = { f: "", k: [[L("거리"), L("약 6,500광년")], [L("밝기 변화"), L("41.4일마다 한 번")], [L("크기"), L("태양 지름의 약 200배")]], t: [L("먼지 구름이 실제로 물결치는 것은 아니에요. 서로 다른 거리에 있는 먼지에 빛이 차례로 닿는 거예요."), L("게임 속 모습은 관측된 모양을 본떠 그린 그림이에요.")] };
+        info.blackeye = { f: L("1779년 · 에드워드 피곳"), k: [[L("거리"), L("약 1,700만 광년")], [L("종류"), L("나선 은하")], [L("목록 번호"), "M64"]], t: [L("안쪽과 바깥쪽의 가스가 부딪히는 곳에서 새 별이 많이 태어나고 있어요."), L("게임 속 모습은 관측된 모양을 본떠 그린 그림이에요.")] };
+      }
+    }
     const ZONES = U.zones;
     const ZONE_INDEX = Object.fromEntries(ZONES.map((z, i) => [z.id, i]));
     const CAT_STYLE = {
@@ -499,7 +595,19 @@
     if (!save.fleet.mods || typeof save.fleet.mods !== "object") save.fleet.mods = {};
     for (let t = 1; t <= 5; t++) if (!Array.isArray(save.fleet.mods[t])) save.fleet.mods[t] = [];
     if (!save.fleet.owned.includes(save.fleet.tier)) save.fleet.tier = Math.max(...save.fleet.owned);
-    function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {} }
+    // starting over: the old voyage is set aside, not thrown away, and can be swapped back from the settings
+    const ASIDE_KEY = SAVE_KEY + "_aside", KEEP_ON_RESET = ["sound", "music", "vibrate", "speed", "speedV2", "launchFilm", "fxShort"];
+    let saveOff = false;   // the page is about to load another save: nothing may write the old one again
+    const asideSave = () => { try { const s = JSON.parse(localStorage.getItem(ASIDE_KEY) || "null"); return s && s.level ? s : null; } catch (_) { return null; } };
+    function startOver(back) {
+      try {
+        persistSave(); const now = localStorage.getItem(SAVE_KEY), old = localStorage.getItem(ASIDE_KEY); if (back && !old) return; saveOff = true;
+        localStorage.setItem(ASIDE_KEY, now); const fresh = {}; for (const k of KEEP_ON_RESET) if (save[k] !== undefined) fresh[k] = save[k];
+        localStorage.setItem(SAVE_KEY, back ? old : JSON.stringify(fresh)); localStorage.removeItem(OLD_SAVE_KEY);
+      } catch (_) { saveOff = false; return; }
+      location.reload();
+    }
+    function persistSave() { if (saveOff) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {} }
     if (migratedFromOld) persistSave();
 
     // =====================================================

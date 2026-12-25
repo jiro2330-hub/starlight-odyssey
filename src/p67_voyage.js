@@ -107,17 +107,30 @@
       { key: "neptune", dest: "neptune", n: 16, side: ["triton"] },
       { key: "pluto", dest: "pluto", n: 16, side: ["arrokoth", "haumea", "makemake", "quaoar", "eris", "sedna", "halley", "67p", "oumuamua"] },
       { key: "stars", dest: "alphacen", n: 20, future: 1, zoneSide: 7 },
+      { key: "mirror", dest: "ltt9779", n: 10 },
       { key: "north", dest: "con-UMa", n: 20, zoneSide: 8 },
+      { key: "gale", dest: "hd189733", n: 8 },
       { key: "zodiac", dest: "con-Leo", n: 20, zoneSide: 9 },
+      { key: "lure", dest: "k218", n: 8 },
+      { key: "lava", dest: "k2141", n: 8 },
       { key: "south", dest: "con-Cru", n: 20, zoneSide: 10 },
+      { key: "lantern", dest: "pso318", n: 8 },
+      { key: "heat", dest: "kelt9", n: 8 },
       { key: "galaxy", dest: "orion", n: 24, zoneSide: 11 },
+      { key: "thread", dest: "veil", n: 8 },
+      { key: "sandglass", dest: "mycn18", n: 10 },
+      { key: "tug", dest: "wasp12", n: 8 },
+      { key: "bubble", dest: "bubble", n: 8 },
+      { key: "echo", dest: "rspup", n: 8 },
       { key: "local", dest: "andromeda", n: 26, zoneSide: 12 },
       { key: "deep", dest: "whirlpool", n: 28, zoneSide: 13, noSide: ["cmb"] },
+      { key: "dustring", dest: "blackeye", n: 8 },
+      { key: "ripple", dest: "cartwheel", n: 10 },
       { key: "cmb", dest: "cmb", n: 30 }
     ].filter(s => DEST_MAP[s.dest]);
     SPINE.forEach((s, i) => {
       s.i = i;
-      if (s.zoneSide != null) s.side = DESTS.filter(d => d.zi === s.zoneSide && d.id !== s.dest && !(s.noSide || []).includes(d.id)).map(d => d.id);
+      if (s.zoneSide != null) s.side = DESTS.filter(d => d.zi === s.zoneSide && d.id !== s.dest && !NEW_PLACES.has(d.id) && !(s.noSide || []).includes(d.id)).map(d => d.id);
       s.side = (s.side || []).filter(id => DEST_MAP[id]);
     });
     const SPINE_OF = {}; SPINE.forEach(s => { if (SPINE_OF[s.dest] == null) SPINE_OF[s.dest] = s.i; });
@@ -127,7 +140,7 @@
     (function voyMigrate() {
       const v0 = save.voy;
       if (v0 && typeof v0 === "object" && v0.act) return;
-      const v = { act: 1, hi: 0, part: 0, ch: 0, done: 0, sig: [], seen: {}, launched: {} };
+      const v = { act: 1, sp: 2, hi: 0, part: 0, ch: 0, done: 0, sig: [], seen: {}, launched: {} };
       const vis = (save.visited || ["earth"]).filter(id => id !== "earth" && id !== "moon");
       if (vis.length) {   // an existing voyage: all of history has happened, the ship is built, carry on from the furthest place reached
         v.act = 3; v.hi = VOY_H_TOTAL; v.part = SHIP_PARTS.length;
@@ -137,6 +150,11 @@
       } else v.hi = Math.min(4, Math.max(0, (save.level || 1) - 1));
       save.voy = v;
     })();
+    // 2026-12-25: stops were put in between, first three and then ten; a voyage under way keeps its place by the stop's name
+    if (save.voy.sp !== 2) {
+      const old = save.voy.sp === 1 ? ["home", "venus", "mars", "jupiter", "mercury", "saturn", "uranus", "neptune", "pluto", "stars", "mirror", "north", "zodiac", "south", "galaxy", "sandglass", "local", "deep", "ripple", "cmb"] : ["home", "venus", "mars", "jupiter", "mercury", "saturn", "uranus", "neptune", "pluto", "stars", "north", "zodiac", "south", "galaxy", "local", "deep", "cmb"], i = SPINE.findIndex(s => s.key === old[save.voy.ch]);
+      if (save.voy.act === 3 && i >= 0) save.voy.ch = i; save.voy.sp = 2;
+    }
     // 2026-12-23: Apollo 11 now takes five levels (two to the Moon, the landing, two home) instead of one; a voyage already past the landing moves on with it
     if (!save.voy.apv) {
       const iF = VOY_HIST.findIndex(e => e.kind === "F" && e.p.key === "apollo11"), oldAtF = VOY_HIST[iF].at - 2;
@@ -182,7 +200,8 @@
     const solarDone = () => TEST_ANY || save.visited.some(id => DEST_MAP[id] && DEST_MAP[id].zi > 6) || (save.voy.act === 3 && (voyCh().i >= SPINE_OF.alphacen || (voyCh().i === SPINE_OF.alphacen - 1 && voyComplete())));
     const voyAfter = () => SPINE[voyCh().i + 1] || null;
     // shown on the map: the Earth and the Moon, every place the ship has been, and the signals the probes sent back
-    const voySignal = (d) => save.voy.sig.includes(d.id);
+    // the Trojans wait for a probe that arrives in 2027: our ship may go there once it has reached Jupiter. The new places were found from Earth
+    const voySignal = (d) => save.voy.sig.includes(d.id) || (save.voy.act === 3 && (NEW_PLACES.has(d.id) || (d.id === "trojans" && save.visited.includes("jupiter"))));
     function voyShown(d) { return d.id === "earth" || d.id === "moon" || save.visited.includes(d.id) || voySignal(d); }
     // where the ship may fly
     function spineOK(d) {
@@ -190,7 +209,7 @@
       const v = save.voy; if (v.act !== 3) return false;
       const i = SPINE_OF[d.id];
       if (i != null) return i <= v.ch || (voyComplete() && voyNext() && voyNext().i === i);
-      if (!v.sig.includes(d.id)) return false;
+      if (!voySignal(d)) return false;
       const s = SIDE_OF[d.id]; return s == null || save.visited.includes(SPINE[s].dest);
     }
     function voyAddSig(id) { if (DEST_MAP[id] && !save.voy.sig.includes(id)) save.voy.sig.push(id); }
@@ -363,8 +382,8 @@
         let alive = true;
         const paint = (now) => {
           if (!alive) return;
-          if (o.body) paintBodyThumb(cv, o.body, 0.36);
-          else if (o.art) drawStoryArt(cv, o.art, (now - t0) / 1000);
+          if (o.body) paintWorld(cv, o.body, 0, o.body.id === "saturn" ? 0.6 : 0.82);
+          else if (o.art) drawStoryArt(cv, o.art, (now - t0) / 1000, o.key);
           if (o.art) storyArtRaf = requestAnimationFrame(paint);
         };
         requestAnimationFrame(paint);
@@ -373,33 +392,32 @@
         btn.onclick = () => { sfx.click(); done(); };
       });
     }
-    // small drawn pictures for the opening and ship scenes (drawings, not photographs)
-    function drawStoryArt(cv, kind, t) {
+    // pictures of the story cards, put together from the game's own globes and spacecraft (nothing here is a photograph)
+    const storyImg = {}; const craftImg = (k) => { let im = storyImg[k]; if (!im) { im = storyImg[k] = new Image(); im.src = `data/craft/t_${k}.webp`; } return im.complete && im.naturalWidth ? im : null; };
+    function drawStoryArt(cv, kind, t, key) {
       const s = sizeCanvas(cv); if (!s) return;
       const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h);
-      const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#050A1C"); g.addColorStop(1, "#13224A");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-      for (let i = 0; i < 60; i++) { const x = (i * 97.3) % w, y = (i * 53.7) % (h * 0.8); ctx.fillStyle = `rgba(242,234,214,${0.25 + 0.5 * ((i * 7) % 10) / 10})`; ctx.fillRect(x, y, 1.2, 1.2); }
-      if (kind === "moon") {
-        ctx.fillStyle = "#9A968C"; ctx.beginPath(); ctx.ellipse(w / 2, h * 1.55, w * 0.95, h * 0.75, 0, 0, TAU); ctx.fill();
-        ctx.fillStyle = "rgba(60,58,54,0.5)"; for (const [x, y, r] of [[0.25, 0.9, 0.05], [0.62, 0.94, 0.07], [0.8, 0.86, 0.035]]) { ctx.beginPath(); ctx.ellipse(w * x, h * y, w * r, w * r * 0.35, 0, 0, TAU); ctx.fill(); }
-        const k = Math.min(1, t / 3), y = h * (0.12 + 0.6 * (1 - Math.pow(1 - k, 2)));
-        ctx.save(); ctx.translate(w / 2, y);
-        ctx.fillStyle = "#D9B26A"; ctx.fillRect(-11, -8, 22, 12); ctx.fillStyle = "#C8C8C8"; ctx.fillRect(-7, -18, 14, 10);
-        ctx.strokeStyle = "#D9B26A"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-10, 4); ctx.lineTo(-17, 14); ctx.moveTo(10, 4); ctx.lineTo(17, 14); ctx.stroke();
-        if (k < 1) { ctx.fillStyle = "rgba(246,181,60,0.8)"; ctx.beginPath(); ctx.moveTo(-4, 5); ctx.lineTo(4, 5); ctx.lineTo(0, 13 + Math.random() * 5); ctx.fill(); }
-        ctx.restore(); return;
+      for (let i = 0; i < 70; i++) { const x = (i * 97.3) % w, y = (i * 53.7) % h; ctx.fillStyle = `rgba(226,234,255,${0.35 + 0.5 * ((i * 7) % 10) / 10})`; ctx.fillRect(x, y, 1.3, 1.3); }
+      const globe = (id, x, y, r) => { ctx.save(); ctx.translate(x, y); if (!pic(ctx, "p_" + id, r, 1.02)) { const d = worldDisc(DEST_MAP[id], 600); if (d) ctx.drawImage(d, -r, -r, r * 2, r * 2); else drawCelestial(ctx, 0, 0, r * 0.94, DEST_MAP[id], 0); } ctx.restore(); };
+      const fade = () => { const g = ctx.createLinearGradient(0, h * 0.68, 0, h); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "#000"); ctx.fillStyle = g; ctx.fillRect(0, h * 0.68, w, h * 0.32 + 1); };
+      const ship = (k, x, y, q, a) => { const im = craftImg(k); if (!im) return; const z = q / Math.max(im.naturalWidth, im.naturalHeight); ctx.save(); ctx.translate(x, y); ctx.rotate(a || 0); ctx.imageSmoothingQuality = "high"; ctx.drawImage(im, -im.naturalWidth * z / 2, -im.naturalHeight * z / 2, im.naturalWidth * z, im.naturalHeight * z); ctx.restore(); };
+      const big = Math.max(w * 0.95, h * 0.9);
+      if (kind === "moon") {   // the lander comes down over the Moon
+        globe("moon", w / 2, h * 0.52 + big, big); fade();
+        const k = Math.min(1, t / 3), y = h * (0.12 + 0.3 * (1 - Math.pow(1 - k, 2))), q = Math.min(120, h * 0.34);
+        if (k < 1) { const f = ctx.createLinearGradient(0, y + q * 0.3, 0, y + q * 0.62); f.addColorStop(0, "#FFF3C8"); f.addColorStop(0.4, "rgba(255,170,80,0.8)"); f.addColorStop(1, "rgba(255,120,60,0)"); ctx.fillStyle = f; ctx.beginPath(); ctx.moveTo(w / 2 - 7, y + q * 0.3); ctx.lineTo(w / 2 + 7, y + q * 0.3); ctx.lineTo(w / 2, y + q * (0.55 + Math.random() * 0.08)); ctx.fill(); }
+        ship("apollolm", w / 2, y, q); return;
       }
-      // a ship taking shape: parts light up one by one
-      const R = w * 1.1, cx = w / 2, cy = h + R * 0.78;
-      const eg = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.06); eg.addColorStop(0, "#2B6FB8"); eg.addColorStop(0.92, "#5FA8E8"); eg.addColorStop(1, "rgba(127,212,216,0)");
-      ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(cx, cy, R * 1.06, 0, TAU); ctx.fill();
-      const n = kind === "ship" ? SHIP_PARTS.length : Math.max(0, save.voy.part);
-      ctx.save(); ctx.translate(w / 2, h * 0.42 + Math.sin(t * 1.2) * 3);
-      const parts = [[-30, -6, 60, 12], [-18, -14, 36, 28], [22, -8, 14, 16], [-4, -20, 8, 6], [-12, 14, 24, 5], [-58, -4, 26, 8], [-2, -32, 4, 12], [32, -4, 10, 8]];
-      parts.forEach(([x, y, ww, hh], i) => { ctx.fillStyle = i < n ? (i === 5 ? "#7FD4D8" : i === 0 ? "#D9B26A" : "#E8E0D0") : "rgba(242,234,214,0.12)"; ctx.fillRect(x, y, ww, hh); });
-      if (n >= SHIP_PARTS.length) { ctx.fillStyle = "rgba(246,181,60,0.85)"; ctx.beginPath(); ctx.moveTo(-30, -4); ctx.lineTo(-30, 4); ctx.lineTo(-44 - Math.random() * 8, 0); ctx.fill(); }
-      ctx.restore();
+      if (kind === "being") { ctx.save(); ctx.globalAlpha = 0.5; ctx.translate(w / 2, h * 0.46); FarScene.paint(ctx, BEINGS[key].home, Math.min(w, h) * 0.46); ctx.restore(); fade(); ctx.save(); ctx.translate(w / 2, h * (0.46 + 0.015 * Math.sin(t * 1.4))); drawBeing(ctx, key, Math.min(w * 0.6, h * 0.62), t * 1000, { side: 1, awake: 1 }); ctx.restore(); return; }
+      globe("earth", w / 2, h * 0.5 + big, big); fade();
+      if (kind === "craft") { ship(key || "sputnik1", w * (0.42 + 0.02 * Math.sin(t * 0.5)), h * (0.32 + 0.012 * Math.sin(t * 0.9)), Math.min(w * 0.5, h * 0.5), -0.12 + 0.03 * Math.sin(t * 0.4)); return; }
+      if (kind === "parts") {   // one light on the orbit for every part of our ship: the ship itself is not shown before it is built
+        const n = SHIP_PARTS.length, on = Math.max(0, save.voy.part);
+        ctx.strokeStyle = "#86B6FF"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(w / 2, h * 0.5 + big, big * 1.13, -Math.PI * 0.86, -Math.PI * 0.14); ctx.stroke();
+        for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i - (n - 1) / 2) * (0.74 / n) * (w / big), x = w / 2 + Math.cos(a) * big * 1.13, y = h * 0.5 + big + Math.sin(a) * big * 1.13, r = i < n ? 8 : 0; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = i < on ? "#FFCB57" : "#000"; ctx.fill(); ctx.strokeStyle = i < on ? "#FFCB57" : "#86B6FF"; ctx.lineWidth = 2; ctx.stroke(); }
+        return;
+      }
+      ctx.save(); ctx.translate(w / 2, h * (0.3 + 0.01 * Math.sin(t))); try { drawPlayerShip(ctx, 0, 0, -0.5, Math.min(3.4, h / 105), getSkin(), t * 1000, 0.3); } catch (_) {} ctx.restore();
     }
     // where Apollo 11 is after this many levels of history: the two levels out to the Moon and the one level back
     function apolloLeg(hi) {
@@ -415,7 +433,7 @@
         if (x.kind === "bh") { await playBlackHole(x.key); continue; }
         if (x.kind === "photo") {
           const e = x.e, d = DEST_MAP[e.to[0]], more = e.to.length - 1;
-          if (e.kind === "R") { await showStory({ year: voyDate(e.date), title: voyWhat(e), art: "moon", text: e.note }); continue; }
+          if (e.kind === "R") { await showStory({ year: voyDate(e.date), title: voyWhat(e), art: "craft", key: probeModelKey(e.p), text: e.note }); continue; }
           const nm = d ? d.name : "";
           if (e.to.includes("moon")) { await showStory({ year: voyDate(e.date), title: L("달 착륙"), art: "moon", text: e.note, extra: L("이제 달에서 퍼즐을 풀며 탐사를 이어가요.") }); continue; }
           const title = e.p.scope ? (more ? L`${e.p.name}이(가) ${nm} 외 ${more}곳을 관측했어요` : L`${e.p.name}이(가) ${nm}을(를) 관측했어요`) : (more ? L`${nm} 외 ${more}곳의 첫 모습이 도착했어요` : L`${nm}의 첫 모습이 도착했어요`);
@@ -458,7 +476,7 @@
       const v = save.voy;
       if (v.seen[key]) return; v.seen[key] = 1; persistSave();
       if (key === "intro") {
-        await showStory({ year: "1957", title: L("우주 탐사의 역사를 따라가요"), art: "moon", text: L("인류가 쏘아 올린 탐사선들을 실제 날짜 순서대로 하나씩 발사해요. 퍼즐을 풀 때마다 시간이 흐르고, 탐사선이 실제 궤도를 따라 날아가 처음 보는 천체의 모습을 보내와요."), extra: L("첫 발사는 1957년 10월 4일, 스푸트니크 1호예요.") });
+        await showStory({ year: "1957", title: L("우주 탐사의 역사를 따라가요"), art: "craft", key: "sputnik1", text: L("인류가 쏘아 올린 탐사선들을 실제 날짜 순서대로 하나씩 발사해요. 퍼즐을 풀 때마다 시간이 흐르고, 탐사선이 실제 궤도를 따라 날아가 처음 보는 천체의 모습을 보내와요."), extra: L("첫 발사는 1957년 10월 4일, 스푸트니크 1호예요.") });
         return;
       }
       const s = SPINE.find(x => x.key === key); if (!s) return;

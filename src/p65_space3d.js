@@ -560,10 +560,11 @@
         return o;
       };
       // camera from the map state; returns projection helpers for the 2D overlay
-      api.mapScale = (k) => { if (!M) return; M.R.setPixelRatio(Math.max(0.75, Math.min(devicePixelRatio || 1, 2) * k)); M.w = 0; };
+      let mapQ = 1; const baseRatio = () => Math.max(0.75, Math.min(devicePixelRatio || 1, 2) * mapQ);
+      api.mapScale = (k) => { if (!M) return; mapQ = k; M.R.setPixelRatio(baseRatio()); M.w = 0; };
       api.mapCamera = (st, w, h, D0) => {
         const cam = M.cam;
-        if (M.w !== w || M.h !== h) { M.R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); M.w = w; M.h = h; }
+        if (M.w !== w || M.h !== h) { M.R.setPixelRatio(baseRatio()); M.R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); M.w = w; M.h = h; }
         const dist = D0 / st.zoom, a = st.yaw, p = st.pitch;
         if (cam.fov !== 42) { cam.fov = 42; cam.updateProjectionMatrix(); }
         const tx = st.target[0], tz = st.target[1], ty = st.targetH || 0;
@@ -956,7 +957,7 @@
       // free camera: position and look-at point in map-world coordinates
       api.mapCameraLook = (pos, look, up, fov, w, h) => {
         const cam = M.cam;
-        if (M.w !== w || M.h !== h) { M.R.setSize(w, h, false); cam.aspect = w / h; M.w = w; M.h = h; }
+        if (M.w !== w || M.h !== h) { M.R.setPixelRatio(baseRatio()); M.R.setSize(w, h, false); cam.aspect = w / h; M.w = w; M.h = h; }
         cam.aspect = w / h; cam.fov = fov;
         if (cam.view && cam.view.enabled) cam.clearViewOffset();
         cam.position.set(pos[0], pos[2] || 0, pos[1]);
@@ -1423,12 +1424,12 @@
         omegacen: { t: "glob" }, m87: { t: "sph" },
         lmc: { t: "disk", i: 35, pa: 8 }, andromeda: { t: "disk", i: 77, pa: -28 }, m33: { t: "disk", i: 55, pa: 75 }, whirlpool: { t: "disk", i: 22, pa: 10 }, sombrero: { t: "disk", i: 84, pa: -4 } };
       const PH = { id: null, S: null, cam: null };
-      api.photoHas = (id) => !!PHOTO[id] || !!BHV[id] || id === "cmb";
+      api.photoHas = (id) => !!PHOTO[id] || !!BHV[id] || FarScene.has(id) || id === "cmb";
       // black holes: traced light instead of a photograph (the discs are far too small on the sky for a sharp real picture)
       const BHV = { cygx1: { o: { disc: 1, outer: 11, jet: 0.6, tint: "#d5e4ff", star: { r: 0.26, color: "#a9c6ff" } }, r: 27, el: 0.13, roll: 0.2 }, sgrA: { o: { disc: 0.75, outer: 12, inner: 3, tint: "#ffcf9a", sky: 1.7 }, r: 28, el: 0.3, roll: -0.25 }, m87: { o: { disc: 1.1, outer: 15, inner: 2.8, jet: 1.2, tint: "#ffd9b0", sky: 0.55 }, r: 36, el: 0.24, roll: 0.3 } };
       function bhScene(id) { const scene = new T.Scene(), m = BlackHole.make(BHV[id].o); scene.add(m); return { scene, W: 2, H: 2, spin: [], bh: m, bg: m }; }
       function phDispose() {
-        if (!PH.S) return;
+        if (!PH.S) return; if (PH.S.free) PH.S.free();
         PH.S.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== PH.keep) o.material.dispose(); });
         PH.S = null; PH.id = null;
       }
@@ -1498,7 +1499,7 @@
           const m = Math.max(r0, g0, b0, 0.15), br = star ? 1.1 : 0.55;
           pcol.push(r0 / m * br, g0 / m * br, b0 / m * br);
         }
-        const pts = pointsOf(ppos, pcol, 0.016, true, 0.7); scene.add(pts);
+        const pts = pointsOf(ppos, pcol, 0.012, true, 0.5); scene.add(pts);
         return S;
       }
       // Cygnus X-1: a blue supergiant feeding a black hole's accretion disc (an illustration, not a photograph)
@@ -1520,14 +1521,15 @@
         if (!M) return false;
         if (PH.id !== id) {
           if (PHOTO[id] && !BHV[id]) tex("ph_" + id);
-          const S = BHV[id] ? bhScene(id) : PHOTO[id] ? photoScene(id) : id === "cmb" ? cmbScene() : null;
+          const S = BHV[id] ? bhScene(id) : FarScene.has(id) ? FarScene.scene(T, id, bgStars(1400, "photo" + id)) : PHOTO[id] ? photoScene(id) : id === "cmb" ? cmbScene() : null;
           if (!S) return false;
           phDispose(); PH.S = S; PH.id = id;
         }
         const S = PH.S;
         if (!PH.cam) PH.cam = new T.PerspectiveCamera(38, 1, 0.01, 1000);
         const cam = PH.cam, tanH = Math.tan(19 * Math.PI / 180);
-        if (PH.w !== w || PH.h !== h || M.w !== -1) { M.R.setSize(w, h, false); PH.w = w; PH.h = h; M.w = -1; }
+        const pr = PHOTO[id] && !BHV[id] && mapQ === 1 ? Math.min(devicePixelRatio || 1, 3) : baseRatio();   // a photograph costs little to draw: the phone's full sharpness
+        if (PH.w !== w || PH.h !== h || M.w !== -1 || PH.pr !== pr) { PH.pr = pr; M.R.setPixelRatio(pr); M.R.setSize(w, h, false); PH.w = w; PH.h = h; M.w = -1; }
         cam.aspect = w / h;
         if (S.bh) {
           const v = BHV[id], t = now / 1000, az = 0.35 * Math.sin(t * 0.06), el = v.el + 0.05 * Math.sin(t * 0.045), fov = 2 * Math.atan(Math.tan(24 * Math.PI / 180) * Math.max(1, h / w * 0.62)) * 180 / Math.PI;
@@ -1544,7 +1546,7 @@
         cam.updateProjectionMatrix();
         for (const [o, sp] of S.spin) { if (o.geometry && o.geometry.type === "RingGeometry") o.rotation.z = now * 0.0001 * sp; else o.rotation.y = now * 0.0001 * sp; }
         if (S.upd) S.upd(now / 1000);
-        S.bg.position.copy(cam.position);
+        S.bg.position.copy(cam.position); if (S.live) { cam.updateMatrixWorld(); S.live(M.R, cam, now); }
         M.R.render(S.scene, cam);
         return true;
       };

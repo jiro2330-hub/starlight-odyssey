@@ -1537,3 +1537,272 @@ NASA 대형 관측소 넷 가운데 마지막으로 떠났다.	It was the last o
 서브 퍼즐 이동 {0}	Sub-puzzle moves {0}
 어려운 판이에요. 깨면 반물질 100개와 서브 퍼즐 이동을 더 받아요.	A hard level. Clearing it gives 100 antimatter and extra sub-puzzle moves.
 전설 카드 보기	Show a legend card
+새 천체 초승달: 이제 여섯 가지가 섞여 나오는 판이 있어요. 같은 천체 세 개를 맞추는 방법은 같아요.	New body, the crescent: some levels now mix six kinds. Matching three alike works just the same.
+{0}점 · 이동 {1}회 남김	{0} points · {1} moves left
+{0}연승 · 다음 판 이동 +{1}	{0} in a row · next level +{1} moves
+{0}에서 새로 찾은 이름 {1}	New names found at {0}: {1}
+외 {0}개	and {0} more
+홈으로	Home
+특수 블록끼리 바꾸면 한 번에 많이 지울 수 있어요.	Swap two special blocks to clear a lot at once.
+남은 목표: {0}	Still to do: {0}
+치우지 않은 {0} {1}개 때문에 별이 {2}개 줄었어요.	{2} star(s) lost: {1} {0} left on the board.
+패스 {0}단계 열림!	Pass tier {0} opened!
+처음부터 다시 시작	Start over
+레벨 1, 스푸트니크 1호부터	From level 1 and Sputnik 1
+다시 시작	Start over
+그만두기	Cancel
+지난 항해 되살리기	Bring back the earlier voyage
+되살리기	Bring back
+레벨 {0}까지 간 지난 항해로 돌아갈까요?	Go back to the earlier voyage (level {0})?
+정말 처음부터 시작할까요?	Really start from the beginning?
+지금 항해(레벨 {0})는 보관해 두고, 다시 바꿀 수 있어요.	This voyage (level {0}) is kept, and you can switch again.
+지금 항해(레벨 {0})는 보관해 둬서 나중에 되살릴 수 있어요.	This voyage (level {0}) is kept, so you can bring it back later.
+전에 보관한 레벨 {0} 항해는 지워져요.	The voyage kept before (level {0}) will be erased.
+처음부터 시작	Start from the beginning
+보관한 항해 · 레벨 {0}	Kept voyage · level {0}
+이동 {0}번을 내면 열려요 · {1}번 더 모으면 돼요	Opens for {0} moves · {1} more to collect
+세로로 돌려 주세요	Please turn your device upright
+흔함	Common
+내 이름	My name
+약 264광년	about 264 light-years
+금속이 섞인 구름이 별빛의 약 80%를 되비춰요. 지금까지 알려진 가장 큰 '거울'이라고 불리는 행성이에요.	Its metal-laced clouds throw back about 80% of the starlight. It has been called the largest known mirror in the universe.
+별에 너무 가까워 한 바퀴를 19시간 만에 돌아요. 이렇게 뜨거운 곳에 해왕성만 한 행성이 남아 있는 것은 아주 드문 일이에요.	It is so close to its star that a year lasts 19 hours. A planet the size of Neptune hardly ever survives in a place this hot.
+콜롬비아 우와족 말로 '샛별'. 2022년 이름 공모로 붙은 정식 이름	"Morning star" in the language of the U'wa people of Colombia. Its official name, from the 2022 naming contest
+콜롬비아 우와족 말로 '별', '씨앗', '눈'을 뜻하는 이름	From an U'wa word for "stars", "seeds" or "eyes"
+구름	Clouds
+유리 성분과 티타늄이 섞인 것으로 보이는 구름. 별빛을 거울처럼 되비춤	Clouds thought to be made of glass-like silicate and titanium compounds. They reflect starlight like a mirror
+우주 용어	Astronomy term
+별 가까이에 해왕성만 한 행성이 거의 없는 구간. 이 행성은 그 드문 예외	The zone close to a star where Neptune-sized planets are almost never found. This planet is a rare exception
+상상의 생물	Made-up being
+거울 구름 속에 사는 유리 나방. 이 게임이 지어낸 생물	A glass moth of the mirror clouds. Invented for this game
+약 8,000광년	about 8,000 light-years
+죽어 가는 별이 내뿜은 가스가 모래시계 모양으로 퍼진 젊은 성운이에요.	A young nebula: gas from a dying star, spreading in the shape of an hourglass.
+느리게 퍼지는 구름이 허리 쪽에서 더 짙어서, 나중에 불어온 빠른 바람이 위아래로 밀려난 것으로 짐작해요. 가운데 별이 한쪽으로 치우쳐 있는 까닭은 아직 몰라요.	The slow cloud is probably thicker around the waist, so the faster wind that came later was pushed up and down. Why the star sits off center is still unknown.
+하버드 천문대의 애니 점프 캐넌과 마거릿 메이올이 찾은 성운	Found by Annie Jump Cannon and Margaret Mayall of Harvard Observatory
+성운 무늬	Nebula pattern
+모래시계 벽에 새긴 듯 겹겹이 난 둥근 무늬. 허블 사진에서 또렷하게 보임	Rings that look etched into the walls of the hourglass, sharp in the Hubble picture
+성운 중심	Heart of the nebula
+좁은 목에 있는 밝은 타원. 사람의 눈을 닮음	The bright oval in the narrow neck. It looks like a human eye
+모래시계 속을 구르는 투명한 씨앗. 이 게임이 지어낸 생물	A clear seed that rolls through the hourglass. Invented for this game
+고리 은하	Ring galaxy
+약 5억 광년	about 500 million light-years
+작은 은하가 한가운데를 뚫고 지나간 뒤, 연못의 물결처럼 고리가 퍼지고 있는 은하예요.	A smaller galaxy shot through its middle, and rings have been spreading ever since, like ripples on a pond.
+바깥 고리는 약 4억 4천만 년 동안 퍼져 왔고, 고리가 가스를 밀어 누르는 곳에서 새 별이 태어나요.	The outer ring has been growing for about 440 million years, and new stars are born where it pushes the gas together.
+1941년 프리츠 츠비키가 찾은 은하	Found by Fritz Zwicky in 1941
+은하 고리	Galaxy ring
+충돌 물결이 지나가며 새 별이 태어나는 곳	Where new stars are born as the wave of the collision passes
+늙은 별과 뜨거운 먼지가 모인 밝은 고리	A bright ring of old stars and hot dust
+은하 구조	Galaxy structure
+두 고리 사이를 잇는 먼지와 별의 줄기. 이름이 여기에서 나옴	Streaks of dust and stars between the two rings. They gave the galaxy its name
+충돌 물결을 타는 얇은 날개 생물. 이 게임이 지어낸 생물	A thin winged being that rides the wave. Invented for this game
+2020년 · TESS 우주망원경 자료	2020 · data from the TESS space telescope
+지구 지름의 약 4.5배	about 4.5 times the width of Earth
+1년	Year
+19시간	19 hours
+낮 쪽 온도	Day side
+약 2,000°C	about 2,000 °C
+TESS 우주망원경이 별 앞을 지나는 그림자로 찾았고, 유럽의 키옵스 위성이 행성이 별 뒤로 숨을 때 줄어드는 빛을 재서 별빛의 약 80%를 되비춘다는 것을 알아냈어요.	The TESS space telescope found it by its shadow on the star. Europe's CHEOPS satellite then measured how much light is lost when the planet hides behind the star, and so how much it reflects: about 80%.
+표면을 찍은 사진은 없어요. 게임 속 모습은 알려진 사실에 맞춰 그린 상상도예요.	There is no photograph of its surface. The game shows an artist's idea that fits what is known.
+애니 점프 캐넌, 마거릿 메이올	Annie Jump Cannon, Margaret Mayall
+허블 사진	Hubble picture
+1996년 1월 공개	released in January 1996
+처음에는 작고 흐린 성운으로만 적혔다가, 1990년대에 모래시계 모양이 드러났어요. 1996년에 공개된 허블 사진에는 벽에 새긴 듯한 고리 무늬까지 보여요.	At first it was only noted as a small faint nebula. Its hourglass shape came to light in the 1990s, and the Hubble picture of 1996 even shows rings that look etched into the walls.
+게임 속 모습은 관측된 모양을 본떠 새로 그린 입체예요. 뒤쪽 생김새는 짐작이에요.	The game shows a new 3D drawing modeled on what was observed. The far side is a guess.
+약 14만 광년	about 140,000 light-years
+츠비키는 이 은하를 별의 움직임으로 풀어야 할 가장 복잡한 모습 가운데 하나라고 적었어요. 지금은 작은 은하가 가운데를 뚫고 지나간 흔적으로 봐요.	Zwicky called it one of the most complicated shapes still waiting to be explained. Today it is seen as the mark left by a smaller galaxy that went through the middle.
+2022년 제임스 웹 우주망원경이 고리 속 어린 별 무리와 바큇살의 먼지를 찍었어요. 게임 속 모습은 관측된 모양을 본떠 그린 그림이에요.	In 2022 the James Webb Space Telescope pictured the young star clusters in the ring and the dust in the spokes. The game shows a drawing modeled on what was observed.
+거울 구름: 한쪽을 옮기면 반대쪽도 거울처럼 같이 움직여요. 마주 보는 비추 둘을 한 수에 함께 깨우세요.	Mirror clouds: move one side and the other side moves too, like a mirror. Wake two facing Bichu in the same move.
+모래시계: 네 수마다 위아래가 뒤집혀요. 또르를 그 전에 아래 끝까지 보내세요.	Hourglass: every fourth move, up and down change places. Get Toru to the lower end before that.
+충돌 물결: 세 수마다 고리가 한 칸씩 돌아요. 깨어난 파도리는 물결을 타고 나가요.	Collision wave: every third move the rings turn one cell. A woken Padori rides the wave outward.
+비추	Bichu
+또르	Toru
+파도리	Padori
+마주 보는 비추를 한 수에 함께 깨웠어요!	You woke both Bichu in one move!
+거울 구름 속에 사는 유리 나방이에요. 늘 둘이 마주 보고 앉아 있어요.	A glass moth that lives in the mirror clouds. Two of them always sit facing each other.
+한쪽을 옮기면 반대쪽도 거울처럼 같이 움직여요. 한 수에 두 비추 모두의 옆에서 천체를 터뜨리면 깨어나 날아가요.	Move one side and the other side moves too, like a mirror. Clear something beside both Bichu in the same move, and they wake up and fly away.
+또르가 빛이 되어 날아갔어요!	Toru turned into light and flew away!
+가스 구름 속을 굴러다니는 투명한 씨앗이에요. 모래시계의 좁은 목에서 태어나요.	A clear seed that rolls through the clouds of gas. It is born in the narrow neck of the hourglass.
+또르는 한 수마다 한 칸씩 굴러 내려가요. 네 수마다 위아래가 뒤집히니, 그 전에 아래 끝까지 보내세요. 밑의 천체를 터뜨리면 더 빨리 가요.	Toru rolls down one cell each move. Every fourth move, up and down change places, so get it to the lower end before that. It goes faster if you clear what is below it.
+파도리가 은하 밖으로 날아갔어요!	Padori flew out of the galaxy!
+은하의 충돌 물결을 타고 다니는 얇은 날개 생물이에요. 평소에는 날개를 접고 자요.	A thin winged being that rides the waves of colliding galaxies. Most of the time it sleeps with its wings folded.
+옆에서 천체를 터뜨리면 파도리가 깨어나요. 세 수마다 물결이 퍼질 때 깨어난 파도리는 한 겹씩 바깥으로 나가요.	Clear something beside a Padori to wake it. Every third move a wave spreads, and each woken Padori goes one ring further out.
+비추는 둘을 한 수에 함께 깨워야 해요.	Both Bichu must be woken in the same move.
+모래시계가 뒤집혔어요. 이제 위로 떨어져요.	The hourglass turned over. Everything now falls up.
+모래시계가 뒤집혔어요. 이제 아래로 떨어져요.	The hourglass turned over. Everything falls down again.
+다음 수에 모래시계가 뒤집혀요.	The hourglass turns over on the next move.
+다음 수에 충돌 물결이 퍼져요.	The collision wave spreads on the next move.
+장소는 진짜이고, 생물은 지어낸 것이에요.	The place is real. The being is made up.
+퍼즐 시작	Start the puzzle
+생물에게는 망치를 쓸 수 없어요.	You cannot use the hammer on a living being.
+그림: 알려진 사실에 맞춰 그린 상상도	Picture: an artist's idea that fits the known facts
+종류	Type
+1941년 · 프리츠 츠비키	1941 · Fritz Zwicky
+지름	Width
+목록 번호	Catalog number
+ · 선명하게 가공	 · sharpened
+약 64광년	About 64 light-years
+짙푸른 행성이에요. 바람이 한 시간에 약 8,700km까지 불고, 녹은 유리가 비처럼 옆으로 쏟아질지 몰라요.	A deep blue planet. Its winds blow at up to about 8,700 km an hour, and molten glass may rain sideways.
+푸른빛은 바다가 아니라, 구름 속 유리 알갱이가 푸른빛을 흩어 놓기 때문으로 짐작해요. 별에 바짝 붙어 이틀 조금 넘는 시간에 한 바퀴를 돌아요.	The blue is not an ocean: grains of glass in the clouds are thought to scatter blue light. It hugs its star and circles it in a little over two days.
+2005년에 찾은 뜨거운 목성. 별 앞을 지나는 행성 가운데 가까운 편	A hot Jupiter found in 2005, one of the nearer planets that cross in front of their stars
+날씨	Weather
+강한 바람에 옆으로 날릴 것으로 짐작하는 녹은 유리 방울	Drops of molten glass, thought to be blown sideways by fierce winds
+행성 종류	Kind of planet
+별에 아주 가까이 붙어 도는 거대한 가스 행성	A giant gas planet that circles very close to its star
+유리 비를 맞고 자라는 유리 고슴도치. 이 게임이 지어낸 생물	A glass hedgehog that grows up in glass rain. Made up for this game
+약 670광년	About 670 light-years
+낮 쪽이 약 4,300°C로, 웬만한 별보다 뜨거운 행성이에요.	Its day side is about 4,300°C, hotter than most stars.
+너무 뜨거워 낮 쪽에서는 수소 분자마저 쪼개져요. 별빛에 데워진 가스가 우주로 새어 나가고 있어요.	It is so hot that even hydrogen molecules break apart on the day side. Gas heated by the star is leaking into space.
+작은 망원경으로 하늘을 훑는 KELT 관측이 2017년에 발표한 행성	A planet announced in 2017 by KELT, a survey that sweeps the sky with small telescopes
+낮 쪽이 2,000°C를 훌쩍 넘는 거대한 가스 행성	A giant gas planet whose day side is far above 2,000°C
+대기	Atmosphere
+대기에서 찾아낸 기체 상태의 쇠와 타이타늄	Iron and titanium found as gas in the atmosphere
+끓는 구름 속에 사는 불덩이. 이 게임이 지어낸 생물	A ball of fire living in boiling clouds. Made up for this game
+약 124광년	About 124 light-years
+붉은 별 둘레를 33일에 한 바퀴 도는, 지구보다 2.6배쯤 큰 행성이에요.	A planet about 2.6 times as wide as Earth that circles a red star every 33 days.
+제임스 웹 우주망원경이 대기에서 메탄과 이산화 탄소를 찾았어요. 바다가 있을지도 모른다는 생각이 있지만 아직 확인되지 않았어요.	The James Webb telescope found methane and carbon dioxide in its air. Some think it may have an ocean, but that is not confirmed.
+케플러 우주망원경의 두 번째 임무 K2가 2015년에 찾은 행성	A planet found in 2015 by K2, the second mission of the Kepler telescope
+수소 대기 아래 바다가 있을 것으로 상상한 행성. 아직 가설	An imagined kind of planet with an ocean under hydrogen air. Still only an idea
+별 종류	Kind of star
+태양보다 작고 붉은 별. K2-18이 여기에 속함	A star smaller and redder than the Sun. K2-18 is one
+따뜻한 바다를 떠다니는 물고기. 이 게임이 지어낸 생물	A fish that drifts in a warm sea. Made up for this game
+약 200광년	About 200 light-years
+한쪽은 늘 낮이라 바위가 녹아 바다를 이루고, 바위 증기가 비처럼 내릴 것으로 짐작하는 행성이에요.	One side is always in daylight. Rock is thought to melt into an ocean there, and rock vapour to fall as rain.
+별을 6시간 42분 만에 한 바퀴 돌아요. 계산으로는 용암 바다의 깊이가 100km나 되고, 바람은 소리보다 빨라요.	It circles its star in 6 hours 42 minutes. Calculations give a lava ocean 100 km deep and winds faster than sound.
+2018년에 발표된 용암 행성. 지구보다 1.5배쯤 큼	A lava planet announced in 2018, about 1.5 times as wide as Earth
+증발한 바위가 식어 다시 떨어질 것으로 계산한 비	Rain calculated to fall when evaporated rock cools again
+지형	Landform
+늘 낮인 쪽에 펼쳐져 있을 것으로 짐작하는 녹은 바위의 바다	An ocean of melted rock thought to cover the side that is always in daylight
+용암이 식을 때 태어나는 김. 이 게임이 지어낸 생물	A puff of steam born when lava cools. Made up for this game
+떠돌이 행성	Rogue planet
+약 80광년	About 80 light-years
+어느 별도 돌지 않고 홀로 우주를 떠도는, 목성보다 몇 배 무거운 천체예요.	An object several times heavier than Jupiter that drifts through space alone, circling no star.
+태어난 지 얼마 되지 않아 아직 스스로 뜨거워요. 구름 속 온도가 800°C를 넘어, 뜨거운 먼지와 녹은 쇠의 구름이 떠 있을 것으로 짐작해요.	It is young and still warm from its birth. Its clouds are above 800°C, and may be made of hot dust and molten iron.
+2013년 하와이의 판스타스 망원경 사진에서 찾은 천체	An object found in 2013 in pictures from the Pan-STARRS telescope in Hawaii
+별에 묶이지 않고 홀로 떠도는 행성급 천체	A planet-sized object that drifts alone, not tied to a star
+별 없는 밤에 스스로 빛나는 벌레. 이 게임이 지어낸 생물	An insect that glows by itself in a night without a star. Made up for this game
+약 1,400광년	About 1,400 light-years
+별이 너무 가까이에서 끌어당겨 달걀처럼 늘어난 행성이에요. 가스가 별로 흘러 들어가고 있어요.	A planet stretched into an egg by a star that is far too close. Its gas is flowing into the star.
+별빛의 94%를 삼켜 갓 깐 아스팔트처럼 어두워요. 도는 길이 조금씩 줄어들어, 몇백만 년 뒤에는 별에 삼켜질 것으로 봐요.	It swallows 94% of the starlight, as dark as fresh asphalt. Its orbit is slowly shrinking, and the star is expected to swallow it in a few million years.
+2008년 광각 탐색 관측 슈퍼와스프가 찾은 행성	A planet found in 2008 by the SuperWASP wide-angle survey
+가까운 쪽을 더 세게 끌어당겨 천체를 길쭉하게 늘이는 힘	A force that pulls harder on the near side and stretches an object
+별에게서 도망치고 싶은 알. 이 게임이 지어낸 생물	An egg that wants to run away from its star. Made up for this game
+약 2,400광년	About 2,400 light-years
+약 1만~2만 년 전에 폭발한 별이 남긴 가스가 비단실처럼 퍼져 있어요.	Gas left by a star that exploded about 10,000 to 20,000 years ago, spread out like threads of silk.
+한가운데 있던 별은 태양보다 스무 배쯤 무거웠을 것으로 봐요. 폭발의 물결이 옆으로 비껴 보이는 곳이 가느다란 실처럼 빛나요.	The star in the middle is thought to have been about twenty times heavier than the Sun. Where we see the blast wave edge on, it shines as thin threads.
+1784년 윌리엄 허셜이 찾은, 면사포를 닮은 성운	A nebula like a bridal veil, found by William Herschel in 1784
+베일 성운을 한 부분으로 품은 커다란 둥근 껍질	The great round shell that the Veil Nebula is a part of
+베일 성운 서쪽 끝 조각의 별명	A nickname for the western end of the Veil Nebula
+약 7,100광년	About 7,100 light-years
+무겁고 뜨거운 별 하나가 불어 낸 지름 약 7광년의 둥근 가스 거품이에요.	A round bubble of gas about 7 light-years wide, blown by a single heavy, hot star.
+별에서 나온 바람이 한 시간에 600만km가 넘는 빠르기로 둘레의 가스를 밀어내요. 가스가 한쪽이 더 짙어서 별은 거품 한가운데에 있지 않아요.	The star's wind pushes the gas around it at more than 6 million km an hour. The gas is thicker on one side, so the star is not in the middle of the bubble.
+1787년 윌리엄 허셜이 찾은 성운	A nebula found by William Herschel in 1787
+별이 쉬지 않고 내뿜는 입자의 흐름. 거품을 부풀린 힘	The steady stream of particles a star gives off. It blew up the bubble
+맥동 변광성	Pulsating star
+약 6,500광년	About 6,500 light-years
+약 6주마다 밝아졌다 어두워지는 별이에요. 그 빛이 둘레 먼지에 차례로 닿아 물결처럼 퍼져 보여요.	A star that grows brighter and dimmer about every 6 weeks. Its light reaches the dust around it bit by bit, so it seems to spread like ripples.
+이렇게 퍼져 보이는 빛을 '빛 메아리'라고 해요. 메아리가 퍼지는 시간을 재면 별까지의 거리를 알 수 있어요.	Light that seems to spread like this is called a light echo. Timing the echo tells us how far away the star is.
+먼지 구름에 싸인 세페이드 변광성	A Cepheid variable wrapped in a cloud of dust
+먼지에 부딪혀 늦게 도착한 빛이 퍼지는 고리처럼 보이는 것	Light that arrives late after bouncing off dust and looks like a widening ring
+밝을수록 느리게 깜박여 우주의 거리를 재는 자로 쓰는 별	Stars that blink more slowly the brighter they are, used as rulers for distances in space
+약 1,700만 광년	About 17 million light-years
+밝은 가운데를 검은 먼지 띠가 가려, 멍든 눈처럼 보이는 은하예요.	A dark band of dust covers its bright middle, so the galaxy looks like a bruised eye.
+바깥쪽 가스는 안쪽의 별과 반대 방향으로 돌아요. 옛날에 작은 은하를 삼킨 흔적으로 봐요.	Its outer gas turns the opposite way to the stars inside. It is thought to have swallowed a small galaxy long ago.
+1779년 에드워드 피곳이 찾은 은하. 메시에 목록 64번	A galaxy found by Edward Pigott in 1779, number 64 in Messier's list
+안쪽의 별과 반대로 도는 바깥쪽 가스	Outer gas that turns the opposite way to the stars inside
+검은 눈 은하의 또 다른 별명	Another nickname of the Black Eye Galaxy
+2005년	2005
+목성과 비슷	About the size of Jupiter
+2.2일	2.2 days
+2013년 허블 우주망원경이 행성이 별 뒤로 숨을 때 사라지는 빛을 재서, 행성의 색이 짙은 파랑이라는 것을 알아냈어요.	In 2013 the Hubble telescope measured the light that was lost when the planet went behind its star, and found that its colour is deep blue.
+2017년 발표	Announced in 2017
+1.5일	1.5 days
+약 4,300°C	About 4,300°C
+별 자체도 1만 도에 가까워요. 태양 겉면의 두 배쯤 되는 온도예요.	The star itself is close to 10,000 degrees, nearly twice as hot as the surface of the Sun.
+2015년 · 케플러 우주망원경	2015 · Kepler space telescope
+지구 지름의 약 2.6배	About 2.6 times Earth's width
+33일	33 days
+생명과 관련된 물질이 보인다는 발표가 있었지만, 다시 살펴본 연구들은 증거가 모자란다고 봐요. 지금도 관측이 이어지고 있어요.	A sign of a substance linked to life was announced, but later studies say the evidence is not enough. Observations go on.
+2018년 발표	Announced in 2018
+지구 지름의 약 1.5배	About 1.5 times Earth's width
+6시간 42분	6 hours 42 minutes
+약 3,000°C	About 3,000°C
+늘 밤인 쪽은 영하 200도까지 내려갈 것으로 계산해요. 한 행성에 불과 얼음이 함께 있는 셈이에요.	The side that is always dark is calculated to be as cold as 200 degrees below zero: fire and ice on one planet.
+2013년 · 판스타스 망원경	2013 · Pan-STARRS telescope
+무게	Mass
+목성의 약 6~8배	About 6 to 8 times Jupiter
+하루	One day
+약 8.6시간	About 8.6 hours
+행성으로 부를지, 아주 작은 갈색 왜성으로 부를지는 학자마다 생각이 달라요.	Scientists do not agree whether to call it a planet or a very small brown dwarf.
+2008년 · 슈퍼와스프 관측	2008 · SuperWASP survey
+목성 지름의 약 1.9배	About 1.9 times Jupiter's width
+1.1일	1.1 days
+허블 우주망원경이 행성 둘레에 퍼진 가스 구름을 찾아내 별이 행성을 먹고 있다는 것을 보여 줬어요.	The Hubble telescope found a cloud of gas spread around the planet, showing that the star is eating it.
+1784년 · 윌리엄 허셜	1784 · William Herschel
+하늘에서 보름달 여섯 개를 나란히 놓은 만큼 넓게 퍼져 있어요. 어두워서 맨눈으로는 보이지 않아요.	It covers as much sky as six full Moons side by side. It is too faint to see with the naked eye.
+게임 속 모습은 관측된 모양을 본떠 그린 그림이에요.	The picture in the game is drawn after its observed shape.
+1787년 · 윌리엄 허셜	1787 · William Herschel
+약 7광년	About 7 light-years
+허블 우주망원경의 26번째 생일을 기념해 2016년에 거품 전체를 담은 사진이 공개됐어요.	In 2016 a picture of the whole bubble was released to mark the Hubble telescope's 26th birthday.
+세페이드 변광성	Cepheid variable
+밝기 변화	Brightness changes
+41.4일마다 한 번	Once every 41.4 days
+태양 지름의 약 200배	About 200 times the Sun's width
+먼지 구름이 실제로 물결치는 것은 아니에요. 서로 다른 거리에 있는 먼지에 빛이 차례로 닿는 거예요.	The dust is not really rippling. Light reaches dust at different distances one after another.
+1779년 · 에드워드 피곳	1779 · Edward Pigott
+안쪽과 바깥쪽의 가스가 부딪히는 곳에서 새 별이 많이 태어나고 있어요.	Many new stars are being born where the inner and outer gas meet.
+유리 바람: 두 수마다 화살표 줄이 두 칸씩 밀려요. 바람에 박힌 뾰리 옆에서 천체를 터뜨리세요.	Glass wind: every two moves the arrow row is blown two cells. Match beside a Ppyori stuck there by the wind.
+뜨거운 낮: 옆에서 터뜨려 이글이의 불꽃을 모두 끄세요. 네 수마다 다시 뜨거워져요.	Hot day side: match beside an Igeuri to put out all its flames. Every four moves it warms up again.
+따뜻한 바다: 몰랑이는 방금 맞춘 자리로 두 칸씩 헤엄쳐요. 동그란 샘까지 이끌어 주세요.	Warm sea: a Mollangi swims two cells toward your last match. Lead it to a round spring.
+용암 바다: 두 수마다 용암이 차올라요. 용암 바로 위에서 터뜨리면 식어요.	Lava sea: the lava rises every two moves. Match right above the lava to cool it.
+별 없는 밤: 깜박이 둘레와 방금 터뜨린 자리만 보여요. 깜박이 옆에서 천체를 터뜨리세요.	Night without a star: you only see around a Kkambagi and where you just matched. Match beside a Kkambagi.
+끌어당기는 별: 동동이 옆에서 터뜨려 왼쪽 끝까지 보내세요. 세 수마다 모두 오른쪽으로 끌려가요.	Pulling star: match beside a Dongdongi to push it to the left end. Every three moves everything is pulled right.
+별실: 실로 이어진 두 천체는 함께 터져요.	Star threads: two bodies joined by a thread clear together.
+가스 거품: 거품 옆에서 세 번 터뜨리면 거품이 터지며 둘레를 비워요.	Gas bubble: match beside a bubble three times and it bursts, clearing what is around it.
+빛 메아리: 금빛 고리가 한 수마다 넓어져요. 고리 위에서 터뜨린 천체만 모여요.	Light echo: the golden ring widens every move. Only bodies cleared on the ring are gathered.
+거꾸로 도는 은하: 두 수마다 안팎의 고리가 반대로 돌아요. 가운데에서 터뜨려 먼지를 걷으세요.	Counter-turning galaxy: every two moves the inner and outer rings turn opposite ways. Match in the middle to clear the dust.
+용암에 잠긴 칸은 옮길 수 없어요. 용암 바로 위에서 터뜨려 식히세요.	Cells under the lava cannot be moved. Match right above the lava to cool it.
+이곳의 규칙	The rule of this place
+뾰리	Ppyori
+뾰리가 바람을 타고 날아갔어요!	The Ppyori flew off on the wind!
+유리 비를 맞고 자라는 유리 고슴도치예요. 바람에 날려 와 콕 박혀 있어요.	A glass hedgehog that grows up in glass rain. The wind blew it here and it got stuck.
+두 수마다 화살표 줄이 바람에 두 칸씩 밀리고, 바람이 들어온 쪽에 뾰리가 박혀요. 옆에서 천체를 터뜨리면 다시 날아가요.	Every two moves the arrow row is blown two cells, and a Ppyori gets stuck where the wind came in. Clear bodies beside it and it flies on.
+이글이	Igeuri
+이글이가 시원해졌어요!	The Igeuri has cooled down!
+별만큼 뜨거운 구름 속에서 끓고 있는 불덩이예요. 사실은 시원한 곳을 좋아해요.	A ball of fire boiling in clouds as hot as a star. In truth it likes cool places.
+옆에서 천체를 터뜨릴 때마다 불꽃이 하나씩 꺼져요. 네 수마다 다시 뜨거워지니, 하나씩 몰아서 식히세요.	Each time you clear bodies beside it, one flame goes out. Every four moves it warms up again, so cool them one at a time.
+몰랑이	Mollangi
+몰랑이가 샘에 닿았어요!	The Mollangi reached the spring!
+따뜻한 바다를 떠다니는 말랑한 물고기예요. 소리가 나는 쪽으로 헤엄쳐 와요.	A soft fish that drifts in a warm sea. It swims toward sounds.
+몰랑이는 방금 천체를 맞춘 자리로 두 칸씩 헤엄쳐요. 동그란 샘까지 이끌어 주세요.	A Mollangi swims two cells toward the place you just matched. Lead it to a round spring.
+김몽이	Gimmongi
+김몽이가 피어올랐어요!	A Gimmongi rose up!
+녹은 바위 바다에서 피어오르는 작은 김이에요. 용암이 식을 때 태어나요.	A small puff rising from a sea of melted rock. It is born when lava cools.
+두 수마다 용암이 차올라요. 용암에 잠긴 칸은 옮길 수 없어요. 용암 바로 위에서 천체를 터뜨리면 한 칸 식고 김몽이가 태어나요.	The lava rises every two moves. Cells under it cannot be moved. Clear bodies right above the lava to cool it by one cell, and a Gimmongi is born.
+깜박이	Kkambagi
+깜박이가 어둠을 밝혔어요!	The Kkambagi lit up the dark!
+별이 없는 행성에서 스스로 빛나는 벌레예요. 한자리에 오래 있지 못해요.	An insect that glows by itself on a planet without a star. It cannot stay in one place for long.
+깜박이 둘레와 방금 터뜨린 자리만 보여요. 옆에서 천체를 터뜨리면 깜박이가 가로세로 줄을 환하게 밝혀요.	You only see around a Kkambagi and where you just matched. Clear bodies beside it and it lights up its whole row and column.
+동동이	Dongdongi
+동동이가 별에게서 벗어났어요!	The Dongdongi got away from the star!
+별에게 끌려가는 행성에서 태어난 알이에요. 별 반대쪽으로 도망치고 싶어 해요.	An egg born on a planet that is being pulled into its star. It wants to run the other way.
+옆에서 천체를 터뜨리면 동동이가 왼쪽으로 두 칸 물러나요. 세 수마다 별이 모든 것을 오른쪽으로 한 칸 끌어당겨요. 왼쪽 끝까지 보내세요.	Clear bodies beside it and it moves two cells left. Every three moves the star pulls everything one cell right. Get it to the left end.
+별실	Star thread
+이곳의 가스는 비단실처럼 가늘게 이어져 있어요.	The gas here is joined in lines as thin as silk.
+실로 이어진 두 천체는 하나를 터뜨리면 다른 하나도 같이 터져요.	When two bodies are joined by a thread, clearing one clears the other too.
+가스 거품	Gas bubble
+거품이 터졌어요!	The bubble burst!
+별에서 부는 바람이 둥근 거품을 부풀리고 있어요.	Wind from the star is blowing up a round bubble.
+거품 옆에서 천체를 세 번 터뜨리면 거품이 부풀다가 터지며 둘레를 모두 비워요.	Clear bodies beside the bubble three times. It swells, bursts and clears everything around it.
+빛 메아리	Light echo
+별이 밝아질 때 나온 빛이 먼지에 차례로 닿아 고리처럼 퍼져 보여요.	Light from when the star brightened reaches the dust bit by bit and seems to spread like a ring.
+금빛 고리가 한 수마다 한 겹씩 넓어져요. 고리 위에서 터뜨린 천체만 모여요.	The golden ring widens by one every move. Only bodies cleared on the ring are gathered.
+검은 먼지	Dark dust
+이 은하는 안쪽과 바깥쪽이 서로 반대로 돌아요. 가운데는 검은 먼지가 가리고 있어요.	This galaxy's inside and outside turn opposite ways. Dark dust covers the middle.
+두 수마다 안쪽과 바깥쪽 고리가 반대로 한 칸씩 돌아요. 가운데 칸에서 천체를 터뜨리면 먼지가 걷혀요.	Every two moves the inner and outer rings turn one cell in opposite ways. Clear bodies in the middle to wipe off the dust.
+다음 수에 화살표 줄로 바람이 불어요.	Next move the wind blows along the arrow row.
+별이 이글이를 다시 데웠어요.	The star warmed the Igeuri up again.
+다음 수에 이글이가 다시 뜨거워져요.	Next move the Igeuri warms up again.
+용암이 차올랐어요. 용암 바로 위에서 터뜨리면 식어요.	The lava has risen. Match right above it to cool it.
+동동이가 별빛 속으로 끌려갔어요. 새 동동이를 지켜 주세요.	The Dongdongi was pulled into the starlight. Look after the new one.
+다음 수에 별이 모두를 오른쪽으로 끌어당겨요.	Next move the star pulls everything right.
+다음 수에 고리들이 돌아요.	Next move the rings turn.

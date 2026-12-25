@@ -33,11 +33,12 @@
     const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     const easeOutBack = (t, s = 1.4) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
     // gravity: direction tiles settle toward, as [dr, dc]
-    const gdir = () => cfg && cfg.gravity === "left" ? [0, -1] : cfg && cfg.gravity === "right" ? [0, 1] : [1, 0];
+    const gdir = () => cfg && cfg.gravity === "left" ? [0, -1] : cfg && cfg.gravity === "right" ? [0, 1] : cfg && cfg.gravity === "up" ? [-1, 0] : [1, 0];
     // each line runs from the cell where tiles settle back toward the side new tiles come from
     function gravLines() {
       const g = (cfg && cfg.gravity) || "down", out = [];
       if (g === "down") for (let c = 0; c < GRID; c++) { const a = []; for (let r = GRID - 1; r >= 0; r--) if (mask[r][c]) a.push([r, c]); out.push(a); }
+      else if (g === "up") for (let c = 0; c < GRID; c++) { const a = []; for (let r = 0; r < GRID; r++) if (mask[r][c]) a.push([r, c]); out.push(a); }
       else if (g === "right") for (let r = 0; r < GRID; r++) { const a = []; for (let c = GRID - 1; c >= 0; c--) if (mask[r][c]) a.push([r, c]); out.push(a); }
       else for (let r = 0; r < GRID; r++) { const a = []; for (let c = 0; c < GRID; c++) if (mask[r][c]) a.push([r, c]); out.push(a); }
       return out;
@@ -66,7 +67,7 @@
     const parseK = (k) => k.split(",").map(Number);
     const inBoard = (r, c) => r >= 0 && r < GRID && c >= 0 && c < GRID && mask[r][c];
     const isMatchable = (t) => t && t.kind === "gem" && !t.special && !t.dark;
-    const isMovable = (t) => t && t.kind !== "rock" && t.kind !== "cloud" && !t.locked;
+    const isMovable = (t) => t && t.kind !== "rock" && t.kind !== "cloud" && !t.locked && !t.pin;
     const settled = (t) => t && !t.falling;
 
     function resizeBoard() {
@@ -102,7 +103,7 @@
         spawnedProbes++;
         return newTile("probe", -1, r, c);
       }
-      const t = newTile("gem", randGem(), r, c);
+      const t = newTile("gem", cfg && cfg.world === "mirror" ? mirrorGem(c) : randGem(), r, c);
       // meteor-shower bonus level: special blocks keep falling in
       if (cfg && cfg.shower && !roundEnded && Math.random() < 0.07) t.special = ["row", "column", "plane", "bomb"][Math.floor(Math.random() * 4)];
       return t;
@@ -118,7 +119,7 @@
       fxSeenFlush();
       spawnedProbes = 0; binaryActive = 0; bossBonus = 0; flashT = 0;
       boss = cfg.boss ? { ...cfg.boss, thrown: new Set(), dusty: new Set(), aim: null, blocked: 0, split: 0, spin: 0, left: null, max: cfg.boss.hp, turn: 0, flash: 0, alive: 1 } : null;
-      moveNo = 0; cfg._turnMark = 0; drones = []; swapPick = null; cfg._cloudHit = 0;
+      moveNo = 0; cfg._turnMark = 0; mirrorQ = []; beingFlip = 0; drones = []; swapPick = null; cfg._cloudHit = 0;
       for (const [r, c, l] of cfg.ice) ice[r][c] = l;
       mark = Array.from({ length: GRID }, () => Array(GRID).fill(0));
       if (cfg.mission) for (const [r, c, hp] of cfg.mission.cells) mark[r][c] = hp;
@@ -136,7 +137,8 @@
           else {
             let g, tries = 0;
             const same = (rr, cc) => inBoard(rr, cc) && grid[rr][cc] && grid[rr][cc].kind === "gem" && grid[rr][cc].gemId;
-            do { g = randGem(); tries++; } while (tries < 40 && (
+            const twin = cfg.world === "mirror" && c > 3 ? same(r, GRID - 1 - c) : null;   // the right half copies the left one, most of the time
+            do { g = twin != null && twin !== false && tries < 1 && Math.random() < 0.88 ? twin : randGem(); tries++; } while (tries < 40 && (
               (same(r, c - 1) === g && same(r, c - 2) === g) ||
               (same(r - 1, c) === g && same(r - 2, c) === g) ||
               (same(r - 1, c) === g && same(r, c - 1) === g && same(r - 1, c - 1) === g)));
@@ -184,8 +186,8 @@
       const sp = Math.max(0.55, speedScale), low = cfg && cfg.lowgrav;
       // the Moon falls only a little slower than elsewhere (it used to be about three times slower, which felt broken); its lightness shows in a higher, floatier hop on landing
       const gAcc = (low ? 34 : 44) / sp, vMax = (low ? 17 : 21) / sp;
-      const vert = !cfg || !cfg.gravity || cfg.gravity === "down";
-      for (let r = GRID - 1; r >= 0; r--) for (let c = 0; c < GRID; c++) {   // from the bottom up: a tile can then keep its distance from the one below
+      const vert = !cfg || !cfg.gravity || cfg.gravity === "down" || cfg.gravity === "up", up = !!cfg && cfg.gravity === "up";
+      for (let i = 0; i < GRID; i++) for (let c = 0; c < GRID; c++) { const r = up ? i : GRID - 1 - i;   // from the bottom up: a tile can then keep its distance from the one below
         const t = grid[r][c]; if (!t) continue;
         if (t.falling) {
           if (t.delay > 0) t.delay -= dt;
@@ -201,8 +203,9 @@
               t.hop = low ? Math.min(0.26, 0.08 + imp * 0.011) : Math.min(0.13, imp * 0.0065); t.hopT = 1;
             } else {
               const oy = t.y; t.x += dx / d * step; t.y += dy / d * step;
-              const u = vert && r + 1 < GRID ? grid[r + 1][c] : null;   // never closer than one cell to the tile below it in the same column
+              const u = vert && !up && r + 1 < GRID ? grid[r + 1][c] : null;   // never closer than one cell to the tile below it in the same column
               if (u && Math.abs(u.x - t.x) < 0.3 && t.y > u.y - 1) { t.y = Math.max(oy, u.y - 1); t.vy = Math.min(t.vy, Math.max(3, u.vy || 0)); }
+              const v = up && r > 0 ? grid[r - 1][c] : null; if (v && !v.pin && Math.abs(v.x - t.x) < 0.3 && t.y < v.y + 1) { t.y = Math.min(oy, v.y + 1); t.vy = Math.min(t.vy, Math.max(3, v.vy || 0)); }
             }
           }
         }
@@ -269,7 +272,7 @@
         bCtx.restore();
       }
       // exit markers for probes, and for sideways gravity, at the end tiles settle toward
-      if (cfg && (cfg.probes || cfg.world === "skyturn" || (cfg.gravity && cfg.gravity !== "down"))) {
+      if (cfg && (cfg.probes || cfg.world === "skyturn" || cfg.world === "sandglass" || (cfg.gravity && cfg.gravity !== "down"))) {
         const [gr, gc] = gdir();
         for (const line of gravLines()) {
           if (!line.length) continue;
@@ -302,13 +305,14 @@
         const hp = t.hopT > 0 ? t.hop * Math.sin(Math.PI * (1 - t.hopT)) : 0;
         const kn = t.kt > 0 ? Math.sin(t.kt * Math.PI) * t.kt : 0;
         const px = pad + (t.x + 0.5 - hgc * hp + (t.kx || 0) * kn) * cell, py = pad + (t.y + 0.5 - hgr * hp + (t.ky || 0) * kn) * cell;
-        if (py < pad - cell * 0.6 || px < pad - cell * 0.6 || px > pad + cell * (GRID + 0.6)) continue;
+        if (py < pad - cell * 0.6 || py > pad + cell * (GRID + 0.6) || px < pad - cell * 0.6 || px > pad + cell * (GRID + 0.6)) continue;
         bCtx.save(); bCtx.globalAlpha = t.alpha; bCtx.translate(px, py); if (t.rot) bCtx.rotate(t.rot);
         const hl = 1 + t.highlight * 0.14; bCtx.scale(t.scaleX * hl, t.scaleY * hl);
         if (t.highlight > 0 && (t.special || t.kind !== "gem")) { bCtx.shadowColor = "#FFFFFF"; bCtx.shadowBlur = 14 * t.highlight; }
         if (t.kind === "rock") drawRock(bCtx, rad * 1.1, t.hp, t.seed);
         else if (t.kind === "cloud") drawAcidCloud(bCtx, rad * 1.15, now, t.seed);
         else if (t.kind === "probe") { if (cfg && cfg.probeLook === "vostok") drawVostok(bCtx, rad * 1.05, now); else drawProbe(bCtx, rad * 1.05, now); }
+        else if (t.kind === "alien") drawBeing(bCtx, t.who, cell * 1.02, now, { seed: t.seed, side: t.side, awake: t.awake, hitMove: t.hitMove, up: hgr < 0 });
         else if (t.special) drawSpecial(bCtx, t.special, t.gemId, rad, now);
         else if (t.dark) drawDark(bCtx, rad, now, t.seed);
         else if (t.highlight > 0) { drawGemFast(bCtx, t.gemId, rad); const a0 = bCtx.globalAlpha; bCtx.globalAlpha = a0 * Math.min(1, t.highlight); drawGemGlow(bCtx, t.gemId, rad); bCtx.globalAlpha = a0; }   // the soft edge fades in over the plain gem
@@ -496,7 +500,7 @@
         else if (t && t.kind === "rock") lists.rock.push({ r, c });
         else if (t && t.locked) lists.lock.push({ r, c });
         else if (t && isMatchable(t) && needGems.has(t.gemId)) lists.gem.push({ r, c });
-        else if (t && t.kind !== "probe") lists.other.push({ r, c });
+        else if (t && t.kind !== "probe" && t.kind !== "alien") lists.other.push({ r, c });
       }
       const order = [];
       if (goalRemaining("boss")) order.push(lists.boss);
@@ -602,7 +606,7 @@
       const rockHit = new Set();
       const clearedCells = [];
       if (boss && boss.aim) bossAnswer(keys);
-      placeHit(keys);
+      placeHit(keys); farDamage(keys, protectedKeys);
       for (const key of keys) {
         if (protectedKeys.has(key)) continue;
         const [r, c] = parseK(key);
@@ -623,6 +627,7 @@
         if (t.kind === "rock") { if (!rockHit.has(key)) { rockHit.add(key); damageRock(r, c); } continue; }
         if (t.kind === "cloud") { breakCloud(r, c); cleared++; continue; }
         if (t.kind === "probe") continue;
+        if (t.kind === "alien") { touchBeing(r, c); continue; }
         if (t.locked) {
           t.locked = false; if (!t.fromBoss) progress.lock++; score += 40; sfx.unlock();
           spawnParticles(c, r, "#F0D394", 8); cleared++;
@@ -642,12 +647,13 @@
             const nr = r + dr, nc = c + dc, nk = K(nr, nc);
             if (!inBoard(nr, nc)) continue;
             if (fog[nr][nc]) clearFog(nr, nc);
-            unveil(nr, nc);
+            unveil(nr, nc); touchBeing(nr, nc);
             if (grid[nr][nc] && grid[nr][nc].kind === "rock" && !rockHit.has(nk)) { rockHit.add(nk); damageRock(nr, nc); }
             else if (grid[nr][nc] && grid[nr][nc].kind === "cloud" && !rockHit.has(nk)) { rockHit.add(nk); breakCloud(nr, nc); cleared++; }
           }
         }
       }
+      farCleared(clearedCells);
       // the boss takes a hit for every tile cleared right beside it (and from beams through it)
       if (boss && boss.hp > 0) {
         let hit = bossBonus; bossBonus = 0;
@@ -703,7 +709,7 @@
     }
 
     function collectProbes() {
-      let n = 0;
+      let n = collectSeeds();
       for (const line of gravLines()) {
         if (!line.length) continue;
         const [r, c] = line[0];
@@ -719,7 +725,7 @@
     // settle every line toward gravity; tiles already in flight keep their speed
     function collapseLines() {
       const g = (cfg && cfg.gravity) || "down", V0 = cfg && cfg.lowgrav ? 3 : 5;
-      for (const line of gravLines()) {
+      for (const line of gravLines().map(l => l.filter(([r, c]) => !(grid[r][c] && grid[r][c].pin)))) {   // a being that sits still: the others fall past it
         let mv = 0;   // the stagger counts only tiles that move, old and new alike, so a new one never overtakes an old one
         const tiles = line.map(([r, c]) => grid[r][c]).filter(Boolean);
         line.forEach(([r, c]) => { grid[r][c] = null; });
@@ -730,7 +736,7 @@
             if ((Math.abs(t.x - c) > 0.01 || Math.abs(t.y - r) > 0.01) && !t.falling) { t.falling = true; t.vy = V0; t.delay = Math.min(0.056, (mv++) * 0.008); }
           } else {
             const t = spawnTile(r, c);
-            if (g === "down") t.y = -spawn - c * 0.05; else if (g === "right") t.x = -spawn - r * 0.05; else t.x = GRID - 1 + spawn + r * 0.05;
+            if (g === "down") t.y = -spawn - c * 0.05; else if (g === "up") t.y = GRID - 1 + spawn + c * 0.05; else if (g === "right") t.x = -spawn - r * 0.05; else t.x = GRID - 1 + spawn + r * 0.05;
             t.falling = true; t.vy = V0; t.delay = Math.min(0.056, (mv++) * 0.008); grid[r][c] = t; spawn++;
           }
         });
@@ -1142,8 +1148,8 @@
     async function tapSpecial(r, c) {
       const t = grid[r][c];
       if (!t || !t.special || t.special === "rainbow") return;
-      if (!litCell(r, c)) { sfx.invalid(); setStatus(L("지금은 빛을 받는 쪽 절반에서만 옮길 수 있어요.")); return; }
-      busy = true; selected = null; clearHint(); lastSwipe = null;
+      if (!litCell(r, c)) { sfx.invalid(); setStatus(placeNotLit()); return; }
+      busy = true; selected = null; clearHint(); lastSwipe = null; moveSpot = { r, c };
       spendMove(); updateHUD();
       setStatus(SPECIAL_NAMES[t.special] || "");
       await resolveCascade(new Set([K(r, c)]), [], [], false);
@@ -1164,17 +1170,18 @@
         const t = blocker; t.scaleX = 1.12; t.scaleY = 0.9;
         return;
       }
-      busy = true; selected = null; clearHint();
+      busy = true; selected = null; clearHint(); moveSpot = b;
       if (ta.special || tb.special) { await handleSpecialSwap(a, b); return; }
-      await animateSwap(a, b);
+      const mp = mirrorPair(a, b);   // on the mirror planet the other side does the same
+      await Promise.all([animateSwap(a, b), mp && animateSwap(mp.a, mp.b)]);
       if (!findMatches().size) {
         sfx.invalid(); haptic(12);
         setStatus(L("같은 천체 3개를 한 줄로, 또는 2×2로 모아 보세요."));
-        await wait(dur(60)); await animateSwap(a, b, true);
+        await wait(dur(60)); await Promise.all([animateSwap(a, b, true), mp && animateSwap(mp.a, mp.b, true)]);
         busy = false; resetHintTimer(); return;
       }
       spendMove(); updateHUD();
-      await resolveCascade(null, [b, a], [], false);
+      await resolveCascade(null, mp ? [b, a, mp.b, mp.a] : [b, a], [], false);
     }
 
     function findPossibleMove() {
@@ -1193,9 +1200,10 @@
         for (const [dr, dc] of [[0, 1], [1, 0]]) {
           const nr = r + dr, nc = c + dc;
           if (!inBoard(nr, nc) || !litCell(nr, nc) || !isMovable(grid[nr][nc])) continue;
-          const tmp = grid[r][c]; grid[r][c] = grid[nr][nc]; grid[nr][nc] = tmp;
+          const flip = (p, q) => { const tmp = grid[p.r][p.c]; grid[p.r][p.c] = grid[q.r][q.c]; grid[q.r][q.c] = tmp; }, a = { r, c }, b = { r: nr, c: nc }, mp = mirrorPair(a, b);
+          flip(a, b); if (mp) flip(mp.a, mp.b);
           const ok = findMatches().size > 0;
-          grid[nr][nc] = grid[r][c]; grid[r][c] = tmp;
+          if (mp) flip(mp.a, mp.b); flip(a, b);
           if (ok) return [{ r, c }, { r: nr, c: nc }];
         }
       }
@@ -1235,6 +1243,7 @@
       const t = grid[r][c];
       if (!t && !ice[r][c]) return;
       if (t && t.kind === "probe" && !ice[r][c]) { setStatus(L("탐사선은 망치로 부술 수 없어요.")); return; }
+      if (isBeing(t)) { setStatus(L("생물에게는 망치를 쓸 수 없어요.")); return; }
       armedTool = null; syncTools();
       save.tools.hammer--; persistSave(); syncTools();
       busy = true; clearHint();
@@ -1289,7 +1298,7 @@
     async function useOrbitSwap(r, c) {
       if (!inBoard(r, c) || busy || roundEnded) return;
       const t = grid[r][c];
-      if (!t || !isMovable(t) || t.kind === "probe" || t.kind === "rock" || ice[r][c]) { sfx.invalid(); setStatus(L("이 칸은 옮길 수 없어요. 다른 블록을 고르세요.")); return; }
+      if (!t || !isMovable(t) || t.kind === "probe" || t.kind === "alien" || t.kind === "rock" || ice[r][c]) { sfx.invalid(); setStatus(L("이 칸은 옮길 수 없어요. 다른 블록을 고르세요.")); return; }
       if (!swapPick) { swapPick = { r, c }; selected = { r, c }; sfx.click(); setStatus(L("바꿀 두 번째 블록을 누르세요.")); return; }
       if (swapPick.r === r && swapPick.c === c) { swapPick = null; selected = null; setStatus(L("첫 번째 블록을 다시 고르세요.")); return; }
       const a = swapPick, b = { r, c }; swapPick = null; selected = null;
@@ -1340,7 +1349,7 @@
       busy = true; clearHint(); sfx.warp(); haptic(30); shakeT = 0.12;
       const list = [], next = grid.map(row => row.slice());
       armedTool = null; swapPick = null; selected = null; syncTools();
-      const fixed = (t) => t && (t.kind === "probe" || t.kind === "rock" || t.kind === "cloud" || t.locked);
+      const fixed = (t) => t && (t.kind === "probe" || t.kind === "rock" || t.kind === "cloud" || t.kind === "alien" || t.locked);
       for (const line of gravLines()) {
         const cells = line.filter(([r, c]) => !bossCell(r, c) && !fixed(grid[r][c]));
         const n = cells.length;

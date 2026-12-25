@@ -14,13 +14,15 @@
     function placeLit(r, c) {
       if (cfg.world === "pulsar") { const o = PULSAR_ROWS[litPhase % 4]; return r >= o && r < o + 4; }
       if (cfg.world === "transit" || cfg.world === "sunpath") { const s = lastCol(); return c < s || c > s + 1; }
+      if (cfg.world === "lava" && FS.lava) return r < lavaTop(c);
       return true;
     }
-    const placeNotLit = () => cfg.world === "pulsar" ? L("펄서의 빛이 비치는 줄에서만 옮길 수 있어요.") : cfg.world === "transit" ? L("행성 그림자에 가린 칸은 옮길 수 없어요.") : cfg.world === "sunpath" ? L("태양 빛에 묻힌 칸은 옮길 수 없어요.") : L("지금은 빛을 받는 쪽 절반에서만 옮길 수 있어요.");
+    const placeNotLit = () => cfg.world === "pulsar" ? L("펄서의 빛이 비치는 줄에서만 옮길 수 있어요.") : cfg.world === "transit" ? L("행성 그림자에 가린 칸은 옮길 수 없어요.") : cfg.world === "sunpath" ? L("태양 빛에 묻힌 칸은 옮길 수 없어요.") : cfg.world === "lava" ? L("용암에 잠긴 칸은 옮길 수 없어요. 용암 바로 위에서 터뜨려 식히세요.") : L("지금은 빛을 받는 쪽 절반에서만 옮길 수 있어요.");
     function placeStart() {
       litPhase = 0; frostAim = null; wormT = 0;
       if (cfg.world === "skyturn") cfg.gravity = "down";
       for (const [r, c] of cfg.dark || []) { const t = grid[r][c]; if (t && t.kind === "gem" && !t.special && !t.locked) t.dark = 1; }
+      farStart(); putBeings();
       if (cfg.signal) { const free = []; for (let r = 1; r < GRID - 1; r++) for (let c = 0; c < GRID; c++) { const t = inBoard(r, c) ? grid[r][c] : null; if (isMatchable(t) && !t.locked && !ice[r][c] && !fog[r][c]) free.push(t); } if (free.length) free[Math.floor(Math.random() * free.length)].signal = 1; }
     }
     // the place's own turn after a move; says whether tiles moved
@@ -48,6 +50,7 @@
           moved = true; wormT = 0;
         }
       }
+      if (await beingTurn(notes)) moved = true;
       return moved;
     }
     // a wave of damage: marked cells that go are safe, tiles beside a match come out of the dark
@@ -57,6 +60,7 @@
     // ---------- how they look ----------
     function placeUnder(ctx, now) {
       if (!cfg) return; const { pad, cell } = metrics, w = cfg.world, W = cell * GRID;
+      if (BEING_OF[w]) beingUnder(ctx, now);
       if (w === "skyturn") {   // star trails turning about the pole
         ctx.save(); ctx.translate(pad + W / 2, pad + W / 2); ctx.beginPath(); ctx.rect(-W / 2, -W / 2, W, W); ctx.clip(); ctx.rotate(now * 0.00006); ctx.lineWidth = 1.4; ctx.lineCap = "round";
         for (let i = 0; i < 26; i++) { const a = i * 2.399, r = W * (0.06 + 0.026 * i); ctx.strokeStyle = i % 3 ? "rgba(150,186,255,0.42)" : "rgba(255,236,200,0.5)"; ctx.beginPath(); ctx.arc(0, 0, r, a, a + 0.75); ctx.stroke(); }
@@ -70,6 +74,7 @@
     }
     function placeOver(ctx, now) {
       if (!cfg) return; const { pad, cell } = metrics, w = cfg.world, W = cell * GRID;
+      if (BEING_OF[w]) beingOver(ctx, now);
       if (w === "pulsar" || w === "transit" || w === "sunpath") {
         const sun = w === "sunpath";
         for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (mask[r][c] && !placeLit(r, c)) { ctx.fillStyle = sun ? "rgba(255,206,120,0.42)" : w === "transit" ? "rgba(2,4,12,0.66)" : "rgba(4,7,20,0.58)"; ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell); }

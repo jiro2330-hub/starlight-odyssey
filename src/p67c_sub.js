@@ -20,8 +20,8 @@
     const SUB_SIGNS = ["con-Ari", "con-Tau", "con-Gem", "con-Cnc", "con-Leo", "con-Vir", "con-Lib", "con-Sco", "con-Sgr", "con-Cap", "con-Aqr", "con-Psc"];
     const subSign = (n) => DEST_MAP[SUB_SIGNS[n - 1]];
     // TRIAL: while the puzzles are being tried out, all six and all their stages are open, free and without gifts.
-    // Set SUB_TRIAL to false to go back to two puzzles a week (?subweek in the address does the same for one visit).
-    const SUB_TRIAL = !/[?&]subweek/.test(location.search), SUB_OPEN = TEST_ANY || SUB_TRIAL;
+    // The trial is over (2026-12-25): two puzzles a week. Only the test page (?debug, unless ?subweek is there too) still opens all of them.
+    const SUB_TRIAL = /[?&]debug\b/.test(location.search) && !/[?&]subweek/.test(location.search), SUB_OPEN = TEST_ANY || SUB_TRIAL;
     // design B: each puzzle has its own colour
     const SUB_COL = { merge: "#F2B45A", capture: "#A98BFF", blocks: "#7FD4D8", cons: "#F2EAD6", lander: "#FFC46B", belt: "#FF9A7E", sling: "#8CC8FF" };
     // weeks start on Monday 00:00 local time; the rotation starts with the week of 2026-12-14
@@ -86,6 +86,16 @@
     }
     const SUB_STAR_AM = 5;   // antimatter for each new star earned on a stage
 
+    // held sideways: the game waits behind a note until it is upright again. A keyboard on the screen can make a phone's window wide too,
+    // so a touch device is asked how it is really held
+    let isSide = false; const sideways = () => isSide;
+    function checkSide() {
+      const o = (screen.orientation && screen.orientation.type) || (typeof window.orientation === "number" ? (Math.abs(window.orientation) === 90 ? "landscape" : "portrait") : ""), touch = matchMedia("(pointer: coarse)").matches;
+      isSide = !/[?&]debug/.test(location.search) && innerWidth > innerHeight && (!touch || !o || o.startsWith("landscape")); $("turn-back").classList.toggle("show", isSide);
+      if (isSide && SG && SG.game && SG.game.pclear) SG.game.pclear();
+    }
+    for (const e of ["resize", "orientationchange"]) window.addEventListener(e, () => { checkSide(); setTimeout(checkSide, 300); }); setTimeout(checkSide, 0);
+    document.addEventListener("pointerup", () => { try { const l = screen.orientation && screen.orientation.lock && screen.orientation.lock("portrait"); if (l && l.catch) l.catch(() => 0); } catch (_) {} }, { once: true });   // Android full screen
     // ---- the sub-puzzle screen: the week's puzzles, each a path of 12 stages ----
     let subTab = null;
     function openSub(tab) {
@@ -99,9 +109,7 @@
       const tabs = $("sub-tabs"); tabs.replaceChildren(); tabs.classList.toggle("wrap", pair.length > 2);
       for (const id of pair) { const b = document.createElement("button"); b.type = "button"; b.textContent = SUB_DEFS[id].name; b.className = id === subTab ? "active" : ""; b.addEventListener("click", () => { sfx.click(); openSub(id); }); tabs.appendChild(b); }
       const def = SUB_DEFS[subTab], done = st.done[subTab] || 0, next = done + 1, stars = st.stars[subTab] || {};
-      const starSum = Object.values(stars).reduce((a, b) => a + b, 0);
-      $("sub-desc").textContent = def.desc + " " + L`이번 주 ${done}/${SUB_STAGES}단계 · 별 ${starSum}/${SUB_STAGES * 3}`;
-      if (SUB_TRIAL && !TEST_ANY) $("sub-desc").textContent = def.desc;
+      $("sub-desc").textContent = def.desc;
       // stages as a row of cards: the one to play sits in the middle, its neighbours peek in by half
       const path = $("sub-path"); path.replaceChildren();
       const cards = [];
@@ -110,14 +118,15 @@
         const el = document.createElement("button"); el.type = "button";
         el.className = "sc-card" + (n <= done ? " done" : n === next ? " cur" : "") + (n % 4 === 0 ? " big" : "") + (open ? "" : " shut");
         el.innerHTML = `<span class="sc-tag"></span><canvas class="sc-ic" aria-hidden="true"></canvas><b class="sc-n tnum"></b><small class="sc-sign"></small><span class="sc-stars"></span><small class="sc-gift"></small>`;
-        el.querySelector(".sc-tag").textContent = runOf(n) && open ? L("하는 중") : n <= done ? L("완료") : n === next ? L("이번 단계") : open ? L("열림") : L("잠김");
+        el.querySelector(".sc-tag").textContent = runOf(n) && open ? L("하는 중") : n <= done ? L("완료") : n === next ? L("이번 단계") : open ? L("열림") : L("잠김"); if (!open) el.querySelector(".sc-tag").insertAdjacentHTML("afterbegin", ICONS.lock);
         el.querySelector(".sc-n").textContent = L`${n}단계`; el.querySelector(".sc-sign").textContent = subSign(n).name;
-        el.querySelector(".sc-stars").innerHTML = [0, 1, 2].map(i => `<i class="${i < sN ? "on" : ""}">★</i>`).join("");
+        el.querySelector(".sc-stars").innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 64 64" class="${i < sN ? "on" : ""}"><path d="M32 5l7.8 16.6 18.2 2.2-13.4 12.4 3.5 18L32 45.3 15.9 54.2l3.5-18L6 23.8l18.2-2.2z" stroke-linejoin="round"/></svg>`).join("");
         el.querySelector(".sc-gift").textContent = n % 4 === 0 ? L`큰 선물 · ${subReward(n).txt}` : L`선물 · ${subReward(n).txt}`;
         el.addEventListener("click", () => { const i = n - 1; if (i !== sel) { sfx.click(); go2(i, true); } else $("sub-go").click(); });
         path.appendChild(el); cards.push(el);
       }
-      cards.forEach((c, i) => paintSubSign(c.querySelector("canvas"), i + 1, SUB_COL[subTab]));
+      cards.forEach((c, i) => paintSubSign(c.querySelector("canvas"), i + 1, i < done ? "#FFCB57" : "#86B6FF"));
+      const dots = $("sub-dots"); dots.replaceChildren(...cards.map((c, i) => { const e = document.createElement("i"); if (i < done) e.className = "on"; return e; }));
       const info = $("sub-next"), go = $("sub-go");
       let sel = Math.min(next, SUB_STAGES) - 1;
       if (runOf(save.subLast[subTab]) && (SUB_OPEN || save.subLast[subTab] <= next)) sel = save.subLast[subTab] - 1;   // back to the board that was left
@@ -132,37 +141,37 @@
       path.onscroll = () => { if (!path._raf) path._raf = requestAnimationFrame(() => { path._raf = 0; scaleCards(); }); };
       function paintSel() {
         const m = sel + 1, paid = st.paid[subTab] === m;
-        cards.forEach((c, i) => c.classList.toggle("sel", i === sel));
+        cards.forEach((c, i) => { c.classList.toggle("sel", i === sel); dots.children[i].classList.toggle("at", i === sel); });
         go.onclick = null; go.disabled = false;
         if (slides && (SUB_OPEN || m <= next)) {   // any stage within reach: the only price is moves
           const run = runOf(m), none = save.subMoves <= 0;
           info.textContent = none ? L("이동 횟수를 다 썼어요. 메인 퍼즐을 깨면 한 판에 20번씩 늘어요.") : run ? L`멈춘 판이 있어요 · 지금까지 ${run.moves}번 움직였어요` : (subTab === "blocks" ? blockGoalText(BLOCK_STAGES[m - 1]) + "\n" : "") + L("이동 횟수는 모든 단계가 함께 써요. 메인 퍼즐을 깨면 한 판에 20번씩 늘어요.");
-          go.textContent = none ? L("메인 퍼즐 하러 가기") : run ? L`${m}단계 이어서 하기` : m <= done ? L`${m}단계 다시 하기` : L`${m}단계 시작`;
+          $("sub-go-t").textContent = none ? L("메인 퍼즐 하러 가기") : run ? L`${m}단계 이어서 하기` : m <= done ? L`${m}단계 다시 하기` : L`${m}단계 시작`;
           go.onclick = () => { sfx.click(); closeModal("sub-modal"); if (!none) startSubGame(subTab, m, SUB_OPEN ? { test: 1 } : m <= done ? { replay: 1 } : {}); };
           return;
         }
         if (SUB_OPEN) {
           info.textContent = TEST_BUILD ? L("테스트용: 아무 단계나 골라 바로 해 볼 수 있어요.") : "";
           if (!TEST_BUILD) info.textContent = L`원래는 이동 ${captureCost(m)}번을 내고 열어요. 시험 기간이라 지금은 그냥 할 수 있어요.`;
-          go.textContent = L`${m}단계 시작`;
+          $("sub-go-t").textContent = L`${m}단계 시작`;
           go.onclick = () => { sfx.click(); closeModal("sub-modal"); startSubGame(subTab, m, { test: 1 }); };
         } else if (m <= done) {
           info.textContent = L`깬 단계예요 · 다시 해서 별을 채울 수 있어요`;
-          go.textContent = L`${m}단계 다시 하기`;
+          $("sub-go-t").textContent = L`${m}단계 다시 하기`;
           go.onclick = () => { sfx.click(); closeModal("sub-modal"); startSubGame(subTab, m, { replay: 1 }); };
         } else if (m === next) {
           const need = captureCost(m), short = need - save.subMoves;
-          info.textContent = paid ? L("이미 연 단계예요. 깰 때까지 몇 번이든 할 수 있어요.") : subTab === "capture" ? L`이동 ${need}번을 내면 열려요 · 관은 마음껏 돌려도 돼요` : L`이동 ${need}번을 내면 열려요 · 깰 때까지 몇 번이든 다시 해요`;
-          go.textContent = paid ? L`${m}단계 이어서 하기` : short > 0 ? L`이동 ${short}번 더 필요 · 메인 퍼즐 하러 가기` : L`${m}단계 열기 · 이동 ${need}`;
+          info.textContent = paid ? L("이미 연 단계예요. 깰 때까지 몇 번이든 할 수 있어요.") : short > 0 ? L`이동 ${need}번을 내면 열려요 · ${short}번 더 모으면 돼요` : subTab === "capture" ? L`이동 ${need}번을 내면 열려요 · 관은 마음껏 돌려도 돼요` : L`이동 ${need}번을 내면 열려요 · 깰 때까지 몇 번이든 다시 해요`;
+          $("sub-go-t").textContent = paid ? L`${m}단계 이어서 하기` : short > 0 ? L("메인 퍼즐 하러 가기") : L`${m}단계 열기 · 이동 ${need}`;
           go.onclick = () => { sfx.click(); if (!paid && short > 0) { closeModal("sub-modal"); return; } if (!paid) { save.subMoves -= need; st.paid[subTab] = m; persistSave(); } closeModal("sub-modal"); startSubGame(subTab, m, {}); };
         } else {
           info.textContent = L("앞 단계를 먼저 깨면 열려요.");
-          go.disabled = true; go.textContent = L`${next}단계부터 깨요`;
+          go.disabled = true; $("sub-go-t").textContent = L`${next}단계부터 깨요`;
         }
       }
       paintSel();
       const fit = () => { const W = path.clientWidth; path.style.setProperty("--sp-cw", Math.round(W * 0.5) + "px"); path.style.setProperty("--sp-pad", Math.round(W * 0.25) + "px"); };
-      fit(); cards.forEach((c, i) => paintSubSign(c.querySelector("canvas"), i + 1, SUB_COL[subTab]));
+      fit(); cards.forEach((c, i) => paintSubSign(c.querySelector("canvas"), i + 1, i < done ? "#FFCB57" : "#86B6FF"));
       requestAnimationFrame(() => { fit(); path.scrollLeft = center(sel); scaleCards(); });
     }
     // a stage card shows the figure of its constellation, drawn from the real star positions
@@ -214,7 +223,7 @@
       cancelAnimationFrame(SG.raf);
       const cv = $("sg-canvas");
       const loop = (now) => {
-        const s = sizeCanvas(cv);
+        const s = !sideways() && sizeCanvas(cv);
         if (s && SG.game) {
           const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h);
           subBg(ctx, w, h, now);
@@ -983,7 +992,8 @@
       // pick a layout whose difficulty suits the stage: easy stages need many winning shots, late ones only a few
       // every layout is checked by real test shots; a stage is never handed out unless enough of them land
       const need = Math.max(7, Math.round(36 - n));
-      let best = null;
+      const build = () => {
+      dust = []; let best = null;
       for (let k = 0; k < 60; k++) {
         layout(); const r = search(260, 0);
         if (r.ok >= need) { best = null; break; }
@@ -1023,6 +1033,9 @@
         }
         if (bestP) { dust = [0.3, 0.55, 0.8].map(f => { const q = bestP.P[Math.floor(bestP.P.length * f)]; return { x: q[0], y: q[1], r: 0.05, got: false }; }); dust.shot = [bestP.a, bestP.pw]; }
       }
+      return dust.length === 3; };
+      // now and then no shot of a layout stays on the screen all the way, and there would be nowhere to put the shards: take another one
+      for (let k = 0; k < 8 && !build(); k++);
       let shots = 3, used = 0, aim = null, fly = null, trails = [], geo = null, clock = 0, last = 0;
       const preview = Q.see, got = () => dust.filter(o => o.got).length;
       const newFly = (vx, vy) => { fly = { x: start.x, y: start.y, vx, vy, t: clock, pts: [[start.x, start.y]], cp: 0, fuel: fuelMax, steps: 0, dust: [], v0: Math.hypot(vx, vy), near: null }; };

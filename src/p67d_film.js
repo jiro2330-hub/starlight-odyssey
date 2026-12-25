@@ -210,7 +210,7 @@
         const ov = $("launch-ov");
         if (!ov || storyOff()) { res(); return; }
         if (!LX) LX = launchInit();
-        if (!LX) { showStory({ year: o.date, title: L`${o.name} 발사`, art: "moon", text: "" }).then(res); return; }
+        if (!LX) { showStory({ year: o.date, title: L`${o.name} 발사`, art: "craft", key: o.p ? probeModelKey(o.p) : "sputnik1", text: "" }).then(res); return; }
         const X = LX, T = X.T;
         const RD = o.rocket || (o.ours ? OUR_ROCKET() : o.p ? rocketFor(o.p.key) : null) || Object.assign({}, ROCKET.atlas, { nose: "fairing", stages: 2 });
         lxDispose(X);

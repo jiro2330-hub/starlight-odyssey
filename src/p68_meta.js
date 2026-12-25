@@ -9,7 +9,7 @@
         for (const [a, b] of save.swaps[id]) if (d.cards[a] && d.cards[b]) { const t = d.cards[a]; d.cards[a] = d.cards[b]; d.cards[b] = t; }
       }
     })();
-    const RARITY_NAME = [L("보통"), L("유명"), L("전설")];
+    const RARITY_NAME = [L("흔함"), L("유명"), L("전설")];
     function luckyChance(stars, ev) {
       return 0.12 + (stars === 3 ? 0.08 : 0) + 0.02 * modLv("scope") + (ev ? 0.1 : 0);
     }
@@ -269,22 +269,6 @@
       box.appendChild(b);
     }
 
-    // ---- card reveal after a level ----
-    function revealCards(got, lucky) {
-      const wrap = document.createElement("div"); wrap.className = "flip-row";
-      const sorted = got.slice().sort((a, b) => (b.r || 0) - (a.r || 0)).slice(0, 5);
-      sorted.forEach((c, i) => {
-        const el = document.createElement("div"); el.className = `flip-card r${c.r || 0}` + (c === lucky ? " lucky" : "");
-        el.style.animationDelay = `${0.25 + i * 0.22}s`;
-        el.innerHTML = `<div class="fc-in"><div class="fc-back"></div><div class="fc-front"><i></i><b></b><small></small></div></div>`;
-        el.querySelector("i").textContent = c === lucky ? L("행운 발견") : (c.r ? RARITY_NAME[c.r] : "");
-        el.querySelector("b").textContent = cardName(c);
-        el.querySelector("small").textContent = kindL(c[2]);
-        setTimeout(() => { if (c.r === 2) { sfx.warp(); haptic(40, 2); } else if (c.r === 1) sfx.star(2); }, 450 + i * 220);
-        wrap.appendChild(el);
-      });
-      return wrap;
-    }
     async function showLegend(c) {
       // everything the card needs is ready before it moves: the letters of the name (the serif comes in pieces) and one quiet frame
       if (document.fonts && document.fonts.load) await Promise.race([document.fonts.load(`700 28px Hahmlet`, cardName(c)).catch(() => 0), new Promise(r => setTimeout(r, 350))]);
@@ -383,28 +367,37 @@
     // a lit globe worked out from the body's own surface map: one light from the upper left, dark on the far side
     const discCache = {};
     function worldDisc(d, px) {
+      const w = discWork(d, px); let r; do r = w.next(); while (!r.done); return r.value;
+    }
+    // a large globe takes a phone about a quarter of a second: worked out beforehand a few milliseconds at a time, so nothing ever stops for it
+    const BIG_DISC = 800;
+    function warmDisc(d, px) {
+      if (PC["p_" + d.id] || d.render === "star") return; px = Math.min(BIG_DISC, px);
+      const w = discWork(d, px), go = () => { const t = performance.now(); let r; do r = w.next(); while (!r.done && performance.now() - t < 3); if (!r.done) setTimeout(go, 24); }; go();
+    }
+    function* discWork(d, px) {
       const id = d.id + ":" + px; if (discCache[id]) return discCache[id];
       const im = Space3D.texImage && Space3D.texImage(d.id); if (!im) { Space3D.preload && Space3D.textured && Space3D.textured(d.id) && Space3D.preload([d.id]); return null; }
       const W = Math.min(1024, im.naturalWidth), H = W >> 1, m = document.createElement("canvas"); m.width = W; m.height = H; const mx = m.getContext("2d", { willReadFrequently: true }); mx.drawImage(im, 0, 0, W, H); const T = mx.getImageData(0, 0, W, H).data;
       const c = document.createElement("canvas"); c.width = c.height = px; const x = c.getContext("2d"), O = x.createImageData(px, px), o = O.data, R = px / 2 - 1, L = [-0.62, 0.56, 0.55], n0 = Math.hypot(...L), ca = Math.cos(0.2), sa = Math.sin(0.2), lon = (hashStr(d.id) % 100) / 100;
-      for (let j = 0, k = 0; j < px; j++) for (let i = 0; i < px; i++, k += 4) {
+      for (let j = 0, k = 0; j < px; j++) { if (j % 8 === 7) yield; for (let i = 0; i < px; i++, k += 4) {
         const X = (i + 0.5 - px / 2) / R, Y = -(j + 0.5 - px / 2) / R, r2 = X * X + Y * Y; if (r2 > 1.02) continue;
         const Z = Math.sqrt(Math.max(0, 1 - r2)), u0 = X * ca - Y * sa, v0 = X * sa + Y * ca, u = ((lon + Math.atan2(u0, Z) / TAU) % 1 + 1) % 1, v = 0.5 - Math.asin(Math.max(-1, Math.min(1, v0))) / Math.PI, q = (Math.min(H - 1, Math.floor(v * H)) * W + Math.floor(u * W)) * 4;
         const lam = Math.max(0, ((X * L[0] + Y * L[1] + Z * L[2]) / n0 + 0.1) / 1.1), g = 0.16 + 0.98 * Math.pow(lam, 0.62);
         o[k] = T[q] * g; o[k + 1] = T[q + 1] * g; o[k + 2] = T[q + 2] * g; o[k + 3] = 255 * Math.max(0, Math.min(1, (1 - Math.sqrt(r2)) * R + 0.5));
-      }
+      } }
       x.putImageData(O, 0, 0); return (discCache[id] = c);
     }
     // one world on a transparent canvas, as good as we can draw it: ready-made picture, its own map, or the plain drawing
-    function paintWorld(cv, d, again = 0) {
+    function paintWorld(cv, d, again = 0, k = 1) {
       const s = sizeCanvas(cv); if (!s) return;
-      const { ctx, w, h } = s, R = Math.min(w, h) * 0.47, dpr = Math.min(3, window.devicePixelRatio || 1); ctx.clearRect(0, 0, w, h);
+      const { ctx, w, h } = s, R = Math.min(w, h) * 0.47 * k, dpr = Math.min(3, window.devicePixelRatio || 1); ctx.clearRect(0, 0, w, h);
       ctx.save(); ctx.translate(w / 2, h / 2);
-      const disc = !PC["p_" + d.id] && d.render !== "star" && worldDisc(d, Math.round(R * 2 * dpr));
+      const disc = !PC["p_" + d.id] && d.render !== "star" && worldDisc(d, Math.min(BIG_DISC, Math.round(R * 2 * dpr)));
       if (d.id === "saturn" && pic(ctx, "p_saturn", R)) { /* drawn */ }
       else if (PC["p_" + d.id] && pic(ctx, "p_" + d.id, R, 1.02)) { /* drawn */ }
       else if (disc) { ctx.imageSmoothingQuality = "high"; ctx.drawImage(disc, -R, -R, R * 2, R * 2); }
-      else { drawCelestial(ctx, 0, 0, R * (d.render === "comet" ? 0.45 : d.render === "constellation" ? 0.95 : /galaxy|nebula/.test(d.render || "") ? 0.8 : 0.86), d, 1000); if (again < 6 && Space3D.textured && Space3D.textured(d.id)) setTimeout(() => { if (cv.isConnected && cv.offsetParent) paintWorld(cv, d, again + 1); }, 700); }
+      else { drawCelestial(ctx, 0, 0, R * (d.render === "comet" ? 0.45 : d.render === "constellation" ? 0.95 : /galaxy|nebula/.test(d.render || "") ? 0.8 : 0.86), d, 1000); if (again < 6 && (Space3D.textured && Space3D.textured(d.id) || cutWait(d.id))) setTimeout(() => { if (cv.isConnected && cv.offsetParent) paintWorld(cv, d, again + 1, k); }, 700); }
       ctx.restore();
     }
     function drawGameSky(d, ev, again) {
@@ -420,11 +413,11 @@
         // the world sits inside the orbit line of the header
         const a = $("warp-orbit").getBoundingClientRect(), b = cv.getBoundingClientRect(), k = a.width / 200, X = a.left - b.left + 104 * k, Y = a.top - b.top + 66 * k, R = 54 * k, dpr = Math.min(3, window.devicePixelRatio || 1);
         ctx.save(); ctx.translate(X, Y);
-        const disc = !PC["p_" + d.id] && d.render !== "star" && worldDisc(d, Math.round(R * 2 * dpr));
+        const disc = !PC["p_" + d.id] && d.render !== "star" && worldDisc(d, Math.min(BIG_DISC, Math.round(R * 2 * dpr)));
         if (d.id === "saturn" && pic(ctx, "p_saturn", R * 1.2)) { /* drawn */ }
         else if (PC["p_" + d.id] && pic(ctx, "p_" + d.id, R, 1.02)) { /* drawn */ }
         else if (disc) { ctx.imageSmoothingQuality = "high"; ctx.drawImage(disc, -R, -R, R * 2, R * 2); }
-        else { drawCelestial(ctx, 0, 0, R * (d.render === "constellation" ? 1.05 : 0.96), d, 1000); if ((again || 0) < 8 && Space3D.textured && Space3D.textured(d.id)) setTimeout(() => { if ($("game-screen").classList.contains("active")) drawGameSky(d, ev, (again || 0) + 1); }, 500); }
+        else { drawCelestial(ctx, 0, 0, R * (d.render === "constellation" ? 1.05 : 0.96), d, 1000); if ((again || 0) < 8 && (Space3D.textured && Space3D.textured(d.id) || cutWait(d.id))) setTimeout(() => { if ($("game-screen").classList.contains("active")) drawGameSky(d, ev, (again || 0) + 1); }, 500); }
         ctx.restore();
       });
     }

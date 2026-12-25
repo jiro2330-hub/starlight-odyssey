@@ -21,10 +21,12 @@
       tilt: ["######..", "#######.", "########", "########", "########", "########", ".#######", "..######"],
       binary: ["###..###", "########", "########", "########", "########", "########", "########", "###..###"],
       nebula: ["..##.##.", ".#######", "########", "#######.", ".#######", "########", ".######.", "..##.##."],
-      lens: ["..####..", ".######.", "########", "########", "########", "########", ".######.", "..####.."]
+      lens: ["..####..", ".######.", "########", "########", "########", "########", ".######.", "..####.."],
+      core: ["########", "########", "########", "###..###", "###..###", "########", "########", "########"]
     };
     // the puzzle rule each place adds (from level 4 on)
     const WORLD_OF = {
+      ltt9779: "mirror", mycn18: "sandglass", cartwheel: "ripple", hd189733: "gale", kelt9: "heat", k218: "lure", k2141: "lava", pso318: "lantern", wasp12: "tug", veil: "thread", bubble: "bubble", rspup: "echo", blackeye: "dustring",   // new places with a rule and a being of their own (p6f_beings.js)
       moon: "lowgrav", venus: "cloud", titan: "cloud",
       uranus: "gravR", miranda: "gravR", ariel: "gravR", umbriel: "gravR", titania: "gravR", oberon: "gravR",
       neptune: "gravL", triton: "gravL",
@@ -53,8 +55,9 @@
       if (d.zi >= 11 && d.id !== "pleiades") return "fog";
       return null;
     }
-    const FAR_RULES = ["pulsar", "transit", "sunpath", "skyturn", "wobble", "frost", "dark", "wormhole"];
-    const FAR_MOVES = { pulsar: -1, transit: -2, sunpath: -1, dark: 1, skyturn: -2, wobble: -5, wormhole: -1 };   // evens out how often a simple bot clears the same levels
+    const FAR_RULES = ["pulsar", "transit", "sunpath", "skyturn", "wobble", "frost", "dark", "wormhole", "mirror", "sandglass", "ripple", "gale", "heat", "lure", "lava", "lantern", "tug", "thread", "bubble", "echo", "dustring"];
+    const FAR_MOVES = { pulsar: -1, transit: -2, sunpath: -1, dark: 1, skyturn: -2, wobble: -5, wormhole: -1, mirror: 2, sandglass: 3, ripple: 3, gale: 1, heat: 2, lure: 5, lava: 1, lantern: 2, tug: 3, thread: 1, bubble: -1, echo: 2, dustring: -2 };
+    const BEING_NEED = { mirror: 3, sandglass: 6, ripple: 4, gale: 7, heat: 3, lure: 3, lava: 16, lantern: 5, tug: 4, thread: 8, bubble: 4, echo: 44, dustring: 16 };   // pairs woken, seeds home, riders gone   // evens out how often a simple bot clears the same levels
     let placeTry = null;   // like bossTry: the lab and the tests ask for one rule
     const WORLD_TIPS = {
       pulsar: L("펄서: 빛기둥이 한 수마다 옮겨 다녀요. 빛이 비치는 가로 네 줄에서만 천체를 옮길 수 있어요."),
@@ -62,6 +65,19 @@
       sunpath: L("태양의 길: 태양이 이 별자리를 지나가요. 빛에 묻힌 세로 두 줄은 옮길 수 없고, 한 수마다 옆으로 가요."),
       skyturn: L("도는 하늘: 세 수마다 하늘이 돌아 떨어지는 방향이 바뀌어요. 화살표가 지금 방향이에요."),
       wobble: L("흔들리는 별: 화살표 줄이 한 수마다 오른쪽으로 한 칸, 다음엔 왼쪽으로 한 칸 흔들려요."),
+      mirror: L("거울 구름: 한쪽을 옮기면 반대쪽도 거울처럼 같이 움직여요. 마주 보는 비추 둘을 한 수에 함께 깨우세요."),
+      sandglass: L("모래시계: 네 수마다 위아래가 뒤집혀요. 또르를 그 전에 아래 끝까지 보내세요."),
+      ripple: L("충돌 물결: 세 수마다 고리가 한 칸씩 돌아요. 깨어난 파도리는 물결을 타고 나가요."),
+      gale: L("유리 바람: 두 수마다 화살표 줄이 두 칸씩 밀려요. 바람에 박힌 뾰리 옆에서 천체를 터뜨리세요."),
+      heat: L("뜨거운 낮: 옆에서 터뜨려 이글이의 불꽃을 모두 끄세요. 네 수마다 다시 뜨거워져요."),
+      lure: L("따뜻한 바다: 몰랑이는 방금 맞춘 자리로 두 칸씩 헤엄쳐요. 동그란 샘까지 이끌어 주세요."),
+      lava: L("용암 바다: 두 수마다 용암이 차올라요. 용암 바로 위에서 터뜨리면 식어요."),
+      lantern: L("별 없는 밤: 깜박이 둘레와 방금 터뜨린 자리만 보여요. 깜박이 옆에서 천체를 터뜨리세요."),
+      tug: L("끌어당기는 별: 동동이 옆에서 터뜨려 왼쪽 끝까지 보내세요. 세 수마다 모두 오른쪽으로 끌려가요."),
+      thread: L("별실: 실로 이어진 두 천체는 함께 터져요."),
+      bubble: L("가스 거품: 거품 옆에서 세 번 터뜨리면 거품이 터지며 둘레를 비워요."),
+      echo: L("빛 메아리: 금빛 고리가 한 수마다 넓어져요. 고리 위에서 터뜨린 천체만 모여요."),
+      dustring: L("거꾸로 도는 은하: 두 수마다 안팎의 고리가 반대로 돌아요. 가운데에서 터뜨려 먼지를 걷으세요."),
       frost: L("꽁꽁 언 곳: 세 수마다 표시된 두 칸이 얼어요. 먼저 없애면 막을 수 있어요."),
       dark: L("암흑 물질: 검은 천체는 색이 안 보이고 맞춰지지 않아요. 바로 옆에서 매치하면 정체가 드러나요."),
       wormhole: L("웜홀: 이론 속의 지름길이에요. 한 수마다 두 입구 위의 천체가 서로 자리를 바꿔요."),
@@ -123,12 +139,13 @@
       return out;
     }
     const SHAPE_KEYS = Object.keys(SHAPES);
-    const MECH_INTRO = { 3: "ice", 9: "rock", 14: "probe", 19: "lock" };
+    const MECH_INTRO = { 3: "ice", 9: "rock", 14: "probe", 19: "lock", 61: "color6" }, COLOR6_LV = 61;
     const MECH_TIPS = {
       ice: L("성간 얼음: 얼음에 덮인 천체로 매치하면 얼음이 한 겹씩 깨집니다."),
       rock: L("운석: 바로 옆에서 매치하거나 특수 블록으로 맞히면 부서집니다. 운석은 움직일 수 없어요."),
       probe: L("착륙선: 보드 맨 아래까지 내려보내면 착륙합니다. 아래 블록을 없애 길을 터 주세요."),
       lock: L("중력 사슬: 묶인 천체는 옮길 수 없어요. 그 천체로 매치하면 사슬이 풀립니다."),
+      color6: L("새 천체 초승달: 이제 여섯 가지가 섞여 나오는 판이 있어요. 같은 천체 세 개를 맞추는 방법은 같아요."),
       shape: L("보드 모양이 바뀌었어요. 빈 칸 너머로도 블록이 떨어집니다.")
     };
 
@@ -189,7 +206,7 @@
     }
     function addMission(c, level, dest) {
       const kind = dest && MISSION_OF[dest.id];
-      if (!kind || level < 6 || c.isBoss || c.boss) return;
+      if (!kind || level < 6 || c.isBoss || c.boss || c.intro === "color6") return;
       const rng = mulberry32(level * 7919 + 13 + hashStr(dest.id) % 997);
       if (rng() < 0.4) return;   // most, not all, levels at the place carry its mission
       const cells = missionCells(kind, c, rng); if (cells.length < 5) return;
@@ -209,7 +226,8 @@
       let world = placeTry || (level >= 4 ? worldOf(dest) : null);
       if (isBoss && !placeTry && FAR_RULES.includes(world)) world = null;   // a boss is enough on its own
       let shapeKey = "full";
-      if (level === 6) shapeKey = "corners";
+      if (world === "mirror") shapeKey = rng() < 0.3 ? "corners" : "full"; else if (world === "sandglass") shapeKey = "hourglass"; else if (world === "ripple") shapeKey = "core"; else if (["heat", "lantern", "thread", "bubble"].includes(world)) shapeKey = rng() < 0.45 ? "corners" : "full"; else if (BEING_NEED[world]) shapeKey = "full";
+      else if (level === 6) shapeKey = "corners";
       else if (world && WORLD_SHAPE_OF[world] && rng() < 0.65) { const ks = WORLD_SHAPE_OF[world]; shapeKey = ks[Math.floor(rng() * ks.length)]; }
       else if (level > 6 && (isBoss || rng() < 0.55)) shapeKey = SHAPE_KEYS[1 + Math.floor(rng() * (SHAPE_KEYS.length - 1))];
       const mask = (SHAPES[shapeKey] || WORLD_SHAPES[shapeKey]).map(row => [...row].map(ch => ch === "#"));
@@ -247,7 +265,11 @@
       const playable = [];
       for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (mask[r][c]) playable.push([r, c]);
 
-      const colors = (level >= 61 && rng() < 0.1 + tier * 0.75) ? 6 : 5;
+      // the sixth kind of body. It used to be on seven levels of ten from 61 on; now one easy level introduces it (61), about one level in ten
+      // carries it at first, and the share grows to what it always was by level 200. Before 100 it keeps away from hard and boss levels
+      const late = Math.max(0, Math.min(1, (level - 61) / 139)), six0 = 0.1 + tier * 0.75, rh = rhythmOf(level);
+      const colors = level >= 61 && (rng() < 0.1 + (six0 - 0.1) * late && !(level < 100 && (rh === "hard" || rh === "boss")) || level === COLOR6_LV) ? 6 : 5;
+      const ease = colors === 6 ? 1 - Math.max(0, Math.min(1, (level - 61) / 239)) : 0;   // six kinds: fewer to collect and a few more moves, wearing off by level 300
 
       const avail = [];
       if (world === "drift") avail.length = 0;
@@ -257,7 +279,8 @@
       if (level >= 19) avail.push("lock");
       const intro = MECH_INTRO[level] || null;
       let mechanics = [];
-      if (intro) mechanics = [intro];
+      if (intro) mechanics = intro === "color6" ? [] : [intro];
+      else if (BEING_NEED[world]) { const u = rng(); mechanics = u < 0.35 ? ["ice"] : u < 0.5 ? ["lock"] : []; }
       else if (world === "drift" || world === "cloud" || world === "fog" || bossCfg) mechanics = world === "drift" ? ["rock"] : [];
       else if (avail.length && level > 2) {
         const pickFrom = [...avail], show = TOUGH_SHOW[level];
@@ -294,6 +317,7 @@
       const ice = [], rocks = [], locks = [], clouds = [], fog = [];
       let probes = 0;
       if (bossCfg) goals.push({ type: "boss", target: bossCfg.hp });
+      if (BEING_NEED[world]) goals.push({ type: "alien", who: BEING_OF[world], target: BEING_NEED[world] });
       if (world === "cloud") {
         const n = Math.round(3 + tier * 6 + rng() * 2);
         for (const [r, c] of take(n, ([r]) => r >= 2)) clouds.push([r, c]);
@@ -338,16 +362,16 @@
         }
         if (goals.length < 2 && !bossCfg) {
           const g1 = Math.floor(rng() * colors);
-          goals.push({ type: "gem", gemId: g1, target: Math.round(10 + tier * 28 + boss * 4 + rng() * 5) });
+          goals.push({ type: "gem", gemId: intro === "color6" ? 5 : g1, target: Math.round((10 + tier * 28 + boss * 4 + rng() * 5) * (1 - 0.2 * ease)) });
           if (!mechanics.length && rng() < 0.5) {
             let g2 = Math.floor(rng() * colors); if (g2 === g1) g2 = (g1 + 1) % colors;
-            goals.push({ type: "gem", gemId: g2, target: Math.round(8 + tier * 24 + rng() * 4) });
+            goals.push({ type: "gem", gemId: g2, target: Math.round((8 + tier * 24 + rng() * 4) * (1 - 0.2 * ease)) });
           }
         }
       }
 
       const moves = Math.max(11, Math.min(28, Math.round(
-        20 + boss * 3 + (cfgBoss(goals) ? 3 : 0) + (clouds.length ? 1 : 0) + rng() * 4 - tier * 9 + (probes ? 2 : 0) + (colors === 6 ? 1 : 0) + (mechanics.length - 1) * 2 + (level < 30 ? 2 : 0) + (level < 300 ? 2 : level < 2000 ? 1 : 0) + (FAR_MOVES[world] || 0)
+        20 + boss * 3 + (cfgBoss(goals) ? 3 : 0) + (clouds.length ? 1 : 0) + rng() * 4 - tier * 9 + (probes ? 2 : 0) + (colors === 6 ? 1 + ease * 3 : 0) + (mechanics.length - 1) * 2 + (level < 30 ? 2 : 0) + (level < 300 ? 2 : level < 2000 ? 1 : 0) + (FAR_MOVES[world] || 0)
       )));
       const gravity = world === "gravR" ? "right" : world === "gravL" ? "left" : "down";
       return { level, isBoss, moves, goals, mask, shapeKey, colors, ice, rocks, locks, probes, intro, mechanics, world, boss: bossCfg, clouds, fog, vortex, conveyor, dark, holes, gravity, lowgrav: world === "lowgrav", binary: world === "binary" };
@@ -362,6 +386,7 @@
       probe: (g) => g.label || L("착륙선 착륙"),
       cloud: () => L("산성 구름"),
       fog: () => L("성운 안개"),
+      alien: (g) => BEINGS[g.who].name,
       boss: () => BOSS[cfg && cfg.boss ? cfg.boss.kind : "comet"].hpName,
       mission: (g) => g.label || MISSION_NAME[g.kind] || L("임무")
     };

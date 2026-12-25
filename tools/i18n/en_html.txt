@@ -88,3 +88,11 @@
 정체불명의 신호	Unknown signal
 메인 퍼즐을 깨면 이동이 모여요. 천체 키우기와 블록 맞추기는 움직일 때마다 한 번씩 쓰고, 나머지는 단계 번호의 10배를 내면 열려요. 매주 월요일에 두 가지가 새로 열리고, 남은 이동은 300번까지 이어져요.	Clearing main levels earns moves. Grow a world and Block fit use one per move; the others open for ten times the stage number. Two new puzzles open every Monday, and up to 300 leftover moves carry over.
 서브 퍼즐 이동	Sub-puzzle moves
+처음부터 다시 시작	Start over
+레벨 1, 스푸트니크 1호부터	From level 1 and Sputnik 1
+다시 시작	Start over
+그만두기	Cancel
+지난 항해 되살리기	Bring back the earlier voyage
+되살리기	Bring back
+세로로 돌려 주세요	Please turn your device upright
+내 이름	My name

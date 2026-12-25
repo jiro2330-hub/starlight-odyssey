@@ -8,4 +8,4 @@ walk.simple(ast,{CallExpression(n){ if(n.callee.type==='Identifier'&&n.callee.na
 global.window={}; require(path.join(ROOT,'data','i18n_en.js')); const ui=window.I18N_EN.ui;
 const miss=[...keys].filter(k=>/[가-힣]/.test(k)&&ui[k]==null);
 fs.writeFileSync(path.join(__dirname,'missing.txt'),miss.join('\n'));
-console.log('missing English lines:',miss.length); if(miss.length){ console.log(miss.slice(0,30).join('\n')); process.exit(1); }
+console.log('missing English lines:',miss.length); if(miss.length){ console.log(miss.slice(0, 400).join('\n')); process.exit(1); }

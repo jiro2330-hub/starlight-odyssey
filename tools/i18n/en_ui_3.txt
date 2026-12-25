@@ -38,7 +38,7 @@
 겨울 대삼각형	Winter Triangle
 유명	Famous
 전설	Legendary
-보통	Common
+보통	Normal
 워프 충전 +3% (영구)	+3% warp charge (permanent)
 사분의자리 유성우	Quadrantid meteor shower
 새벽 북동쪽 하늘	northeast sky before dawn
