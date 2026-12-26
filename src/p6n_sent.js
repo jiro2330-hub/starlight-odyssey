@@ -37,7 +37,7 @@
     const SENT_AT = {}; for (const x of SENT) for (const l of x[0]) SENT_AT[l] = { id: x[1], year: x[2], by: x[3], text: x[4], first: l === x[0][0] };
     let sentTry = null;   // test build: the story level to play
     // which story level comes next: 1-98 history, 99-122 building the ship
-    const storyLevel = () => { const v = save.voy; return !v ? 0 : v.act === 1 ? v.hi + 1 : v.act === 2 ? VOY_H_TOTAL + v.part * PART_LV + v.done + 1 : 0; };
+    const storyLevel = () => { const v = save.voy; return !v ? 0 : ALL_OPEN && v.act === 3 && save.level <= 122 ? save.level : v.act === 1 ? v.hi + 1 : v.act === 2 ? VOY_H_TOTAL + v.part * PART_LV + v.done + 1 : 0; };
     function sentFor(level, dest) {
       if (sentTry != null) return SENT_AT[sentTry] || null;
       if (level !== save.level || !dest || dest.id !== "earth" && dest.id !== "moon" || level % 10 === 0) return null;

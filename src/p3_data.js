@@ -112,7 +112,7 @@
     const GRID = 8;
     // while the owner is trying things out, everything can be open (trial over since 2026-12-25; "?open" still shows it). It runs on a second save (a copy of the real one, opened up), so the real
     // voyage is never touched: set OPEN_TRIAL to false and the game is back exactly where it was. "?locked" shows the normal game at any time.
-    const OPEN_TRIAL = false, ALL_OPEN = /[?&]open\b/.test(location.search) || (OPEN_TRIAL && !/[?&](locked|debug)\b/.test(location.search));
+    const OPEN_TRIAL = true, ALL_OPEN = /[?&]open\b/.test(location.search) || (OPEN_TRIAL && !/[?&](locked|debug)\b/.test(location.search));
     const REAL_KEY = "starlightOdysseySave_v5", SAVE_KEY = ALL_OPEN ? REAL_KEY + "_open" : REAL_KEY;
     if (!ALL_OPEN && !OPEN_TRIAL) try { localStorage.removeItem(REAL_KEY + "_open"); } catch (_) {}   // the trial copy has done its work
     if (ALL_OPEN) try { if (!localStorage.getItem(SAVE_KEY) && localStorage.getItem(REAL_KEY)) localStorage.setItem(SAVE_KEY, localStorage.getItem(REAL_KEY)); } catch (_) {}

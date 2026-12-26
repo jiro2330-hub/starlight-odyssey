@@ -115,7 +115,7 @@
       ice = Array.from({ length: GRID }, () => Array(GRID).fill(0));
       fog = Array.from({ length: GRID }, () => Array(GRID).fill(0));
       particles = []; beams = []; rings = []; planes = []; floatTexts = []; banners = []; shards = []; cine = []; decals = []; cineDelay.clear(); cineHold = 0; probePreview = null; fxTimers.length = 0;
-      if (fastFwd) setFast(false);
+      leaveOff(true);
       fxSeenFlush();
       spawnedProbes = 0; binaryActive = 0; bossBonus = 0; flashT = 0;
       boss = cfg.boss ? { ...cfg.boss, thrown: new Set(), dusty: new Set(), aim: null, blocked: 0, split: 0, spin: 0, left: null, max: cfg.boss.hp, turn: 0, flash: 0, alive: 1 } : null;
@@ -899,7 +899,7 @@
       }
       if (movesLeft <= 0) { onLevelFail(); return; }
       ensurePlayable();
-      if (fastFwd) setFast(false);
+      if (leaving) leaveOff(true); else if (fastFwd) setFast(false);
       lastSwipe = null; fxSeenFlush();
       busy = false;
       resetHintTimer();

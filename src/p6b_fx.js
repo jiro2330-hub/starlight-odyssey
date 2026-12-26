@@ -27,7 +27,15 @@
     }
     function fxSeenMark(kind) { fxPending.add(kind); }
     function fxSeenFlush() { if (!fxPending.size) return; if (!save.fxSeen) save.fxSeen = {}; for (const k of fxPending) save.fxSeen[k] = (save.fxSeen[k] || 0) + 1; fxPending.clear(); }
-    function setFast(on, x = 2) { vnow(); vRate = on ? x : 1; fastFwd = !!on; $("game-screen").classList.toggle("ff", fastFwd); }
+    function setFast(on, x = 2) { vnow(); vRate = leaving === 2 ? 20 : on ? x : 1; fastFwd = !!on && !leaving; $("game-screen").classList.toggle("ff", fastFwd); }
+    // the goals are met and the player tapped twice: the puzzle fades out slowly at its normal speed, and what was left of the scene
+    // is then worked out unseen and unheard, so the points are the same as when it is watched to the end
+    let leaving = 0, leaveDone = null;   // 1 fading, 2 gone
+    function leavePuzzle() {
+      if (leaving) return; leaving = 1; setFast(false); $("game-screen").classList.add("leaving");
+      leaveDone = new Promise(r => setTimeout(() => { if (leaving) { leaving = 2; setFast(true); } r(); }, 1100));
+    }
+    function leaveOff(show) { leaving = 0; leaveDone = null; setFast(false); if (show) $("game-screen").classList.remove("leaving"); }
     const fxTimers = [];               // like setTimeout, but on the game clock (so fast-forward speeds them up too)
     const fxAt = (ms, fn) => fxTimers.push({ at: vnow() + ms, fn });
     let lastIgnite = 0;
@@ -416,6 +424,18 @@
       }
       const lh = document.createElement("div"); lh.className = "lab-h"; lh.textContent = L("레벨 바로 가기"); pan.appendChild(lh);
       for (const lv of [1, 10, 20, 40, 61, 92, 112, 152, 172, 200, 300, 500]) { const b = document.createElement("button"); b.type = "button"; b.textContent = L`레벨 ${lv}`; b.addEventListener("click", () => { pan.hidden = true; save.level = lv; persistSave(); launchLevel(); }); pan.appendChild(b); }
+      // any level, any unknown planet, and the scenes that otherwise wait at the end of a stretch
+      const pick = (label, max, go) => {
+        const r = document.createElement("div"), i = document.createElement("input"), b = document.createElement("button"); r.className = "lab-row"; i.type = "number"; i.inputMode = "numeric"; i.min = 1; i.max = max; i.placeholder = "1 ~ " + max; i.setAttribute("aria-label", label); b.type = "button"; b.textContent = label;
+        b.addEventListener("click", () => { const n = Math.round(+i.value); if (!(n >= 1 && n <= max)) { toast(L`1부터 ${max} 사이의 숫자를 넣어 주세요.`); return; } i.blur(); pan.hidden = true; go(n); }); r.append(i, b); pan.appendChild(r);
+      };
+      pick(L("이 레벨 하기"), 5000, n => { save.level = n; if (n <= 122) save.loc = n > 15 ? "moon" : "earth"; persistSave(); launchLevel(); });
+      pick(L("미지의 행성 가기"), 500, n => { save.voy.unkIn = 1; save.voy.unk = n - 1; save.voy.ch = SPINE.length - 1; save.voy.done = 0; save.loc = "unknown"; if (save.level < 1000) save.level = 1091; if (save.level % 10 === 0) save.level++; persistSave(); launchLevel(); });
+      const ends = [], zh = document.createElement("div"); zh.className = "lab-h"; zh.textContent = L("완주 장면 보기"); pan.appendChild(zh);
+      for (const [n, ev, k] of [[L("태양계 완주"), { kind: "zone", z: "solar" }, "z_solar"], [L("이웃 별 완주"), { kind: "zone", z: "stars" }, "z_stars"], [L("우리은하 완주"), { kind: "zone", z: "galaxy" }, "z_galaxy"], [L("엔딩"), { kind: "ending" }, "ending"]]) {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.addEventListener("click", () => { pan.hidden = true; delete save.voy.seen[k]; voyPlay([ev]); }); pan.appendChild(b); ends.push(b);
+      }
+      pan.prepend(...pan.querySelectorAll(".lab-row"), zh, ...ends);   // what is used most stands at the top
       const hb = document.createElement("div"); hb.className = "lab-h"; hb.textContent = L("보스 판 바로 해보기"); pan.appendChild(hb);
       for (const k in BOSS) {
         const b = document.createElement("button"); b.type = "button"; b.textContent = BOSS[k].name;

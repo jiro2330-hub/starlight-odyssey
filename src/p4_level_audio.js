@@ -231,6 +231,9 @@
     }
     // levels of the first two acts that came out far harder than their neighbours (2026-12-26, measured one by one): [moves more, share of the goals]
     const MEND = { 37: [6, 0.6], 38: [3], 45: [5, 0.8], 47: [5, 0.92], 48: [4], 57: [6, 0.6], 65: [5, 0.5], 67: [3, 0.92], 76: [4], 77: [5], 78: [5], 83: [2], 86: [2], 88: [4], 94: [3], 98: [4], 100: [4], 107: [5, 0.7], 108: [5, 0.7], 117: [5, 0.65] };
+    // "hard" levels that were no harder than the ones next to them (measured 2026-12-26: moves the goal-aware bot needs): [moves, share of the bodies to collect]
+    const SHARPEN = { 7: [-8, 1.5], 8: [-4, 1.45], 18: [-4, 1.55], 28: [0, 1.12], 58: [2, 1], 87: [2, 1], 88: [5, 1], 108: [-4, 1] };
+    function sharpen(c, [m, k]) { c.moves = Math.max(10, c.moves + m); for (const g of c.goals) if (g.type === "gem") g.target = Math.round(g.target * k); }
     function mend(c, [m, k]) {
       c.moves = Math.min(32, c.moves + m); if (!k) return;
       for (const g of c.goals) {
@@ -266,6 +269,7 @@
       addMission(c, level, dest);
       histApply(c, level);
       if (dest && (dest.id === "earth" || dest.id === "moon") && !sent && MEND[level]) mend(c, MEND[level]);
+      if (dest && (sent || dest.id === "earth" || dest.id === "moon") && SHARPEN[level]) sharpen(c, SHARPEN[level]);
       unkApply(c, dest);
       if (sent) { c.sent = sent; sentEase(c); }
       c.signal = signalFor(c, level, dest);
@@ -503,7 +507,7 @@
 
     class Sfx {
       tone(freq, length = 0.16, type = "sine", vol = 0.06, delay = 0) {
-        if (!save.sound) return;
+        if (!save.sound || leaving === 2) return;
         const ctx = getAudio(); if (!ctx) return;
         const t = ctx.currentTime + delay;
         const osc = ctx.createOscillator(), g = ctx.createGain();
@@ -516,7 +520,7 @@
       }
       // filtered noise: rumbles, whooshes and impacts for the special-block scenes
       noise(length = 0.3, vol = 0.08, freq = 800, delay = 0, sweep = 0) {
-        if (!save.sound) return;
+        if (!save.sound || leaving === 2) return;
         const ctx = getAudio(); if (!ctx) return;
         const t = ctx.currentTime + delay, n = Math.ceil(ctx.sampleRate * length);
         if (!this._nb || this._nb.length < n) { this._nb = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 1.2), ctx.sampleRate); const d = this._nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }

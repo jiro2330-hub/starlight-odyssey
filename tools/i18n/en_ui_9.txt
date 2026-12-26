@@ -332,7 +332,8 @@ X선으로 블랙홀 주변의 뜨거운 가스를 보기 시작했어요.	It be
 목표: 탐사선을 고리 안으로 · 남은 발사 {0}번	Goal: get the probe into the ring · {0} launches left
 발사 기회를 모두 썼어요.	You've used all your launches.
 화면을 누른 채 뒤로 당겼다가 놓으면 발사돼요	Press, pull back and let go to launch
-남은 이동 → 불꽃놀이! 누르고 있으면 빨리 감기	Moves left → fireworks! Hold to fast-forward
+남은 이동 → 불꽃놀이!	Moves left → fireworks!
+화면을 두 번 터치하면 바로 넘어가요. 누르고 있으면 빨라져요.	Tap twice to move on. Hold to fast-forward.
 1944년 처음으로 고도 100km 우주 경계를 넘은 로켓입니다. 무기로 만들어졌지만, 이후 여러 나라 우주 로켓의 출발점이 되었습니다.	In 1944 this became the first rocket to cross the 100 km edge of space. It was built as a weapon, but it became the starting point for many countries' space rockets.
 이동식 발사 테이블과 화염 분산 원뿔	Mobile launch table with a flame-deflector cone
 R-7 (스푸트니크)	R-7 (Sputnik)
@@ -2766,3 +2767,8 @@ W 모양 한가운데에서 빛나는, 맨눈에도 보이는 별	A star you can
 우리은하 완주	Across our galaxy
 우리은하를 가로질렀어요	You have crossed our galaxy
 성운과 별무리 같은 {0}곳을 지나 은하 한가운데까지 왔어요. 이제 은하 바깥으로 나가요.	Past {0} places such as nebulas and star clusters, you have come to the heart of the galaxy. Now you head out beyond it.
+1부터 {0} 사이의 숫자를 넣어 주세요.	Please enter a number from 1 to {0}.
+이 레벨 하기	Play this level
+미지의 행성 가기	Go to unknown planet
+완주 장면 보기	End-of-stretch scenes
+엔딩	Ending

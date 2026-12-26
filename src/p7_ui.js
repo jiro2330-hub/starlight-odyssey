@@ -1816,9 +1816,16 @@
     let finaleOn = false, gameFF = false;
     // holding a finger anywhere on the puzzle screen runs a move's scenes (2x) and the closing fireworks (3x) faster
     holdFF($("game-screen"), (on) => { gameFF = on; setFast(on, finaleOn ? 3 : 2); }, () => finaleOn || (busy && !roundEnded));
+    // two quick taps anywhere once the goals are met: on to the result
+    { let down = 0, last = -1e9;
+      $("game-screen").addEventListener("pointerdown", (e) => { down = e.isPrimary === false ? 0 : performance.now(); }, true);
+      $("game-screen").addEventListener("pointerup", () => {
+        const n = performance.now(); if (!down || n - down > 260 || roundEnded || !(finaleOn || (busy && allGoalsDone()))) { last = -1e9; return; }
+        if (n - last < 420) { last = -1e9; leavePuzzle(); } else last = n;
+      }, true); }
     async function finaleFireworks() {
       const n = Math.min(movesLeft, 8); if (n <= 0) return;
-      finaleOn = true; if (gameFF) setFast(true, 3); banner(L("남은 이동 → 불꽃놀이! 누르고 있으면 빨리 감기"), "#F0D394");
+      finaleOn = true; if (gameFF) setFast(true, 3); banner(L("남은 이동 → 불꽃놀이!"), "#F0D394"); setStatus(L("화면을 두 번 터치하면 바로 넘어가요. 누르고 있으면 빨라져요."));
       const pick = (k) => {
         const cand = [];
         for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) { const t = grid[r][c]; if (t && inBoard(r, c) && isMatchable(t) && !t.locked && !t.special) cand.push([r, c]); }
@@ -1854,6 +1861,7 @@
       busy = true; clearHint();
       const bonusMoves = movesLeft;
       await finaleFireworks();
+      if (leaving) { await leaveDone; leaveOff(); }
       score += Math.max(0, movesLeft) * 120;   // moves beyond the fireworks still count
       roundEnded = true; busy = false;
       sfx.win();
@@ -1924,15 +1932,15 @@
       if (legend) await showLegend(legend);
       const vOther = vEv.filter(x => x.kind !== "launch");
       if (vOther.length) await voyPlay(vOther);
-      openModal("result-modal"); paintResultWorld(d); syncWallet();
+      openModal("result-modal"); setTimeout(() => $("game-screen").classList.remove("leaving"), 400); paintResultWorld(d); syncWallet();
       for (let i = 0; i < stars; i++) { await wait(260 + i * 240); starBox.querySelectorAll("svg")[i].outerHTML = STAR_SVG(true); sfx.star(i); }
       await wait(200); sfx.coin();
     }
 
     function onLevelFail() {
       if (cfg && cfg._slow) { speedScale = SPEED_MAP[save.speed] || 1; }
-      if (fastFwd) setFast(false);
       if (finaleOn) return;
+      if (leaving) leaveOff(true); else if (fastFwd) setFast(false);
       roundEnded = true; clearHint(); busy = false; sfx.invalid();
       save.lastRes = "fail"; persistSave();
       $("result-stars").innerHTML = STAR_SVG(false).repeat(3); $("result-cards").replaceChildren();
@@ -2674,7 +2682,7 @@
     document.addEventListener("visibilitychange", () => { if (document.hidden) music.stop(); else if (save.music && audioCtx) music.start(); });
 
     if (/[?&]debug/.test(location.search)) {
-      window.__so = { zoneBake, stretchPlaces, showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
+      window.__so = { canReach, zoneBake, stretchPlaces, showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
         subState, probePath, swingCells, tidalCells, diamondKeys, handleSpecialSwap, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         FarScene, openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, litCell, BEING_OF, touchBeing, ringCells, farState: () => FS, FS: () => FS,
         // tests: how many tiles a swap would clear, with a bonus for those beside a being (0 = not a match)

@@ -298,7 +298,7 @@
       const col = (j, k = 1) => [R[0][j] * k, R[1][j] * k, R[2][j] * k];
       let r = col(0), u = col(1), f = col(2, -1);
       // screen rotation (landscape)
-      const sa2 = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * RAD;
+      const sa2 = window.__turn && __turn.on ? 0 : ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * RAD;
       if (sa2) { const c = Math.cos(sa2), s2 = Math.sin(sa2); const r2 = r.map((x, i) => x * c - u[i] * s2), u2 = r.map((x, i) => x * s2 + u[i] * c); r = r2; u = u2; }
       // manual compass correction: turn everything about the vertical
       const k = SV.calib * RAD, ck = Math.cos(k), sk = Math.sin(k), rot = (v) => [v[0] * ck + v[1] * sk, -v[0] * sk + v[1] * ck, v[2]];

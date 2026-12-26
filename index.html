@@ -20,6 +20,94 @@
     })();
   </script>
   <script>
+    // Upright only, on a phone or a tablet too. A web page cannot stop iOS from turning the window, so when the device is laid on its side the
+    // page turns itself back by the same angle: it keeps its upright size, scaled to fit, and stays where it was on the glass. Everything that asks
+    // for the window size, a finger's place or an element's place gets the upright answer, so the game never notices.
+    (function () {
+      var T = window.__turn = { on: false, w: 0, h: 0, vh: 0, a: 0, s: 1 }, de = document.documentElement, probe = null, seen = false, rules = null;
+      var get = function (o, k) { var d = null; while (o && !(d = Object.getOwnPropertyDescriptor(o, k))) o = Object.getPrototypeOf(o); return d; };
+      var iw = get(window, "innerWidth"), ih = get(window, "innerHeight"), real = function (d, f) { return d && d.get ? d.get.call(window) : f; };
+      var rw = function () { return real(iw, de.clientWidth); }, rh = function () { return real(ih, de.clientHeight); };
+      var box = Element.prototype.getBoundingClientRect;
+      var mid = function () { var b = box.call(document.body); return [b.left + b.width / 2, b.top + b.height / 2]; };
+      var back = function (x, y) { var m = mid(), dx = (x - m[0]) / T.s, dy = (y - m[1]) / T.s; return T.a === -90 ? [T.w / 2 - dy, T.h / 2 + dx] : [T.w / 2 + dy, T.h / 2 - dx]; };
+      if (iw && iw.get && ih && ih.get) {
+        Object.defineProperty(window, "innerWidth", { configurable: true, get: function () { return T.on ? T.w : rw(); }, set: iw.set });
+        Object.defineProperty(window, "innerHeight", { configurable: true, get: function () { return T.on ? T.h : rh(); }, set: ih.set });
+      }
+      var cx = Object.getOwnPropertyDescriptor(MouseEvent.prototype, "clientX"), cy = Object.getOwnPropertyDescriptor(MouseEvent.prototype, "clientY");
+      Object.defineProperty(MouseEvent.prototype, "clientX", { configurable: true, enumerable: true, get: function () { var x = cx.get.call(this); return T.on ? back(x, cy.get.call(this))[0] : x; } });
+      Object.defineProperty(MouseEvent.prototype, "clientY", { configurable: true, enumerable: true, get: function () { var y = cy.get.call(this); return T.on ? back(cx.get.call(this), y)[1] : y; } });
+      [Element.prototype, Range.prototype].forEach(function (P) {
+        var f = P.getBoundingClientRect;
+        P.getBoundingClientRect = function () { var b = f.call(this); if (!T.on) return b; var c = back(b.left + b.width / 2, b.top + b.height / 2), w = b.height / T.s, h = b.width / T.s; return new DOMRect(c[0] - w / 2, c[1] - h / 2, w, h); };
+      });
+      // the size rules of the style sheet (small phones and so on) are asked about the upright size as well
+      var media = function (on) {
+        if (!rules) { if (!on) return; rules = []; [].forEach.call(document.styleSheets, function (sh) { var l; try { l = sh.cssRules; } catch (_) { return; } [].forEach.call(l, function (r) { if (r.media && /(min|max)-(width|height)/.test(r.media.mediaText)) rules.push([r, r.media.mediaText]); }); }); }
+        rules.forEach(function (x) {
+          var ok = true; if (on) x[1].replace(/(min|max)-(width|height):\s*([\d.]+)px/g, function (_, m, d, n) { var v = d === "width" ? T.w : T.h; if (m === "min" ? v < +n : v > +n) ok = false; });
+          x[0].media.mediaText = on ? (ok ? "all" : "not all") : x[1];
+        });
+      };
+      var angle = function () { var o = typeof window.orientation === "number" ? window.orientation : screen.orientation ? screen.orientation.angle : 0; o = ((o % 360) + 360) % 360; return o === 90 ? -90 : o === 270 ? 90 : 0; };
+      var measure = function () {   // held upright: remember how large everything is
+        if (!probe) return; seen = true; T.w = rw(); T.h = probe.offsetHeight || rh(); T.vh = probe.firstChild.offsetHeight / 100 || T.h / 100; var c = getComputedStyle(probe.lastChild); T.sat = c.paddingTop; T.sab = c.paddingBottom;
+      };
+      var turn = function () {
+        var W = rw(), H = rh(), a = W > H && window.top === window.self && matchMedia("(pointer: coarse)").matches ? angle() : 0, was = T.on;
+        if (!a) { if (was) { T.on = false; de.classList.remove("turned"); media(false); } if (W <= H) measure(); return was; }
+        if (!seen) {   // opened lying down: nothing measured yet, so take it from the screen
+          T.w = Math.min(screen.width, screen.height); T.h = Math.max(screen.width, screen.height); T.vh = T.h / 100; T.sat = T.sab = "0px";
+          if (probe) { var c = getComputedStyle(probe.lastChild), l = parseFloat(c.paddingLeft) || 0, r = parseFloat(c.paddingRight) || 0; T.sat = Math.max(l, r) + "px"; T.sab = c.paddingBottom; }
+        }
+        T.a = a; T.s = Math.min(1, W / T.h, H / T.w); T.on = true;
+        var v = { "--t-w": T.w + "px", "--t-h": T.h + "px", "--t-vh": T.vh + "px", "--t-a": a + "deg", "--t-s": T.s, "--t-sat": T.sat, "--t-sab": T.sab }; for (var k in v) de.style.setProperty(k, v[k]);
+        de.classList.add("turned"); if (!was && document.body) media(true); return was;
+      };
+      var dw = 0, dh = 0, same = function () { var w = window.innerWidth, h = window.innerHeight, r = w === dw && h === dh; dw = w; dh = h; return r; };
+      window.addEventListener("resize", function (e) { if (!e.isTrusted) return; var was = turn(), r = same(); if (r && (was || T.on)) e.stopImmediatePropagation(); });   // the same size as before: no redrawing
+      var again = function () { turn(); if (!same()) window.dispatchEvent(new Event("resize")); };
+      window.addEventListener("orientationchange", function () { again(); setTimeout(again, 80); setTimeout(again, 400); }); window.addEventListener("pageshow", again);
+      // browsers do not agree on which way a list moves inside a page turned on its side, so while turned the lists are moved here
+      var D = null, glide = 0, speed = 0, still = false;
+      var at = function (e) { var t = e.changedTouches[0]; return back(t.clientX, t.clientY); };
+      var list = function (el, up) { for (; el && el.nodeType === 1 && el !== document.body; el = el.parentElement) { var c = getComputedStyle(el), o = up ? c.overflowY : c.overflowX; if ((o === "auto" || o === "scroll") && (up ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth) > 1) return el; if (c.touchAction === "none") return null; } return null; };
+      var slide = function (x) {   // a slider reads the finger the wrong way round as well
+        var g = D.bar, b = g.getBoundingClientRect(), lo = +g.min || 0, hi = g.max === "" ? 100 : +g.max, st = +g.step || 1, v = lo + Math.max(0, Math.min(1, (x - b.left - 8) / (b.width - 16))) * (hi - lo);
+        v = String(lo + Math.round((v - lo) / st) * st); if (g.value !== v) { g.value = v; g.dispatchEvent(new Event("input", { bubbles: true })); }
+      };
+      var loose = function () { if (glide) cancelAnimationFrame(glide); glide = 0; if (D && D.el) { D.el.style.scrollSnapType = D.snap; D.el.style.scrollBehavior = D.beh; } };
+      document.addEventListener("touchstart", function (e) {
+        var ran = !!glide && Math.abs(speed) > 0.25; loose(); D = null; still = ran; if (!T.on || e.touches.length !== 1 || !e.target.closest) return;
+        var p = at(e), g = e.target.closest("input[type=range]"); if (g) { D = { bar: g }; if (e.cancelable) e.preventDefault(); slide(p[0]); return; }
+        D = { from: e.target, x: p[0], y: p[1], lx: p[0], ly: p[1], t: performance.now(), v: 0, el: null, no: false };
+      }, { capture: true, passive: false });
+      document.addEventListener("touchmove", function (e) {
+        if (!T.on || !D) return; if (e.touches.length !== 1) { D.no = true; return; } if (e.cancelable) e.preventDefault(); if (D.no) return; if (D.bar) { slide(at(e)[0]); return; }
+        var p = at(e), dx = p[0] - D.x, dy = p[1] - D.y;
+        if (!D.el) {
+          if (Math.hypot(dx, dy) < 8) return; D.up = Math.abs(dy) >= Math.abs(dx); D.el = list(D.from, D.up); if (!D.el) { D.no = true; return; }
+          D.snap = D.el.style.scrollSnapType; D.beh = D.el.style.scrollBehavior; D.el.style.scrollSnapType = "none"; D.el.style.scrollBehavior = "auto"; D.lx = p[0]; D.ly = p[1]; still = true; return;
+        }
+        var d = D.up ? D.ly - p[1] : D.lx - p[0], n = performance.now(); D.lx = p[0]; D.ly = p[1]; D.v = D.v * 0.6 + d / Math.max(4, n - D.t) * 0.4; D.t = n; D.el[D.up ? "scrollTop" : "scrollLeft"] += d;
+      }, { capture: true, passive: false });
+      var rest = function () {
+        if (D && D.bar) { D.bar.dispatchEvent(new Event("change", { bubbles: true })); D = null; return; }
+        if (!D || !D.el) return; var g = D, last = performance.now(), v = last - g.t > 90 ? 0 : g.v, k = g.up ? "scrollTop" : "scrollLeft", pos = g.el[k];
+        (function go() { var n = performance.now(), dt = Math.min(40, n - last); last = n; pos += v * dt; v *= Math.pow(0.997, dt); speed = v; g.el[k] = pos; if (Math.abs(v) < 0.02 || Math.abs(g.el[k] - pos) > 2) { glide = 0; g.el.style.scrollSnapType = g.snap; g.el.style.scrollBehavior = g.beh; D = null; return; } glide = requestAnimationFrame(go); })();
+      };
+      document.addEventListener("touchend", rest, true); document.addEventListener("touchcancel", rest, true);
+      document.addEventListener("click", function (e) { if (still && e.isTrusted && T.on) { e.stopPropagation(); e.preventDefault(); } still = false; }, true);   // the finger moved a list: it did not press anything
+      turn(); same();
+      document.addEventListener("DOMContentLoaded", function () {
+        probe = document.createElement("div"); probe.style.cssText = "position:fixed;top:0;bottom:0;left:0;width:0;overflow:hidden;visibility:hidden;pointer-events:none";
+        probe.innerHTML = '<div style="height:100vh"></div><div style="padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>';
+        document.body.appendChild(probe); if (T.on) media(true); turn(); same();
+      });
+    })();
+  </script>
+  <script>
     (function () {   // iPhone home-screen app: iOS can hand the page a window one status bar shorter than the screen (WebKit bug 313800).
       // Nothing can be drawn in the strip that is left over, so never stretch a layer into it: that only cuts off the bottom buttons.
       // html.alone  = asks iOS for the whole screen (a 100vh page makes some versions give the window back its full height)
@@ -109,7 +197,7 @@
     .screen {
       position: absolute; inset: 0;
       display: none; flex-direction: column;
-      padding: max(12px, env(safe-area-inset-top)) 16px max(12px, var(--sab));
+      padding: max(12px, var(--sat)) 16px max(12px, var(--sab));
     }
     .screen.active { display: flex; }
 
@@ -199,7 +287,7 @@
     .sc-card { flex: 0 0 var(--sp-cw, 60%); scroll-snap-align: center; position: relative; padding: 0; display: flex; flex-direction: column; align-items: center; text-align: center; color: #F2F4F8; background: none; border: 0; transition: transform .18s ease; transform-origin: 50% 50%; }
     .sc-tag { height: 22px; font-size: 0.9375rem; font-weight: 700; color: #86B6FF; display: flex; align-items: center; gap: 5px; } .sc-tag svg { width: 15px; height: 15px; }
     .sc-card.shut .sc-tag { color: #C3CBD8; } .sc-card.done .sc-tag { color: #FFD27A; }
-    .sc-ic { width: min(100%, 36vh); aspect-ratio: 1; flex: none; margin: 2px 0 4px; }
+    .sc-ic { width: min(100%, calc(var(--vh) * 36)); aspect-ratio: 1; flex: none; margin: 2px 0 4px; }
     .sc-n { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; color: #F2F4F8; }
     .sc-sign { margin-top: 3px; font-size: 1rem; font-weight: 600; line-height: 1.25; color: #C3CBD8; }
     .sc-stars { display: flex; gap: 5px; margin-top: 9px; } .sc-stars svg { width: 24px; height: 24px; } .sc-stars svg path { fill: none; stroke: #6E93CC; stroke-width: 3; } .sc-stars svg.on path { fill: #FFCB57; stroke: #FFCB57; }
@@ -208,9 +296,9 @@
     .sub-next { min-height: 2.9em; margin: 8px 24px 0; display: grid; place-content: center; color: #F2F4F8; font-size: 0.9375rem; font-weight: 600; line-height: 1.45; text-align: center; white-space: pre-line; word-break: keep-all; }
     .sub-foot { display: grid; justify-items: center; padding: 10px 20px 0; } .sub-foot .lens-btn { height: 68px; font-size: 1.1875rem; }
     .sub-how { max-width: 460px; margin: 12px 0 0; font-size: 0.8125rem; font-weight: 500; line-height: 1.5; color: #C3CBD8; text-align: center; }
-    @media (max-height: 700px) { .sc-ic { width: min(100%, 26vh); } .sub-path { min-height: 240px; } .sc-n { font-size: 1.875rem; } .sub-foot .lens-btn { height: 56px; font-size: 1.0625rem; } .sub-next { margin-top: 2px; font-size: 0.875rem; } }
-    @media (max-height: 600px) { .sub-bar { min-height: 34px; justify-content: flex-end; } .sub-bar p { display: none; } .sub-path { min-height: 280px; } .sc-ic { width: min(100%, 22vh); } .sc-stars { margin-top: 4px; } .sc-gift { margin-top: 4px; } .sub-foot { padding-top: 4px; } }
-    .sub-game { position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column; background: radial-gradient(circle at 50% 30%, #16245a, #050a1c); padding: max(14px, calc(env(safe-area-inset-top) + 6px)) 14px max(14px, var(--sab)); }
+    @media (max-height: 700px) { .sc-ic { width: min(100%, calc(var(--vh) * 26)); } .sub-path { min-height: 240px; } .sc-n { font-size: 1.875rem; } .sub-foot .lens-btn { height: 56px; font-size: 1.0625rem; } .sub-next { margin-top: 2px; font-size: 0.875rem; } }
+    @media (max-height: 600px) { .sub-bar { min-height: 34px; justify-content: flex-end; } .sub-bar p { display: none; } .sub-path { min-height: 280px; } .sc-ic { width: min(100%, calc(var(--vh) * 22)); } .sc-stars { margin-top: 4px; } .sc-gift { margin-top: 4px; } .sub-foot { padding-top: 4px; } }
+    .sub-game { position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column; background: radial-gradient(circle at 50% 30%, #16245a, #050a1c); padding: max(14px, calc(var(--sat) + 6px)) 14px max(14px, var(--sab)); }
     .sub-game.show { display: flex; }
     .sub-game .sg-head { display: flex; align-items: center; gap: 12px; position: relative; z-index: 3; }
     .sg-back { flex: none; display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 14px 0 8px; border-radius: 999px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22); color: #fff; font-size: 0.8125rem; font-weight: 700; }
@@ -227,7 +315,7 @@
     .sub-game .sg-act { height: 32px; padding: 0 14px; font-size: 0.8125rem; }
     .sub-game .sg-result { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(3,6,18,0.72); animation: sgrIn 0.3s ease-out both; }
     .sub-game .sg-result[hidden] { display: none; }
-    .sgr-card { width: min(88vw, 360px); padding: 22px 18px 16px; border-radius: 20px; text-align: center; background: linear-gradient(180deg, #1c2a5e, #0e1638); border: 1px solid rgba(217,178,106,0.45); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+    .sgr-card { width: min(calc(var(--vw) * 88), 360px); padding: 22px 18px 16px; border-radius: 20px; text-align: center; background: linear-gradient(180deg, #1c2a5e, #0e1638); border: 1px solid rgba(217,178,106,0.45); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
     .sgr-stars { display: flex; justify-content: center; gap: 6px; font-size: 2.75rem; line-height: 1; }
     .sgr-stars i { font-style: normal; color: rgba(242,234,214,0.16); animation: sgrStar 0.45s cubic-bezier(.2,1.6,.4,1) both; }
     .sgr-stars i.on { color: #FFD66E; text-shadow: 0 0 18px rgba(255,214,110,0.7); }
@@ -344,7 +432,7 @@
     .modal.show { display: flex; animation: fadeIn 0.18s ease both; }
     .modal.center { align-items: center; }
     .sheet {
-      width: 100%; max-width: 480px; max-height: 88vh; overflow: auto;
+      width: 100%; max-width: 480px; max-height: calc(var(--vh) * 88); overflow: auto;
       background: linear-gradient(180deg, #1A295A 0%, #121E45 100%);
       border: 1px solid var(--line); border-bottom: 0;
       border-radius: 24px 24px 0 0; padding: 20px 18px max(20px, var(--sab));
@@ -381,11 +469,11 @@
     /* after a level: the world you are at fills the top, the stars sit on its orbit; no boxes */
     #result-modal .sheet { max-width: none; display: flex; flex-direction: column; overflow: hidden; text-align: center; }
     .rs-hero { position: relative; flex: none; height: 39%; min-height: 150px; max-height: 350px; overflow: hidden; }
-    #result-world { position: absolute; left: 50%; bottom: 12%; width: min(110vw, 56vh); aspect-ratio: 1; transform: translateX(-50%); }
+    #result-world { position: absolute; left: 50%; bottom: 12%; width: min(calc(var(--vw) * 110), calc(var(--vh) * 56)); aspect-ratio: 1; transform: translateX(-50%); }
     .rs-hero.whole #result-world { left: 0; bottom: 9%; width: 100%; height: 91%; aspect-ratio: auto; transform: none; }
     .rs-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 52%; background: linear-gradient(transparent, #000 86%); }
-    .rs-arc { position: absolute; z-index: 1; left: 50%; bottom: 24px; width: min(86vw, 40vh, 420px); height: 92px; transform: translateX(-50%); overflow: visible; }
-    .rs-stars { position: absolute; z-index: 2; left: 50%; bottom: 0; width: min(86vw, 40vh, 420px); height: 62px; transform: translateX(-50%); }
+    .rs-arc { position: absolute; z-index: 1; left: 50%; bottom: 24px; width: min(calc(var(--vw) * 86), calc(var(--vh) * 40), 420px); height: 92px; transform: translateX(-50%); overflow: visible; }
+    .rs-stars { position: absolute; z-index: 2; left: 50%; bottom: 0; width: min(calc(var(--vw) * 86), calc(var(--vh) * 40), 420px); height: 62px; transform: translateX(-50%); }
     .rs-stars svg { position: absolute; bottom: 25px; left: 11.5%; width: 48px; height: 48px; margin-left: -24px; overflow: visible; }
     .rs-stars svg:nth-child(2) { left: 50%; bottom: 1px; width: 62px; height: 62px; margin-left: -31px; } .rs-stars svg:nth-child(3) { left: 88.5%; }
     .rs-stars svg path { fill: #000; stroke: #6E93CC; stroke-width: 2.5; } .rs-stars svg.s-on path { fill: #FFCB57; stroke: none; }
@@ -402,7 +490,7 @@
     .rs-foot { flex: none; display: grid; justify-items: center; padding: 4px 0 calc(var(--sab) + 8px); } .rs-foot .lens-btn { height: 68px; font-size: 1.25rem; }
     .rs-home { min-width: 120px; height: 44px; background: none; border: 0; color: #F2F4F8; font-size: 1rem; font-weight: 600; }
     @media (max-height: 600px) { .rs-hero { height: 25% !important; min-height: 130px; } #result-copy { font-size: 0.875rem; } }
-    @media (min-width: 700px) and (min-height: 900px) { .rs-hero { height: 50%; max-height: none; } #result-world { width: min(100vw, 60vh); } #result-title { font-size: 3rem; } }
+    @media (min-width: 700px) and (min-height: 900px) { .rs-hero { height: 50%; max-height: none; } #result-world { width: min(calc(var(--vw) * 100), calc(var(--vh) * 60)); } #result-title { font-size: 3rem; } }
     @media (max-height: 700px) { #result-title { font-size: 1.875rem; } #result-copy { margin-top: 6px; } .rs-hero { height: 31%; } .rs-found, #result-reward { margin-top: 10px; } .rs-foot .lens-btn { height: 56px; } .rs-rw .rw-pic { width: 32px !important; height: 32px !important; } }
     @keyframes starPop { from { transform: scale(0.2) rotate(-30deg); opacity: 0; } }
 
@@ -431,11 +519,11 @@
     .atlas-card img.vthumb { width: 64px; height: 84px; display: block; margin: 0 auto 4px; object-fit: contain; }
     .atlas-card .vthumb-ph { width: 64px; height: 84px; margin: 0 auto 4px; border-radius: 10px; background: rgba(242,234,214,0.05); }
     .atlas-card .vyear { display: block; font-size: 0.6875rem; color: var(--brass-hi); margin-top: 1px; }
-    .sheet.vehicle .vh-stage { position: relative; margin: 6px -4px 8px; border-radius: 16px; overflow: hidden; background: radial-gradient(ellipse at 50% 80%, rgba(80,96,140,0.35), rgba(5,9,24,0.2) 70%); }
+    .sheet.vehicle calc(var(--vh) * .)-stage { position: relative; margin: 6px -4px 8px; border-radius: 16px; overflow: hidden; background: radial-gradient(ellipse at 50% 80%, rgba(80,96,140,0.35), rgba(5,9,24,0.2) 70%); }
     .sheet.vehicle #vh-canvas { width: 100%; height: 300px; display: block; touch-action: none; cursor: grab; }
-    .sheet.vehicle .vh-hint { position: absolute; right: 10px; bottom: 8px; font-size: 0.6875rem; color: var(--mist-2); }
-    .sheet.vehicle .vh-btns { gap: 8px; }
-    .sheet.vehicle .vh-btns .btn { flex: 1; }
+    .sheet.vehicle calc(var(--vh) * .)-hint { position: absolute; right: 10px; bottom: 8px; font-size: 0.6875rem; color: var(--mist-2); }
+    .sheet.vehicle calc(var(--vh) * .)-btns { gap: 8px; }
+    .sheet.vehicle calc(var(--vh) * .)-btns .btn { flex: 1; }
     .atlas-card.current { border-color: var(--brass); }
     .detail canvas { width: 100%; height: 200px; display: block; }
     .detail h3 { font-family: var(--serif); font-size: 1.75rem; margin: 6px 0 2px; }
@@ -473,28 +561,28 @@
     .launch-ov.show { display: block; }
     .launch-ov canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .launch-ov::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--lx-fade); pointer-events: none; }
-    .launch-ov .lx-bars { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 9vh 0 #000, inset 0 -9vh 0 #000; }
+    .launch-ov .lx-bars { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 calc(var(--vh) * 9) 0 #000, inset 0 calc(var(--vh) * -9) 0 #000; }
     /* a soft lens vignette: the eye goes to the middle of the frame (one static layer, no blur) */
-    .launch-ov .lx-bars::before { content: ""; position: absolute; inset: 9vh 0; background: radial-gradient(120% 85% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.42) 100%); }
-    .launch-ov .lx-cap { position: absolute; left: 0; right: 0; bottom: 9vh; padding: 40px 0 18px; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0.65)); text-align: center; color: #F2EAD6; display: flex; flex-direction: column; gap: 2px; text-shadow: 0 1px 6px rgba(0,0,0,0.8); }
+    .launch-ov .lx-bars::before { content: ""; position: absolute; inset: calc(var(--vh) * 9) 0; background: radial-gradient(120% 85% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.42) 100%); }
+    .launch-ov .lx-cap { position: absolute; left: 0; right: 0; bottom: calc(var(--vh) * 9); padding: 40px 0 18px; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0.65)); text-align: center; color: #F2EAD6; display: flex; flex-direction: column; gap: 2px; text-shadow: 0 1px 6px rgba(0,0,0,0.8); }
     .launch-ov .lx-cap small { color: var(--brass-hi); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; }
     .launch-ov .lx-cap b { font-family: var(--serif); font-size: 1.375rem; }
     .launch-ov .lx-count { word-break: keep-all; position: absolute; left: 0; right: 0; top: 34%; text-align: center; font-family: var(--serif); font-size: 4rem; color: #FFF1CC; text-shadow: 0 0 24px rgba(246,181,60,0.6); opacity: 0; }
     .launch-ov .lx-count.pop { animation: lxPop 0.95s ease-out both; }
     @keyframes lxPop { 0% { opacity: 0; transform: scale(1.4); } 20% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
-    .launch-ov .lx-sub { padding: 0 104px; word-break: keep-all; position: absolute; left: 0; right: 0; top: calc(9vh + 16px); text-align: center; color: #F4F0E4; font-size: 0.875rem; text-shadow: 0 0 3px #000, 0 1px 8px #000; }
-    .launch-ov .lx-skip { position: absolute; right: 14px; top: calc(9vh + 10px); background: rgba(10,16,34,0.6); color: #E8DFC6; border: 1px solid rgba(217,178,106,0.4); border-radius: 999px; padding: 6px 14px; min-height: 44px; min-width: 44px; font-size: 0.8125rem; cursor: pointer; }
+    .launch-ov .lx-sub { padding: 0 104px; word-break: keep-all; position: absolute; left: 0; right: 0; top: calc(calc(var(--vh) * 9) + 16px); text-align: center; color: #F4F0E4; font-size: 0.875rem; text-shadow: 0 0 3px #000, 0 1px 8px #000; }
+    .launch-ov .lx-skip { position: absolute; right: 14px; top: calc(calc(var(--vh) * 9) + 10px); background: rgba(10,16,34,0.6); color: #E8DFC6; border: 1px solid rgba(217,178,106,0.4); border-radius: 999px; padding: 6px 14px; min-height: 44px; min-width: 44px; font-size: 0.8125rem; cursor: pointer; }
     /* a true line about this launch, above the title, in plain readable type */
-    .launch-ov .lx-story { position: absolute; left: 24px; right: 24px; bottom: calc(9vh + 84px); margin: 0; text-align: center; color: #F4F8FF; font-size: 0.9375rem; font-weight: 600; line-height: 1.45; text-shadow: 0 1px 8px rgba(0,0,0,0.9); opacity: 0; transform: translateY(6px); transition: opacity 0.6s ease, transform 0.6s ease; pointer-events: none; }
+    .launch-ov .lx-story { position: absolute; left: 24px; right: 24px; bottom: calc(calc(var(--vh) * 9) + 84px); margin: 0; text-align: center; color: #F4F8FF; font-size: 0.9375rem; font-weight: 600; line-height: 1.45; text-shadow: 0 1px 8px rgba(0,0,0,0.9); opacity: 0; transform: translateY(6px); transition: opacity 0.6s ease, transform 0.6s ease; pointer-events: none; }
     .launch-ov .lx-story.show { opacity: 1; transform: none; }
     .launch-ov .lx-cap small { color: #C3CBD8; }
-    .launch-ov .lx-ff { position: absolute; left: 16px; top: calc(9vh + 14px); color: #F4F8FF; font-size: 0.8125rem; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+    .launch-ov .lx-ff { position: absolute; left: 16px; top: calc(calc(var(--vh) * 9) + 14px); color: #F4F8FF; font-size: 0.8125rem; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
     .launch-ov.ff .lx-ff { opacity: 1; }
     @media (prefers-reduced-motion: reduce) { .launch-ov .lx-story { transition: none; transform: none; } }
     .story-ov { position: fixed; inset: 0; z-index: 92; display: none; align-items: center; justify-content: center; padding: 20px;
       background: radial-gradient(circle at 50% 35%, rgba(19,34,74,0.985), rgba(3,6,15,0.995)); }
     .story-ov.show { display: flex; }
-    .story-ov .st-card { width: min(88vw, 360px); max-height: 92vh; overflow: auto; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+    .story-ov .st-card { width: min(calc(var(--vw) * 88), 360px); max-height: calc(var(--vh) * 92); overflow: auto; display: flex; flex-direction: column; gap: 8px; text-align: left; }
     .story-ov.go .st-card { animation: stIn 0.9s cubic-bezier(.15,.9,.25,1) both; }
     @keyframes stIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
     .story-ov .st-art { width: 100%; aspect-ratio: 16 / 10; border-radius: 14px; border: 1px solid rgba(217,178,106,0.35); background: #050A1C; }
@@ -514,7 +602,7 @@
     /* the glow is a still picture behind the card, not a shadow drawn again on every frame of the turn */
     .legend-overlay::before { content: ""; position: absolute; left: 50%; top: 50%; width: 560px; height: 560px; margin: -280px 0 0 -280px; background: radial-gradient(circle, rgba(240,211,148,0.5) 0, rgba(240,211,148,0.18) 38%, rgba(240,211,148,0) 66%); pointer-events: none; opacity: 0; will-change: opacity; }
     .legend-overlay.go::before { opacity: 1; transition: opacity 0.7s ease 0.25s; }
-    .legend-overlay .lg-card { position: relative; opacity: 0; will-change: transform, opacity; width: min(78vw, 300px); padding: 26px 20px; border-radius: 18px; text-align: center;
+    .legend-overlay .lg-card { position: relative; opacity: 0; will-change: transform, opacity; width: min(calc(var(--vw) * 78), 300px); padding: 26px 20px; border-radius: 18px; text-align: center;
       background: linear-gradient(160deg, #3A2E12, #1A1608); border: 1.5px solid var(--brass-hi); }
     .legend-overlay.go .lg-card { opacity: 1; animation: lgIn 1.1s cubic-bezier(.15,.9,.25,1) both; }
     .legend-overlay .lg-tag { display: block; font-style: normal; font-size: 0.6875rem; font-weight: 700; color: var(--brass-hi); letter-spacing: 0.08em; }
@@ -545,14 +633,15 @@
     .si-rw { color: var(--brass); }
     /* ---- missions ---- */
     /* ---- puzzle backdrop ---- */
-    #game-screen { overflow: hidden; }
+    #game-screen { overflow: hidden; touch-action: manipulation; }
+    #game-screen.leaving { opacity: 0; transition: opacity 1.05s ease-in-out; pointer-events: none; }
     #game-screen > *:not(.game-sky) { position: relative; z-index: 1; }
     .game-sky { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
     .board-stage::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(100%, var(--board-w, 100%)); aspect-ratio: 1; transform: translate(-50%, -50%);
       border-radius: 18px; background: rgba(8, 14, 36, 0.62); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); }
     #game-screen.meteors::after { content: ""; position: absolute; z-index: 0; top: -20%; left: 10%; width: 2px; height: 120px; pointer-events: none;
       background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,244,214,0.9)); transform: rotate(32deg); animation: meteorFall 3.2s linear infinite; }
-    @keyframes meteorFall { 0% { transform: translate(0, 0) rotate(32deg); opacity: 0; } 8% { opacity: 1; } 40% { transform: translate(-60vw, 90vh) rotate(32deg); opacity: 0; } 100% { opacity: 0; transform: translate(-60vw, 90vh) rotate(32deg); } }
+    @keyframes meteorFall { 0% { transform: translate(0, 0) rotate(32deg); opacity: 0; } 8% { opacity: 1; } 40% { transform: translate(calc(var(--vw) * -60), calc(var(--vh) * 90)) rotate(32deg); opacity: 0; } 100% { opacity: 0; transform: translate(calc(var(--vw) * -60), calc(var(--vh) * 90)) rotate(32deg); } }
     .goal-board.near { animation: nearPulse 0.9s ease-in-out infinite; border-color: rgba(240, 211, 148, 0.8); }
     @keyframes nearPulse { 50% { box-shadow: 0 0 18px rgba(240, 211, 148, 0.55); } }
     .final-flash { position: fixed; inset: 0; z-index: 80; pointer-events: none; background: radial-gradient(circle, rgba(255, 244, 214, 0.75), rgba(255, 244, 214, 0) 65%); animation: finalFlash 0.9s ease-out forwards; }
@@ -658,7 +747,7 @@
 
     /* Toast */
     .toast {
-      position: fixed; left: 50%; top: max(18px, env(safe-area-inset-top)); transform: translate(-50%, -20px); z-index: 90;
+      position: fixed; left: 50%; top: max(18px, var(--sat)); transform: translate(-50%, -20px); z-index: 90;
       padding: 10px 16px; border-radius: 12px; background: #F2EAD6; color: #1A1D2E; font-size: 0.875rem; font-weight: 700;
       opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; max-width: calc(100% - 40px); text-align: center;
     }
@@ -670,7 +759,7 @@
       display: grid; place-items: center;
     }
     .warp.active { visibility: visible; animation: warpVeil 1.3s ease both; }
-    .warp-caption { position: absolute; bottom: 18vh; font-family: var(--serif); font-size: 1.125rem; font-weight: 600; color: var(--ivory); opacity: 0; }
+    .warp-caption { position: absolute; bottom: calc(var(--vh) * 18); font-family: var(--serif); font-size: 1.125rem; font-weight: 600; color: var(--ivory); opacity: 0; }
     .warp.active .warp-caption { animation: warpCap 1.3s ease both; }
     @keyframes warpVeil { 0% { opacity: 0; } 15%, 72% { opacity: 1; } 100% { opacity: 0; } }
     @keyframes warpCap { 0%, 25% { opacity: 0; transform: translateY(6px); } 45%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
@@ -783,11 +872,11 @@
     .travel-hud small { display: block; color: var(--brass); font-size: 0.8125rem; font-weight: 600; }
     .travel-hud b { display: block; font-family: var(--serif); font-size: 2rem; margin: 4px 0; color: var(--ivory); }
     .travel-hud span { color: var(--mist); font-size: 0.875rem; }
-    .travel-skip { position: absolute; right: 16px; top: max(16px, env(safe-area-inset-top)); height: 34px; padding: 0 14px; border-radius: 99px; background: rgba(242, 234, 214, 0.1); color: var(--ivory); font-size: 0.8125rem; font-weight: 600; }
+    .travel-skip { position: absolute; right: 16px; top: max(16px, var(--sat)); height: 34px; padding: 0 14px; border-radius: 99px; background: rgba(242, 234, 214, 0.1); color: var(--ivory); font-size: 0.8125rem; font-weight: 600; }
 
     /* shown while a held finger is running a scene faster */
     .ff-mark { position: absolute; left: 50%; top: 10px; z-index: 5; transform: translateX(-50%); padding: 5px 14px; border-radius: 999px; background: rgba(3,5,11,0.78); color: #FFFFFF; font-size: 0.9375rem; line-height: 1.2; visibility: hidden; pointer-events: none; }
-    .travel .ff-mark { top: max(20px, env(safe-area-inset-top)); }
+    .travel .ff-mark { top: max(20px, var(--sat)); }
     #game-screen.ff .ff-mark, .travel.ff .ff-mark { visibility: visible; }
 
     .result-cards { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; margin-top: 14px; }
@@ -841,15 +930,15 @@
     .sv-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .sv-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .skyview.ar .sv-canvas { background: transparent; }
-    .sv-top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 10px; padding: max(12px, env(safe-area-inset-top)) 14px 8px; background: linear-gradient(180deg, rgba(4,8,23,0.85), rgba(4,8,23,0)); }
+    .sv-top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 10px; padding: max(12px, var(--sat)) 14px 8px; background: linear-gradient(180deg, rgba(4,8,23,0.85), rgba(4,8,23,0)); }
     .sv-title { flex: 1; min-width: 0; display: grid; }
     .sv-title strong { font-family: var(--serif); font-size: 1.0625rem; }
     .sv-loc { justify-self: start; background: none; border: 0; padding: 2px 0; color: var(--brass-hi); font-size: 0.8125rem; font-weight: 600; text-align: left; }
     .sv-time { height: 32px; padding: 0 10px; border-radius: 16px; background: rgba(242,234,214,0.08); border: 1px solid var(--line-soft); color: var(--ivory); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
-    .sv-modes { position: absolute; top: calc(max(12px, env(safe-area-inset-top)) + 54px); left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(5,9,24,0.6); }
+    .sv-modes { position: absolute; top: calc(max(12px, var(--sat)) + 54px); left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(5,9,24,0.6); }
     .sv-modes button { height: 30px; padding: 0 11px; white-space: nowrap; border-radius: 9px; font-size: 0.75rem; font-weight: 600; color: var(--mist); }
     .sv-modes button.on { background: var(--plate-3); color: var(--ivory); }
-    .sv-toggles { position: absolute; top: calc(max(12px, env(safe-area-inset-top)) + 96px); right: 12px; display: grid; gap: 6px; }
+    .sv-toggles { position: absolute; top: calc(max(12px, var(--sat)) + 96px); right: 12px; display: grid; gap: 6px; }
     .sv-toggles button { height: 28px; padding: 0 10px; border-radius: 14px; font-size: 0.6875rem; font-weight: 600; color: var(--mist); background: rgba(5,9,24,0.55); border: 1px solid var(--line-soft); }
     .sv-toggles button.on { color: var(--ivory); border-color: rgba(240,211,148,0.5); }
     .sv-arrow { position: absolute; transform: translate(-50%, -50%); padding: 4px 10px 4px 22px; border-radius: 14px; background: rgba(240,211,148,0.92); color: #26190A; font-size: 0.75rem; font-weight: 700; white-space: nowrap; pointer-events: none; }
@@ -861,7 +950,7 @@
     .sv-timebar input { flex: 1; min-width: 0; accent-color: var(--brass); }
     .sv-timebar button, .sv-quick button { height: 30px; padding: 0 9px; border-radius: 15px; font-size: 0.6875rem; font-weight: 600; color: var(--ivory); background: rgba(242,234,214,0.08); border: 1px solid var(--line-soft); white-space: nowrap; }
     .sv-quick { display: flex; justify-content: center; gap: 6px; }
-    .sv-cities { position: absolute; inset: 0; overflow-y: auto; padding: max(14px, env(safe-area-inset-top)) 16px 24px; background: rgba(6,10,28,0.97); z-index: 2; }
+    .sv-cities { position: absolute; inset: 0; overflow-y: auto; padding: max(14px, var(--sat)) 16px 24px; background: rgba(6,10,28,0.97); z-index: 2; }
     .sv-cities[hidden] { display: none; }
     .sv-cities-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .sv-cities-head strong { font-family: var(--serif); font-size: 1.125rem; }
@@ -879,7 +968,7 @@
     .detail-hubble small { font-size: 0.75rem; color: var(--mist); }
     .hubble-gal { position: fixed; inset: 0; z-index: 70; background: #03050d; color: var(--ivory); display: grid; grid-template-rows: auto auto 1fr auto auto; }
     .hubble-gal[hidden] { display: none; }
-    .hg-top { display: flex; align-items: center; gap: 10px; padding: max(12px, env(safe-area-inset-top)) 14px 8px; }
+    .hg-top { display: flex; align-items: center; gap: 10px; padding: max(12px, var(--sat)) 14px 8px; }
     .hg-top div { display: grid; }
     .hg-top strong { font-family: var(--serif); font-size: 1.0625rem; }
     .hg-top small { font-size: 0.75rem; color: var(--mist); }
@@ -891,7 +980,7 @@
     .pv[hidden] { display: none; }
     .pv-img { position: absolute; left: 50%; top: 50%; transform-origin: center; max-width: none; -webkit-user-drag: none; cursor: zoom-in; }
     .pv.zoomed .pv-img { cursor: grab; }
-    .pv-bar { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px 16px; background: linear-gradient(rgba(0,0,0,0.72), rgba(0,0,0,0)); color: var(--ivory); }
+    .pv-bar { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: calc(10px + var(--sat)) 12px 10px 16px; background: linear-gradient(rgba(0,0,0,0.72), rgba(0,0,0,0)); color: var(--ivory); }
     .pv-cap { flex: 1; min-width: 0; font-size: 0.8125rem; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pv-btn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); background: rgba(10,14,30,0.6); color: var(--ivory); font: inherit; font-size: 1.125rem; cursor: pointer; }
     .pv-hint { position: absolute; left: 50%; bottom: calc(18px + var(--sab)); transform: translateX(-50%); padding: 7px 14px; border-radius: 99px; background: rgba(10,14,30,0.7); color: var(--mist); font-size: 0.75rem; white-space: nowrap; pointer-events: none; transition: opacity 0.4s; }
@@ -918,13 +1007,18 @@
     .hg-lock[hidden] { display: none; }
 
     /* iPhone home-screen app, see the script at the top. --sab = room to leave for the home bar */
-    :root { --sab: env(safe-area-inset-bottom, 0px); }
+    :root { --sab: env(safe-area-inset-bottom, 0px); --sat: env(safe-area-inset-top, 0px); --sar: env(safe-area-inset-right, 0px); --vw: 1vw; --vh: 1vh; }
     html.short { --sab: 6px; }
     html.alone, html.alone body { height: 100vh; }
+    /* a phone or tablet laid on its side: the page keeps its upright size and stays put on the glass (first script in the head) */
+    html.turned { height: 100% !important; overflow: hidden; background: #000; --sat: var(--t-sat); --sar: 0px; --sab: var(--t-sab); --vw: calc(var(--t-w) / 100); --vh: var(--t-vh); }
+    html.turned.short { --sab: 6px; }
+    html.turned body { position: fixed !important; left: 50% !important; top: 50% !important; margin: 0 !important; width: var(--t-w) !important; height: var(--t-h) !important; min-height: 0 !important; transform: translate(-50%, -50%) rotate(var(--t-a)) scale(var(--t-s)); transform-origin: 50% 50%; }
+    html.turned .sv-video { inset: auto; left: 50%; top: 50%; width: var(--t-h); height: var(--t-w); transform: translate(-50%, -50%) rotate(calc(var(--t-a) * -1)); }
 
     /* first-time science card for a special block or combination: slides down over the top of the game without pausing it;
        sits under dialogs (z 50) so the result card always covers it, and a tap closes it */
-    .phen-card { position: fixed; z-index: 45; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); width: min(92vw, 420px); transform: translate(-50%, -140%);
+    .phen-card { position: fixed; z-index: 45; left: 50%; top: calc(var(--sat) + 10px); width: min(calc(var(--vw) * 92), 420px); transform: translate(-50%, -140%);
       padding: 12px 16px 12px; border-radius: 18px; background: rgba(12,18,44,0.96); border: 1px solid rgba(217,178,106,0.7);
       box-shadow: 0 14px 40px -10px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.12); color: #F6F0E0; transition: transform .45s cubic-bezier(.2,.9,.25,1.15); }
     .phen-card.show { transform: translate(-50%, 0); }
@@ -938,14 +1032,17 @@
     .hist-ev.phen-ev.locked b, .hist-ev.phen-ev.locked small { color: #E2DACA; }
     .hist-ev.phen-ev em { display: block; font-style: normal; font-size: 0.75rem; margin-top: 4px; color: #D8D0BC; }
     /* effects lab (test build) */
-    #lab-btn { position: fixed; z-index: 9997; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: calc(var(--sab) + 106px); height: 32px; padding: 0 14px; border-radius: 999px; background: #C0392B; color: #fff; font-size: 0.8125rem; font-weight: 700; border: 0; }
-    #lab-panel { position: fixed; max-height: calc(100% - 230px); overflow-y: auto; z-index: 9997; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: calc(var(--sab) + 146px); width: min(86vw, 330px); display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; border-radius: 16px; background: rgba(10,14,34,0.97); border: 1px solid rgba(255,255,255,0.2); }
+    #lab-btn { position: fixed; z-index: 9997; right: calc(var(--sar) + 10px); bottom: calc(var(--sab) + 106px); height: 32px; padding: 0 14px; border-radius: 999px; background: #C0392B; color: #fff; font-size: 0.8125rem; font-weight: 700; border: 0; }
+    #lab-panel { position: fixed; max-height: calc(100% - 230px); overflow-y: auto; z-index: 9997; right: calc(var(--sar) + 10px); bottom: calc(var(--sab) + 146px); width: min(calc(var(--vw) * 86), 330px); display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; border-radius: 16px; background: rgba(10,14,34,0.97); border: 1px solid rgba(255,255,255,0.2); }
+    #lab-panel .lab-row { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    #lab-panel input { min-width: 0; height: 44px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.4); background: #000; color: #fff; font: 700 1rem var(--sans); text-align: center; user-select: text; -webkit-user-select: text; }
+    #lab-panel .lab-row button { height: 44px; }
     #lab-panel[hidden], #lab-btn[hidden] { display: none; }
     #lab-panel .lab-h { grid-column: 1 / -1; font-size: 0.75rem; color: #F0EADB; }
     #lab-panel button { height: 36px; border-radius: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); color: #fff; font-size: 0.8125rem; font-weight: 600; }
     #lab-panel .lab-reset { grid-column: 1 / -1; background: rgba(192,57,43,0.35); }
     /* debug frame meter (?debug) */
-    #fps-meter { position: fixed; z-index: 9998; left: 6px; top: calc(env(safe-area-inset-top, 0px) + 4px); padding: 2px 8px; border-radius: 8px; background: rgba(0,0,0,0.72); color: #9FF0B0; font: 700 11px ui-monospace, monospace; pointer-events: none; white-space: pre; }
+    #fps-meter { position: fixed; z-index: 9998; left: 6px; top: calc(var(--sat) + 4px); padding: 2px 8px; border-radius: 8px; background: rgba(0,0,0,0.72); color: #9FF0B0; font: 700 11px ui-monospace, monospace; pointer-events: none; white-space: pre; }
 
     /* ================= v6 lobby: the current place fills the screen, everything floats on it ================= */
     .lobby6 { padding-left: 12px; padding-right: 12px; padding-bottom: 0; }
@@ -953,7 +1050,7 @@
     .lobby-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
     .lobby-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .lobby-bg::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(180deg, rgba(5,9,24,0.38) 0, rgba(5,9,24,0) calc(env(safe-area-inset-top, 0px) + 14px), rgba(5,9,24,0) 62%, rgba(5,9,24,0.55) 76%, rgba(5,9,24,0.92) 90%); }
+      background: linear-gradient(180deg, rgba(5,9,24,0.38) 0, rgba(5,9,24,0) calc(var(--sat) + 14px), rgba(5,9,24,0) 62%, rgba(5,9,24,0.55) 76%, rgba(5,9,24,0.92) 90%); }
     .lobby6 > .lb-top { z-index: 6; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; min-height: 40px; }
     /* iPhone (WebKit) painted the background's dark vignette over plain text layers: give the floating UI its own layers */
     .lobby6 > .lb-top, .lobby6 > .sky-strip, .lobby6 > .lb-bottom, .lobby6 > .dock5 { transform: translateZ(0); }
@@ -974,7 +1071,7 @@
     .res-pill .am-ic { color: #C8B8FF; } .res-pill .en-ic { color: var(--brass-hi); margin-left: 4px; }
     .lobby6 .hearts-pill, #hearts-pill { position: static; display: inline; padding: 0; background: none; border: 0; box-shadow: none; font-size: 0.8125rem; font-weight: 700; color: #FFFFFF; }
     #hearts-pill svg { display: none; }
-    .wallet-pop { position: absolute; right: 0; top: 46px; z-index: 5; width: min(300px, 86vw); padding: 8px; border-radius: 14px; background: rgba(12,20,46,0.96); border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,0.5); display: grid; gap: 4px; }
+    .wallet-pop { position: absolute; right: 0; top: 46px; z-index: 5; width: min(300px, calc(var(--vw) * 86)); padding: 8px; border-radius: 14px; background: rgba(12,20,46,0.96); border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,0.5); display: grid; gap: 4px; }
     .wallet-pop[hidden] { display: none; }
     .wp-row { display: grid; grid-template-columns: 22px auto 1fr; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: rgba(242,234,214,0.04); }
     .wp-row svg { width: 18px; height: 18px; } .wp-row b { font-size: 0.9375rem; } .wp-row small { color: var(--mist); font-size: 0.6875rem; text-align: right; }
@@ -1178,12 +1275,12 @@
     /* voyage pass and supplies — the home's look: true black, no boxes; rewards sit along the probe's route */
     .modal.full { background: #000; backdrop-filter: none; -webkit-backdrop-filter: none; align-items: stretch; }
     .modal.full .sheet { --ink8: #F2F4F8; --sub8: #C3CBD8; --blue8: #86B6FF; max-height: none; height: 100%; padding: 0; background: #000; border: 0; border-radius: 0; color: var(--ink8); font-family: var(--sans); animation: fadeIn 0.18s ease both; }
-    .modal.full .sheet-head { top: 0; margin: 0; padding: calc(env(safe-area-inset-top, 0px) + 12px) 10px 8px 20px; background: #000; border-radius: 0; }
+    .modal.full .sheet-head { top: 0; margin: 0; padding: calc(var(--sat) + 12px) 10px 8px 20px; background: #000; border-radius: 0; }
     .modal.full .sheet-head h2 { font-family: var(--sans); font-size: 1.625rem; font-weight: 800; color: var(--ink8); }
     .modal.full .sheet-head p { font-size: 0.875rem; font-weight: 500; color: var(--sub8); }
     .modal.full .sheet-head .icon-btn { background: none; border: 0; color: var(--ink8); }
     .modal.full .sheet-head .icon-btn svg { width: 22px; height: 22px; }
-    .lens-btn { position: relative; width: min(316px, 84vw); height: 56px; display: grid; place-items: center; color: #0B0D12; font-size: 1.0625rem; font-weight: 800; }
+    .lens-btn { position: relative; width: min(316px, calc(var(--vw) * 84)); height: 56px; display: grid; place-items: center; color: #0B0D12; font-size: 1.0625rem; font-weight: 800; }
     .lens-btn .lens { position: absolute; inset: 0; width: 100%; height: 100%; }
     .lens-btn span { position: relative; }
     .lens-btn:active { transform: scale(0.97); }
@@ -1221,7 +1318,7 @@
     .modal.deep .sheet { display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; font-variant-numeric: tabular-nums; word-break: keep-all; padding-bottom: calc(var(--sab) + 20px); }
     .modal.deep .sheet > * { flex: none; }
     .modal.deep .sheet-head { z-index: 6; }
-    .dp-tabs { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 64px); z-index: 5; display: flex; gap: 22px; padding: 0 20px; background: #000; }
+    .dp-tabs { position: sticky; top: calc(var(--sat) + 64px); z-index: 5; display: flex; gap: 22px; padding: 0 20px; background: #000; }
     .dp-tabs button { height: 46px; padding: 0; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--ink8); font-size: 1rem; font-weight: 600; white-space: nowrap; }
     .dp-tabs button, .dp-tabs button.active { background: none; box-shadow: none; } .dp-tabs button.active { color: var(--blue8); border-color: var(--blue8); font-weight: 700; }
     .dp-row { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 9px 0; border-bottom: 1px solid #1B2740; }
@@ -1238,7 +1335,7 @@
     .modal.deep .buy.owned { color: var(--blue8); font-size: 0.9375rem; padding: 0 4px; min-width: 60px; justify-content: end; }
     .modal.deep .shop-wallets { gap: 22px; margin: 0; padding: 14px 20px 4px; } .modal.deep .wallet { height: 30px; padding: 0; gap: 7px; background: none; border: 0; color: var(--ink8); font-size: 1.0625rem; font-weight: 700; } .modal.deep .wallet img { width: 28px; height: 28px; object-fit: contain; display: block; }
     #shop-list { display: block; padding: 0 20px; } .modal.deep .shop-zone { margin: 14px 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--sub8); }
-    #shop-modal .hangar-view { height: min(40vh, 330px); margin: 0 -20px; border-radius: 0; background: #000; scroll-margin-top: 130px; }
+    #shop-modal .hangar-view { height: min(calc(var(--vh) * 40), 330px); margin: 0 -20px; border-radius: 0; background: #000; scroll-margin-top: 130px; }
     .sh-name { display: flex; align-items: flex-end; gap: 12px; } .sh-name > div { flex: 1; min-width: 0; } .sh-name h3 { margin: 0; font-size: 1.5rem; font-weight: 800; } .sh-name small { display: block; font-size: 0.875rem; color: var(--sub8); line-height: 1.4; } .sh-name > b { font-size: 1.25rem; font-weight: 800; color: var(--blue8); white-space: nowrap; }
     .sh-tiers { display: flex; gap: 0; margin: 8px 0 0; } .sh-tiers button { flex: 1; min-width: 0; min-height: 48px; padding: 4px 1px; background: none; border: 0; border-bottom: 2px solid #26324A; border-radius: 0; color: var(--sub8); font-size: 0.8125rem; font-weight: 600; line-height: 1.25; }
     .sh-tiers button.own { color: var(--ink8); } .sh-tiers button.sel { border-color: var(--blue8); color: var(--blue8); font-weight: 700; }
@@ -1252,7 +1349,7 @@
     .at-sub { display: flex; gap: 18px; padding: 0 20px 4px; overflow-x: auto; } .at-sub button { flex: none; height: 44px; padding: 0; background: none; border: 0; color: var(--sub8); font-size: 0.9375rem; font-weight: 600; } .at-sub button.on { color: var(--blue8); font-weight: 700; }
     .modal.deep .atlas-list { grid-template-columns: 1fr 1fr; gap: 14px 0; padding: 4px 12px 0; }
     .modal.deep .atlas-card { padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--ink8); text-align: center; opacity: 1; }
-    .modal.deep .atlas-card canvas { width: min(34vw, 132px); height: min(34vw, 132px); margin: 0 auto 4px; }
+    .modal.deep .atlas-card canvas { width: min(calc(var(--vw) * 34), 132px); height: min(calc(var(--vw) * 34), 132px); margin: 0 auto 4px; }
     .modal.deep .atlas-card b { font-family: var(--sans); font-size: 1.0625rem; font-weight: 700; color: var(--ink8); } .modal.deep .atlas-card small { font-size: 0.875rem; color: var(--sub8); margin-top: 1px; } .modal.deep .atlas-card.current small { color: var(--blue8); }
     .modal.deep .atlas-card img.vthumb, .modal.deep .atlas-card .vthumb-ph { width: 118px; height: 138px; background: none; } .modal.deep .atlas-card img.vthumb { filter: brightness(1.35); }
     .modal.deep .atlas-note { grid-column: 1 / -1; padding: 2px 8px; font-size: 0.875rem; color: var(--sub8); }
@@ -1283,7 +1380,7 @@
     @media (max-width: 340px) { .dp-tabs { gap: 14px; } .dp-tabs button { font-size: 0.9375rem; } .modal.deep .sheet-head h2 { font-size: 1.4375rem; } .modal.deep .buy { min-width: 84px; padding: 0 12px; } .hn .y { font-size: 3rem; } .he .y { width: 60px; } .rk-top b { font-size: 0.875rem; } .dp-row .pc { width: 44px; height: 44px; } }
 
     /* the window before a level: in the middle of the screen, the home's look — goals first, then boosters, then go */
-    #pre-modal { background: rgba(0, 0, 0, 0.72); padding: calc(max(env(safe-area-inset-top, 0px), var(--sab)) + 10px) 0; }
+    #pre-modal { background: rgba(0, 0, 0, 0.72); padding: calc(max(var(--sat), var(--sab)) + 10px) 0; }
     #pre-modal .sheet { max-height: 100%; width: min(calc(100% - 28px), 380px); padding: 0 16px 16px; background: #000; border: 1px solid #2B3B5C; border-radius: 28px; color: #F2F4F8; font-family: var(--sans); text-align: center; }
     #pre-modal .sheet-head { top: 0; margin: 0 -16px; padding: 20px 52px 6px; justify-content: center; background: #000; border-radius: 28px 28px 0 0; }
     #pre-modal .sheet-head .icon-btn { position: absolute; top: 8px; right: 8px; background: none; border: 0; color: #F2F4F8; } #pre-modal .icon-btn svg { width: 22px; height: 22px; }
@@ -1334,7 +1431,7 @@
     .lobby6 .side-btn > .sb-ic svg { width: 30px; height: 30px; color: var(--blue8); filter: none; }
     .lobby6 .side-btn .sb-tx { display: flex; flex-direction: column; min-width: 0; }
     .lobby6 .side-btn small, .lobby6 .side-btn .sb-t { font-size: 0.9375rem; font-weight: 600; color: var(--ink8); white-space: nowrap; text-shadow: none; }
-    .lobby6 .side-btn .sb-sub { font-style: normal; font-size: 0.8125rem; font-weight: 500; color: var(--sub8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(50vw - 62px); }
+    .lobby6 .side-btn .sb-sub { font-style: normal; font-size: 0.8125rem; font-weight: 500; color: var(--sub8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(calc(var(--vw) * 50) - 62px); }
     .lobby6 .side-btn .sb-sub[hidden] { display: none; }
     .lobby6 .side-btn .sb-dot { position: static; flex: none; width: 8px; height: 8px; margin: 0 2px; background: #FF5A4E; box-shadow: none; border: 0; animation: none; }
     .lobby6 .side-btn .sb-num { position: static; flex: none; margin: 0 2px; }
@@ -1360,14 +1457,14 @@
     /* what the next level brings, outside the button */
     .lobby6 .launch-meta[hidden] { display: none; }
     .lobby6 #hearts-top { min-width: 44px; justify-content: center; }
-    .lobby6 .pf-tx b, .lobby6 .pf-btn b { max-width: 38vw; }
+    .lobby6 .pf-tx b, .lobby6 .pf-btn b { max-width: calc(var(--vw) * 38); }
     @media (max-width: 340px) { .lobby6 .dock5 .dock-btn { font-size: 0.75rem; white-space: nowrap; letter-spacing: -0.02em; } }
     .lobby6 .launch-meta { margin: 0 0 8px; font-size: 0.8125rem; font-weight: 600; color: var(--sub8); }
     .lobby6 .launch-meta .lb-tag { font-weight: 800; font-size: 0.875rem; margin-right: 6px; }
     .lobby6 .launch-meta .lb-tag[hidden] { display: none; }
     .lobby6 .launch-meta .lb-tag[data-kind="boss"] { color: #FF8E84; } .lobby6 .launch-meta .lb-tag[data-kind="meteor"] { color: #BFD8FF; } .lobby6 .launch-meta .lb-tag[data-kind="hist"] { color: #EADBB8; }
     /* the start button: a lens, pointed at both ends, lit from the right like the body */
-    .lobby6 .launch { position: relative; width: min(316px, 84vw); height: 80px; max-width: none; margin: 0 auto 12px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; display: flex; align-items: center; justify-content: center; color: #0B0D12; overflow: visible; }
+    .lobby6 .launch { position: relative; width: min(316px, calc(var(--vw) * 84)); height: 80px; max-width: none; margin: 0 auto 12px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; display: flex; align-items: center; justify-content: center; color: #0B0D12; overflow: visible; }
     .lobby6 .launch::before, .lobby6 .launch::after { display: none; }
     .lobby6 .launch .lens { position: absolute; inset: 0; width: 100%; height: 100%; }
     .lobby6 .launch .lb-tx { position: relative; align-items: center; }
@@ -1434,7 +1531,7 @@
     .sub-game .sgr-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; justify-items: center; }
     .sub-game .sgr-btns .btn { width: 100%; height: 46px; background: none; border: 0; border-radius: 0; color: #F2F4F8; font-weight: 600; font-size: 1rem; }
     .sub-game .sgr-btns .btn.primary { order: -1; grid-column: 1 / -1; width: min(316px, 100%); height: 64px; background: linear-gradient(90deg, #B4BECE, #DCE2EA 45%, #FFFFFF); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 316 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30Q158 -30 316 30Q158 90 0 30Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 316 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30Q158 -30 316 30Q158 90 0 30Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; color: #0B0D12; font-size: 1.125rem; font-weight: 800; } .sub-game .sgr-btns .btn[hidden] { display: none; }
-    .sub-game #sg-retry { height: 64px; width: min(316px, 84vw); min-width: 0; background: linear-gradient(90deg, #B4BECE, #DCE2EA 45%, #FFFFFF); border: 0; border-radius: 0; box-shadow: none; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 316 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30Q158 -30 316 30Q158 90 0 30Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 316 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30Q158 -30 316 30Q158 90 0 30Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; color: #0B0D12; font-size: 1.125rem; font-weight: 800; } .sub-game #sg-retry[hidden] { display: none; }
+    .sub-game #sg-retry { height: 64px; width: min(316px, calc(var(--vw) * 84)); min-width: 0; background: linear-gradient(90deg, #B4BECE, #DCE2EA 45%, #FFFFFF); border: 0; border-radius: 0; box-shadow: none; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 316 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30Q158 -30 316 30Q158 90 0 30Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 316 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30Q158 -30 316 30Q158 90 0 30Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; color: #0B0D12; font-size: 1.125rem; font-weight: 800; } .sub-game #sg-retry[hidden] { display: none; }
     @keyframes sgrUp { from { transform: translateY(100%); } to { transform: none; } }
     @media (prefers-reduced-motion: reduce) { .sub-game .sgr-card { animation: none; } }
     @media (max-height: 700px) { .sub-game #sgm-big { font-size: 2.5rem; } .sub-game .sg-r { width: 130px; height: 91px; } #sg-orbit { width: 130px; height: 91px; } .sub-game #sg-emblem { left: 32px; top: 8px; width: 70px; height: 70px; } }
@@ -1457,7 +1554,7 @@
     .cm-pic { margin: 0 -20px; border-radius: 0; background: #000; } .cm-pic img { max-height: 300px; } .cm-pic small { font-size: 0.75rem; }
     .cm-tags { margin-top: 16px; } .cm-rarity, .cm-kind { padding: 0; border: 0; font-size: 1rem; font-weight: 700; } .modal.plain .cm-rarity.r1 { color: #86B6FF; } .modal.plain .cm-rarity.r2 { color: #FFD27A; background: none; } .cm-rarity:not(:empty) + .cm-kind::before { content: "· "; } .cm-tags { gap: 4px; }
     /* a spacecraft or a rocket */
-    .sheet.vehicle .vh-stage { margin: 0 -20px 8px; border-radius: 0; background: none; } .sheet.vehicle #vh-canvas { height: min(42vh, 380px); } .sheet.vehicle .vh-hint { right: 20px; font-size: 0.8125rem; }
+    .sheet.vehicle calc(var(--vh) * .)-stage { margin: 0 -20px 8px; border-radius: 0; background: none; } .sheet.vehicle #vh-canvas { height: min(calc(var(--vh) * 42), 380px); } .sheet.vehicle calc(var(--vh) * .)-hint { right: 20px; font-size: 0.8125rem; }
     /* the pilot */
     .pf-namebox label, .pf-namebox small { font-size: 0.875rem; } .pf-namebox { min-width: 0; } .modal.plain .pf-namebox input { width: 100%; min-width: 0; height: 46px; padding: 0; background: none; border: 0; border-bottom: 2px solid #86B6FF; border-radius: 0; font-size: 1.375rem; font-weight: 800; }
     #pf-big { box-shadow: none !important; background: none !important; border: 0 !important; } .modal.plain .pf-icons button { background: none; } .modal.plain .pf-icons button.on { border-color: #86B6FF; }
@@ -1473,7 +1570,7 @@
     /* story cards: the picture fills the top, the words stand on black */
     .story-ov { padding: 0; align-items: stretch; background: #000; }
     .story-ov .st-card > :not(.st-art) { width: 100%; max-width: 512px; margin-left: auto !important; margin-right: auto !important; } .story-ov .st-card { position: relative; width: 100%; max-width: none; max-height: none; gap: 0; padding: 0 24px calc(var(--sab) + 18px); overflow-y: auto; }
-    .story-ov .st-art { flex: 0 0 auto; width: calc(100% + 48px); height: 46%; margin: 0 -24px; aspect-ratio: auto; border: 0; border-radius: 0; background: none; } .story-ov .st-art[hidden] + .st-year { margin-top: calc(env(safe-area-inset-top, 0px) + 18vh); }
+    .story-ov .st-art { flex: 0 0 auto; width: calc(100% + 48px); height: 46%; margin: 0 -24px; aspect-ratio: auto; border: 0; border-radius: 0; background: none; } .story-ov .st-art[hidden] + .st-year { margin-top: calc(var(--sat) + calc(var(--vh) * 18)); }
     .story-ov .st-year { margin-top: 14px; font-size: 1rem; } .story-ov .st-title { margin-top: 6px; font-family: var(--sans); font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; color: #F2F4F8; word-break: keep-all; }
     .story-ov .st-text { margin-top: 12px; font-size: 1.0625rem; line-height: 1.6; color: #F2F4F8; word-break: keep-all; } .story-ov .st-extra { margin-top: 10px; font-size: 0.9375rem; line-height: 1.5; font-weight: 600; word-break: keep-all; }
     .story-ov .st-list { margin: 14px 0 0; padding: 0; border: 0; } .story-ov .st-list li { font-size: 1rem; color: #F2F4F8; }
@@ -2125,7 +2222,7 @@
     const GRID = 8;
     // while the owner is trying things out, everything can be open (trial over since 2026-12-25; "?open" still shows it). It runs on a second save (a copy of the real one, opened up), so the real
     // voyage is never touched: set OPEN_TRIAL to false and the game is back exactly where it was. "?locked" shows the normal game at any time.
-    const OPEN_TRIAL = false, ALL_OPEN = /[?&]open\b/.test(location.search) || (OPEN_TRIAL && !/[?&](locked|debug)\b/.test(location.search));
+    const OPEN_TRIAL = true, ALL_OPEN = /[?&]open\b/.test(location.search) || (OPEN_TRIAL && !/[?&](locked|debug)\b/.test(location.search));
     const REAL_KEY = "starlightOdysseySave_v5", SAVE_KEY = ALL_OPEN ? REAL_KEY + "_open" : REAL_KEY;
     if (!ALL_OPEN && !OPEN_TRIAL) try { localStorage.removeItem(REAL_KEY + "_open"); } catch (_) {}   // the trial copy has done its work
     if (ALL_OPEN) try { if (!localStorage.getItem(SAVE_KEY) && localStorage.getItem(REAL_KEY)) localStorage.setItem(SAVE_KEY, localStorage.getItem(REAL_KEY)); } catch (_) {}
@@ -6754,6 +6851,9 @@ const ShipLab = (() => {
     }
     // levels of the first two acts that came out far harder than their neighbours (2026-12-26, measured one by one): [moves more, share of the goals]
     const MEND = { 37: [6, 0.6], 38: [3], 45: [5, 0.8], 47: [5, 0.92], 48: [4], 57: [6, 0.6], 65: [5, 0.5], 67: [3, 0.92], 76: [4], 77: [5], 78: [5], 83: [2], 86: [2], 88: [4], 94: [3], 98: [4], 100: [4], 107: [5, 0.7], 108: [5, 0.7], 117: [5, 0.65] };
+    // "hard" levels that were no harder than the ones next to them (measured 2026-12-26: moves the goal-aware bot needs): [moves, share of the bodies to collect]
+    const SHARPEN = { 7: [-8, 1.5], 8: [-4, 1.45], 18: [-4, 1.55], 28: [0, 1.12], 58: [2, 1], 87: [2, 1], 88: [5, 1], 108: [-4, 1] };
+    function sharpen(c, [m, k]) { c.moves = Math.max(10, c.moves + m); for (const g of c.goals) if (g.type === "gem") g.target = Math.round(g.target * k); }
     function mend(c, [m, k]) {
       c.moves = Math.min(32, c.moves + m); if (!k) return;
       for (const g of c.goals) {
@@ -6789,6 +6889,7 @@ const ShipLab = (() => {
       addMission(c, level, dest);
       histApply(c, level);
       if (dest && (dest.id === "earth" || dest.id === "moon") && !sent && MEND[level]) mend(c, MEND[level]);
+      if (dest && (sent || dest.id === "earth" || dest.id === "moon") && SHARPEN[level]) sharpen(c, SHARPEN[level]);
       unkApply(c, dest);
       if (sent) { c.sent = sent; sentEase(c); }
       c.signal = signalFor(c, level, dest);
@@ -7026,7 +7127,7 @@ const ShipLab = (() => {
 
     class Sfx {
       tone(freq, length = 0.16, type = "sine", vol = 0.06, delay = 0) {
-        if (!save.sound) return;
+        if (!save.sound || leaving === 2) return;
         const ctx = getAudio(); if (!ctx) return;
         const t = ctx.currentTime + delay;
         const osc = ctx.createOscillator(), g = ctx.createGain();
@@ -7039,7 +7140,7 @@ const ShipLab = (() => {
       }
       // filtered noise: rumbles, whooshes and impacts for the special-block scenes
       noise(length = 0.3, vol = 0.08, freq = 800, delay = 0, sweep = 0) {
-        if (!save.sound) return;
+        if (!save.sound || leaving === 2) return;
         const ctx = getAudio(); if (!ctx) return;
         const t = ctx.currentTime + delay, n = Math.ceil(ctx.sampleRate * length);
         if (!this._nb || this._nb.length < n) { this._nb = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 1.2), ctx.sampleRate); const d = this._nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
@@ -8256,7 +8357,7 @@ const ShipLab = (() => {
       ice = Array.from({ length: GRID }, () => Array(GRID).fill(0));
       fog = Array.from({ length: GRID }, () => Array(GRID).fill(0));
       particles = []; beams = []; rings = []; planes = []; floatTexts = []; banners = []; shards = []; cine = []; decals = []; cineDelay.clear(); cineHold = 0; probePreview = null; fxTimers.length = 0;
-      if (fastFwd) setFast(false);
+      leaveOff(true);
       fxSeenFlush();
       spawnedProbes = 0; binaryActive = 0; bossBonus = 0; flashT = 0;
       boss = cfg.boss ? { ...cfg.boss, thrown: new Set(), dusty: new Set(), aim: null, blocked: 0, split: 0, spin: 0, left: null, max: cfg.boss.hp, turn: 0, flash: 0, alive: 1 } : null;
@@ -9040,7 +9141,7 @@ const ShipLab = (() => {
       }
       if (movesLeft <= 0) { onLevelFail(); return; }
       ensurePlayable();
-      if (fastFwd) setFast(false);
+      if (leaving) leaveOff(true); else if (fastFwd) setFast(false);
       lastSwipe = null; fxSeenFlush();
       busy = false;
       resetHintTimer();
@@ -9601,7 +9702,15 @@ const ShipLab = (() => {
     }
     function fxSeenMark(kind) { fxPending.add(kind); }
     function fxSeenFlush() { if (!fxPending.size) return; if (!save.fxSeen) save.fxSeen = {}; for (const k of fxPending) save.fxSeen[k] = (save.fxSeen[k] || 0) + 1; fxPending.clear(); }
-    function setFast(on, x = 2) { vnow(); vRate = on ? x : 1; fastFwd = !!on; $("game-screen").classList.toggle("ff", fastFwd); }
+    function setFast(on, x = 2) { vnow(); vRate = leaving === 2 ? 20 : on ? x : 1; fastFwd = !!on && !leaving; $("game-screen").classList.toggle("ff", fastFwd); }
+    // the goals are met and the player tapped twice: the puzzle fades out slowly at its normal speed, and what was left of the scene
+    // is then worked out unseen and unheard, so the points are the same as when it is watched to the end
+    let leaving = 0, leaveDone = null;   // 1 fading, 2 gone
+    function leavePuzzle() {
+      if (leaving) return; leaving = 1; setFast(false); $("game-screen").classList.add("leaving");
+      leaveDone = new Promise(r => setTimeout(() => { if (leaving) { leaving = 2; setFast(true); } r(); }, 1100));
+    }
+    function leaveOff(show) { leaving = 0; leaveDone = null; setFast(false); if (show) $("game-screen").classList.remove("leaving"); }
     const fxTimers = [];               // like setTimeout, but on the game clock (so fast-forward speeds them up too)
     const fxAt = (ms, fn) => fxTimers.push({ at: vnow() + ms, fn });
     let lastIgnite = 0;
@@ -9990,6 +10099,18 @@ const ShipLab = (() => {
       }
       const lh = document.createElement("div"); lh.className = "lab-h"; lh.textContent = L("레벨 바로 가기"); pan.appendChild(lh);
       for (const lv of [1, 10, 20, 40, 61, 92, 112, 152, 172, 200, 300, 500]) { const b = document.createElement("button"); b.type = "button"; b.textContent = L`레벨 ${lv}`; b.addEventListener("click", () => { pan.hidden = true; save.level = lv; persistSave(); launchLevel(); }); pan.appendChild(b); }
+      // any level, any unknown planet, and the scenes that otherwise wait at the end of a stretch
+      const pick = (label, max, go) => {
+        const r = document.createElement("div"), i = document.createElement("input"), b = document.createElement("button"); r.className = "lab-row"; i.type = "number"; i.inputMode = "numeric"; i.min = 1; i.max = max; i.placeholder = "1 ~ " + max; i.setAttribute("aria-label", label); b.type = "button"; b.textContent = label;
+        b.addEventListener("click", () => { const n = Math.round(+i.value); if (!(n >= 1 && n <= max)) { toast(L`1부터 ${max} 사이의 숫자를 넣어 주세요.`); return; } i.blur(); pan.hidden = true; go(n); }); r.append(i, b); pan.appendChild(r);
+      };
+      pick(L("이 레벨 하기"), 5000, n => { save.level = n; if (n <= 122) save.loc = n > 15 ? "moon" : "earth"; persistSave(); launchLevel(); });
+      pick(L("미지의 행성 가기"), 500, n => { save.voy.unkIn = 1; save.voy.unk = n - 1; save.voy.ch = SPINE.length - 1; save.voy.done = 0; save.loc = "unknown"; if (save.level < 1000) save.level = 1091; if (save.level % 10 === 0) save.level++; persistSave(); launchLevel(); });
+      const ends = [], zh = document.createElement("div"); zh.className = "lab-h"; zh.textContent = L("완주 장면 보기"); pan.appendChild(zh);
+      for (const [n, ev, k] of [[L("태양계 완주"), { kind: "zone", z: "solar" }, "z_solar"], [L("이웃 별 완주"), { kind: "zone", z: "stars" }, "z_stars"], [L("우리은하 완주"), { kind: "zone", z: "galaxy" }, "z_galaxy"], [L("엔딩"), { kind: "ending" }, "ending"]]) {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.addEventListener("click", () => { pan.hidden = true; delete save.voy.seen[k]; voyPlay([ev]); }); pan.appendChild(b); ends.push(b);
+      }
+      pan.prepend(...pan.querySelectorAll(".lab-row"), zh, ...ends);   // what is used most stands at the top
       const hb = document.createElement("div"); hb.className = "lab-h"; hb.textContent = L("보스 판 바로 해보기"); pan.appendChild(hb);
       for (const k in BOSS) {
         const b = document.createElement("button"); b.type = "button"; b.textContent = BOSS[k].name;
@@ -11940,7 +12061,7 @@ const ShipLab = (() => {
     const SENT_AT = {}; for (const x of SENT) for (const l of x[0]) SENT_AT[l] = { id: x[1], year: x[2], by: x[3], text: x[4], first: l === x[0][0] };
     let sentTry = null;   // test build: the story level to play
     // which story level comes next: 1-98 history, 99-122 building the ship
-    const storyLevel = () => { const v = save.voy; return !v ? 0 : v.act === 1 ? v.hi + 1 : v.act === 2 ? VOY_H_TOTAL + v.part * PART_LV + v.done + 1 : 0; };
+    const storyLevel = () => { const v = save.voy; return !v ? 0 : ALL_OPEN && v.act === 3 && save.level <= 122 ? save.level : v.act === 1 ? v.hi + 1 : v.act === 2 ? VOY_H_TOTAL + v.part * PART_LV + v.done + 1 : 0; };
     function sentFor(level, dest) {
       if (sentTry != null) return SENT_AT[sentTry] || null;
       if (level !== save.level || !dest || dest.id !== "earth" && dest.id !== "moon" || level % 10 === 0) return null;
@@ -12688,7 +12809,7 @@ const ShipLab = (() => {
       const col = (j, k = 1) => [R[0][j] * k, R[1][j] * k, R[2][j] * k];
       let r = col(0), u = col(1), f = col(2, -1);
       // screen rotation (landscape)
-      const sa2 = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * RAD;
+      const sa2 = window.__turn && __turn.on ? 0 : ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * RAD;
       if (sa2) { const c = Math.cos(sa2), s2 = Math.sin(sa2); const r2 = r.map((x, i) => x * c - u[i] * s2), u2 = r.map((x, i) => x * s2 + u[i] * c); r = r2; u = u2; }
       // manual compass correction: turn everything about the vertical
       const k = SV.calib * RAD, ck = Math.cos(k), sk = Math.sin(k), rot = (v) => [v[0] * ck + v[1] * sk, -v[0] * sk + v[1] * ck, v[2]];
@@ -19485,9 +19606,16 @@ const ShipLab = (() => {
     let finaleOn = false, gameFF = false;
     // holding a finger anywhere on the puzzle screen runs a move's scenes (2x) and the closing fireworks (3x) faster
     holdFF($("game-screen"), (on) => { gameFF = on; setFast(on, finaleOn ? 3 : 2); }, () => finaleOn || (busy && !roundEnded));
+    // two quick taps anywhere once the goals are met: on to the result
+    { let down = 0, last = -1e9;
+      $("game-screen").addEventListener("pointerdown", (e) => { down = e.isPrimary === false ? 0 : performance.now(); }, true);
+      $("game-screen").addEventListener("pointerup", () => {
+        const n = performance.now(); if (!down || n - down > 260 || roundEnded || !(finaleOn || (busy && allGoalsDone()))) { last = -1e9; return; }
+        if (n - last < 420) { last = -1e9; leavePuzzle(); } else last = n;
+      }, true); }
     async function finaleFireworks() {
       const n = Math.min(movesLeft, 8); if (n <= 0) return;
-      finaleOn = true; if (gameFF) setFast(true, 3); banner(L("남은 이동 → 불꽃놀이! 누르고 있으면 빨리 감기"), "#F0D394");
+      finaleOn = true; if (gameFF) setFast(true, 3); banner(L("남은 이동 → 불꽃놀이!"), "#F0D394"); setStatus(L("화면을 두 번 터치하면 바로 넘어가요. 누르고 있으면 빨라져요."));
       const pick = (k) => {
         const cand = [];
         for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) { const t = grid[r][c]; if (t && inBoard(r, c) && isMatchable(t) && !t.locked && !t.special) cand.push([r, c]); }
@@ -19523,6 +19651,7 @@ const ShipLab = (() => {
       busy = true; clearHint();
       const bonusMoves = movesLeft;
       await finaleFireworks();
+      if (leaving) { await leaveDone; leaveOff(); }
       score += Math.max(0, movesLeft) * 120;   // moves beyond the fireworks still count
       roundEnded = true; busy = false;
       sfx.win();
@@ -19593,15 +19722,15 @@ const ShipLab = (() => {
       if (legend) await showLegend(legend);
       const vOther = vEv.filter(x => x.kind !== "launch");
       if (vOther.length) await voyPlay(vOther);
-      openModal("result-modal"); paintResultWorld(d); syncWallet();
+      openModal("result-modal"); setTimeout(() => $("game-screen").classList.remove("leaving"), 400); paintResultWorld(d); syncWallet();
       for (let i = 0; i < stars; i++) { await wait(260 + i * 240); starBox.querySelectorAll("svg")[i].outerHTML = STAR_SVG(true); sfx.star(i); }
       await wait(200); sfx.coin();
     }
 
     function onLevelFail() {
       if (cfg && cfg._slow) { speedScale = SPEED_MAP[save.speed] || 1; }
-      if (fastFwd) setFast(false);
       if (finaleOn) return;
+      if (leaving) leaveOff(true); else if (fastFwd) setFast(false);
       roundEnded = true; clearHint(); busy = false; sfx.invalid();
       save.lastRes = "fail"; persistSave();
       $("result-stars").innerHTML = STAR_SVG(false).repeat(3); $("result-cards").replaceChildren();
@@ -20343,7 +20472,7 @@ const ShipLab = (() => {
     document.addEventListener("visibilitychange", () => { if (document.hidden) music.stop(); else if (save.music && audioCtx) music.start(); });
 
     if (/[?&]debug/.test(location.search)) {
-      window.__so = { zoneBake, stretchPlaces, showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
+      window.__so = { canReach, zoneBake, stretchPlaces, showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
         subState, probePath, swingCells, tidalCells, diamondKeys, handleSpecialSwap, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         FarScene, openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, litCell, BEING_OF, touchBeing, ringCells, farState: () => FS, FS: () => FS,
         // tests: how many tiles a swap would clear, with a bonus for those beside a being (0 = not a match)
