@@ -109,7 +109,7 @@
 
     const PHOTO_CUT = new Set(["orion", "horsehead", "pleiades", "crab", "ring", "pillars", "carina", "omegacen", "lmc", "andromeda", "m33", "whirlpool", "antennae", "sombrero"]);
     const photoCut = (n) => { const t = Space3D.tex && Space3D.tex(n), im = t && t.image; return im && im.naturalWidth ? im : null; };
-    const cutWait = (id) => PHOTO_CUT.has(id) ? !photoCut("pc_" + id) : FarScene.has(id) && !photoCut("fs_" + id);   // its picture is still on the way
+    const cutWait = (id) => PHOTO_CUT.has(id) ? !photoCut("pc_" + id) : FarScene.has(id) && id !== "unknown" && !photoCut("fs_" + id);   // its picture is still on the way
     function drawCelestial(ctx, cx, cy, pr, body, now = 0) {
       if (FarScene.has(body.id)) { ctx.save(); ctx.translate(cx, cy); const ok = FarScene.paint(ctx, body.id, pr); ctx.restore(); if (ok) return; }
       // a nebula, a cluster or a galaxy: small on the map the sharpened cut-out, large on a card the untouched photograph
@@ -944,7 +944,7 @@
       else if (g.type === "rock") drawRock(ctx, 15, 1, 11);
       else if (g.type === "lock") { drawGem(ctx, 3, 11); drawLock(ctx, 12, 0); }
       else if (g.type === "probe") { if (g.look === "vostok") drawVostok(ctx, 17, 0); else drawProbe(ctx, 17, 0); }
-      else if (g.type === "alien") drawBeing(ctx, g.who, 38, 0, { side: 1, awake: 1 });
+      else if (g.type === "alien" || g.type === "foe") drawBeing(ctx, g.who, 38, 0, { side: 1, awake: 1 });
       else if (g.type === "cloud") drawAcidCloud(ctx, 14, 0, 3);
       else if (g.type === "fog") drawNebulaFog(ctx, 34, 0, 4, !!g.dust);
       else if (g.type === "mission") { drawMissionMark(ctx, 34, g.kind, 1, 0, 5); if (g.kind === "rover") drawRover(ctx, 34, false, 0); if (g.kind === "beep") drawSputnik(ctx, 3, -2, 6.5, 0); }

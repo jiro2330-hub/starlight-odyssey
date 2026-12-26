@@ -22,7 +22,7 @@
       litPhase = 0; frostAim = null; wormT = 0;
       if (cfg.world === "skyturn") cfg.gravity = "down";
       for (const [r, c] of cfg.dark || []) { const t = grid[r][c]; if (t && t.kind === "gem" && !t.special && !t.locked) t.dark = 1; }
-      farStart(); putBeings();
+      farStart(); putBeings(); foeStart();
       if (cfg.signal) { const free = []; for (let r = 1; r < GRID - 1; r++) for (let c = 0; c < GRID; c++) { const t = inBoard(r, c) ? grid[r][c] : null; if (isMatchable(t) && !t.locked && !ice[r][c] && !fog[r][c]) free.push(t); } if (free.length) free[Math.floor(Math.random() * free.length)].signal = 1; }
     }
     // the place's own turn after a move; says whether tiles moved
@@ -51,6 +51,7 @@
         }
       }
       if (await beingTurn(notes)) moved = true;
+      if (cfg.foes && !allGoalsDone() && await foeTurn(notes)) moved = true;
       return moved;
     }
     // a wave of damage: marked cells that go are safe, tiles beside a match come out of the dark

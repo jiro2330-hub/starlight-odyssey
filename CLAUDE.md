@@ -1,4 +1,4 @@
-# 은하수 항해선 (Starlight Odyssey) — 고도화 팀 규칙
+# 별나루 (옛 이름: 은하수 항해선) — 고도화 팀 규칙
 
 실제 우주(궤도·탐사선·별자리·역사)를 배경으로 한 매치-3 퍼즐 게임이다. 한 개의 `index.html`과 `data/`, `vendor/`로 돌아가는 정적 웹 게임이며 GitHub Pages(jiro2330-hub/starlight-odyssey, main / root)로 배포한다. 주 사용 기기는 **아이폰(홈 화면 앱)** 이다.
 

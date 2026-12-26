@@ -38,7 +38,7 @@
       fact(L("레벨"), save.level.toLocaleString()); fact(L("다녀온 곳"), `${save.visited.length} / ${DESTS.length}`); fact(L("모은 별"), stars.toLocaleString());
       fact(L("발견한 이름"), found.toLocaleString()); fact(L("랭킹 점수"), rankScore(save.level, save.visited.length).toLocaleString());
       fact(L("항해를 시작한 날"), new Date(P.since).toLocaleDateString(LANG === "en" ? "en-US" : "ko-KR"));
-      $("pf-ver").textContent = L`은하수 항해선 버전 ${GAME_VERSION}`;
+      $("pf-ver").textContent = L`별나루 버전 ${GAME_VERSION}`;
     }
     function syncProfileChip() {
       const P = pfState(); $("pf-name").textContent = P.name;
@@ -324,6 +324,7 @@
         return { big: L`부품 ${v.part}/${SHIP_PARTS.length}`, line: L`${nm} 완성까지 ${left}판`, frac: Math.min(1, v.done / PART_LV), next: left === 1 ? L`${nm} 완성` : "" };
       }
       const c = voyCh(), d = DEST_MAP[c.dest];
+      if (c.key === "unknown") { const left = Math.max(1, UNK_LV - v.done); return { big: L`${unkNo()}번째 행성`, line: L`다음 행성까지 ${left}판`, frac: v.done / UNK_LV, next: left === 1 ? L("새 행성") : "" }; }
       if (!voyComplete()) { const cn = voyN(c), left = Math.max(1, cn - v.done); return { big: d.name, line: L`${d.name} 탐사 완료까지 ${left}판`, frac: Math.min(1, v.done / Math.max(1, cn)), next: left === 1 ? L("탐사 완료") : "" }; }
       const nx = voyNext();
       return nx ? { big: L("출항 준비"), line: L`다음 목적지 ${DEST_MAP[nx.dest].name}`, frac: 1, next: "" } : { big: L("대항해"), line: L("모든 목적지를 지났어요"), frac: 1, next: "" };

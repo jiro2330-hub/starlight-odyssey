@@ -1,6 +1,5 @@
-은하수 항해선	Starlight Odyssey
+별나루	Byeolnaru
 이름 붙은 우주를 퍼즐로 탐험하는 우주 여행 퍼즐 게임	A space-travel puzzle game where you explore the named universe through puzzles
-은하수 항해선 · Starlight Odyssey	Starlight Odyssey
 항해선 로비	Ship lobby
 탐사 포인트: 우주선 강화에 씀	Exploration points: used to upgrade your ship
 별빛 에너지: 도구와 부스터 구매에 씀	Starlight energy: used to buy tools and boosters

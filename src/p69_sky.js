@@ -488,7 +488,7 @@
         text = alt > 0 ? L`${d.name} · ${dirName(az)}쪽 하늘 · 고도 ${Math.round(alt)}°` : L`${d.name} · 지금은 지평선 아래`;
         if (alt <= 0 && SV.focus === d && !SV.centerCon) { const ri = riseInfo(d); if (ri.rise) text += L` · ${fmtSkyTime(ri.rise, loc.tz)}쯤 떠오름`; }
         const real = Math.abs(svDayOff + SV.off * 60000) < 45 * 60000;
-        if (save.observed === todayStr()) why = L("오늘 관측 완료");
+        if (SV.centerCon && save.obsCons && save.obsCons[SV.centerCon.id] && save.observed === todayStr()) why = L("이미 관측한 별자리예요");
         else if (!SV.centerCon) why = L("별자리를 가운데 원에 맞추세요");
         else if (!real) why = L("관측은 지금 시각에서만 할 수 있어요");
         else if (alt < 10) why = L("지평선에 너무 가까워요");
@@ -501,7 +501,7 @@
       btn.disabled = !can;
     }
     function doObserve() {
-      const d = SV.centerCon; if (!d || save.observed === todayStr()) return;
+      const d = SV.centerCon; if (!d) return;
       sfx.star(3); haptic(30, 2);
       observe(d);
     }

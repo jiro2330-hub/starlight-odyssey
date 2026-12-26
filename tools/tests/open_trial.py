@@ -13,7 +13,7 @@ async def main():
         real = "()=>localStorage.getItem('starlightOdysseySave_v5')"
         await pg.goto(ROOT + 'index.html?locked'); await pg.wait_for_timeout(2500)
         await pg.evaluate("()=>{const k='starlightOdysseySave_v5',s=JSON.parse(localStorage.getItem(k)||'{}');s.level=37;localStorage.setItem(k,JSON.stringify(s))}"); await pg.goto('about:blank'); await pg.goto(ROOT + 'index.html?locked'); await pg.wait_for_timeout(2500)
-        ck('잠근 상태의 도감', '184/184' not in await pg.evaluate("()=>document.getElementById('atlas-count').textContent"))
+        ck('잠근 상태의 도감', '236/236' not in await pg.evaluate("()=>document.getElementById('atlas-count').textContent"))
         await pg.goto(ROOT + 'index.html?debug&open'); r0 = await pg.evaluate(real); await pg.wait_for_timeout(5000)
         ck('레벨은 이어짐', await pg.evaluate("()=>__so.save.level") == 37)
         async def shot(n):

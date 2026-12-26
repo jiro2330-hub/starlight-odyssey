@@ -14,7 +14,7 @@
         mars: ["mars"], jupiter: ["jupiter"], saturn: ["saturn", "saturn_ring"], uranus: ["uranus"], neptune: ["neptune"],
         io: ["io"], ganymede: ["ganymede"], titan: ["titan"], triton: ["triton"], phobos: ["phobos"], deimos: ["deimos"],
         ariel: ["ariel"], miranda: ["miranda"], oberon: ["oberon"], titania: ["titania"], umbriel: ["umbriel"],
-        europa: ["europa"], callisto: ["callisto"], mimas: ["mimas"], enceladus: ["enceladus"], tethys: ["tethys"], dione: ["dione"], rhea: ["rhea"], iapetus: ["iapetus"], pluto: ["pluto"] };
+        europa: ["europa"], callisto: ["callisto"], mimas: ["mimas"], enceladus: ["enceladus"], tethys: ["tethys"], dione: ["dione"], rhea: ["rhea"], iapetus: ["iapetus"], pluto: ["pluto"], charon: ["charon"] };
       api.addTexture = (id) => { if (!TEX_FILES[id]) TEX_FILES[id] = [id]; };
       const LINEAR = { earth_clouds: 1 };
       const texURL = {}, texObj = {}, requested = {};
@@ -48,8 +48,8 @@
       const R_KM = { sun: 696000, mercury: 2440, venus: 6052, earth: 6371, moon: 1737, mars: 3390, jupiter: 69911, saturn: 58232, uranus: 25362, neptune: 24622,
         io: 1822, europa: 1561, ganymede: 2634, callisto: 2410, titan: 2575, triton: 1353, mimas: 198, enceladus: 252, tethys: 531, dione: 561, rhea: 764, iapetus: 735,
         miranda: 236, ariel: 579, umbriel: 585, titania: 789, oberon: 761, phobos: 11, deimos: 6, pluto: 1188, eris: 1163, ceres: 470, vesta: 263,
-        haumea: 816, makemake: 715, sedna: 500, quaoar: 555, arrokoth: 18, eros: 8, itokawa: 0.3, ryugu: 0.45, bennu: 0.25, didymos: 0.4 };
-      const TILT = { sun: 7.25, mercury: 0.03, venus: 177.4, earth: 23.4, moon: 6.7, mars: 25.2, jupiter: 3.1, saturn: 26.7, uranus: 97.8, neptune: 28.3, pluto: 122.5 };
+        haumea: 816, makemake: 715, sedna: 500, quaoar: 555, arrokoth: 18, eros: 8, itokawa: 0.3, ryugu: 0.45, bennu: 0.25, didymos: 0.4, charon: 606, hyperion: 135, janus: 90, pan: 14, hartley2: 0.8 };
+      const TILT = { sun: 7.25, mercury: 0.03, venus: 177.4, earth: 23.4, moon: 6.7, mars: 25.2, jupiter: 3.1, saturn: 26.7, uranus: 97.8, neptune: 28.3, pluto: 122.5, charon: 122.5 };
       const SPIN = { sun: 0.03, mercury: 0.015, venus: -0.01, earth: 0.12, moon: 0.02, mars: 0.11, jupiter: 0.28, saturn: 0.25, uranus: -0.16, neptune: 0.17 };
       // physical data (JPL small-body database) arrives from the map module
       let PHYS = {};
@@ -187,7 +187,7 @@
         io: { relief: 0.004, lunar: 0.6, sat: 1.1, tint: [1.12, 0.99, 0.74] }, europa: { relief: 0.004, lunar: 0.5 }, ganymede: { relief: 0.006, lunar: 0.7, tint: [1.0, 0.95, 0.88] }, callisto: { relief: 0.008, lunar: 0.8, gain: 1.15 },
         mimas: { relief: 0.004, lunar: 0.6 }, enceladus: { relief: 0.004, lunar: 0.45 }, tethys: { relief: 0.004, lunar: 0.6 }, dione: { relief: 0.004, lunar: 0.6 }, rhea: { relief: 0.004, lunar: 0.65 }, iapetus: { relief: 0.004, lunar: 0.7 },
         miranda: { relief: 0.01, lunar: 0.7 }, ariel: { relief: 0.01, lunar: 0.7 }, umbriel: { relief: 0.01, lunar: 0.75, gain: 0.8 }, titania: { relief: 0.01, lunar: 0.7, tint: [1.0, 0.96, 0.92] }, oberon: { relief: 0.01, lunar: 0.7, tint: [1.0, 0.95, 0.9] },
-        triton: { relief: 0.006, lunar: 0.5, haze: [0.7, 0.75, 0.85, 0.08] }, pluto: { relief: 0.006, lunar: 0.5, haze: [0.45, 0.6, 0.85, 0.14] } };
+        triton: { relief: 0.006, lunar: 0.5, haze: [0.7, 0.75, 0.85, 0.08] }, pluto: { relief: 0.006, lunar: 0.5, haze: [0.45, 0.6, 0.85, 0.14] }, charon: { relief: 0.006, lunar: 0.6 } };
       const whiteTex = (() => { const t = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; })();
       function planetMat(id, map, o = {}) {
         const k = Object.assign({}, LOOK[id], o), defs = {};

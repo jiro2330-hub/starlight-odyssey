@@ -17,6 +17,14 @@ p6d_boss.js
 p6e_places.js
 p6f_beings.js
 p6g_farrules.js
+p6h_farrules2.js
+p6i_farrules3.js
+p6j_farrules4.js
+p6k_farrules5.js
+p6l_farrules6.js
+p6l2_farrules7.js
+p6m_unknown.js
+p6n_sent.js
 p68_meta.js
 p69_sky.js
 p67_voyage.js

@@ -40,7 +40,7 @@
     function updateHUD() {
       if (!cfg) return;
       $("game-level").textContent = L`레벨 ${cfg.level.toLocaleString()}${cfg.isBoss ? L(" · 보스") : ""}`;
-      $("game-sector").textContent = curDest().name;
+      $("game-sector").textContent = sentDest().name;
       const gb = $("goal-board"); gb.replaceChildren();
       const remain = cfg.goals.reduce((n, g) => n + Math.max(0, g.target - goalCurrent(g)), 0);
       gb.classList.toggle("near", remain > 0 && remain <= 2);
@@ -182,6 +182,7 @@
       $("obs-kicker").textContent = `${z.name} · ${d.catLabel}`;
       $("obs-name").replaceChildren(d.name);
       if (LANG !== "en") { const sm = document.createElement("small"); sm.textContent = d.en; $("obs-name").append(sm); }
+      { const el = $("obs-name"); el.style.fontSize = ""; const fit = () => { const w = el.parentElement.clientWidth, rg = document.createRange(); if (!w || !el.firstChild) return; rg.selectNode(el.firstChild); const t = rg.getBoundingClientRect().width; if (t > w - 24) el.style.fontSize = Math.max(1.125, parseFloat(getComputedStyle(el).fontSize) / 16 * (w - 24) / t).toFixed(3) + "rem"; }; const kc = () => { const k = $("obs-kicker"); if (k.scrollWidth > k.clientWidth + 1 || k.getBoundingClientRect().width > innerWidth - 16) k.textContent = d.catLabel; }; fit(); kc(); requestAnimationFrame(() => { fit(); kc(); }); }
       $("obs-fact").textContent = d.fact;
       const f = foundCount(d), t = d.cards.length;
       $("exp-zone").textContent = L`${d.name} 탐사`;
@@ -205,7 +206,7 @@
 
       $("launch-label").textContent = L`Level ${save.level.toLocaleString()}`;
       renderHomeHero(d);
-      $("atlas-count").textContent = L`도감 ${save.visited.length}/${DESTS.length}`;
+      $("atlas-count").textContent = save.visited.length > 99 ? L`도감 ${save.visited.length}` : L`도감 ${save.visited.length}/${DESTS.length}`;
       $("daily-badge").hidden = !(canClaimDaily() || missionsClaimable());
       syncSideIcons(); syncProfileChip();
       syncWallet();
@@ -228,10 +229,10 @@
       jupiter: [34.40, 0.08309, 5.203], saturn: [49.94, 0.03346, 9.537], uranus: [313.23, 0.01173, 19.19], neptune: [304.88, 0.00598, 30.07]
     };
     const MOON_OF = { moon: "earth", phobos: "mars", deimos: "mars", io: "jupiter", europa: "jupiter", ganymede: "jupiter", callisto: "jupiter",
-      mimas: "saturn", enceladus: "saturn", tethys: "saturn", dione: "saturn", rhea: "saturn", titan: "saturn", iapetus: "saturn",
+      pan: "saturn", janus: "saturn", mimas: "saturn", enceladus: "saturn", tethys: "saturn", dione: "saturn", rhea: "saturn", titan: "saturn", hyperion: "saturn", iapetus: "saturn", charon: "pluto",
       miranda: "uranus", ariel: "uranus", umbriel: "uranus", titania: "uranus", oberon: "uranus", triton: "neptune" };
     const SMALL_AU = { eros: 1.46, itokawa: 1.32, ryugu: 1.19, bennu: 1.13, didymos: 1.64, vesta: 2.36, ceres: 2.77, belt: 3.0, flyby: 2.5,
-      pluto: 34.5, arrokoth: 44, haumea: 50, makemake: 53, quaoar: 43, eris: 96, sedna: 84, halley: 35, "67p": 3.5, oumuamua: 115 };
+      pluto: 34.5, arrokoth: 44, haumea: 50, makemake: 53, quaoar: 43, eris: 96, sedna: 84, halley: 35, "67p": 3.5, oumuamua: 115, hartley2: 3.5 };
     // orbital inclination (deg) of small bodies, so they float above or below the planets' plane
     const INCL = { pluto: 17.1, eris: 44, sedna: 11.9, makemake: 29, haumea: 28, quaoar: 8, halley: 162, oumuamua: 123, "67p": 7, eros: 10.8, vesta: 7.1, ceres: 10.6, didymos: 3.4, ryugu: 5.9, bennu: 6, itokawa: 1.6 };
     const daysJ2000 = (Date.now() - Date.UTC(2000, 0, 1, 12)) / 86400000;
@@ -277,7 +278,7 @@
     const D2R = Math.PI / 180, GK = 0.9856076686;
     const MOON_KM = { moon: 384400, phobos: 9376, deimos: 23463, io: 421700, europa: 671034, ganymede: 1070412, callisto: 1882709, mimas: 185539,
       enceladus: 237948, tethys: 294619, dione: 377396, rhea: 527108, titan: 1221870, iapetus: 3560820, miranda: 129390, ariel: 191020,
-      umbriel: 266000, titania: 435910, oberon: 583520, triton: 354759 };
+      umbriel: 266000, titania: 435910, oberon: 583520, triton: 354759, pan: 133584, janus: 151460, hyperion: 1481010, charon: 19596 };
     const elemOf = (id) => ORB ? (ORB.planets[id] ? { el: ORB.planets[id] } : ORB.dest[id] || null) : null;
     function perifocalToEcl(xv, yv, i, O, w) {
       const cO = Math.cos(O), sO = Math.sin(O), cw = Math.cos(w), sw = Math.sin(w), ci = Math.cos(i), si = Math.sin(i);
@@ -582,7 +583,7 @@
         const hi = hiD === d;
         const E0 = elemOf(d.id), mode = Space3D.real ? ":real" : "";
         if (E0) {
-          const isPlanet = !!PLANET_EL[d.id], comet = d.render === "comet" || d.id === "halley" || d.id === "67p" || d.id === "oumuamua";
+          const isPlanet = !!PLANET_EL[d.id], comet = d.render === "comet" || d.id === "halley" || d.id === "67p" || d.id === "hartley2" || d.id === "oumuamua";
           Space3D.mapOrbit(d.id + mode, () => orbitPoints(E0), { show: !trk && (isVisited(d) || d.id === "moon"), hi, open: !!E0.hyp,
             color: isPlanet ? d.p1 : comet ? 0x7FD4D8 : 0xC8B8A0, base: isPlanet ? 0.34 : 0.24 });
           Space3D.mapOrbit(d.id + (mode ? "" : ":real"), () => [], { show: false });
@@ -836,11 +837,11 @@
       const host = $("scale-tabs"); host.replaceChildren();
       for (const s of SCALES) {
         const b = document.createElement("button"); b.type = "button"; b.textContent = s.name;
-        const dark = s.key === "sky" && !DESTS.some(d => scaleOfDest(d) === "sky" && isDetected(d)), any = !scaleLocked(s.key) && !dark, why = dark ? L("별자리 신호를 처음 받으면 열려요") : L("태양계 탐사를 마치면 열려요");
+        const sky = s.key === "sky", any = sky || !scaleLocked(s.key), why = L("태양계 탐사를 마치면 열려요");   // the constellations are looked up at from the ground, not flown to: always open
         if (!any) { b.classList.add("locked"); b.insertAdjacentHTML("afterbegin", ICONS.lock); b.setAttribute("aria-label", s.name + ", " + why); }
         b.classList.toggle("active", s.key === mapState.scale);
         b.addEventListener("click", () => {
-          sfx.click(); if (!any) { toast(why); return; }
+          sfx.click(); if (sky) { openSkyView({}); return; } if (!any) { toast(why); return; }
           if (s.key !== mapState.scale) { linkTab = s.key; return; }
           setScaleView(s.key);
           renderScaleTabs(); showMapInfo(null);
@@ -987,6 +988,22 @@
         items.push({ d, wp, p });
       }
       items.sort((a, b) => b.p[3] - a.p[3]);
+      // small pictures that would cover each other step aside; a thin line leads back to the true place
+      if (sc.key === "galaxy" || sc.key === "stars") {
+        const li = items.filter(o => isVisited(o.d)).sort((a, b) => a.d.order - b.d.order), rad = (o) => (PHOTO_CUT.has(o.d.id) || FarScene.has(o.d.id) ? 14 : 9) * Math.min(1.7, Math.max(0.55, o.p[2]));
+        // each picture keeps a plot of its own, wide enough for the name under it, while there is room on the screen
+        const inn = li.filter(o => o.p[0] > 0 && o.p[0] < w && o.p[1] > 0 && o.p[1] < h), tight = Math.min(1, Math.sqrt(w * h * 0.34 / Math.max(1, inn.length * 64 * 46)));
+        for (const o of li) { o.q0 = [o.p[0], o.p[1]]; o.p = [...o.p]; o.in = inn.includes(o); }
+        for (let k = 0; k < 90; k++) {
+          for (let i = 0; i < li.length; i++) for (let j = i + 1; j < li.length; j++) {
+            const A = li[i].p, B = li[j].p, r = rad(li[i]) + rad(li[j]), wx = Math.max(r + 5, 64 * tight), wy = Math.max(r + 5, 46 * tight); let dx = (B[0] - A[0]) / wx, dy = (B[1] - A[1]) / wy, n = Math.hypot(dx, dy); if (n >= 1) continue; if (n < 0.01) { dx = Math.cos(j); dy = Math.sin(j); n = 1; }
+            const f = (1 - Math.min(1, n)) * 0.3 / n || 0.02; A[0] -= dx * f * wx; A[1] -= dy * f * wy; B[0] += dx * f * wx; B[1] += dy * f * wy;
+          }
+          for (const o of inn) { o.p[0] = Math.min(w - 26, Math.max(26, o.p[0])); if (o.p[0] > w - 70 && o.p[1] < 290) o.p[0] = w - 70; o.p[1] = Math.min(h - 60, Math.max(118, o.p[1])); }
+        }
+        ctx.strokeStyle = "#5C7BB5"; ctx.fillStyle = "#C3CBD8"; ctx.lineWidth = 1;
+        for (const o of li) if (Math.hypot(o.p[0] - o.q0[0], o.p[1] - o.q0[1]) > 7) { ctx.beginPath(); ctx.moveTo(...o.q0); ctx.lineTo(o.p[0], o.p[1]); ctx.stroke(); ctx.beginPath(); ctx.arc(...o.q0, 1.8, 0, TAU); ctx.fill(); }
+      }
       ctx.textAlign = "center";
       for (const { d, wp, p } of items) {
         const sz = Math.min(1.7, Math.max(0.55, p[2]));
@@ -1024,7 +1041,7 @@
         const ringR = Math.max(15 * sz, pr3 * (d.id === "saturn" ? 2.4 : 1.15) + 6);
         if (d === rec) { ctx.strokeStyle = `rgba(240,211,148,${(0.45 + 0.4 * Math.sin(now * 0.005)).toFixed(2)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p[0], p[1], ringR, 0, TAU); ctx.stroke(); }
         if (mapState.sel === d) { ctx.strokeStyle = "#F0D394"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], ringR + 4, 0, TAU); ctx.stroke(); }
-        if (v && (d === fol || (isNear(wp) && !behind(p)))) labels.push({ d, x: p[0], y: p[1] + Math.max(14 + 7 * sz, pr3 * (d.id === "saturn" ? 1.3 : 1.05) + 13), pri: d === cur || d === mapState.sel ? 3 : PLANET_EL[d.id] ? 2 : 1 });
+        if (v && (d === fol || (isNear(wp) && !behind(p)))) labels.push({ d, py: p[1], x: p[0], y: p[1] + Math.max(14 + 7 * sz, pr3 * (d.id === "saturn" ? 1.3 : 1.05) + 13), pri: d === cur || d === mapState.sel ? 3 : PLANET_EL[d.id] ? 2 : 1 });
         if (d === cur && save.voy.act >= 3 && !(is3 && mapState.ship) && !(is3 && pr3 > 45 && !Space3D.real)) {
           const a = now * 0.002, orb = Math.max(16 * sz, pr3 * (d.id === "saturn" ? 2.5 : 1.35) + 10);
           drawPlayerShip(ctx, p[0] + Math.cos(a) * orb, p[1] + Math.sin(a) * orb * (tilted ? Math.max(0.45, cam.cp) : 1), a + Math.PI / 2, pr3 > 60 ? 0.8 : 0.5, getSkin(), now);
@@ -1062,9 +1079,9 @@
       ctx.font = "600 11px Pretendard Variable, sans-serif";
       for (const lb of labels) {
         const wdt = ctx.measureText(lb.d.name).width + 6;
-        const box = [lb.x - wdt / 2, lb.y - 11, lb.x + wdt / 2, lb.y + 3];
-        if (placed.some(q => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1])) continue;
-        placed.push(box);
+        const at = lb.d.id && !is3 && lb.py != null ? [[lb.x, lb.y], [lb.x, 2 * lb.py - lb.y + 9], [lb.x + (lb.y - lb.py) + wdt / 2 - 4, lb.py + 4], [lb.x - (lb.y - lb.py) - wdt / 2 + 4, lb.py + 4]] : [[lb.x, lb.y]];
+        const boxOf = ([x, y]) => [x - wdt / 2, y - 11, x + wdt / 2, y + 3], ok = at.find(q => { const b = boxOf(q); return !(at.length > 1 && (b[0] < 4 || b[2] > w - 4)) && !placed.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]) && !(at.length > 1 && labels.some(o => o !== lb && o.py != null && b[0] < o.x + 9 && b[2] > o.x - 9 && b[1] < o.py + 9 && b[3] > o.py - 9)); });
+        if (!ok) continue; [lb.x, lb.y] = ok; placed.push(boxOf(ok));
         ctx.fillStyle = "rgba(5,9,24,0.75)"; ctx.fillText(lb.d.name, lb.x + 1, lb.y + 1);
         ctx.fillStyle = lb.d === cur ? "#F0D394" : lb.color || "rgba(242,234,214,0.85)"; ctx.fillText(lb.d.name, lb.x, lb.y);
       }
@@ -1122,7 +1139,8 @@
       if (where === "lobby") { mapGL.hidden = false; mapGL.style.visibility = ""; }
       else if (sim.homeReal) { sim.homeReal = false; sim.idx = sim.mapIdx; sim.days = sim.mapDays; sim.moonA = sim.mapMoonA; }   // the map gets its own (fast) clock back
     }
-    const HOME_LONG = new Set(["halley", "67p", "oumuamua", "eros", "itokawa", "arrokoth"]);
+    const DRAWN = new Set(["charon", "hyperion", "janus", "pan", "hartley2"]);   // small worlds drawn by hand from their measured shapes (tools/make_shapes.py)
+    const HOME_LONG = new Set(["halley", "67p", "oumuamua", "eros", "itokawa", "arrokoth", "hyperion", "janus", "hartley2"]);
     lobbyHook = (ctx, w, h, now, cx, cy, pr, avail) => {
       const d = lobbyBody;
       // beyond the Solar System: the destination's real photograph, made 3D, with the ship circling it
@@ -1130,7 +1148,7 @@
         if (!Space3D.photoRender(d.id, w, h, now, h / 2 - cy, avail)) return false;
         glHome("lobby"); lobbyGL = true;
         drawHomeOrbit(ctx, w, h, cx, cy, Math.min(w * 0.3, avail * 0.3), now, 0);   // the photograph has no hard edge: nothing is hidden behind it
-        const cr = FarScene.has(d.id) ? L("그림: 알려진 사실에 맞춰 그린 상상도") : d.id === "cmb" ? L("우주 배경 복사: 실제 측정과 같은 통계로 만든 지도") : ["cygx1", "sgrA", "m87"].includes(d.id) ? L("그림: 빛이 휘는 정도를 계산해 그린 모습") : PHOTO_CREDIT[d.id];
+        const cr = d.id === "unknown" ? L("그림: 이 게임이 지어낸 행성") : FarScene.has(d.id) ? L("그림: 알려진 사실에 맞춰 그린 상상도") : d.id === "cmb" ? L("우주 배경 복사: 실제 측정과 같은 통계로 만든 지도") : ["cygx1", "sgrA", "m87"].includes(d.id) ? L("그림: 빛이 휘는 정도를 계산해 그린 모습") : PHOTO_CREDIT[d.id];
         if (cr) { ctx.font = "500 9.5px Pretendard Variable, sans-serif"; ctx.textAlign = "right"; ctx.fillStyle = "rgba(242,234,214,0.5)"; ctx.fillText((["cmb", "cygx1", "sgrA", "m87"].includes(d.id) || FarScene.has(d.id) ? "" : L("사진: ")) + cr + (PHOTO_CREDIT[d.id] && !["cygx1", "sgrA", "m87"].includes(d.id) ? L(" · 선명하게 가공") : ""), w - 10, Math.min(h - 6, avail - 4)); ctx.textAlign = "start"; }
         return true;
       }
@@ -1225,9 +1243,10 @@
       const nm = document.createElement("div"); nm.className = "mi-name"; nm.textContent = v ? d.name : L("미확인 천체"); box.appendChild(nm);
       const sub = document.createElement("div"); sub.className = "mi-sub";
       if (v) sub.textContent = L`${z.name} · ${d.catLabel} · 이름 ${foundCount(d)}/${d.cards.length} 발견`;
+      else if (isCons(d)) sub.textContent = L("밤하늘에서 관측하면 이름이 밝혀져요");
       else if (canReach(d)) sub.textContent = L`${z.name} · 가 보면 정체가 드러나요`;
       else if (!spineOK(d)) sub.textContent = `${z.name} · ${voyBlockMsg(d)}`;   // no ship yet, or not its turn: an upgrade would not help
-      else sub.textContent = `${z.name} · ${d.zi > save.ship.engine ? L`엔진 ${d.zi}단계(${ZONES[d.zi].engine}) 필요` : L`항속 거리 ${d.range}단계 필요`}`;
+      else sub.textContent = `${z.name} · ${d.zi > save.ship.engine ? L`엔진 ${engNo(d.zi)}단계(${ZONES[d.zi].engine}) 필요` : L`항속 거리 ${d.range}단계 필요`}`;
       box.appendChild(sub);
       const inf = v && ((LANG === "en" ? window.DEST_INFO_EN : window.DEST_INFO) || {})[d.id];
       if (inf && inf.f) { const f = document.createElement("div"); f.className = "mi-found"; f.textContent = (d.cat === "constellation" ? L("기원: ") : L("발견: ")) + inf.f; box.appendChild(f); }
@@ -1237,7 +1256,8 @@
       if (v && skyJoinHas(d)) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.wordBreak = "keep-all"; b.textContent = L("별 이어 보기"); b.addEventListener("click", () => { sfx.click(); skyJoin(d); }); row.appendChild(b); }
       if (v && flyInHas(d)) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.wordBreak = "keep-all"; b.textContent = L("들어가 보기"); b.addEventListener("click", () => { sfx.click(); playFlyIn(d); }); row.appendChild(b); }
       const go = document.createElement("button"); go.type = "button"; go.className = "btn primary";
-      if (here) { go.textContent = L("지금 여기 있어요"); go.disabled = true; }
+      if (isCons(d)) { go.textContent = L("밤하늘에서 찾기"); go.addEventListener("click", () => { sfx.click(); openSkyView({ focus: d }); }); }
+      else if (here) { go.textContent = L("지금 여기 있어요"); go.disabled = true; }
       else if (canReach(d)) { go.textContent = L("출발"); go.addEventListener("click", () => { sfx.click(); startTravel(d); }); }
       else if (!spineOK(d)) { go.textContent = L("퍼즐 풀기"); go.addEventListener("click", () => { sfx.click(); openLobby(); openPreLevel(); }); }
       else { go.textContent = L("정비소로"); go.addEventListener("click", () => { sfx.click(); openShop("upgrade"); }); }
@@ -1681,7 +1701,7 @@
       const level = save.level, d = curDest();
       const c = getLevelConfig(level, d);
       const vg = voyGoal();
-      $("pre-sector").textContent = L`${d.name} 궤도 · ${zoneOf(d).name}`;
+      $("pre-sector").textContent = c.sent ? L`${c.sent.year}년 · ${DEST_MAP[c.sent.id].name}` : L`${d.name} 궤도 · ${zoneOf(d).name}`;
       if (vg.sub) { const n = document.createElement("div"); n.textContent = vg.sub; $("pre-sector").appendChild(n); }
       const kind = (c.hist ? L(" · 역사 임무") : c.isBoss ? L(" · 보스") : c.shower ? L(" · 유성우 보너스") : c.hard ? L(" · 어려운 판") : "");
       const ti = $("pre-title"); ti.textContent = L`레벨 ${level.toLocaleString()}`;
@@ -1752,7 +1772,7 @@
       if (save.lastRes === "fail") save.streak = 0;
       const sk = save.streak || 0, skMoves = Math.min(3, Math.floor(sk / 2));
       movesTotal = cfg.moves + (boosters.plusMoves ? 3 : 0) + skMoves; movesLeft = movesTotal;
-      progress = { energy: 0, gems: {}, ice: 0, rock: 0, lock: 0, probe: 0, cloud: 0, fog: 0, boss: 0, mission: 0, alien: 0 };
+      progress = { energy: 0, gems: {}, ice: 0, rock: 0, lock: 0, probe: 0, cloud: 0, fog: 0, boss: 0, mission: 0, alien: 0, foe: 0 };
       fever = 0; score = 0; selected = null; drag = null; busy = false; roundEnded = false; askDone(); hintPair = []; armedTool = null; contCount = 0;
       resizeBoard(); buildBoard();
       const free = [];
@@ -1762,10 +1782,10 @@
       if (boosters.blackhole && free.length) pickFree().special = "rainbow";
       const ev = eventFor(d);
       if (ev && ev.kind === "meteor") for (let i = 0; i < 4 && free.length; i++) { const t = pickFree(); t.kind = "rock"; t.hp = 1; t.special = null; }
-      drawGameSky(d, ev);
+      drawGameSky(sentDest(), ev);
       setTimeout(() => warmDisc(d, resultWorldPx()), 1800);   // the big globe for the end of the level
       updateHUD(); syncTools();
-      let tip = L`${d.name} 궤도에서 탐사 중이에요. 같은 색 3개를 맞추세요.`;
+      let tip = L`${sentDest().name} 궤도에서 탐사 중이에요. 같은 색 3개를 맞추세요.`;
       if (cfg.level === 1) tip = L("천체를 옆 칸으로 밀어 같은 색 3개를 맞추세요. 4개는 탐사선, 2×2는 인공위성이 됩니다.");
       else if (cfg.intro) { tip = MECH_TIPS[cfg.intro]; if (cfg.intro === "color6") { const say = tip; setTimeout(() => toast(say), 900); } }
       else if (cfg.level === 6) tip = MECH_TIPS.shape;
@@ -1773,10 +1793,10 @@
       const wk = cfg.boss ? cfg.boss.kind : cfg.world;
       if (wk && WORLD_TIPS[wk] && !cfg.intro) {
         tip = WORLD_TIPS[wk];
-        if (!save.seenWorld[wk]) { save.seenWorld[wk] = 1; persistSave(); setTimeout(() => toast(tip), 900); }
+        if (!cfg.sent && !save.seenWorld[wk]) { save.seenWorld[wk] = 1; persistSave(); setTimeout(() => toast(tip), 900); }
       }
       if (cfg.signal && !save.seenWorld.signal) { save.seenWorld.signal = 1; persistSave(); setTimeout(() => toast(L("이상한 신호가 잡혔어요. 하얀 파문이 이는 천체를 터뜨려 보세요.")), 2600); }
-      if (cfg.mission && !cfg.hist) { tip = MISSION_TIP[cfg.mission.kind]; if (!save.seenWorld["m_" + cfg.mission.kind]) { save.seenWorld["m_" + cfg.mission.kind] = 1; persistSave(); setTimeout(() => toast(tip), 1000); } }
+      if (cfg.mission && !cfg.hist) { tip = MISSION_TIP[cfg.mission.kind]; if (!cfg.sent && !save.seenWorld["m_" + cfg.mission.kind]) { save.seenWorld["m_" + cfg.mission.kind] = 1; persistSave(); setTimeout(() => toast(tip), 1000); } }
       if (!cfg.hist && !cfg.boss && !cfg.intro) {   // a rock or ice of a strength not met before: said once
         const top = { rock: Math.max(0, ...cfg.rocks.map(x => x[2] || 1)), ice: Math.max(0, ...cfg.ice.map(x => x[2] || 1)) };
         for (const k of ["rock", "ice"]) for (let n = 2; n <= top[k]; n++) if (!save.seenWorld[k + n] && (k === "rock" ? cfg.rocks : cfg.ice).some(x => x[2] === n)) { save.seenWorld[k + n] = 1; persistSave(); tip = TOUGH_TIP[k + n]; const say = tip; setTimeout(() => toast(say), 1000); n = 9; }
@@ -1885,10 +1905,10 @@
       const vg = voyGoal(), vline = document.createElement("div"); vline.className = "rc-title voy";
       vline.textContent = vg.line || ""; if (vg.line) rc.appendChild(vline);
       const nxD = vg.nextDest || null;
-      if (nxD && !isVisited(nxD) && !canReach(nxD) && !(nxD.zi > save.ship.engine && save.tp >= ENGINE_COST[save.ship.engine + 1])) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = voyBlockMsg(nxD); rc.appendChild(tt); }
+      if (nxD && !isVisited(nxD) && !canReach(nxD) && !(nxD.zi > save.ship.engine && save.tp >= ENGINE_COST[engNext(save.ship.engine)])) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = voyBlockMsg(nxD); rc.appendChild(tt); }
       const launches = vEv.filter(x => x.kind === "launch");
       if (launches.length) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.classList.add("set"); tt.textContent = L`발사 준비 완료 · ${launches.map(x => x.e.p.name).join(", ")}`; rc.appendChild(tt); }
-      const eng = save.ship.engine + 1;
+      const eng = engNext(save.ship.engine);
       if (save.voy.act === 3 && eng < ZONES.length && save.tp >= ENGINE_COST[eng] && !recommendDest()) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = L`엔진을 ${ZONES[eng].engine}(으)로 강화할 수 있어요`; rc.appendChild(tt); }
       const prim = $("result-primary"), sec = $("result-secondary");
       sec.textContent = L("홈으로"); sec.onclick = () => { sfx.click(); closeModal("result-modal"); openLobby(); };
@@ -2010,8 +2030,8 @@
         const card = document.createElement("button"); card.type = "button"; card.className = "atlas-card" + (v ? "" : " locked") + (here ? " current" : "");
         const cv = document.createElement("canvas"); card.appendChild(cv);
         const nm = document.createElement("b"); nm.textContent = v ? d.name : L("미확인"); card.appendChild(nm);
-        const sm = document.createElement("small"); sm.textContent = !v ? L("가 보면 드러나요") : (here ? L("지금 여기") + " · " : "") + L`이름 ${foundCount(d).toLocaleString()} / ${d.cards.length.toLocaleString()}`; card.appendChild(sm);
-        card.addEventListener("click", () => { if (!v) { toast(L("가 보면 정체가 드러나요.")); return; } sfx.click(); openDetail(d); });
+        const sm = document.createElement("small"); sm.textContent = !v ? isCons(d) ? L("밤하늘에서 관측하면 드러나요") : L("가 보면 드러나요") : (here ? L("지금 여기") + " · " : "") + L`이름 ${foundCount(d).toLocaleString()} / ${d.cards.length.toLocaleString()}`; card.appendChild(sm);
+        card.addEventListener("click", () => { if (!v) { if (isCons(d)) { sfx.click(); closeModal("atlas-modal"); openSkyView({ focus: d }); return; } toast(L("가 보면 정체가 드러나요.")); return; } sfx.click(); openDetail(d); });
         list.appendChild(card);
         todo.push(() => { if (v) paintWorld(cv, d); else { const s = sizeCanvas(cv); if (s) { const { ctx, w, h } = s; ctx.strokeStyle = "#86B6FF"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.4, 0, TAU); ctx.stroke(); } } });
       }
@@ -2043,7 +2063,7 @@
       if (INF) { if (INF.f) factRows.push([d.cat === "constellation" ? L("기원") : L("발견"), INF.f]); for (const kv of INF.k || []) if (!factRows.some(r => r[0] === kv[0])) factRows.push(kv); }
       for (const [k, v] of factRows) { const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); dd.textContent = v; dl.append(dt, dd); }
       $("detail-fact").textContent = d.fact;
-      $("detail-more").textContent = d.more || ""; { let cr = $("detail-credit"); if (!cr) { cr = document.createElement("p"); cr.id = "detail-credit"; cr.className = "note"; $("detail-more").after(cr); } const ph = PHOTO_CUT.has(d.id) ? L("사진: ") + PHOTO_CREDIT[d.id] : FarScene.has(d.id) ? L("그림: 알려진 사실에 맞춰 그린 상상도") : ""; cr.textContent = ph; cr.hidden = !ph; } $("detail-more").hidden = !d.more;
+      $("detail-more").textContent = d.more || ""; { let cr = $("detail-credit"); if (!cr) { cr = document.createElement("p"); cr.id = "detail-credit"; cr.className = "note"; $("detail-more").after(cr); } const ph = PHOTO_CUT.has(d.id) ? L("사진: ") + PHOTO_CREDIT[d.id] : d.id === "unknown" ? L("그림: 이 게임이 지어낸 행성") : FarScene.has(d.id) || DRAWN.has(d.id) ? L("그림: 알려진 사실에 맞춰 그린 상상도") : ""; cr.textContent = ph; cr.hidden = !ph; } $("detail-more").hidden = !d.more;
       const hist = $("detail-hist"); hist.replaceChildren();
       for (const para of (INF && INF.t) || []) { if (!para) continue; const p = document.createElement("p"); p.textContent = para; hist.appendChild(p); }
       $("detail-hist-label").hidden = hist.hidden = !hist.childElementCount;
@@ -2312,8 +2332,8 @@
     }
     // the engine that opens the next stretch of space, and the range: used by the ship tab
     function engineRow(list) {
-      const e = save.ship.engine, nx = e + 1, early = save.voy.act !== 3, last = nx >= ZONES.length;
-      const it = dpRow(list, null, L`엔진 · ${ZONES[e].engine}`, last ? L("모든 구간이 열렸어요") : L`다음: ${ZONES[nx].engine} → ${ZONES[nx].name}`, `${e} / ${ZONES.length - 1}`);
+      const e = save.ship.engine, nx = engNext(e), early = save.voy.act !== 3, last = nx >= ZONES.length;
+      const it = dpRow(list, null, L`엔진 · ${ZONES[e].engine}`, last ? L("모든 구간이 열렸어요") : L`다음: ${ZONES[nx].engine} → ${ZONES[nx].name}`, `${engNo(e)} / ${ENG_MAX}`);
       if (last) it.appendChild(ownedTag(L("최대")));
       else {
         const cost = ENGINE_COST[nx], bar = document.createElement("div"); bar.className = "sh-bar"; bar.innerHTML = "<i></i>"; bar.firstChild.style.width = Math.min(100, save.tp / cost * 100) + "%"; it.querySelector(".dt").appendChild(bar);
@@ -2500,7 +2520,7 @@
     const openSettings = () => { sfx.click(); syncSettings(); openModal("settings-modal"); };
     $("settings-btn").addEventListener("click", openSettings);
     // the baked pictures arrive a moment after the first screen: repaint what was drawn without them
-    pcThen.push(() => { try { syncSideIcons(); } catch (e) { /* not on the home */ } if (cfg && $("game-screen").classList.contains("active")) { updateHUD(); drawGameSky(curDest(), null); } });
+    pcThen.push(() => { try { syncSideIcons(); } catch (e) { /* not on the home */ } if (cfg && $("game-screen").classList.contains("active")) { updateHUD(); drawGameSky(sentDest(), null); } });
     $("game-settings").addEventListener("click", openSettings);
     $("set-music").addEventListener("click", () => { save.music = !save.music; persistSave(); save.music ? music.start() : music.stop(); syncSettings(); });
     $("set-sound").addEventListener("click", () => { save.sound = !save.sound; persistSave(); sfx.click(); syncSettings(); });
@@ -2654,14 +2674,16 @@
     document.addEventListener("visibilitychange", () => { if (document.hidden) music.stop(); else if (save.music && audioCtx) music.start(); });
 
     if (/[?&]debug/.test(location.search)) {
-      window.__so = { showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
+      window.__so = { zoneBake, stretchPlaces, showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
         subState, probePath, swingCells, tidalCells, diamondKeys, handleSpecialSwap, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         FarScene, openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, litCell, BEING_OF, touchBeing, ringCells, farState: () => FS, FS: () => FS,
         // tests: how many tiles a swap would clear, with a bonus for those beside a being (0 = not a match)
         tryMove: (a, b) => { if (!inBoard(b.r, b.c) || !inBoard(a.r, a.c) || !litCell(a.r, a.c) || !litCell(b.r, b.c) || !isMovable(grid[a.r][a.c]) || !isMovable(grid[b.r][b.c])) return 0; const f = (p, q) => { const t = grid[p.r][p.c]; grid[p.r][p.c] = grid[q.r][q.c]; grid[q.r][q.c] = t; }, m = mirrorPair(a, b); f(a, b); if (m) f(m.a, m.b);
-          const hit = findMatches(); let n = hit.size; if (n) { const need = new Set(cfg.goals.filter(g => g.type === "gem" && goalCurrent(g) < g.target).map(g => g.gemId)), tw = new Set(); for (const k of hit) { const [r, c] = parseK(k); if (grid[r][c] && need.has(grid[r][c].gemId)) n += 1; if (ice[r][c]) n += 1; if (farOn()) { const w = cfg.world; if (w === "thread" && grid[r][c].link) n += 4; if (w === "echo" && ringOf(r, c) === FS.ring) n += 2; if (w === "lava" && r >= lavaTop(c) - 1) n += 4; if (w === "dustring" && FS.dust.has(k)) n += 3; } for (const [y, x] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) if (inBoard(y, x) && isBeing(grid[y][x]) && !grid[y][x].awake) { if (grid[y][x].who === "twin") { tw.add(K(y, x)); if (tw.has(K(y, 7 - x))) n += 8; } else n += 5; } } }
+          const hit = findMatches(); let n = hit.size; if (n) { const need = new Set(cfg.goals.filter(g => g.type === "gem" && goalCurrent(g) < g.target).map(g => g.gemId)), tw = new Set(); for (const k of hit) { const [r, c] = parseK(k); if (grid[r][c] && need.has(grid[r][c].gemId)) n += 1; if (ice[r][c]) n += 1; if (farOn()) { const w = cfg.world; if (w === "thread" && grid[r][c].link) n += 4; if (w === "echo" && ringOf(r, c) === FS.ring) n += 2; if (w === "lava" && r >= lavaTop(c) - 1) n += 4; if (w === "dustring" && FS.dust.has(k)) n += 3; if (farX("bot")) n += farX("bot")(r, c); if (w === "slide") for (const [y, x] of beingCells()) if (Math.abs(y - r) + Math.abs(x - c) === 1) { const dr = y - r, dc = x - c; const ok = SLIDE_HOLES.some(h => dr ? h[1] === x : h[0] === y) ? 9 : -1; n += ok; } if (w === "feed") for (const [y, x] of beingCells()) if (Math.abs(y - r) + Math.abs(x - c) === 1 && grid[y][x].want === grid[r][c].gemId) n += 9; if (w === "quad" && !FS.on[(r > 3 ? 2 : 0) + (c > 3 ? 1 : 0)]) n += 3; if (w === "cradle" && FS.cr.some(q => q.r === r && q.c === c)) n += 6; if (w === "order" && grid[r][c].gemId === FS.want) n += 4; if (w === "jet" && grid[r][c].gemId === FS.want && (c === 3 || c === 4)) n -= 1; if (w === "lens" && FS.l.some(([a, b]) => r >= a && r < a + 2 && c >= b && c < b + 2)) n += 3; } for (const [y, x] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) if (inBoard(y, x) && isBeing(grid[y][x]) && !grid[y][x].awake) { if (grid[y][x].who === "twin") { tw.add(K(y, x)); if (tw.has(K(y, 7 - x))) n += 8; } else n += 5; } } }
+          if (n && cfg.foes) n += foeBot([...hit].map(k => parseK(k)));
+          if (n && farX("botEnd")) n += farX("botEnd")(b);
           if (n && cfg.world === "lure") for (const [r, c] of beingCells()) { const near = (y, x) => Math.min(...FS.pools.map(q => Math.abs(q[0] - y) + Math.abs(q[1] - x))); let y = r, x = c; for (let i = 0; i < 2; i++) { const dy = b.r - y, dx = b.c - x; if (Math.abs(dy) >= Math.abs(dx)) y += Math.sign(dy); else x += Math.sign(dx); } n += 4 * Math.max(0, near(r, c) - near(y, x)); }
-          if (m) f(m.a, m.b); f(a, b); return n; }, setPlaceTry: (k) => { placeTry = k; }, setSignalTry: (v) => { signalTry = v; }, openSignal, worldOf, FAR_RULES, get frostAim() { return frostAim; }, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
+          if (m) f(m.a, m.b); f(a, b); return n; }, setPlaceTry: (k) => { placeTry = k; }, setFoeTry: (o) => { foeTry = o; }, setSentTry: (n) => { sentTry = n; }, SENT, SENT_AT, storyLevel, unkPlan, unkName, BEINGS, foeCells, FOE_DO, FOE_KINDS, ink: () => ink, isCons, engNext, syncObserve, voyNext, voyComplete, setSignalTry: (v) => { signalTry = v; }, openSignal, worldOf, FAR_RULES, get frostAim() { return frostAim; }, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
         craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, playApollo, playBlackHole, playFlyIn, solarDone, zoomAt, CraftFile, hitCells: (ks) => applyDamage(new Set(ks), new Set()), hurtBoss, bossPenalty, bossIceLeft, bossAim, bossStrike, setBossTry: (k) => { bossTry = k; }, bossKindOf, BOSS, get fog() { return fog; }, get iceGrid() { return ice; }, skyJoin, skyJoinHas, subWeekPair, flyTo, voyClock, spineOK, showStory, voyStoryFor, MODS, modLv, voyN, shipUpgrade, observe, robotTrip, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
       };

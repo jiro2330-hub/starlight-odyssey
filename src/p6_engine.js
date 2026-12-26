@@ -312,7 +312,7 @@
         if (t.kind === "rock") drawRock(bCtx, rad * 1.1, t.hp, t.seed);
         else if (t.kind === "cloud") drawAcidCloud(bCtx, rad * 1.15, now, t.seed);
         else if (t.kind === "probe") { if (cfg && cfg.probeLook === "vostok") drawVostok(bCtx, rad * 1.05, now); else drawProbe(bCtx, rad * 1.05, now); }
-        else if (t.kind === "alien") drawBeing(bCtx, t.who, cell * 1.02, now, { seed: t.seed, side: t.side, awake: t.awake, hitMove: t.hitMove, up: hgr < 0 });
+        else if (t.kind === "alien") drawBeing(bCtx, t.who, cell * 1.02, now, { seed: t.seed, side: t.side, awake: t.awake, hitMove: t.hitMove, up: hgr < 0, heat: t.heat, want: t.want, open: FS.open, board: 1 });
         else if (t.special) drawSpecial(bCtx, t.special, t.gemId, rad, now);
         else if (t.dark) drawDark(bCtx, rad, now, t.seed);
         else if (t.highlight > 0) { drawGemFast(bCtx, t.gemId, rad); const a0 = bCtx.globalAlpha; bCtx.globalAlpha = a0 * Math.min(1, t.highlight); drawGemGlow(bCtx, t.gemId, rad); bCtx.globalAlpha = a0; }   // the soft edge fades in over the plain gem
@@ -638,7 +638,7 @@
         if (t.signal) signalCaught(r, c);
         if (!t.special) progress.gems[t.gemId] = (progress.gems[t.gemId] || 0) + 1;
         grid[r][c] = null; cleared++;
-        clearedCells.push([r, c, key]);
+        clearedCells.push([r, c, key, t.gemId]);
       }
       if (splashFrom) {
         for (const [r, c, key] of clearedCells) {
@@ -804,7 +804,7 @@
         for (const ns of created) {
           const t = grid[ns.anchor.r][ns.anchor.c];
           protectedKeys.add(K(ns.anchor.r, ns.anchor.c));
-          if (t) { if (t.locked) { if (!t.fromBoss) progress.lock++; sfx.unlock(); } if (t.signal) { t.signal = 0; signalCaught(ns.anchor.r, ns.anchor.c); } t.special = ns.type; t.locked = false; t.highlight = 0; t.scaleX = t.scaleY = 1.38; spawnRing(ns.anchor.c, ns.anchor.r, "#FFFFFF", 1.3); }
+          if (t) { if (t.locked) { if (!t.fromBoss) progress.lock++; sfx.unlock(); } if (t.signal) { t.signal = 0; signalCaught(ns.anchor.r, ns.anchor.c); } t.special = ns.type; t.locked = false; t.highlight = 0; t.scaleX = t.scaleY = 1.38; spawnRing(ns.anchor.c, ns.anchor.r, "#FFFFFF", 1.3); if (farOn() && farX("born")) farX("born")(ns.type, ns.anchor.r, ns.anchor.c); }
         }
         fxChain = combo > 1;
         const { expanded, planeLaunches } = expandWave(matches, protectedKeys);

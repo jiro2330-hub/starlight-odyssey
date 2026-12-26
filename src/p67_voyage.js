@@ -96,51 +96,166 @@
     const SHIP_PARTS = [L("엔진"), L("선체"), L("연료 탱크"), L("항법 컴퓨터"), L("생명 유지 장치"), L("태양 전지판"), L("통신 안테나"), L("착륙 장치")];
     const PART_LV = 3;
     // act 3: where our ship goes, in the order the probes first went (levels to clear at each place before moving on)
+    // 2026-12-25: every place there is, one after another. The constellations are not on the way: they are shapes seen from the Earth, found by looking up (p69_sky.js)
     const SPINE = [
       { key: "home", dest: "moon", n: 0 },
       { key: "venus", dest: "venus", n: 8 },
-      { key: "mars", dest: "mars", n: 10, side: ["phobos", "deimos", "eros", "itokawa", "ryugu", "bennu", "didymos", "vesta", "ceres", "belt", "flyby", "trojans"] },
-      { key: "jupiter", dest: "jupiter", n: 12, side: ["io", "europa", "ganymede", "callisto"] },
+      { key: "mars", dest: "mars", n: 10 },
+      { key: "ryugu", dest: "ryugu", n: 3 },
+      { key: "bennu", dest: "bennu", n: 3 },
+      { key: "itokawa", dest: "itokawa", n: 3 },
+      { key: "eros", dest: "eros", n: 3 },
+      { key: "didymos", dest: "didymos", n: 3 },
+      { key: "vesta", dest: "vesta", n: 3 },
+      { key: "ceres", dest: "ceres", n: 8 },
+      { key: "belt", dest: "belt", n: 3 },
+      { key: "flyby", dest: "flyby", n: 3 },
+      { key: "phobos", dest: "phobos", n: 3 },
+      { key: "deimos", dest: "deimos", n: 3 },
+      { key: "jupiter", dest: "jupiter", n: 12 },
+      { key: "seesaw", dest: "hartley2", n: 8 },
+      { key: "io", dest: "io", n: 3 },
+      { key: "europa", dest: "europa", n: 8 },
+      { key: "ganymede", dest: "ganymede", n: 3 },
+      { key: "callisto", dest: "callisto", n: 3 },
+      { key: "trojans", dest: "trojans", n: 3 },
       { key: "mercury", dest: "mercury", n: 10 },
-      { key: "saturn", dest: "saturn", n: 14, side: ["mimas", "enceladus", "tethys", "rhea", "dione", "titan", "iapetus"] },
-      { key: "uranus", dest: "uranus", n: 14, side: ["miranda", "ariel", "umbriel", "titania", "oberon"] },
-      { key: "neptune", dest: "neptune", n: 16, side: ["triton"] },
-      { key: "pluto", dest: "pluto", n: 16, side: ["arrokoth", "haumea", "makemake", "quaoar", "eris", "sedna", "halley", "67p", "oumuamua"] },
-      { key: "stars", dest: "alphacen", n: 20, future: 1, zoneSide: 7 },
+      { key: "saturn", dest: "saturn", n: 12 },
+      { key: "sweep", dest: "pan", n: 8 },
+      { key: "moons", dest: "janus", n: 8 },
+      { key: "mimas", dest: "mimas", n: 3 },
+      { key: "enceladus", dest: "enceladus", n: 8 },
+      { key: "tethys", dest: "tethys", n: 3 },
+      { key: "dione", dest: "dione", n: 3 },
+      { key: "rhea", dest: "rhea", n: 3 },
+      { key: "titan", dest: "titan", n: 8 },
+      { key: "dice", dest: "hyperion", n: 8 },
+      { key: "iapetus", dest: "iapetus", n: 3 },
+      { key: "uranus", dest: "uranus", n: 12 },
+      { key: "miranda", dest: "miranda", n: 3 },
+      { key: "ariel", dest: "ariel", n: 3 },
+      { key: "umbriel", dest: "umbriel", n: 3 },
+      { key: "titania", dest: "titania", n: 3 },
+      { key: "oberon", dest: "oberon", n: 3 },
+      { key: "neptune", dest: "neptune", n: 12 },
+      { key: "triton", dest: "triton", n: 8 },
+      { key: "pluto", dest: "pluto", n: 12 },
+      { key: "ferry", dest: "charon", n: 8 },
+      { key: "arrokoth", dest: "arrokoth", n: 3 },
+      { key: "haumea", dest: "haumea", n: 3 },
+      { key: "makemake", dest: "makemake", n: 3 },
+      { key: "quaoar", dest: "quaoar", n: 3 },
+      { key: "eris", dest: "eris", n: 3 },
+      { key: "sedna", dest: "sedna", n: 3 },
+      { key: "67p", dest: "67p", n: 3 },
+      { key: "oumuamua", dest: "oumuamua", n: 3 },
+      { key: "halley", dest: "halley", n: 8 },
+      { key: "stars", dest: "alphacen", n: 12, future: 1 },
+      { key: "barnard", dest: "barnard", n: 5 },
+      { key: "flare", dest: "proxima", n: 8 },
+      { key: "sirius", dest: "sirius", n: 5 },
       { key: "mirror", dest: "ltt9779", n: 10 },
-      { key: "north", dest: "con-UMa", n: 20, zoneSide: 8 },
+      { key: "epseri", dest: "epseri", n: 5 },
+      { key: "forge", dest: "gj367", n: 8 },
+      { key: "slide", dest: "lhs1140", n: 8 },
+      { key: "vega", dest: "vega", n: 5 },
+      { key: "fomalhaut", dest: "fomalhaut", n: 5 },
       { key: "gale", dest: "hd189733", n: 8 },
-      { key: "zodiac", dest: "con-Leo", n: 20, zoneSide: 9 },
+      { key: "tide", dest: "hd80606", n: 8 },
+      { key: "51peg", dest: "51peg", n: 5 },
+      { key: "suns", dest: "kepler16", n: 8 },
+      { key: "55cnc", dest: "55cnc", n: 5 },
+      { key: "recipe", dest: "kepler452", n: 8 },
+      { key: "whirl", dest: "betapic", n: 8 },
       { key: "lure", dest: "k218", n: 8 },
+      { key: "muara", dest: "muara", n: 5 },
+      { key: "upsand", dest: "upsand", n: 5 },
+      { key: "ash", dest: "psrb1257", n: 8 },
       { key: "lava", dest: "k2141", n: 8 },
-      { key: "south", dest: "con-Cru", n: 20, zoneSide: 10 },
+      { key: "42dra", dest: "42dra", n: 5 },
+      { key: "quad", dest: "hr8799", n: 8 },
+      { key: "puff", dest: "wasp107", n: 8 },
+      { key: "trappist", dest: "trappist", n: 5 },
+      { key: "beam", dest: "wasp17", n: 8 },
+      { key: "gamcep", dest: "gamcep", n: 5 },
+      { key: "timer", dest: "osiris", n: 8 },
       { key: "lantern", dest: "pso318", n: 8 },
+      { key: "14and", dest: "14and", n: 5 },
+      { key: "melt", dest: "wasp76", n: 8 },
+      { key: "streak", dest: "kepler51", n: 8 },
+      { key: "polaris", dest: "polaris", n: 5 },
+      { key: "feed", dest: "pds70", n: 8 },
+      { key: "rhythm", dest: "toi178", n: 8 },
+      { key: "8umi", dest: "8umi", n: 5 },
       { key: "heat", dest: "kelt9", n: 8 },
-      { key: "galaxy", dest: "orion", n: 24, zoneSide: 11 },
+      { key: "rooms", dest: "kepler90", n: 8 },
+      { key: "betelgeuse", dest: "betelgeuse", n: 5 },
+      { key: "seek", dest: "tres2", n: 8 },
+      { key: "galaxy", dest: "orion", n: 12 },
+      { key: "horsehead", dest: "horsehead", n: 5 },
+      { key: "pleiades", dest: "pleiades", n: 5 },
+      { key: "balance", dest: "etacar", n: 8 },
+      { key: "carina", dest: "carina", n: 5 },
+      { key: "paint", dest: "ic63", n: 8 },
+      { key: "lane", dest: "trifid", n: 8 },
+      { key: "ring", dest: "ring", n: 5 },
+      { key: "layers", dest: "helix", n: 8 },
+      { key: "crab", dest: "crab", n: 5 },
       { key: "thread", dest: "veil", n: 8 },
+      { key: "dye", dest: "v838", n: 8 },
+      { key: "socket", dest: "ngc2392", n: 8 },
       { key: "sandglass", dest: "mycn18", n: 10 },
+      { key: "omegacen", dest: "omegacen", n: 5 },
+      { key: "clump", dest: "m15", n: 8 },
+      { key: "ripen", dest: "m4", n: 8 },
       { key: "tug", dest: "wasp12", n: 8 },
+      { key: "pillars", dest: "pillars", n: 5 },
+      { key: "bridge", dest: "dcluster", n: 8 },
+      { key: "cradle", dest: "westerlund2", n: 8 },
+      { key: "flap", dest: "m29", n: 8 },
+      { key: "cygx1", dest: "cygx1", n: 5 },
       { key: "bubble", dest: "bubble", n: 8 },
+      { key: "sort", dest: "tuc47", n: 8 },
       { key: "echo", dest: "rspup", n: 8 },
-      { key: "local", dest: "andromeda", n: 26, zoneSide: 12 },
-      { key: "deep", dest: "whirlpool", n: 28, zoneSide: 13, noSide: ["cmb"] },
+      { key: "power", dest: "m13", n: 8 },
+      { key: "sgrA", dest: "sgrA", n: 5 },
+      { key: "local", dest: "andromeda", n: 12 },
+      { key: "m33", dest: "m33", n: 5 },
+      { key: "lmc", dest: "lmc", n: 5 },
+      { key: "trail", dest: "tarantula", n: 8 },
+      { key: "catch", dest: "sn1987a", n: 8 },
+      { key: "deep", dest: "whirlpool", n: 12 },
+      { key: "charge", dest: "cena", n: 8 },
+      { key: "sombrero", dest: "sombrero", n: 5 },
+      { key: "jet", dest: "m82", n: 8 },
+      { key: "bar", dest: "ngc1300", n: 8 },
       { key: "dustring", dest: "blackeye", n: 8 },
+      { key: "phantom", dest: "m74", n: 8 },
+      { key: "antennae", dest: "antennae", n: 5 },
+      { key: "spiral", dest: "m101", n: 8 },
+      { key: "order", dest: "stephan", n: 8 },
+      { key: "chain", dest: "m83", n: 8 },
+      { key: "herd", dest: "mice", n: 8 },
+      { key: "m87", dest: "m87", n: 5 },
       { key: "ripple", dest: "cartwheel", n: 10 },
-      { key: "cmb", dest: "cmb", n: 30 }
+      { key: "petal", dest: "arp273", n: 8 },
+      { key: "variety", dest: "ngc1365", n: 8 },
+      { key: "runner", dest: "hoag", n: 8 },
+      { key: "vine", dest: "pera", n: 8 },
+      { key: "lens", dest: "abell2218", n: 8 },
+      { key: "cmb", dest: "cmb", n: 20 },
+      { key: "unknown", dest: "unknown", n: 10 }
     ].filter(s => DEST_MAP[s.dest]);
     SPINE.forEach((s, i) => {
       s.i = i;
-      if (s.zoneSide != null) s.side = DESTS.filter(d => d.zi === s.zoneSide && d.id !== s.dest && !NEW_PLACES.has(d.id) && !(s.noSide || []).includes(d.id)).map(d => d.id);
-      s.side = (s.side || []).filter(id => DEST_MAP[id]);
     });
     const SPINE_OF = {}; SPINE.forEach(s => { if (SPINE_OF[s.dest] == null) SPINE_OF[s.dest] = s.i; });
-    const SIDE_OF = {}; SPINE.forEach(s => s.side.forEach(id => { if (SIDE_OF[id] == null) SIDE_OF[id] = s.i; }));
 
     // ---- save ----
     (function voyMigrate() {
       const v0 = save.voy;
       if (v0 && typeof v0 === "object" && v0.act) return;
-      const v = { act: 1, sp: 2, hi: 0, part: 0, ch: 0, done: 0, sig: [], seen: {}, launched: {} };
+      const v = { act: 1, sp: 4, hi: 0, part: 0, ch: 0, done: 0, sig: [], seen: {}, launched: {} };
       const vis = (save.visited || ["earth"]).filter(id => id !== "earth" && id !== "moon");
       if (vis.length) {   // an existing voyage: all of history has happened, the ship is built, carry on from the furthest place reached
         v.act = 3; v.hi = VOY_H_TOTAL; v.part = SHIP_PARTS.length;
@@ -150,11 +265,14 @@
       } else v.hi = Math.min(4, Math.max(0, (save.level || 1) - 1));
       save.voy = v;
     })();
-    // 2026-12-25: stops were put in between, first three and then ten; a voyage under way keeps its place by the stop's name
-    if (save.voy.sp !== 2) {
-      const old = save.voy.sp === 1 ? ["home", "venus", "mars", "jupiter", "mercury", "saturn", "uranus", "neptune", "pluto", "stars", "mirror", "north", "zodiac", "south", "galaxy", "sandglass", "local", "deep", "ripple", "cmb"] : ["home", "venus", "mars", "jupiter", "mercury", "saturn", "uranus", "neptune", "pluto", "stars", "north", "zodiac", "south", "galaxy", "local", "deep", "cmb"], i = SPINE.findIndex(s => s.key === old[save.voy.ch]);
-      if (save.voy.act === 3 && i >= 0) save.voy.ch = i; save.voy.sp = 2;
+    // 2026-12-25: stops were put in between, three, ten and ten more; a voyage under way keeps its place by the stop's name
+    // from sp 4 on the stop's own name is saved with it (voy.k, written by persistSave), so stops can be put in anywhere without a new list
+    if (save.voy.sp !== 4) {
+      const old = save.voy.sp === 3 ? ["home", "venus", "mars", "jupiter", "mercury", "saturn", "uranus", "neptune", "pluto", "stars", "mirror", "slide", "north", "gale", "tide", "zodiac", "lure", "lava", "quad", "south", "lantern", "feed", "heat", "galaxy", "paint", "thread", "sandglass", "tug", "cradle", "bubble", "echo", "local", "deep", "jet", "dustring", "order", "ripple", "runner", "lens", "cmb"] : save.voy.sp === 2 ? ["home", "venus", "mars", "jupiter", "mercury", "saturn", "uranus", "neptune", "pluto", "stars", "mirror", "north", "gale", "zodiac", "lure", "lava", "south", "lantern", "heat", "galaxy", "thread", "sandglass", "tug", "bubble", "echo", "local", "deep", "dustring", "ripple", "cmb"] : save.voy.sp === 1 ? ["home", "venus", "mars", "jupiter", "mercury", "saturn", "uranus", "neptune", "pluto", "stars", "mirror", "north", "zodiac", "south", "galaxy", "sandglass", "local", "deep", "ripple", "cmb"] : ["home", "venus", "mars", "jupiter", "mercury", "saturn", "uranus", "neptune", "pluto", "stars", "north", "zodiac", "south", "galaxy", "local", "deep", "cmb"]; save.voy.k = old[save.voy.ch]; save.voy.sp = 4;
     }
+    { const gone = { north: "slide", zodiac: "recipe", south: "beam" }[save.voy.k]; if (gone && save.voy.act === 3) { save.voy.k = gone; save.voy.done = 99; } const i = SPINE.findIndex(s => s.key === save.voy.k); if (save.voy.act === 3 && i >= 0) save.voy.ch = i; }
+    voyReady = true;
+    if (typeof save.voy.unk !== "number") save.voy.unk = 0;   // planets of the unknown universe left behind
     // 2026-12-23: Apollo 11 now takes five levels (two to the Moon, the landing, two home) instead of one; a voyage already past the landing moves on with it
     if (!save.voy.apv) {
       const iF = VOY_HIST.findIndex(e => e.kind === "F" && e.p.key === "apollo11"), oldAtF = VOY_HIST[iF].at - 2;
@@ -163,6 +281,7 @@
     }
     for (const k of ["sig"]) if (!Array.isArray(save.voy[k])) save.voy[k] = [];
     for (const k of ["seen", "launched"]) if (!save.voy[k] || typeof save.voy[k] !== "object") save.voy[k] = {};
+    if (DEST_MAP[save.loc] && isCons(DEST_MAP[save.loc])) { const b = SPINE.slice(0, save.voy.ch + 1).reverse().find(s => save.visited.includes(s.dest)); save.loc = b ? b.dest : "moon"; }
     const voyAct = () => save.voy.act;
     const voyFired = () => VOY_HIST.filter(e => e.at <= save.voy.hi).length;
     // what the next beat is called
@@ -193,11 +312,11 @@
     // ---- act 3: chapters ----
     const voyCh = () => SPINE[Math.min(save.voy.ch, SPINE.length - 1)];
     // levels needed at a stop; the ship's engine module shortens it, never below half
-    const voyN = (c) => c.n ? Math.max(Math.ceil(c.n / 2), c.n - modLv("engine")) : 0;
+    const voyN = (c) => c.key === "unknown" ? UNK_LV : c.n ? Math.max(Math.ceil(c.n / 2), c.n - modLv("engine")) : 0;
     const voyComplete = () => save.voy.act === 3 && save.voy.done >= voyN(voyCh());
     function voyNext() { if (save.voy.act !== 3) return null; const c = voyCh(); for (let i = c.i + 1; i < SPINE.length; i++) if (SPINE[i].dest !== c.dest) return SPINE[i]; return null; }
     // the Solar System counts as finished once its last stop (Pluto) is done, or the ship is already beyond it
-    const solarDone = () => TEST_ANY || save.visited.some(id => DEST_MAP[id] && DEST_MAP[id].zi > 6) || (save.voy.act === 3 && (voyCh().i >= SPINE_OF.alphacen || (voyCh().i === SPINE_OF.alphacen - 1 && voyComplete())));
+    const solarDone = () => TEST_ANY || save.visited.some(id => DEST_MAP[id] && DEST_MAP[id].zi > 6 && !isCons(DEST_MAP[id])) || (save.voy.act === 3 && (voyCh().i >= SPINE_OF.alphacen || (voyCh().i === SPINE_OF.alphacen - 1 && voyComplete())));
     const voyAfter = () => SPINE[voyCh().i + 1] || null;
     // shown on the map: the Earth and the Moon, every place the ship has been, and the signals the probes sent back
     // the Trojans wait for a probe that arrives in 2027: our ship may go there once it has reached Jupiter. The new places were found from Earth
@@ -205,12 +324,12 @@
     function voyShown(d) { return d.id === "earth" || d.id === "moon" || save.visited.includes(d.id) || voySignal(d); }
     // where the ship may fly
     function spineOK(d) {
+      if (isCons(d)) return false;   // seen from the Earth, not a place to fly to
       if (save.visited.includes(d.id)) return true;
       const v = save.voy; if (v.act !== 3) return false;
       const i = SPINE_OF[d.id];
       if (i != null) return i <= v.ch || (voyComplete() && voyNext() && voyNext().i === i);
-      if (!voySignal(d)) return false;
-      const s = SIDE_OF[d.id]; return s == null || save.visited.includes(SPINE[s].dest);
+      return voySignal(d);
     }
     function voyAddSig(id) { if (DEST_MAP[id] && !save.voy.sig.includes(id)) save.voy.sig.push(id); }
     function voyNormalize() {
@@ -220,6 +339,9 @@
     }
 
     // ---- called when a level is cleared: returns the story beats to show ----
+    // the four stretches of the voyage; the end of each is marked with a picture of every place in it
+    const stretchOf = (id) => { const z = DEST_MAP[id].zi; return z <= 6 ? "solar" : z === 7 ? "stars" : z <= 11 ? "galaxy" : "deep"; };
+    const stretchPlaces = (z) => SPINE.filter(s => s.key !== "unknown" && stretchOf(s.dest) === z).map(s => s.dest);
     function voyOnClear() {
       const v = save.voy, ev = [];
       if (v.act === 1) {
@@ -248,13 +370,16 @@
         }
       } else {
         const was = voyComplete(), at = voyCh(); v.done++;
+        if (at.key === "unknown" && v.unkIn) { if (v.done >= UNK_LV) { v.done = 0; v.unk++; ev.push({ kind: "planet", n: v.unk + 1 }); } return ev; }
         // a black hole on the way, half way through some long stops
-        const bk = { stars: "gaiabh1", south: "a0620", galaxy: "sgrA", deep: "m87" }[at.key];
+        const bk = { stars: "gaiabh1", heat: "a0620" }[at.key];
         if (bk && !v.seen["bh_" + bk] && v.done >= Math.ceil(voyN(at) / 2)) ev.push({ kind: "bh", key: bk });
         if (!was && voyComplete()) {
           const steps = voyNormalize();
+          const nx = voyNext() || voyCh(), z0 = stretchOf(at.dest), z1 = stretchOf(nx.dest);
+          if (z0 !== z1 && z0 !== "deep" && !v.seen["z_" + z0]) { photoCut("zs_" + z0); ev.push({ kind: "zone", z: z0 }); }
           for (const k of steps) ev.push({ kind: "enter", key: k });
-          if (!steps.length && voyNext()) ev.push({ kind: "open", ch: voyNext() });
+          if (!steps.length && voyNext()) ev.push({ kind: voyNext().key === "unknown" ? "ending" : "open", ch: voyNext() });
         }
       }
       return ev;
@@ -265,6 +390,7 @@
       if (v.act !== 3) return { entered, added };
       const a = voyAfter();
       if (a && a.dest === d.id && voyComplete()) { v.ch = a.i; v.done = 0; entered = a; }
+      if (d.id === "unknown") v.unkIn = 1;
       else if (SPINE_OF[d.id] != null && SPINE_OF[d.id] > v.ch) { v.ch = SPINE_OF[d.id]; v.done = 0; entered = SPINE[SPINE_OF[d.id]]; }   // test build / old saves
       return { entered, added };
     }
@@ -348,6 +474,7 @@
         return { label: L`우리 우주선 개발 · 부품 ${v.part}/${SHIP_PARTS.length}`, text: L`${nm} ${v.done}/${PART_LV}판`, short: `${nm} ${v.done}/${PART_LV}`, sub: L`${nm} 만드는 중 ${v.done}/${PART_LV}판`, line: L`우리 우주선 · ${nm} ${v.done}/${PART_LV}판` };
       }
       const c = voyCh(), cn = voyN(c), d = DEST_MAP[c.dest], nx = voyNext();
+      if (c.key === "unknown") return { label: L`미지의 우주 · ${unkNo()}번째 행성`, text: L`${d.name} ${v.done}/${cn}판`, short: `${d.name} ${v.done}/${cn}`, sub: L`${unkNo()}번째 행성 ${v.done}/${cn}판`, line: L`미지의 우주 ${unkNo()}번째 행성 · ${v.done}/${cn}판` };
       const name = L`${d.name} 탐사`;
       if (!voyComplete()) return { label: name, text: L`${Math.min(v.done, cn)}/${cn}판`, short: `${d.name} ${Math.min(v.done, cn)}/${cn}`, sub: L`${name} ${Math.min(v.done, cn)}/${cn}판`, line: L`${name} ${Math.min(v.done, cn)}/${cn}판` };
       if (!nx) return { label: L("대항해"), text: L("모든 목적지를 지났어요"), line: "" , done: 1 };
@@ -355,14 +482,30 @@
       return { label: L("다음 목적지"), text: nd.name, nextDest: nd, line: c.n ? L`${name} 완료 · 다음 목적지 ${nd.name}` : L`다음 목적지 ${nd.name}` };
     }
     function voyBlockMsg(dest) {
+      if (isCons(dest)) return L("별자리는 지구에서 본 모습이라 갈 수 없어요. 밤하늘에서 찾아보세요.");
       if (save.voy.act !== 3) return L("우리 우주선이 아직 없어요. 메인 퍼즐을 풀어 탐사의 역사를 이어가세요.");
-      if (spineOK(dest)) return dest.zi > save.ship.engine ? L`엔진 ${dest.zi}단계가 있어야 갈 수 있어요. 정비소에서 강화하세요.` : L("항속 거리를 늘려야 갈 수 있어요. 정비소에서 강화하세요.");
+      if (spineOK(dest)) return dest.zi > save.ship.engine ? L`엔진 ${engNo(dest.zi)}단계가 있어야 갈 수 있어요. 정비소에서 강화하세요.` : L("항속 거리를 늘려야 갈 수 있어요. 정비소에서 강화하세요.");
       return voySignal(dest) ? L("앞선 목적지의 탐사를 먼저 마쳐야 갈 수 있어요.") : L("아직 신호가 잡히지 않은 곳이에요. 메인 퍼즐을 풀어 항해를 이어가세요.");
     }
     const voyDate = (d) => L`${d[0]}년 ${d[1]}월 ${d[2]}일`;
 
     // ---- story cards ----
-    let storyArtRaf = 0;
+    let storyArtRaf = 0; const zoneSprite = {};
+    // a small picture of one place. Only tools/make_zonepics.py calls this: the finished pictures are kept in data/tex/zs_*.js, so the scene itself has nothing to work out
+    function zonePic(id) {
+      const had = zoneSprite[id]; if (had && had.done) return had;
+      const im = document.createElement("canvas"), g = im.getContext("2d"), d = DEST_MAP[id]; im.width = im.height = 128; g.translate(64, 64);
+      const cut = PHOTO_CUT.has(id) && photoCut("mk_" + id); im.done = true;
+      if (cut) { g.imageSmoothingQuality = "high"; g.drawImage(cut, -64, -64, 128, 128); }
+      else if (!FarScene.paint(g, id, 50)) {
+        const o = d.render !== "star" && !PHOTO_CUT.has(id) && !FarScene.has(id) && worldDisc(d, 128);
+        if (o) g.drawImage(o, -54, -54, 108, 108);
+        else { drawCelestial(g, 0, 0, 34, d, 0); im.done = d.render === "star"; }
+      }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "destination-in"; const m = g.createRadialGradient(64, 64, 50, 64, 64, 64); m.addColorStop(0, "#000"); m.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = m; g.fillRect(0, 0, 128, 128);   // no square edge round a glow
+      return zoneSprite[id] = im;
+    }
+    function zoneBake(z) { const L0 = stretchPlaces(z), c = document.createElement("canvas"), g = c.getContext("2d"); c.width = 1024; c.height = Math.ceil(L0.length / 8) * 128; const wait = L0.filter((id, i) => { const p = zonePic(id); g.drawImage(p, i % 8 * 128, (i >> 3) * 128); return !p.done; }); return { ids: L0, wait, url: c.toDataURL("image/png") }; }
     const storyOff = () => /debug/.test(location.search) && !/story/.test(location.search);
     function showStory(o) {
       return new Promise((res) => {
@@ -408,6 +551,13 @@
         if (k < 1) { const f = ctx.createLinearGradient(0, y + q * 0.3, 0, y + q * 0.62); f.addColorStop(0, "#FFF3C8"); f.addColorStop(0.4, "rgba(255,170,80,0.8)"); f.addColorStop(1, "rgba(255,120,60,0)"); ctx.fillStyle = f; ctx.beginPath(); ctx.moveTo(w / 2 - 7, y + q * 0.3); ctx.lineTo(w / 2 + 7, y + q * 0.3); ctx.lineTo(w / 2, y + q * (0.55 + Math.random() * 0.08)); ctx.fill(); }
         ship("apollolm", w / 2, y, q); return;
       }
+      if (kind === "signal") { paintSignal(cv, SIGNAL_N); return; }
+      if (kind === "zone") {   // every place of the stretch comes out one by one along a spiral, joined by the way we flew
+        const sheet = photoCut("zs_" + key), ids = (window.__zoneIds || {})[key]; if (!sheet || !ids) return; const L0 = ids, n = L0.length, R = Math.min(w, h) * 0.44, q = R / Math.sqrt(n + 1.5), at = (i) => { const a = i * 2.39996 + t * 0.05, r = q * Math.sqrt(i + 0.6) * 1.02; return [w / 2 + Math.cos(a) * r * Math.min(1.25, w * 0.45 / R), h / 2 + Math.sin(a) * r]; };
+        const on = Math.min(n, Math.floor((t - 0.4) / Math.min(0.09, 4.2 / n)) + 1);
+        for (let i = 0; i < on; i++) { const id = L0[i], [x, y] = at(i), born = Math.min(1, Math.max(0, (t - 0.4 - i * Math.min(0.09, 4.2 / n)) / 0.35)), z = q * 0.95 * (0.6 + 0.4 * born) * (1 + 0.35 * Math.sin(born * Math.PI)); const k = ids.indexOf(id); if (k < 0) continue;
+          ctx.globalAlpha = born; ctx.drawImage(sheet, k % 8 * 128, (k >> 3) * 128, 128, 128, x - z, y - z, z * 2, z * 2); } ctx.globalAlpha = 1; return;
+      }
       if (kind === "being") { ctx.save(); ctx.globalAlpha = 0.5; ctx.translate(w / 2, h * 0.46); FarScene.paint(ctx, BEINGS[key].home, Math.min(w, h) * 0.46); ctx.restore(); fade(); ctx.save(); ctx.translate(w / 2, h * (0.46 + 0.015 * Math.sin(t * 1.4))); drawBeing(ctx, key, Math.min(w * 0.6, h * 0.62), t * 1000, { side: 1, awake: 1 }); ctx.restore(); return; }
       globe("earth", w / 2, h * 0.5 + big, big); fade();
       if (kind === "craft") { ship(key || "sputnik1", w * (0.42 + 0.02 * Math.sin(t * 0.5)), h * (0.32 + 0.012 * Math.sin(t * 0.9)), Math.min(w * 0.5, h * 0.5), -0.12 + 0.03 * Math.sin(t * 0.4)); return; }
@@ -430,6 +580,18 @@
     async function voyPlay(events) {
       for (const x of events) {
         if (x.kind === "apollo") { await playApollo(x); continue; }
+        if (x.kind === "planet") { await showStory({ year: L`미지의 우주 · ${x.n}번째 행성`, title: unkName(x.n), body: DEST_MAP.unknown, text: x.n % 10 === 0 ? L("여기까지 온 사람은 아주 드물어요. 외계인들도 이제 우리를 알아보기 시작했어요.") : L("아무도 와 본 적 없는 행성이에요. 이곳의 규칙과 외계인을 살펴보세요."), extra: L("미지의 우주는 이 게임이 지어낸 곳이에요."), btn: L("퍼즐 풀러 가기") }); updateLobby(); continue; }
+        if (x.kind === "zone") {
+          if (save.voy.seen["z_" + x.z]) continue; save.voy.seen["z_" + x.z] = 1; persistSave(); const n = stretchPlaces(x.z).length;
+          const T = { solar: [L("태양계 완주"), L("태양계를 모두 돌았어요"), L`달에서 시작해 핼리 혜성까지, ${n}곳을 모두 지나왔어요. 이제 태양을 떠나 다른 별로 가요.`], stars: [L("이웃 별 완주"), L("이웃 별들을 모두 돌았어요"), L`가까운 별과 외계 행성 ${n}곳을 모두 지나왔어요. 이제 우리은하의 성운과 별무리로 가요.`], galaxy: [L("우리은하 완주"), L("우리은하를 가로질렀어요"), L`성운과 별무리 같은 ${n}곳을 지나 은하 한가운데까지 왔어요. 이제 은하 바깥으로 나가요.`] }[x.z];
+          await showStory({ year: T[0], title: T[1], text: T[2], art: "zone", key: x.z }); continue;
+        }
+        if (x.kind === "ending") {
+          if (save.voy.seen.ending) continue; save.voy.seen.ending = 1; save.signal = SIGNAL_N; persistSave();
+          await showStory({ year: L("대항해의 끝"), title: L("알려진 우주를 모두 지났어요"), body: DEST_MAP.cmb, text: L`달에서 시작해 ${SPINE.length - 1}곳을 지나왔어요. 우주에서 가장 오래된 빛 앞에 서 있어요. 사람이 볼 수 있는 우주는 여기까지예요.`, list: [["1957", L("스푸트니크 1호가 첫 신호를 보냈어요")], ["2026", L("우리 우주선이 완성됐어요")], [L("지금"), L("알려진 우주의 끝에 닿았어요")]] });
+          await showStory({ year: L("정체불명의 신호"), title: L("마지막 조각이 맞춰졌어요"), art: "signal", text: L("신호는 그림이 아니라 지도였어요. 세 번째 점, 지구에서 출발해 이곳을 지나 바깥으로 이어지는 길이 그려져 있어요. 누군가 우리를 부르고 있어요."), extra: L("여기부터는 이 게임이 지어낸 이야기예요."), btn: L("미지의 우주로") });
+          toast(DEST_MAP.unknown.zi > save.ship.engine ? L`미지의 우주에 가려면 엔진 ${engNo(13)}단계가 필요해요` : L("지도에서 미지의 우주로 떠날 수 있어요")); continue;
+        }
         if (x.kind === "bh") { await playBlackHole(x.key); continue; }
         if (x.kind === "photo") {
           const e = x.e, d = DEST_MAP[e.to[0]], more = e.to.length - 1;
@@ -450,7 +612,7 @@
         } else if (x.kind === "enter") await voyStoryFor(x.key);
         else if (x.kind === "open") {
           const d = DEST_MAP[x.ch.dest];
-          toast(d.zi > save.ship.engine ? L`${d.name}에 가려면 엔진 ${d.zi}단계가 필요해요` : L`${d.name}(으)로 떠날 수 있어요`);
+          toast(d.zi > save.ship.engine ? L`${d.name}에 가려면 엔진 ${engNo(d.zi)}단계가 필요해요` : L`${d.name}(으)로 떠날 수 있어요`);
         }
       }
     }
@@ -480,6 +642,7 @@
         return;
       }
       const s = SPINE.find(x => x.key === key); if (!s) return;
+      if (key === "unknown") { await showStory({ year: L`미지의 우주 · ${1}번째 행성`, title: unkName(1), body: DEST_MAP.unknown, text: L("신호를 따라온 곳은 지도에 없는 우주예요. 외계인들이 모여 살아요. 낯선 손님이 반가운지, 퍼즐에 끼어들어 자꾸 장난을 쳐요."), extra: L("외계인은 바로 옆에서 천체를 터뜨리면 물러나요. 행성마다 열 판을 풀면 다음 행성으로 가요. 끝은 없어요.") }); return; }
       if (s.future && !v.seen.future) {
         v.seen.future = 1; persistSave();
         await showStory({ year: L("2026년 이후"), title: L("여기부터는 아직 아무도 가 보지 못했어요"), art: "ship", text: L("명왕성 너머 별까지 사람이 간 적은 없어요. 이제부터는 상상 속의 미래 기술로 떠나는 항해예요.") });

@@ -1,4 +1,4 @@
-"""은하수 항해선 빌드.
+"""별나루 빌드.
 
     python tools/build.py            # index.html + data/i18n_en.js + index_테스트용.html
     python tools/build.py --no-i18n  # 영어 사전 재생성·누락 검사 건너뛰기

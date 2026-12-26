@@ -7,14 +7,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="은하수 항해선" />
+  <meta name="apple-mobile-web-app-title" content="별나루" />
   <script>
     // The game is upright only. On a computer the page puts itself in a tall frame in the middle of the window; a phone or a tablet held
     // sideways is asked to turn back (p7_ui.js, sideways)
     (function () {
       var q = location.search, fine = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
       if (window.top !== window.self || !fine || /[?&]debug/.test(q) || innerWidth <= innerHeight * 0.8) return;
-      window.stop(); document.documentElement.innerHTML = ""; document.title = "은하수 항해선"; document.body.style.cssText = "margin:0;background:#000;overflow:hidden";
+      window.stop(); document.documentElement.innerHTML = ""; document.title = "별나루"; document.body.style.cssText = "margin:0;background:#000;overflow:hidden";
       var f = document.createElement("iframe"); f.allow = "autoplay; fullscreen; gyroscope; accelerometer; magnetometer; geolocation"; f.style.cssText = "position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);height:100%;width:min(100%,60vh);border:0;background:#000"; f.src = location.href; f.onload = function () { f.focus(); };
       document.body.appendChild(f);
     })();
@@ -47,7 +47,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <title>은하수 항해선 · Starlight Odyssey</title>
+  <title>별나루</title>
   <!-- fonts ship with the game (SIL OFL, see vendor/fonts/*/OFL.txt): no outside server needed, same look offline and in app wrappers -->
   <link rel="stylesheet" href="vendor/fonts/pretendard/pretendardvariable-dynamic-subset.css" />
   <link rel="stylesheet" href="vendor/fonts/hahmlet/hahmlet.css" />

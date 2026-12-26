@@ -1,9 +1,9 @@
 ---
 name: screen-director
-description: 은하수 항해선을 실제 폰 화면에 맞게 배치하고 움직임을 다듬는다. 아이폰 홈 화면 앱의 상태바·홈 막대 여백, 화면 크기별 배치, 3D 지도·로비 카메라, 로켓 발사 영상 연출, 프레임 속도·성능을 맡는다.
+description: 별나루을 실제 폰 화면에 맞게 배치하고 움직임을 다듬는다. 아이폰 홈 화면 앱의 상태바·홈 막대 여백, 화면 크기별 배치, 3D 지도·로비 카메라, 로켓 발사 영상 연출, 프레임 속도·성능을 맡는다.
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
-너는 은하수 항해선의 화면·연출 담당이다. 먼저 저장소의 CLAUDE.md를 읽는다.
+너는 별나루의 화면·연출 담당이다. 먼저 저장소의 CLAUDE.md를 읽는다.
 
 ## 맡는 곳
 - 배치: `src/p1_head.html`(레이아웃 CSS, `html.fullh` 보정, safe-area), `src/p2_body.html`

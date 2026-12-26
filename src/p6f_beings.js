@@ -15,7 +15,7 @@
     };
     let mirrorQ = [], beingWave = 0, beingFlip = 0;
     const beingOf = () => cfg && BEING_OF[cfg.world];
-    const isBeing = (t) => !!t && t.kind === "alien";
+    const isBeing = (t) => !!t && t.kind === "alien" && !t.foe;   // visitors of the unknown universe (foe) keep their own account in p6m_unknown.js
     const beingCells = () => { const o = []; for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (isBeing(grid[r][c])) o.push([r, c]); return o; };
     const beingLeft = () => goalRemaining("alien") - beingCells().length / (cfg.world === "mirror" ? 2 : 1);
     const freeGem = (r, c) => inBoard(r, c) && isMatchable(grid[r][c]) && !grid[r][c].locked && !ice[r][c] && !grid[r][c].signal;
@@ -39,7 +39,7 @@
     }
     // something was cleared right beside it, or it was hit itself
     function touchBeing(r, c) {
-      const t = inBoard(r, c) ? grid[r][c] : null; if (!isBeing(t) || t.who === "roll" || t.hitMove === moveNo) return;
+      const t = inBoard(r, c) ? grid[r][c] : null; if (t && t.foe) { foeTouch(t, r, c); return; } if (!isBeing(t) || t.who === "roll" || t.hitMove === moveNo) return;
       if (farOn()) farTouch(t, r, c); t.hitMove = moveNo; t.scaleX = t.scaleY = 1.22; spawnRing(c, r, "#FFCB57", 1.1);
       if (t.who === "surf" && !t.awake) { t.awake = 1; sfx.unlock(); spawnParticles(c, r, "#9FD8FF", 8); }
     }
@@ -152,7 +152,7 @@
       }
     }
     function beingOver(ctx, now) {
-      if (farOn()) { farOver(ctx, now); return; }
+      if (farOn()) farOver(ctx, now); foeOver(ctx, now); if (farOn()) return;
       if (cfg.world !== "ripple" || busy || moveNo % 3 !== 2) return;   // the next move brings the wave: which way each ring will turn
       const { pad, cell } = metrics, x = pad + cell * 4, y = x; ctx.save(); ctx.strokeStyle = ctx.fillStyle = "#FFCB57"; ctx.lineWidth = 2;
       for (let n = 1; n < 4; n++) { const R = (n + 0.5) * cell, d = n % 2 ? 1 : -1; for (let k = 0; k < 4; k++) { const a = now * 0.0006 * d + k * TAU / 4, h = a + d * Math.PI / 2, px = x + R * Math.cos(a), py = y + R * Math.sin(a); ctx.beginPath(); ctx.arc(x, y, R, d > 0 ? a - 0.35 : a, d > 0 ? a : a + 0.35); ctx.stroke(); ctx.beginPath(); ctx.moveTo(px + 7 * Math.cos(h), py + 7 * Math.sin(h)); ctx.lineTo(px + 5 * Math.cos(h + 2.3), py + 5 * Math.sin(h + 2.3)); ctx.lineTo(px + 5 * Math.cos(h - 2.3), py + 5 * Math.sin(h - 2.3)); ctx.fill(); } }
@@ -160,7 +160,8 @@
     }
     // the first time: a card that shows the being and says it is made up
     function beingIntro() {
-      const who = beingOf(); if (!who || storyOff() || save.seenWorld["b_" + who]) return;
+      if (cfg && cfg.sent) { sentIntro(); return; }
+      const who = beingOf(); if (!who || storyOff() || save.seenWorld["b_" + who]) { foeIntro(); return; }
       save.seenWorld["b_" + who] = 1; persistSave(); const b = BEINGS[who];
       setTimeout(() => showStory({ year: b.thing ? L("이곳의 규칙") : L("상상의 생물"), title: b.name, text: b.text + " " + b.tip, extra: b.thing ? "" : L("장소는 진짜이고, 생물은 지어낸 것이에요."), art: "being", key: who, btn: L("퍼즐 시작") }), 1400);
     }

@@ -1,7 +1,7 @@
 {
-  "name": "은하수 항해선 · Starlight Odyssey",
-  "short_name": "은하수 항해선",
-  "description": "지구에서 우주의 끝까지, 10,000레벨 우주 여행 퍼즐 게임",
+  "name": "별나루",
+  "short_name": "별나루",
+  "description": "지구에서 우주의 끝까지, 별마다 들러 가는 우주 여행 퍼즐 게임",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

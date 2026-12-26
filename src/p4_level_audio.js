@@ -26,10 +26,16 @@
     };
     // the puzzle rule each place adds (from level 4 on)
     const WORLD_OF = {
-      ltt9779: "mirror", mycn18: "sandglass", cartwheel: "ripple", hd189733: "gale", kelt9: "heat", k218: "lure", k2141: "lava", pso318: "lantern", wasp12: "tug", veil: "thread", bubble: "bubble", rspup: "echo", blackeye: "dustring",   // new places with a rule and a being of their own (p6f_beings.js)
-      moon: "lowgrav", venus: "cloud", titan: "cloud",
+      ceres: "well", europa: "crackle", enceladus: "geyser", titan: "rain", triton: "opposite", halley: "tailrun",
+      ltt9779: "mirror", mycn18: "sandglass", cartwheel: "ripple", hd189733: "gale", kelt9: "heat", k218: "lure", k2141: "lava", pso318: "lantern", wasp12: "tug", veil: "thread", bubble: "bubble", rspup: "echo", blackeye: "dustring",
+      pds70: "feed", hd80606: "tide", hr8799: "quad", lhs1140: "slide", ic63: "paint", westerlund2: "cradle", m82: "jet", stephan: "order", hoag: "runner", abell2218: "lens",
+      proxima: "flare", kepler16: "suns", tres2: "seek", wasp76: "melt", wasp107: "puff", helix: "layers", m13: "power", cena: "charge", m101: "spiral", mice: "herd",
+      gj367: "forge", osiris: "timer", betapic: "whirl", toi178: "rhythm", etacar: "balance", v838: "dye", m15: "clump", dcluster: "bridge", ngc1300: "bar", pera: "vine",
+      wasp17: "beam", kepler452: "recipe", kepler51: "streak", kepler90: "rooms", trifid: "lane", sn1987a: "catch", tuc47: "sort", m74: "phantom", m83: "chain", arp273: "petal",
+      psrb1257: "ash", ngc2392: "socket", m29: "flap", tarantula: "trail", m4: "ripen", ngc1365: "variety", charon: "ferry", hyperion: "dice", janus: "moons", pan: "sweep", hartley2: "seesaw",   // new places with a rule and a being of their own (p6f_beings.js)
+      moon: "lowgrav", venus: "cloud",
       uranus: "gravR", miranda: "gravR", ariel: "gravR", umbriel: "gravR", titania: "gravR", oberon: "gravR",
-      neptune: "gravL", triton: "gravL",
+      neptune: "gravL",
       cygx1: "blackhole", sgrA: "blackhole", m87: "blackhole",
       // stars that have another star beside them; stars whose planets were found by the star's wobble; two whose planets cross in front of them
       alphacen: "binary", sirius: "binary", polaris: "binary", fomalhaut: "binary",
@@ -43,6 +49,7 @@
     };
     const WORLD_SHAPE_OF = { lowgrav: ["crater"], drift: ["belt"], vortex: ["band", "full"], conveyor: ["ring"], gravR: ["tilt"], gravL: ["tilt"], binary: ["binary"], fog: ["nebula", "lens"], blackhole: ["lens", "full"], wobble: ["full", "tilt", "band"], pulsar: ["full", "corners"], transit: ["full"], sunpath: ["full", "belt"], cloud: ["full", "corners"] };
     function worldOf(d) {
+      if (d && d.id === "unknown") return unkPlan(unkNo(), save.voy.unkIn ? save.voy.done : 0).world;
       if (!d) return null;
       if (WORLD_OF[d.id]) return WORLD_OF[d.id];
       if (d.zi === 2) return "drift";
@@ -55,9 +62,9 @@
       if (d.zi >= 11 && d.id !== "pleiades") return "fog";
       return null;
     }
-    const FAR_RULES = ["pulsar", "transit", "sunpath", "skyturn", "wobble", "frost", "dark", "wormhole", "mirror", "sandglass", "ripple", "gale", "heat", "lure", "lava", "lantern", "tug", "thread", "bubble", "echo", "dustring"];
-    const FAR_MOVES = { pulsar: -1, transit: -2, sunpath: -1, dark: 1, skyturn: -2, wobble: -5, wormhole: -1, mirror: 2, sandglass: 3, ripple: 3, gale: 1, heat: 2, lure: 5, lava: 1, lantern: 2, tug: 3, thread: 1, bubble: -1, echo: 2, dustring: -2 };
-    const BEING_NEED = { mirror: 3, sandglass: 6, ripple: 4, gale: 7, heat: 3, lure: 3, lava: 16, lantern: 5, tug: 4, thread: 8, bubble: 4, echo: 44, dustring: 16 };   // pairs woken, seeds home, riders gone   // evens out how often a simple bot clears the same levels
+    const FAR_RULES = ["pulsar", "transit", "sunpath", "skyturn", "wobble", "frost", "dark", "wormhole", "mirror", "sandglass", "ripple", "gale", "heat", "lure", "lava", "lantern", "tug", "thread", "bubble", "echo", "dustring", "feed", "tide", "quad", "slide", "paint", "cradle", "jet", "order", "runner", "lens", "flare", "suns", "seek", "melt", "puff", "layers", "power", "charge", "spiral", "herd", "forge", "timer", "whirl", "rhythm", "balance", "dye", "clump", "bridge", "bar", "vine", "beam", "recipe", "streak", "rooms", "lane", "catch", "sort", "phantom", "chain", "petal", "ash", "socket", "flap", "trail", "ripen", "variety", "ferry", "dice", "moons", "sweep", "seesaw", "well", "crackle", "geyser", "rain", "opposite", "tailrun"];
+    const FAR_MOVES = { pulsar: -1, transit: -2, sunpath: -1, dark: 1, skyturn: -2, wobble: -5, wormhole: -1, mirror: 2, sandglass: 3, ripple: 3, gale: 1, heat: 2, lure: 5, lava: 1, lantern: 2, tug: 3, thread: 1, bubble: -1, echo: 2, dustring: -2, feed: 2, tide: 1, quad: 1, slide: 5, paint: -1, cradle: 1, jet: 0, order: 1, runner: 2, lens: 0, flare: -3, suns: 2, seek: 3, melt: 0, puff: 2, layers: 4, power: 1, charge: -2, spiral: 1, herd: 3, forge: 1, timer: 0, whirl: 1, rhythm: 3, balance: 0, dye: 0, clump: 2, bridge: 2, bar: 0, vine: 0, beam: 2, recipe: 1, streak: 2, rooms: 1, lane: 2, catch: 1, sort: 1, phantom: 3, chain: 1, petal: 2, ash: 1, socket: 3, flap: -1, trail: 1, ripen: 1, variety: 0, ferry: 1, dice: 1, moons: 1, sweep: 1, seesaw: 1, well: 1, crackle: 1, geyser: 1, rain: 1, opposite: 1, tailrun: 1 };
+    const BEING_NEED = { mirror: 3, sandglass: 6, ripple: 4, gale: 7, heat: 3, lure: 3, lava: 16, lantern: 5, tug: 4, thread: 8, bubble: 4, echo: 44, dustring: 16, feed: 3, tide: 5, quad: 9, slide: 3, paint: 7, cradle: 5, jet: 12, order: 16, runner: 5, lens: 34, flare: 7, suns: 4, seek: 5, melt: 8, puff: 5, layers: 10, power: 6, charge: 4, spiral: 8, herd: 4, forge: 9, timer: 7, whirl: 4, rhythm: 5, balance: 4, dye: 95, clump: 7, bridge: 3, bar: 11, vine: 30, beam: 9, recipe: 4, streak: 6, rooms: 6, lane: 13, catch: 15, sort: 5, phantom: 16, chain: 18, petal: 6, ash: 5, socket: 7, flap: 23, trail: 11, ripen: 26, variety: 8, ferry: 12, dice: 7, moons: 9, sweep: 12, seesaw: 31, well: 44, crackle: 80, geyser: 11, rain: 17, opposite: 16, tailrun: 39 };   // pairs woken, seeds home, riders gone   // evens out how often a simple bot clears the same levels
     let placeTry = null;   // like bossTry: the lab and the tests ask for one rule
     const WORLD_TIPS = {
       pulsar: L("펄서: 빛기둥이 한 수마다 옮겨 다녀요. 빛이 비치는 가로 네 줄에서만 천체를 옮길 수 있어요."),
@@ -78,6 +85,63 @@
       bubble: L("가스 거품: 거품 옆에서 세 번 터뜨리면 거품이 터지며 둘레를 비워요."),
       echo: L("빛 메아리: 금빛 고리가 한 수마다 넓어져요. 고리 위에서 터뜨린 천체만 모여요."),
       dustring: L("거꾸로 도는 은하: 두 수마다 안팎의 고리가 반대로 돌아요. 가운데에서 터뜨려 먼지를 걷으세요."),
+      feed: L("자라는 행성: 오물이가 떠올리는 천체를 바로 옆에서 터뜨려 먹이세요."),
+      tide: L("혜성 같은 길: 별에 가까워진 동안에만 빼꼼이가 껍데기를 열어요. 그때 옆에서 터뜨리세요."),
+      quad: L("네 행성의 춤: 네 구역에서 모두 터뜨리면 등불이 한 벌 켜져요. 세 수마다 구역이 자리를 바꿔요."),
+      slide: L("얼음 세상: 쪼르르는 터뜨린 반대쪽으로 미끄러져요. 물웅덩이에 빠뜨려 주세요."),
+      paint: L("유령 성운: 너울이는 한 수마다 한 칸씩 떠다니며 지나간 자리를 자기 천체로 바꿔요."),
+      cradle: L("별 요람: 요람 칸에서 두 번 터뜨리면 특수 블록이 태어나고 요람이 옮겨 가요."),
+      jet: L("은하 분수: 세 수마다 가운데 두 줄이 뿜어져 나가요. 금빛 고리를 두른 천체를 그 줄에 모아 두세요."),
+      order: L("다섯 은하: 금빛 고리를 두른 천체를 차례대로 터뜨리세요."),
+      runner: L("푸른 고리: 팽글이는 한 수마다 고리를 따라 세 칸씩 달려요. 옆에서 두 번 터뜨리세요."),
+      lens: L("중력 렌즈: 한쪽 렌즈 안에서 터뜨리면 다른 렌즈의 같은 자리도 터져요."),
+      flare: L("별의 불꽃: 새록이 옆에서 터뜨려 방패를 씌우세요. 세 수마다 표시된 줄로 불꽃이 지나가요."),
+      suns: L("두 해의 하늘: 해바리 옆에서 터뜨려 노란 빛과 붉은 빛을 모두 받게 하세요."),
+      seek: L("숨바꼭질: 숫자는 둘레 여덟 칸에 숨은 까망이의 수예요. 숨은 칸을 터뜨려 찾으세요."),
+      melt: L("쇠 비: 방울이가 밤으로 넘어가 굳기 전에 옆에서 터뜨리세요."),
+      puff: L("솜사탕 구름: 몽실이 옆에서 터뜨리면 가까운 친구에게 떠가요. 셋을 뭉치세요."),
+      layers: L("겹겹 고리: 맨 바깥 고리부터 가스를 걷어 내세요."),
+      power: L("별에게 보내는 편지: 한 수에 정해진 수만큼 터뜨리면 신호가 날아가요."),
+      charge: L("블랙홀 제트: 가운데 열여섯 칸에서 터뜨려 힘을 모으세요."),
+      spiral: L("바람개비: 금빛 고리를 두른 천체를 가운데 네 칸에 모아 두세요."),
+      herd: L("은하 생쥐: 살금이는 맞춘 자리의 반대쪽으로 달아나요. 쥐구멍으로 몰아 주세요."),
+      forge: L("쇠 두드리기: 넷 이상 맞추거나 2×2로 모아 특수 블록을 만드세요."),
+      timer: L("흩어지는 날개: 숫자가 0이 되기 전에 나풀이 옆에서 터뜨리세요."),
+      whirl: L("팽이 행성: 뱅그리는 한 수마다 둘레 여덟 칸을 돌려요. 옆에서 두 번 터뜨리세요."),
+      rhythm: L("박자 맞추기: 딸랑이가 금빛으로 빛날 때 옆에서 터뜨리세요."),
+      balance: L("두 갈래 폭발: 왼쪽과 오른쪽을 고르게 터뜨려 둘 다 가득 채우세요."),
+      dye: L("붉게 물든 별: 세 수마다 고리를 두른 천체가 바뀌어요. 그때 이어서 터진 것만 모여요."),
+      clump: L("빽빽한 별 무리: 같은 천체 일곱 개가 모서리로라도 맞닿으면 저절로 터져요."),
+      bridge: L("별 무리 잇기: 터뜨린 칸에 불이 켜져요. 두 성단을 불빛으로 이으세요."),
+      bar: L("도는 막대: 막대와 같은 방향으로 한 줄을 맞추세요."),
+      vine: L("붉은 가스 실: 실이 덮인 칸에서 터뜨려 끊으세요. 끊지 못하면 크게 번져요."),
+      beam: L("수정 구름: 수정이 옆에서 터뜨리면 빛이 나가요. 같은 줄의 수정이끼리 비추게 하세요."),
+      recipe: L("새 땅 가꾸기: 금빛 고리와 하늘빛 고리의 천체를 아래 칸 수만큼 모으세요."),
+      streak: L("솜털 행성: 세 수를 잇달아 보송이 옆에서 터뜨리세요."),
+      rooms: L("여덟 방: 또각이가 서 있는 방에서 천체 다섯 개를 터뜨리세요."),
+      lane: L("검은 먼지 띠: 띠를 사이에 둔 두 칸을 한꺼번에 터뜨리세요."),
+      catch: L("먼저 온 신호: 빛나는 칸은 한 수 동안만 머물러요. 바로 터뜨려 잡으세요."),
+      sort: L("가라앉는 별: 고리를 두른 천체를 가운데 열여섯 칸에 네 개 모으세요."),
+      phantom: L("유령 은하: 보라 고리의 천체는 한 수 보이고 한 수 숨어요. 기억해서 터뜨리세요."),
+      chain: L("이어지는 폭발: 한 수에 이어서 터진 것만 세요. 아래쪽을 노려 보세요."),
+      petal: L("은하 장미: 분홍 꽃잎 다섯 칸에서 한 번씩 터뜨려 꽃을 피우세요."),
+      ash: L("별의 재: 터뜨린 칸에 재가 남아요. 가로세로 세 칸씩 채워 새 행성을 만드세요."),
+      socket: L("사자 갈기: 칸에 그려진 그림과 같은 천체를 바로 그 칸에서 터뜨리세요."),
+      flap: L("나비 날개: 왼쪽은 위로, 오른쪽은 아래로 움직여요. 가운데에서 같은 천체를 만나게 하세요."),
+      trail: L("별 거미의 실: 실이 지나는 칸을 터뜨려 풀면 거미가 달려가요."),
+      ripen: L("나이 드는 별: 숫자가 클수록 많이 모여요. 5를 넘기면 사라지니 그 전에 터뜨리세요."),
+      variety: L("소용돌이 솥: 한 수에 서로 다른 천체를 네 가지 이상 터뜨리세요."),
+      ferry: L("강 건너기: 가로줄에서 터뜨린 만큼 배가 나아가요. 오른쪽 끝까지 보내세요."),
+      dice: L("제멋대로 구르는 달: 위에 나온 모양대로 맞추세요. 모양은 한 수마다 바뀌어요."),
+      moons: L("자리 바꾸는 두 달: 고리 길을 도는 달이 서 있는 칸에서 터뜨리세요."),
+      sweep: L("고리 속 달: 판이 맞춘 자리로 날아가며 금빛 고리 천체를 쓸어 담아요."),
+      seesaw: L("양쪽 분출: 위쪽 절반과 아래쪽 절반을 번갈아 맞추세요."),
+      well: L("소금 자국: 터뜨린 칸에 짠물이 고여요. 세 수 안에 그 칸을 다시 터뜨리세요."),
+      crackle: L("갈라지는 얼음: 금에 닿은 칸을 터뜨려 금을 뻗어 가세요."),
+      geyser: L("얼음 물기둥: 빛나는 세로줄 맨 위 세 칸에 금빛 고리 천체를 두세요."),
+      rain: L("메탄 비: 한 칸씩 떨어지는 빗방울을 그 칸에서 터뜨려 받으세요."),
+      opposite: L("거꾸로 도는 달: 방금 맞춘 자리의 반대쪽, 밝은 곳에서 맞추세요."),
+      tailrun: L("길어지는 꼬리: 같은 천체를 수마다 이어서 터뜨리세요."),
       frost: L("꽁꽁 언 곳: 세 수마다 표시된 두 칸이 얼어요. 먼저 없애면 막을 수 있어요."),
       dark: L("암흑 물질: 검은 천체는 색이 안 보이고 맞춰지지 않아요. 바로 옆에서 매치하면 정체가 드러나요."),
       wormhole: L("웜홀: 이론 속의 지름길이에요. 한 수마다 두 입구 위의 천체가 서로 자리를 바꿔요."),
@@ -165,7 +229,21 @@
       const d = level % 10;
       return d === 0 ? "boss" : d <= 3 ? "easy" : d <= 6 ? "normal" : d <= 8 ? "hard" : "shower";
     }
+    // levels of the first two acts that came out far harder than their neighbours (2026-12-26, measured one by one): [moves more, share of the goals]
+    const MEND = { 37: [6, 0.6], 38: [3], 45: [5, 0.8], 47: [5, 0.92], 48: [4], 57: [6, 0.6], 65: [5, 0.5], 67: [3, 0.92], 76: [4], 77: [5], 78: [5], 83: [2], 86: [2], 88: [4], 94: [3], 98: [4], 100: [4], 107: [5, 0.7], 108: [5, 0.7], 117: [5, 0.65] };
+    function mend(c, [m, k]) {
+      c.moves = Math.min(32, c.moves + m); if (!k) return;
+      for (const g of c.goals) {
+        if (g.type === "gem") g.target = Math.round(g.target * k);
+        else if (g.type === "probe") g.target = c.probes = Math.max(1, Math.round(c.probes * k));
+        else if (g.type === "rock") g.target = c.rocks.length = Math.max(4, Math.round(c.rocks.length * k));
+        else if (g.type === "lock") g.target = c.locks.length = Math.max(4, Math.round(c.locks.length * k));
+        else if (g.type === "mission" && c.mission && c.mission.kind === "landing") g.target = c.mission.cells.length = Math.max(6, Math.round(c.mission.cells.length * k));
+        else if (g.type === "ice") { const all = g.target * k; while (c.ice.length > 4 && c.ice.reduce((n, x) => n + (x[2] || 1), 0) > all) c.ice.pop(); g.target = c.ice.reduce((n, x) => n + (x[2] || 1), 0); }
+      }
+    }
     function getLevelConfig(level, dest = null) {
+      const sent = sentFor(level, dest); if (sent) dest = DEST_MAP[sent.id];   // a level sent back by a probe: played by the rule of that place
       const c = getLevelConfigBase(level, dest), r = rhythmOf(level);
       const k = r === "easy" ? 0.85 : r === "hard" ? 1.15 : r === "shower" ? 0.8 : 1;
       for (const g of c.goals) if (g.type === "gem" || g.type === "energy") g.target = Math.max(6, Math.round(g.target * k));
@@ -187,11 +265,14 @@
       c.rhythm = r; c.hard = r === "hard" || r === "boss" || !!c.isBoss; c.shower = r === "shower";
       addMission(c, level, dest);
       histApply(c, level);
+      if (dest && (dest.id === "earth" || dest.id === "moon") && !sent && MEND[level]) mend(c, MEND[level]);
+      unkApply(c, dest);
+      if (sent) { c.sent = sent; sentEase(c); }
       c.signal = signalFor(c, level, dest);
       return c;
     }
     // ---- place missions: marked cells under the gems; clearing a gem on a mark wears it away (two hits on harder levels) ----
-    const MISSION_OF = { moon: "landing", mars: "rover", jupiter: "storm", saturn: "ring", halley: "tail", "67p": "tail",
+    const MISSION_OF = { moon: "landing", mars: "rover", jupiter: "storm", saturn: "ring", "67p": "tail",
       orion: "starseed", horsehead: "starseed", carina: "starseed", pillars: "starseed", crab: "starseed", ring: "starseed" };
     function missionCells(kind, c, rng) {
       const out = [], G = GRID, ok = (r, q) => r >= 0 && r < G && q >= 0 && q < G && c.mask[r][q] && !(c.boss && r >= c.boss.r && r <= c.boss.r + 1 && q >= c.boss.c && q <= c.boss.c + 1);
@@ -226,7 +307,7 @@
       let world = placeTry || (level >= 4 ? worldOf(dest) : null);
       if (isBoss && !placeTry && FAR_RULES.includes(world)) world = null;   // a boss is enough on its own
       let shapeKey = "full";
-      if (world === "mirror") shapeKey = rng() < 0.3 ? "corners" : "full"; else if (world === "sandglass") shapeKey = "hourglass"; else if (world === "ripple") shapeKey = "core"; else if (["heat", "lantern", "thread", "bubble"].includes(world)) shapeKey = rng() < 0.45 ? "corners" : "full"; else if (BEING_NEED[world]) shapeKey = "full";
+      if (world === "mirror") shapeKey = rng() < 0.3 ? "corners" : "full"; else if (world === "sandglass") shapeKey = "hourglass"; else if (world === "ripple") shapeKey = "core"; else if (["heat", "lantern", "thread", "bubble", "feed", "tide", "paint", "cradle", "order", "suns", "power", "timer", "rhythm", "vine", "streak", "catch", "phantom", "ripen", "variety", "dice", "sweep"].includes(world)) shapeKey = rng() < 0.45 ? "corners" : "full"; else if (BEING_NEED[world]) shapeKey = "full";
       else if (level === 6) shapeKey = "corners";
       else if (world && WORLD_SHAPE_OF[world] && rng() < 0.65) { const ks = WORLD_SHAPE_OF[world]; shapeKey = ks[Math.floor(rng() * ks.length)]; }
       else if (level > 6 && (isBoss || rng() < 0.55)) shapeKey = SHAPE_KEYS[1 + Math.floor(rng() * (SHAPE_KEYS.length - 1))];
@@ -387,6 +468,7 @@
       cloud: () => L("산성 구름"),
       fog: () => L("성운 안개"),
       alien: (g) => BEINGS[g.who].name,
+      foe: () => L("외계인 쫓아내기"),
       boss: () => BOSS[cfg && cfg.boss ? cfg.boss.kind : "comet"].hpName,
       mission: (g) => g.label || MISSION_NAME[g.kind] || L("임무")
     };

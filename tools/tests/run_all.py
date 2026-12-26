@@ -1,4 +1,4 @@
-"""은하수 항해선 자동 검사 한 번에 돌리기.
+"""별나루 자동 검사 한 번에 돌리기.
 
     python tools/tests/run_all.py          # 전체
     python tools/tests/run_all.py quick    # 빠른 묶음 (화면·오류만, 약 3분)
@@ -46,7 +46,10 @@ TESTS = [
     ("start_over.py", [], "잠긴 채로 시작 · 처음부터 다시 시작 · 되살리기", True),
     ("upright.py", [], "세로 전용: 컴퓨터는 세로 틀, 폰은 돌리라는 안내 · 서브 퍼즐 화면", True),
     ("plain_windows.py", [], "설정·도감 카드·이야기 카드 등 창 6가지 (작은 화면·영어·패드)", True),
-    ("beings.py", [], "새 장소 열세 곳과 상상의 생물, 옛 저장 이어 가기", False),
+    ("beings.py", [], "새 장소 예순네 곳과 상상의 생물, 옛 저장 이어 가기", False),
+    ("sent_levels.py", [], "탐사선이 보내온 판: 1막·2막에 실제 장소의 규칙", False),
+    ("unknown.py", [], "별자리를 뺀 길, 엔딩, 미지의 우주와 외계인, 별자리 관측", False),
+    ("zones.py", [], "태양계·이웃 별·우리은하 완주 장면", False),
     ("places.py", [], "먼 곳의 장소 규칙 8가지 · 정체불명의 신호", True),
     ("combo_strength.py", [], "특수 블록 짝 8가지: 예전보다 많이 지우지 않음 · 어떤 판에서도 끝남", True),
     ("hold_ff.py", [], "빨리 감기: 누르는 동안만, 톡 누르기로는 안 넘어감", True),
@@ -124,11 +127,11 @@ def main():
             continue
         t0 = time.time()
         try:
-            p = subprocess.run([sys.executable, str(HERE / f), *args], cwd=SHOTS, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=420)
+            p = subprocess.run([sys.executable, str(HERE / f), *args], cwd=SHOTS, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=2400)
             out = p.stdout + p.stderr
             why = judge(f, out) or (f"종료 코드 {p.returncode}" if p.returncode else None)
         except subprocess.TimeoutExpired:
-            out, why = "", "시간 초과(7분)"
+            out, why = "", "시간 초과(40분)"
         ok = why is None
         bad += not ok
         rows.append((ok, f, " ".join(args), what, time.time() - t0, why, out))

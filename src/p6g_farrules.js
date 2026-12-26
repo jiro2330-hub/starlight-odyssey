@@ -24,7 +24,8 @@
       ring: { thing: 1, name: L("빛 메아리"), home: "rspup", text: L("별이 밝아질 때 나온 빛이 먼지에 차례로 닿아 고리처럼 퍼져 보여요."), tip: L("금빛 고리가 한 수마다 한 겹씩 넓어져요. 고리 위에서 터뜨린 천체만 모여요.") },
       dust: { thing: 1, name: L("검은 먼지"), home: "blackeye", text: L("이 은하는 안쪽과 바깥쪽이 서로 반대로 돌아요. 가운데는 검은 먼지가 가리고 있어요."), tip: L("두 수마다 안쪽과 바깥쪽 고리가 반대로 한 칸씩 돌아요. 가운데 칸에서 천체를 터뜨리면 먼지가 걷혀요.") }
     });
-    const FAR_WORLDS = new Set(["gale", "heat", "lure", "lava", "lantern", "tug", "thread", "bubble", "echo", "dustring"]);
+    const FAR_WORLDS = new Set(["gale", "heat", "lure", "lava", "lantern", "tug", "thread", "bubble", "echo", "dustring", "feed", "tide", "quad", "slide", "paint", "cradle", "jet", "order", "runner", "lens", "flare", "suns", "seek", "melt", "puff", "layers", "power", "charge", "spiral", "herd", "forge", "timer", "whirl", "rhythm", "balance", "dye", "clump", "bridge", "bar", "vine", "beam", "recipe", "streak", "rooms", "lane", "catch", "sort", "phantom", "chain", "petal", "ash", "socket", "flap", "trail", "ripen", "variety", "ferry", "dice", "moons", "sweep", "seesaw", "well", "crackle", "geyser", "rain", "opposite", "tailrun"]);
+    const farX = (k) => { const o = cfg && FARX[cfg.world]; return o && o[k] && o[k].bind(o); };   // the second ten live in p6h_farrules2.js, one object each
     let FS = {}, moveSpot = null, linkNo = 0;   // the state of the place on this board, and where the last swap ended
     const farOn = () => !!cfg && FAR_WORLDS.has(cfg.world);
     const lavaTop = (c) => GRID - (FS.lava ? FS.lava[c] : 0);   // the first row that is under the lava
@@ -37,8 +38,10 @@
       if (w === "echo") FS.ring = 0;
       if (w === "dustring") { FS.dust = new Set(); for (let r = 2; r < 6; r++) for (let c = 2; c < 6; c++) FS.dust.add(K(r, c)); }
       if (w === "gale") FS.dir = 1;
+      const f = farX("start"); if (f) f();
     }
     function farPut() {
+      if (FARX[cfg.world]) { const f = farX("put"); if (f) f(); return; }
       const w = cfg.world, who = beingOf(), free = shuffled(Array.from({ length: GRID * GRID }, (_, i) => [i >> 3, i & 7])).filter(([r, c]) => freeGem(r, c));
       if (w === "thread") {
         let n = new Set(grid.flat().filter(t => t && t.link).map(t => t.link)).size;
@@ -59,6 +62,7 @@
     }
     // before a wave of damage: a thread takes its other end along
     function farDamage(keys, kept) {
+      if (farOn() && farX("damage")) farX("damage")(keys, kept);
       if (!farOn() || cfg.world !== "thread") return;
       const at = {}; for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) { const t = grid[r][c]; if (t && t.link) (at[t.link] = at[t.link] || []).push([r, c, t]); }
       for (const key of [...keys]) {
@@ -71,7 +75,7 @@
     function farPoint(r, c, col = "#FFE3A3") { progress.alien = (progress.alien || 0) + 1; score += 60; spawnParticles(c, r, col, 7); }
     // after a wave: what the place gets out of the cells that were cleared
     function farCleared(cells) {
-      if (!farOn() || !cells.length) return; const w = cfg.world;
+      if (!farOn() || !cells.length) return; const w = cfg.world, fx = farX("cleared"); if (fx) { fx(cells); return; }
       if (w === "echo") { let n = 0; for (const [r, c] of cells) if (ringOf(r, c) === FS.ring) { farPoint(r, c); n++; } if (n) sfx.tone(700 + FS.ring * 120, 0.16, "sine", 0.04); }
       else if (w === "dustring") { for (const [r, c, k] of cells) if (FS.dust.delete(k)) { farPoint(r, c, "#C9B7A4"); sfx.unlock(); } }
       else if (w === "lava") {
@@ -79,7 +83,7 @@
         for (const [r, c] of cells) if (!done.has(c) && FS.lava[c] > 0 && r >= lavaTop(c) - 1) { done.add(c); const y = lavaTop(c); FS.lava[c]--; farPoint(y, c, "#FFFFFF"); spawnRing(c, y, "#FFFFFF", 1.2); (FS.puffs = FS.puffs || []).push({ x: c, y, t0: performance.now(), s: Math.random() * 9 }); sfx.crack(); }
       } else if (w === "lantern") for (const [r, c] of cells) for (let y = r - 1; y <= r + 1; y++) for (let x = c - 1; x <= c + 1; x++) if (inBoard(y, x)) FS.lit[y][x] = moveNo + 3;
     }
-    function farTouch(t, r, c) { if (t.who === "ember") { t.heat--; sfx.crack(); spawnParticles(c, r, "#DDF0FF", 8); } else if (t.who === "bub") { t.heat++; sfx.tone(420 + t.heat * 160, 0.18, "sine", 0.05); } }
+    function farTouch(t, r, c) { const f = farX("touch"); if (f) { f(t, r, c); return; } if (t.who === "ember") { t.heat--; sfx.crack(); spawnParticles(c, r, "#DDF0FF", 8); } else if (t.who === "bub") { t.heat++; sfx.tone(420 + t.heat * 160, 0.18, "sine", 0.05); } }
     async function farFree(list, say, notes) {
       if (!list.length) return;
       await tween(dur(340), k => { for (const [r, , t] of list) { t.y = r - k * 0.8; t.alpha = 1 - k; t.scaleX = t.scaleY = 1 + k * 0.4; } });
@@ -87,6 +91,7 @@
       if (say) notes.push(say);
     }
     async function farTurn(notes) {
+      if (FARX[cfg.world]) { const m = await farX("turn")(notes); updateHUD(); return !!m; }
       const w = cfg.world, B = BEINGS[beingOf()], mine = () => beingCells().map(([r, c]) => [r, c, grid[r][c]]), touched = () => mine().filter(m => m[2].hitMove === moveNo); let moved = false;
       if (w === "gale") {
         const out = touched(); if (out.length) { await farFree(out, B.say, notes); await collapseAndRefill(); moved = true; }
@@ -162,7 +167,7 @@
     }
     // ---------- how they look ----------
     function farUnder(ctx, now) {
-      const { pad, cell } = metrics, w = cfg.world, W = cell * GRID;
+      const { pad, cell } = metrics, w = cfg.world, W = cell * GRID; if (farX("under")) { farX("under")(ctx, now, pad, cell, W); return; }
       if (w === "gale" && FS.gust) { const y = pad + FS.gust.r * cell; ctx.fillStyle = "rgba(96,176,255,0.34)"; ctx.fillRect(pad, y, W, cell); }
       else if (w === "lure") for (const [r, c] of FS.pools || []) {
         ctx.save(); ctx.translate(pad + (c + 0.5) * cell, pad + (r + 0.5) * cell); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, cell * 0.75); g.addColorStop(0, "#1FA3A8"); g.addColorStop(0.65, "rgba(20,110,130,0.85)"); g.addColorStop(1, "rgba(20,110,130,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, cell * 0.75, 0, TAU); ctx.fill();
@@ -177,7 +182,7 @@
     }
     let darkCv = null;
     function farOver(ctx, now) {
-      const { pad, cell } = metrics, w = cfg.world, W = cell * GRID; ctx.save(); ctx.lineCap = "round";
+      const { pad, cell } = metrics, w = cfg.world, W = cell * GRID; ctx.save(); ctx.lineCap = "round"; if (farX("over")) farX("over")(ctx, now, pad, cell, W);
       if (w === "gale" && FS.gust) {
         const { r, dir } = FS.gust, y = pad + (r + 0.5) * cell; ctx.beginPath(); ctx.rect(pad, y - cell / 2, W, cell); ctx.clip(); ctx.strokeStyle = "#E4F4FF";
         for (let i = 0; i < 7; i++) { const q = (now / 900 + i * 0.37) % 1, x = pad + (dir > 0 ? q : 1 - q) * (W + cell * 2) - cell, h = y + (i - 3) * cell * 0.13; ctx.lineWidth = i % 2 ? 1.5 : 2.4; ctx.beginPath(); ctx.moveTo(x - dir * cell * 0.7, h); ctx.lineTo(x, h); ctx.stroke(); }

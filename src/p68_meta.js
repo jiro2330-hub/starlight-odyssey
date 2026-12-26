@@ -195,20 +195,22 @@
       if (save.solar.n >= l) return 1; save.solar.n++; return 2;
     }
     function observe(d) {
-      if (save.observed === todayStr()) return;
-      save.observed = todayStr();
+      if (save.obsCons && save.obsCons[d.id] && save.observed === todayStr()) return;
+      const gift = save.observed !== todayStr(), first = !isVisited(d); save.observed = todayStr();
       if (!save.obsCons || typeof save.obsCons !== "object") save.obsCons = {};
       save.obsCons[d.id] = 1;
-      if (isVisited(d) && foundCount(d) < d.cards.length) {
-        const f = foundCount(d), got = addNames(d, 1 + modLv("antenna")), k = got.length;
+      if (first) { save.visited.push(d.id); track("newdest"); }
+      if (foundCount(d) < d.cards.length) {   // one look at it in the real sky brings all its names
+        const f = foundCount(d), got = addNames(d, d.cards.length), k = got.length;
         const msgs = checkSets(); persistSave();
         toast(k > 1 ? L`${d.name} 관측: '${cardName(d.cards[f])}' 외 ${k - 1}개를 발견했어요.` : L`${d.name} 관측: '${cardName(d.cards[f])}'을(를) 발견했어요.`);
         if (got.bonus) setTimeout(() => toast(L`${d.name} 탐사 완료 보너스 +${got.bonus}`), 1600);
         msgs.forEach((m, i) => setTimeout(() => toast(L`컬렉션 '${m.set.name}' ${m.last ? L("완성") : m.pct + "%"} · ${m.text}`), 1600 * (i + 1 + (got.bonus ? 1 : 0))));
       } else {
-        save.wallet += 10; persistSave();
-        toast(isVisited(d) ? L`${d.name}의 이름은 모두 찾았어요. 별빛 에너지 +10` : L`${d.name}은(는) '${zoneOf(d).name}' 구간에 있어요. 별빛 에너지 +10`);
+        if (gift) save.wallet += 10; persistSave();
+        toast(gift ? L`${d.name}의 이름은 모두 찾았어요. 별빛 에너지 +10` : L`${d.name}의 이름은 모두 찾았어요.`);
       }
+      if (first && skyJoinHas(d) && !storyOff()) setTimeout(() => skyJoin(d), 1500);
       updateLobby();
     }
 
@@ -221,7 +223,7 @@
         const nd = vg.nextDest;
         if (!nd) return { icon: save.voy.act === 3 ? "compass" : save.voy.act === 2 ? "engine" : "map", label: vg.label, text: vg.text, btn: L("출발"), act: () => openPreLevel() };
         if (canReach(nd)) return { icon: "map", label: vg.label, text: vg.text, btn: L("출발"), act: () => startTravel(nd), hot: true };
-        if (nd.zi > save.ship.engine) return { icon: "engine", label: L`${nd.name}에 가려면`, text: L`엔진 ${nd.zi}단계 · ${ZONES[nd.zi].engine}`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
+        if (nd.zi > save.ship.engine) return { icon: "engine", label: L`${nd.name}에 가려면`, text: L`엔진 ${engNo(nd.zi)}단계 · ${ZONES[nd.zi].engine}`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
         return { icon: "engine", label: L`${nd.name}에 가려면`, text: L`항속 거리 ${nd.range}단계`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
       }
       const F = setFound();
@@ -232,7 +234,7 @@
         if (need > 0 && need <= 2) { const w = setWhere(sd); return { icon: "atlas", label: L("곧 완성되는 컬렉션"), text: L`${sd.name} · ${need}개 남음${w ? L` · ${w.name}에 있어요` : ""}`, btn: L("도감"), act: () => openAtlasTab("sets") }; }
       }
       // 2) engine upgrade within reach (about 3 levels)
-      const nx = save.ship.engine + 1;
+      const nx = engNext(save.ship.engine);
       if (nx < ZONES.length) {
         const gap = ENGINE_COST[nx] - save.tp;
         if (gap <= 0) return { icon: "engine", label: L("엔진 강화 가능"), text: L`${ZONES[nx].engine} → '${ZONES[nx].name}' 구간 개방`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
@@ -244,7 +246,7 @@
       // 4) the old recommendation / blocker
       const rec = recommendDest(), blk = nextBlocker();
       if (rec) return { icon: "map", label: L`추천 목적지 · ${zoneOf(rec).name}`, text: isVisited(rec) ? rec.name : L("미확인 천체"), btn: L("출발"), act: () => startTravel(rec) };
-      if (blk) return { icon: "engine", label: L("다음 목적지로 가려면"), text: blk.part === "engine" ? L`엔진 ${blk.need}단계 · ${ZONES[blk.need].engine}` : L`항속 거리 ${blk.need}단계`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
+      if (blk) return { icon: "engine", label: L("다음 목적지로 가려면"), text: blk.part === "engine" ? L`엔진 ${engNo(blk.need)}단계 · ${ZONES[blk.need].engine}` : L`항속 거리 ${blk.need}단계`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
       if (left > 0) return { icon: "compass", label: L("이곳의 남은 이름"), text: L`${d.name} · ${left.toLocaleString()}개`, btn: L("출발"), act: () => openPreLevel() };
       return { icon: "map", label: L("대항해 완료"), text: L("모든 목적지를 다녀왔어요"), btn: L("지도"), act: () => openMap() };
     }
@@ -417,7 +419,7 @@
         if (d.id === "saturn" && pic(ctx, "p_saturn", R * 1.2)) { /* drawn */ }
         else if (PC["p_" + d.id] && pic(ctx, "p_" + d.id, R, 1.02)) { /* drawn */ }
         else if (disc) { ctx.imageSmoothingQuality = "high"; ctx.drawImage(disc, -R, -R, R * 2, R * 2); }
-        else { drawCelestial(ctx, 0, 0, R * (d.render === "constellation" ? 1.05 : 0.96), d, 1000); if ((again || 0) < 8 && (Space3D.textured && Space3D.textured(d.id) || cutWait(d.id))) setTimeout(() => { if ($("game-screen").classList.contains("active")) drawGameSky(d, ev, (again || 0) + 1); }, 500); }
+        else { drawCelestial(ctx, 0, 0, R * (d.render === "constellation" ? 1.05 : 0.96), d, 1000); if ((again || 0) < 8 && (Space3D.textured && (Space3D.textured(d.id) || Space3D.hasShape(d.id)) || cutWait(d.id))) setTimeout(() => { if ($("game-screen").classList.contains("active")) drawGameSky(d, ev, (again || 0) + 1); }, 500); }
         ctx.restore();
       });
     }

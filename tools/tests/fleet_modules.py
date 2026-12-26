@@ -29,7 +29,7 @@ async def main():
         await load({**base, 'fleetV2': 1, 'ship': dict(engine=9, tank=3), 'fleet': dict(tier=5, owned=[1, 2, 3, 4, 5], mods=full)})
         r = await pg.evaluate("()=>{const s=__so.save;s.streak=0;s.lastRes='clear';const o=[];for(const l of [21,57,123]){s.level=l;__so.launchLevel();o.push([__so.state.movesLeft,__so.cfg.moves,__so.grid.flat().filter(t=>t&&t.special).length*(__so.cfg.shower?0:1)])}return o}")
         ok('이동 추가·특수 블록 없음', all(a == c and n == 0 for a, c, n in r), r)
-        r = await pg.evaluate("()=>[__so.MODS.map(m=>__so.modLv(m.key)), __so.SPINE.filter(s=>s.n).map(s=>[s.n,__so.voyN(s)])]")
+        r = await pg.evaluate("()=>[__so.MODS.map(m=>__so.modLv(m.key)), __so.SPINE.filter(s=>s.n&&s.key!=='unknown').map(s=>[s.n,__so.voyN(s)])]")
         ok('5단계 효과', r[0] == [5] * 10, r[0]); ok('목적지 판 수 -5, 절반 밑으로는 안 내려감', all(m == max(-(-n // 2), n - 5) for n, m in r[1]), r[1])
         # 3) buying the last module and upgrading
         await load({**base, 'fleetV2': 1, 'tp': 1065, 'ship': dict(engine=4, tank=2), 'fleet': dict(tier=1, owned=[1], mods={'1': list(range(9)), '2': [], '3': [], '4': [], '5': []})})
