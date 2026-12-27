@@ -358,7 +358,7 @@
       const center = { d: null, ang: 99 };
       for (const d of cons) {
         const seen = isVisited(d), foc = SV.focus === d;
-        ctx.strokeStyle = foc ? "rgba(255,226,150,0.95)" : seen ? `rgba(240,211,148,${0.55 * Math.max(0.35, starA)})` : `rgba(150,180,240,${0.32 * Math.max(0.35, starA)})`;
+        ctx.strokeStyle = foc ? "#FFFFFF" : seen ? `rgba(242,244,248,${0.55 * Math.max(0.35, starA)})` : `rgba(150,180,240,${0.32 * Math.max(0.35, starA)})`;
         ctx.lineWidth = foc ? 2 : 1.1;
         for (const line of d.lines || []) {
           ctx.beginPath(); let pen = false;
@@ -399,7 +399,7 @@
         for (const d of cons) {
           const v = enu(d.ra, d.dec, lst, loc.lat), p = P(v); if (!p || v[2] < -0.05) continue;
           const seen = isVisited(d);
-          ctx.fillStyle = SV.focus === d ? "#FFE29A" : seen ? "rgba(240,211,148,0.95)" : "rgba(170,195,245,0.6)";
+          ctx.fillStyle = SV.focus === d ? "#FFFFFF" : seen ? "#F2F4F8" : "#A9C8FF";
           ctx.fillText(d.name, p[0], p[1]);
         }
       }

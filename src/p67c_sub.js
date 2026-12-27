@@ -295,7 +295,7 @@
     }
     // effects: sparks and floating words
     function subBurst(x, y, col, n = 14, sp = 120) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.3 + Math.random()); SG.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t0: performance.now(), life: 450 + Math.random() * 350, col, r: 1.5 + Math.random() * 2 }); } }
-    function subFloat(x, y, text, col = "#FFF1CC") { SG.txt.push({ x, y, text, col, t0: performance.now() }); }
+    function subFloat(x, y, text, col = "#F2F4F8") { SG.txt.push({ x, y, text, col, t0: performance.now() }); }
     function subFx(ctx, now) {
       SG.fx = SG.fx.filter(p => now - p.t0 < p.life);
       for (const p of SG.fx) { const k = (now - p.t0) / 1000, a = 1 - (now - p.t0) / p.life; ctx.fillStyle = p.col; ctx.globalAlpha = Math.max(0, a); ctx.beginPath(); ctx.arc(p.x + p.vx * k, p.y + p.vy * k + 40 * k * k, p.r, 0, TAU); ctx.fill(); }
@@ -310,13 +310,17 @@
       const k = ((now - SG.hintT0) % 1800) / 1800, e = k < 0.15 ? 0 : k > 0.75 ? 1 : (k - 0.15) / 0.6, s = e * e * (3 - 2 * e);
       const x = H.x0 + (H.x1 - H.x0) * s, y = H.y0 + (H.y1 - H.y0) * s, press = k > 0.1 && k < 0.8;
       ctx.save(); ctx.globalAlpha = 0.92;
-      if (press) { ctx.strokeStyle = "rgba(255,241,204,0.5)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 16 + 4 * Math.sin(now / 120), 0, TAU); ctx.stroke(); }
-      ctx.translate(x + 6, y + 8); ctx.rotate(-0.35);
-      ctx.fillStyle = "#FFF1CC"; ctx.strokeStyle = "rgba(20,20,30,0.6)"; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.roundRect(-5, -16, 10, 22, 5); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.roundRect(-9, 2, 22, 20, 8); ctx.fill(); ctx.stroke();
+      if (press) { ctx.strokeStyle = "rgba(134,182,255,0.9)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 16 + 4 * Math.sin(now / 120), 0, TAU); ctx.stroke(); }
+      ctx.translate(x - 17.5, y - 5); ctx.scale(0.82, 0.82);
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#0B0D12"; ctx.lineWidth = 2.5; ctx.lineJoin = "round"; ctx.fill(SUB_HAND); ctx.stroke(SUB_HAND);
       ctx.restore();
-      if (H.text) { ctx.fillStyle = "rgba(10,16,34,0.75)"; ctx.font = "700 13px Pretendard Variable, sans-serif"; const tw = ctx.measureText(H.text).width + 24; const ty = H.ty != null ? H.ty : h - 40; ctx.beginPath(); ctx.roundRect(w / 2 - tw / 2, ty, tw, 28, 14); ctx.fill(); ctx.fillStyle = "#FFF1CC"; ctx.textAlign = "center"; ctx.fillText(H.text, w / 2, ty + 19); }
+      if (H.text) subLine(ctx, H.text, w / 2, (H.ty != null ? H.ty : h - 40) + 19, w - 20);
+    }
+    // the same hand and the same bare white line as the first-steps guide (p7a_coach.js)
+    const SUB_HAND = new Path2D("M17 30V9.5a4.5 4.5 0 0 1 9 0V24l1-.1a4 4 0 0 1 4.6 2.6 4 4 0 0 1 5.2 2.3 4 4 0 0 1 5.7 3.6V40c0 8-5.400 14-13.500 14-6 0-9.700-2.600-12.700-7.400L9 36.500c-1.400-2.300-.6-5 1.500-6.200 2.100-1.100 4.300-.5 5.700 1.500z");
+    function subLine(ctx, text, x, y, maxW) {
+      ctx.save(); ctx.textAlign = "center"; let px = 16; do ctx.font = `800 ${px}px Pretendard Variable, sans-serif`; while (ctx.measureText(text).width > maxW && --px > 11);
+      ctx.lineJoin = "round"; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,0.85)"; ctx.strokeText(text, x, y); ctx.fillStyle = "#F2F4F8"; ctx.fillText(text, x, y); ctx.restore();
     }
     function subTouched() { if (SG.hint) { SG.hint = null; save.subTut = save.subTut || {}; save.subTut[SG.id] = 1; persistSave(); } }
     // small pictures of real bodies (drawn once with the game's own body painter)
@@ -933,7 +937,7 @@
             ctx.fillStyle = on ? "#FFE6A0" : "#F8F2E4"; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
             if (on) { ctx.strokeStyle = "rgba(255,230,160,0.7)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r + 9, 0, TAU); ctx.stroke(); }
           });
-          if (fin > 0) { ctx.globalAlpha = fin; ctx.fillStyle = "#FFF1CC"; ctx.font = "800 22px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillText(pick.d.name, w / 2, 26); ctx.globalAlpha = 1; }
+          if (fin > 0) { ctx.globalAlpha = fin; ctx.fillStyle = "#F2F4F8"; ctx.font = "800 22px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillText(pick.d.name, w / 2, 26); ctx.globalAlpha = 1; }
         }
       };
       return g;
@@ -1314,7 +1318,7 @@
       };
       return g;
     }
-    function startCue(ctx, w, y, text) { ctx.font = "800 15px Pretendard Variable, sans-serif"; const tw = ctx.measureText(text).width + 28; ctx.fillStyle = "rgba(10,16,40,0.9)"; ctx.beginPath(); ctx.roundRect(w / 2 - tw / 2, y - 18, tw, 36, 18); ctx.fill(); ctx.fillStyle = "#FFE0A0"; ctx.textAlign = "center"; ctx.fillText(text, w / 2, y + 5); }
+    function startCue(ctx, w, y, text) { subLine(ctx, text, w / 2, y + 5, w - 20); }
 
     // =====================================================
     // 9) ASTEROID BELT SHOOTER — hold to fire, drag to fly; a broken asteroid throws its pieces at the ship one by one,

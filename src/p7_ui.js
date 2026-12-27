@@ -211,7 +211,7 @@
       syncSideIcons(); syncProfileChip();
       syncWallet();
     }
-    function openLobby() { histTry = null; clearHint(); armedTool = null; showScreen("lobby-screen"); updateLobby(); homeIntroMaybe(); signalMaybe(); }
+    function openLobby() { histTry = null; clearHint(); armedTool = null; showScreen("lobby-screen"); updateLobby(); homeIntroMaybe(); signalMaybe(); setTimeout(() => { if (homeDue() && $("lobby-screen").classList.contains("active") && !document.querySelector(".modal.show, .story-ov.show, .launch-ov.show")) coachHome(); }, 700); }
 
     // =====================================================
     // 13. SPACE MAP
@@ -866,7 +866,7 @@
     }
     function planeLabel(ctx, proj, x, y, text) {
       const q = proj([x, y, 0]); if (!q[2]) return;
-      ctx.fillStyle = "rgba(217,178,106,0.5)"; ctx.font = "500 10px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillText(text, q[0], q[1] - 4); ctx.textAlign = "start";
+      ctx.fillStyle = "#A9C8FF"; ctx.font = "500 10px Pretendard Variable, sans-serif"; ctx.textAlign = "center"; ctx.fillText(text, q[0], q[1] - 4); ctx.textAlign = "start";
     }
     function renderMap(now) {
       if (mapGL.parentNode !== $("map-body")) { glHome("map"); mapGL.style.visibility = ""; }
@@ -1040,8 +1040,8 @@
           ctx.fillStyle = "#C9D6F2"; ctx.font = "800 11px Pretendard Variable, sans-serif"; ctx.fillText("?", p[0], p[1] + 4);
         }
         const ringR = Math.max(15 * sz, pr3 * (d.id === "saturn" ? 2.4 : 1.15) + 6);
-        if (d === rec) { ctx.strokeStyle = `rgba(240,211,148,${(0.45 + 0.4 * Math.sin(now * 0.005)).toFixed(2)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p[0], p[1], ringR, 0, TAU); ctx.stroke(); }
-        if (mapState.sel === d) { ctx.strokeStyle = "#F0D394"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], ringR + 4, 0, TAU); ctx.stroke(); }
+        if (d === rec) { ctx.strokeStyle = `rgba(134,182,255,${(0.55 + 0.4 * Math.sin(now * 0.005)).toFixed(2)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p[0], p[1], ringR, 0, TAU); ctx.stroke(); }
+        if (mapState.sel === d) { ctx.strokeStyle = "#86B6FF"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], ringR + 4, 0, TAU); ctx.stroke(); }
         if (v && (d === fol || (isNear(wp) && !behind(p)))) labels.push({ d, py: p[1], x: p[0], y: p[1] + Math.max(14 + 7 * sz, pr3 * (d.id === "saturn" ? 1.3 : 1.05) + 13), pri: d === cur || d === mapState.sel ? 3 : PLANET_EL[d.id] ? 2 : 1 });
         if (d === cur && save.voy.act >= 3 && !(is3 && mapState.ship) && !(is3 && pr3 > 45 && !Space3D.real)) {
           const a = now * 0.002, orb = Math.max(16 * sz, pr3 * (d.id === "saturn" ? 2.5 : 1.35) + 10);
@@ -1062,9 +1062,9 @@
         } else if (prc < 2.2) {
           ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.PI / 4);
           ctx.fillStyle = col; ctx.globalAlpha = 0.95; ctx.fillRect(-2.6, -2.6, 5.2, 5.2); ctx.globalAlpha = 1;
-          if (sel) { ctx.strokeStyle = "#F0D394"; ctx.lineWidth = 1.5; ctx.strokeRect(-6, -6, 12, 12); }
+          if (sel) { ctx.strokeStyle = "#86B6FF"; ctx.lineWidth = 1.5; ctx.strokeRect(-6, -6, 12, 12); }
           ctx.restore();
-        } else if (sel && prc < 30) { ctx.strokeStyle = "#F0D394"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p[0], p[1], prc * 1.4 + 6, 0, TAU); ctx.stroke(); }
+        } else if (sel && prc < 30) { ctx.strokeStyle = "#86B6FF"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p[0], p[1], prc * 1.4 + 6, 0, TAU); ctx.stroke(); }
         mapState.nodes.push({ d: c.dest, x: p[0], y: p[1], r: Math.max(22, prc) });
         labels.push({ d: c.dest, x: p[0], y: p[1] + Math.max(14, prc * 1.5 + 17), pri: sel ? 3 : closeUp ? 0.9 : 0.5, color: col });
       }
@@ -1084,7 +1084,7 @@
         const boxOf = ([x, y]) => [x - wdt / 2, y - 11, x + wdt / 2, y + 3], ok = at.find(q => { const b = boxOf(q); return !(at.length > 1 && (b[0] < 4 || b[2] > w - 4)) && !placed.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]) && !(at.length > 1 && labels.some(o => o !== lb && o.py != null && b[0] < o.x + 9 && b[2] > o.x - 9 && b[1] < o.py + 9 && b[3] > o.py - 9)); });
         if (!ok) continue; [lb.x, lb.y] = ok; placed.push(boxOf(ok));
         ctx.fillStyle = "rgba(5,9,24,0.75)"; ctx.fillText(lb.d.name, lb.x + 1, lb.y + 1);
-        ctx.fillStyle = lb.d === cur ? "#F0D394" : lb.color || "rgba(242,234,214,0.85)"; ctx.fillText(lb.d.name, lb.x, lb.y);
+        ctx.fillStyle = lb.d === cur ? "#86B6FF" : lb.color || "#F2F4F8"; ctx.fillText(lb.d.name, lb.x, lb.y);
       }
       ctx.textAlign = "start";
       // compass hint for rotated views
@@ -1128,7 +1128,8 @@
       const scr = $("map-screen"), body = $("map-body"), info = $("map-info");
       if (!scr.classList.contains("active")) return;
       const top0 = scr.getBoundingClientRect().top, top = $($("map-ret").hidden ? "scale-tabs" : "map-ret").getBoundingClientRect().bottom - top0 + 8;
-      const pb = parseFloat(getComputedStyle(scr).paddingBottom) || 12, bot = pb + (info.hidden ? 0 : info.offsetHeight + 8);
+      const pb = parseFloat(getComputedStyle(scr).paddingBottom) || 12, bot = info.hidden ? 0 : info.offsetHeight;
+      scr.style.setProperty("--map-pad", pb + "px"); scr.style.setProperty("--map-side", getComputedStyle(scr).paddingLeft); scr.classList.toggle("info", !info.hidden);
       body.style.setProperty("--map-top", Math.round(top) + "px"); body.style.setProperty("--map-bot", Math.round(bot) + "px");
     }
     if (window.ResizeObserver) { const ro = new ResizeObserver(syncMapInsets); ["map-screen", "scale-tabs", "map-info"].forEach(id => ro.observe($(id))); }
@@ -1616,7 +1617,7 @@
         for (const d of [T.from, T.to]) {
           const q = cam.proj(worldPos(d)); if (!q[2] || q[0] < 0 || q[0] > w || q[1] < 40 || q[1] > h - 40) continue;
           const qr = cam.pxR(Space3D.r3(d.id), q);
-          ctx.fillStyle = d === T.to ? "#F0D394" : "rgba(242,234,214,0.8)";
+          ctx.fillStyle = d === T.to ? "#86B6FF" : "#F2F4F8";
           ctx.fillText(d === T.to && !isVisited(d) ? L("미확인 천체") : d.name, q[0], q[1] + Math.max(10, qr * 1.08) + 13);
         }
         ctx.textAlign = "start";
@@ -1724,6 +1725,7 @@
     // =====================================================
     const preSel = { laser: false, plusMoves: false, blackhole: false };
     function openPreLevel() {
+      if (homeDue()) { coachHome().then(() => { if ($("lobby-screen").classList.contains("active")) openPreLevel(); }); return; }   // the home screen is shown round first
       const level = save.level, d = curDest();
       const c = getLevelConfig(level, d);
       const vg = voyGoal();
@@ -1832,7 +1834,7 @@
       if (cfg.hist) tip = HIST_MISSIONS[cfg.hist].tip;
       if (sk >= 2) setTimeout(() => toast(L`${sk}연승 · 이동 +${skMoves}`), 700);
       setStatus(tip); resetHintTimer();
-      histIntro(); beingIntro();
+      histIntro(); beingIntro(); coachLevel();
       playWarp(L`${d.name} · 레벨 ${cfg.level.toLocaleString()}`);
       if (cfg.boss) { const bn = BOSS[cfg.boss.kind]; setTimeout(() => banner(L`보스 · ${bn.name}`, bn.col), 900); }
       else if (cfg.shower) setTimeout(() => banner(L("유성우 보너스!"), "#F0D394"), 900);
@@ -2592,6 +2594,7 @@
       new MutationObserver(() => { if ($("settings-modal").classList.contains("show")) sync(); }).observe($("settings-modal"), { attributes: true, attributeFilter: ["class"] });
       $("set-over").addEventListener("click", () => { sfx.click(); ask(false); }); $("set-aside").addEventListener("click", () => { sfx.click(); ask(true); });
       $("over-no").addEventListener("click", () => { sfx.click(); $("over-ask").hidden = true; }); $("over-yes").addEventListener("click", () => startOver(back)); }
+    $("set-tut").addEventListener("click", () => { sfx.click(); coachAgain(); });
     $("set-help").addEventListener("click", () => {
       sfx.click(); closeModal("settings-modal");
       const list = $("help-list"); list.replaceChildren();

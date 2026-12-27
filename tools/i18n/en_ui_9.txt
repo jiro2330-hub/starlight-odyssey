@@ -2788,3 +2788,17 @@ W 모양 한가운데에서 빛나는, 맨눈에도 보이는 별	A star you can
 다음 탐사선	Next probe
 지구를 떠나 먼 길을 가요	Leaving Earth on a long journey
 수평 맞추기	Level the view
+화면을 터치하면 넘어가요	Tap to go on
+안내 그만 보기	Skip the guide
+네 개를 한 줄로 맞춰 보세요. 탐사선이 생겨요.	Line up four in a row. It makes a probe.
+탐사선을 눌러 보세요. 한 줄을 날아가며 부숴요.	Tap the probe. It flies along a line and clears it.
+손가락 방향으로 밀어 같은 천체 세 개를 맞춰 보세요.	Push the way the finger shows and line up three of a kind.
+여기가 목표예요. 다 모으면 판을 깨요.	This is your goal. Collect it all to clear the level.
+남은 이동이에요. 0이 되기 전에 목표를 모으세요.	These are your moves. Reach the goal before they run out.
+막힐 때 쓰는 도구예요. 망치는 고른 한 칸을 바로 부숴요.	Tools for when you are stuck. The hammer breaks any one cell.
+다음 판은 여기서 시작해요.	Start the next level here.
+우주 지도예요. 판을 깨며 갈 수 있는 곳이 늘어나요.	The space map. Clear levels to reach more places.
+로켓과 탐사선의 실제 역사를 볼 수 있어요.	See the real history of rockets and probes.
+퍼즐 안내는 다음 판에서 나와요.	The puzzle guide appears in your next level.
+처음 안내	First steps
+다시 보기	Show again
