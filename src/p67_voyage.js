@@ -304,10 +304,10 @@
     const clockAnim = { from: 0, to: 0, t0: 0 };
     function voyClockShown(now) {
       const c = voyClock(); if (c == null) return null;
-      if (Math.abs(clockAnim.to - c) > 1e-6) { clockAnim.from = clockAnim.t0 ? voyClockAnimV(now) : c; clockAnim.to = c; clockAnim.t0 = now; }
+      if (Math.abs(clockAnim.to - c) > 1e-6) { clockAnim.from = clockAnim.t0 ? voyClockAnimV(now) : c; clockAnim.to = c; clockAnim.t0 = now; clockAnim.dur = 3500; clockAnim.replay = false; }
       return voyClockAnimV(now);
     }
-    function voyClockAnimV(now) { const k = Math.max(0, Math.min(1, (now - clockAnim.t0) / 3500)); const e = 1 - Math.pow(1 - k, 3); return clockAnim.from + (clockAnim.to - clockAnim.from) * e; }
+    function voyClockAnimV(now) { const k = Math.max(0, Math.min(1, (now - clockAnim.t0) / (clockAnim.dur || 3500))); const e = 1 - Math.pow(1 - k, 3); return clockAnim.from + (clockAnim.to - clockAnim.from) * e; }
 
     // ---- act 3: chapters ----
     const voyCh = () => SPINE[Math.min(save.voy.ch, SPINE.length - 1)];
@@ -716,10 +716,10 @@
       // at that day, with the planets where they were then (not where the map clock is now)
       const q = voyProbeEcl(p, days); return q ? craftMapEcl(q, days - JREF, false, null) : null;
     }
-    function voyFrame(p, days) {
+    function voyFrame(p, days, min = 0.3) {
       if (!use3D() || mapState.scale !== "solar") return;
       const W = voyProbePos(p, days), E = eclToWorld(eclPos(elemOf("earth"), days - JREF)); if (!W) return;
-      const span = Math.max(0.3, Math.hypot(W[0] - E[0], W[1] - E[1]));
+      const span = Math.max(min, Math.hypot(W[0] - E[0], W[1] - E[1]));
       Object.assign(mapState, { follow: null, anim: null, target: [(W[0] + E[0]) / 2, (W[1] + E[1]) / 2], targetH: 0, zoom: D0 / (span * 2.4) });
       voyLastLaunch = p.key;
     }
@@ -728,14 +728,17 @@
       const E = worldPos(DEST_MAP.earth);
       Object.assign(mapState, { follow: null, anim: null, target: [E[0], E[1]], targetH: E[2] || 0, zoom: D0 / 0.9 });
       // replay the departure: the clock eases from the launch day to now
-      clockAnim.from = daysOf(p.launch); clockAnim.to = voyClock() || clockAnim.from; clockAnim.t0 = performance.now();
+      clockAnim.from = daysOf(p.launch); clockAnim.to = voyClock() || clockAnim.from; clockAnim.t0 = performance.now(); clockAnim.dur = 3500; replayFrame = clockAnim.replay = clockAnim.to > clockAnim.from;
       mapState.probeSync = voyClock() != null;
       voyLastLaunch = p.key;
     }
-    let voyLastLaunch = null;
+    let voyLastLaunch = null, replayFrame = false;   // replayFrame: the map keeps the Earth and the departing probe in view until it is touched
+    const voyReplayOn = () => !!clockAnim.replay && performance.now() - clockAnim.t0 < clockAnim.dur;
+    function voyReplayEnd() { if (!voyReplayOn()) return; clockAnim.replay = false; clockAnim.t0 = performance.now() - 3500; replayFrame = false; if (voyLastLaunch && VOY_PROBES[voyLastLaunch]) voyFrame(VOY_PROBES[voyLastLaunch], clockAnim.to, 0.09); }
     function drawGuideProbe(ctx, proj, now) {
       const c = voyClockShown(now);
       if (c != null && mapState.probeSync) sim.days = c;
+      if (replayFrame && voyLastLaunch && voyReplayOn() && VOY_PROBES[voyLastLaunch]) voyFrame(VOY_PROBES[voyLastLaunch], sim.days, 0.09);
       // the path itself is drawn in 3D like every other probe; here only a soft marker on the newest one
       const p = voyLastLaunch && VOY_PROBES[voyLastLaunch];
       if (!p || p.craft || !save.voy.launched[p.key] || !mapState.probeSync) return;

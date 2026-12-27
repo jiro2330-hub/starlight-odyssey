@@ -50,7 +50,8 @@
           x[0].media.mediaText = on ? (ok ? "all" : "not all") : x[1];
         });
       };
-      var angle = function () { var o = typeof window.orientation === "number" ? window.orientation : screen.orientation ? screen.orientation.angle : 0; o = ((o % 360) + 360) % 360; return o === 90 ? -90 : o === 270 ? 90 : 0; };
+      var angle = function () { var o = typeof window.orientation === "number" ? window.orientation : screen.orientation ? screen.orientation.angle : 0; o = ((o % 360) + 360) % 360; if (!o && /iPhone/.test(navigator.userAgent) && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "")) return -90;   // iOS 26: a home-screen app can be told it is upright while it is not
+        return o === 90 ? -90 : o === 270 ? 90 : 0; };
       var measure = function () {   // held upright: remember how large everything is
         if (!probe) return; seen = true; T.w = rw(); T.h = probe.offsetHeight || rh(); T.vh = probe.firstChild.offsetHeight / 100 || T.h / 100; var c = getComputedStyle(probe.lastChild); T.sat = c.paddingTop; T.sab = c.paddingBottom;
       };
@@ -66,7 +67,11 @@
         de.classList.add("turned"); if (!was && document.body) media(true); return was;
       };
       var dw = 0, dh = 0, same = function () { var w = window.innerWidth, h = window.innerHeight, r = w === dw && h === dh; dw = w; dh = h; return r; };
-      window.addEventListener("resize", function (e) { if (!e.isTrusted) return; var was = turn(), r = same(); if (r && (was || T.on)) e.stopImmediatePropagation(); });   // the same size as before: no redrawing
+      window.addEventListener("resize", function (e) { if (!e.isTrusted) return; watch(); var was = turn(), r = same(); if (r && (was || T.on)) e.stopImmediatePropagation(); });   // the same size as before: no redrawing
+      // iOS turns its own picture of the page for about a third of a second and gives no way to stop it: nothing is shown meanwhile, so nothing is seen to swing round
+      var hush = 0, wide = rw() > rh(), quiet = function () { if (!matchMedia("(pointer: coarse)").matches) return; de.classList.add("turning"); clearTimeout(hush); hush = setTimeout(function () { de.classList.remove("turning"); }, 380); };
+      function watch() { var w = rw() > rh(); if (w !== wide) { wide = w; quiet(); } }
+      window.addEventListener("orientationchange", quiet, true);
       var again = function () { turn(); if (!same()) window.dispatchEvent(new Event("resize")); };
       window.addEventListener("orientationchange", function () { again(); setTimeout(again, 80); setTimeout(again, 400); }); window.addEventListener("pageshow", again);
       // browsers do not agree on which way a list moves inside a page turned on its side, so while turned the lists are moved here
@@ -578,6 +583,18 @@
     .launch-ov .lx-cap small { color: #C3CBD8; }
     .launch-ov .lx-ff { position: absolute; left: 16px; top: calc(calc(var(--vh) * 9) + 14px); color: #F4F8FF; font-size: 0.8125rem; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
     .launch-ov.ff .lx-ff { opacity: 1; }
+    .lx-guide { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 24px; background: rgba(0, 0, 0, 0.82); color: #F2F4F8; font-family: var(--sans); }
+    .lx-guide h3 { margin: 0; font-size: 1.5rem; font-weight: 800; }
+    .lx-guide ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; width: min(100%, 300px); }
+    .lx-guide li { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 14px; font-size: 1rem; line-height: 1.4; word-break: keep-all; }
+    .lx-guide li b { display: block; color: #86B6FF; font-size: 1.125rem; }
+    .lg-ic { position: relative; width: 60px; height: 60px; border-radius: 50%; border: 1.5px solid #86B6FF; }
+    .lg-ic u { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: #fff; }
+    .lg-ic.two u { animation: lgTwo 1.6s infinite; } .lg-ic.hold::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 3px solid #fff; animation: lgHold 1.6s infinite; }
+    .lg-ic.skip u { width: 26px; height: 18px; margin: -9px -13px; border-radius: 0; background: #fff; clip-path: polygon(0 0, 50% 50%, 50% 0, 92% 50%, 92% 0, 100% 0, 100% 100%, 92% 100%, 92% 50%, 50% 100%, 50% 50%, 0 100%); }
+    @keyframes lgTwo { 0%, 12%, 26%, 40%, 100% { transform: scale(1); } 6%, 33% { transform: scale(0.45); } }
+    @keyframes lgHold { 0% { transform: scale(0.5); opacity: 1; } 70%, 100% { transform: scale(1.05); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .lg-ic u, .lg-ic.hold::after { animation: none !important; } }
     @media (prefers-reduced-motion: reduce) { .launch-ov .lx-story { transition: none; transform: none; } }
     .story-ov { position: fixed; inset: 0; z-index: 92; display: none; align-items: center; justify-content: center; padding: 20px;
       background: radial-gradient(circle at 50% 35%, rgba(19,34,74,0.985), rgba(3,6,15,0.995)); }
@@ -814,6 +831,12 @@
     .map-titlebar small { color: var(--mist); font-size: 0.75rem; }
     .scale-tabs { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; scrollbar-width: none; }
     .scale-tabs::-webkit-scrollbar { display: none; }
+    .map-ret { position: relative; z-index: 4; display: flex; align-items: center; gap: 6px; margin-top: 8px; color: #F2F4F8; font-family: var(--sans); }
+    .map-ret[hidden] { display: none; }
+    .map-info.craft .btn-row .btn { word-break: keep-all; padding: 0 8px; }
+    .map-ret button { flex: none; min-width: 44px; height: 44px; border-radius: 12px; background: #000; border: 1px solid #86B6FF; color: #fff; font-size: 0.875rem; font-weight: 700; }
+    .map-ret #mr-list { padding: 0 14px; background: #86B6FF; color: #000; font-size: 0.9375rem; }
+    .map-ret b { flex: 1; min-width: 0; text-align: center; font-size: 0.9375rem; font-weight: 700; line-height: 1.2; word-break: keep-all; text-shadow: 0 0 6px #000; }
     .scale-tabs button { flex: none; height: 32px; padding: 0 12px; border-radius: 99px; font-size: 0.8125rem; font-weight: 600; color: var(--mist); border: 1px solid var(--line-soft); }
     .scale-tabs button.active { background: var(--ivory); color: var(--night); border-color: var(--ivory); }
     .scale-tabs button:disabled { opacity: 0.35; }
@@ -1013,6 +1036,7 @@
     /* a phone or tablet laid on its side: the page keeps its upright size and stays put on the glass (first script in the head) */
     html.turned { height: 100% !important; overflow: hidden; background: #000; --sat: var(--t-sat); --sar: 0px; --sab: var(--t-sab); --vw: calc(var(--t-w) / 100); --vh: var(--t-vh); }
     html.turned.short { --sab: 6px; }
+    html.turning { background: #000; } html.turning body { opacity: 0; } html body { transition: opacity 0.12s; } html.turning body { transition: none; }
     html.turned body { position: fixed !important; left: 50% !important; top: 50% !important; margin: 0 !important; width: var(--t-w) !important; height: var(--t-h) !important; min-height: 0 !important; transform: translate(-50%, -50%) rotate(var(--t-a)) scale(var(--t-s)); transform-origin: 50% 50%; }
     html.turned .sv-video { inset: auto; left: 50%; top: 50%; width: var(--t-h); height: var(--t-w); transform: translate(-50%, -50%) rotate(calc(var(--t-a) * -1)); }
 
@@ -1659,6 +1683,7 @@
         <div class="wallet tp tnum"><span data-icon="compass"></span><span id="tp-map">0</span></div>
       </header>
       <div id="scale-tabs" class="scale-tabs" role="tablist"></div>
+      <div id="map-ret" class="map-ret" hidden><button id="mr-list" type="button">‹ 탐사선 목록</button><button id="mr-prev" type="button" aria-label="이전 탐사선">◀</button><b id="mr-name"></b><button id="mr-next" type="button" aria-label="다음 탐사선">▶</button></div>
       <div id="map-body" class="map-body">
         <canvas id="map-gl" hidden></canvas>
         <canvas id="map-canvas"></canvas>
@@ -1681,6 +1706,7 @@
           <button id="map-zoom-out" class="icon-btn" type="button" aria-label="축소" data-icon="zout"></button>
           <button id="map-real" class="icon-btn" type="button" aria-label="실제 크기 비율로 보기" aria-pressed="false" data-icon="ruler" hidden></button>
           <button id="map-3d" class="icon-btn" type="button" aria-label="평면으로 보기" aria-pressed="true" data-icon="cube"></button>
+          <button id="map-level" class="icon-btn" type="button" aria-label="수평 맞추기" data-icon="level"></button>
           <button id="map-here" class="icon-btn" type="button" aria-label="현재 위치로" data-icon="rocket"></button>
           <button id="map-ground" class="icon-btn" type="button" aria-label="지상에서 보기" data-icon="compass" hidden></button>
         </div>
@@ -2190,6 +2216,7 @@
       rew: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.5 6.5v11L3.5 12zM20.5 6.5v11L12.5 12z"/></svg>`,
       ff: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 6.5v11l8-5.5zM3.5 6.5v11l8-5.5z"/></svg>`,
       ruler: I(`<path d="M3.5 15.5l12-12 5 5-12 12z"/><path d="M7 12l2 2M9.5 9.5l1.5 1.5M12 7l2 2M14.5 4.5l1.5 1.5"/>`),
+      level: I(`<circle cx="12" cy="12" r="9"/><path d="M3 12h4.5M16.5 12H21"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/>`),
       cube: I(`<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>`),
       compass: I(`<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/>`),
       fuel: I(`<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M15 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/><path d="M8 7h4"/>`),
@@ -13671,10 +13698,10 @@ const ShipLab = (() => {
     const clockAnim = { from: 0, to: 0, t0: 0 };
     function voyClockShown(now) {
       const c = voyClock(); if (c == null) return null;
-      if (Math.abs(clockAnim.to - c) > 1e-6) { clockAnim.from = clockAnim.t0 ? voyClockAnimV(now) : c; clockAnim.to = c; clockAnim.t0 = now; }
+      if (Math.abs(clockAnim.to - c) > 1e-6) { clockAnim.from = clockAnim.t0 ? voyClockAnimV(now) : c; clockAnim.to = c; clockAnim.t0 = now; clockAnim.dur = 3500; clockAnim.replay = false; }
       return voyClockAnimV(now);
     }
-    function voyClockAnimV(now) { const k = Math.max(0, Math.min(1, (now - clockAnim.t0) / 3500)); const e = 1 - Math.pow(1 - k, 3); return clockAnim.from + (clockAnim.to - clockAnim.from) * e; }
+    function voyClockAnimV(now) { const k = Math.max(0, Math.min(1, (now - clockAnim.t0) / (clockAnim.dur || 3500))); const e = 1 - Math.pow(1 - k, 3); return clockAnim.from + (clockAnim.to - clockAnim.from) * e; }
 
     // ---- act 3: chapters ----
     const voyCh = () => SPINE[Math.min(save.voy.ch, SPINE.length - 1)];
@@ -14083,10 +14110,10 @@ const ShipLab = (() => {
       // at that day, with the planets where they were then (not where the map clock is now)
       const q = voyProbeEcl(p, days); return q ? craftMapEcl(q, days - JREF, false, null) : null;
     }
-    function voyFrame(p, days) {
+    function voyFrame(p, days, min = 0.3) {
       if (!use3D() || mapState.scale !== "solar") return;
       const W = voyProbePos(p, days), E = eclToWorld(eclPos(elemOf("earth"), days - JREF)); if (!W) return;
-      const span = Math.max(0.3, Math.hypot(W[0] - E[0], W[1] - E[1]));
+      const span = Math.max(min, Math.hypot(W[0] - E[0], W[1] - E[1]));
       Object.assign(mapState, { follow: null, anim: null, target: [(W[0] + E[0]) / 2, (W[1] + E[1]) / 2], targetH: 0, zoom: D0 / (span * 2.4) });
       voyLastLaunch = p.key;
     }
@@ -14095,14 +14122,17 @@ const ShipLab = (() => {
       const E = worldPos(DEST_MAP.earth);
       Object.assign(mapState, { follow: null, anim: null, target: [E[0], E[1]], targetH: E[2] || 0, zoom: D0 / 0.9 });
       // replay the departure: the clock eases from the launch day to now
-      clockAnim.from = daysOf(p.launch); clockAnim.to = voyClock() || clockAnim.from; clockAnim.t0 = performance.now();
+      clockAnim.from = daysOf(p.launch); clockAnim.to = voyClock() || clockAnim.from; clockAnim.t0 = performance.now(); clockAnim.dur = 3500; replayFrame = clockAnim.replay = clockAnim.to > clockAnim.from;
       mapState.probeSync = voyClock() != null;
       voyLastLaunch = p.key;
     }
-    let voyLastLaunch = null;
+    let voyLastLaunch = null, replayFrame = false;   // replayFrame: the map keeps the Earth and the departing probe in view until it is touched
+    const voyReplayOn = () => !!clockAnim.replay && performance.now() - clockAnim.t0 < clockAnim.dur;
+    function voyReplayEnd() { if (!voyReplayOn()) return; clockAnim.replay = false; clockAnim.t0 = performance.now() - 3500; replayFrame = false; if (voyLastLaunch && VOY_PROBES[voyLastLaunch]) voyFrame(VOY_PROBES[voyLastLaunch], clockAnim.to, 0.09); }
     function drawGuideProbe(ctx, proj, now) {
       const c = voyClockShown(now);
       if (c != null && mapState.probeSync) sim.days = c;
+      if (replayFrame && voyLastLaunch && voyReplayOn() && VOY_PROBES[voyLastLaunch]) voyFrame(VOY_PROBES[voyLastLaunch], sim.days, 0.09);
       // the path itself is drawn in 3D like every other probe; here only a soft marker on the newest one
       const p = voyLastLaunch && VOY_PROBES[voyLastLaunch];
       if (!p || p.craft || !save.voy.launched[p.key] || !mapState.probeSync) return;
@@ -14304,8 +14334,20 @@ const ShipLab = (() => {
       ours: { utc: [2026, 12, 1, 15, 0], site: "starbase", pad: "", story: "" },
     };
     // ----- the film -----
+    const NEAR_AT = 3.4, FLY_S = NEAR_AT + 4 + 1;   // the lens reaches the craft, four seconds close beside it, then the fade (2026-12-27, the user's wish)
     const lxModelKey = (o) => o.p ? (o.p.craft ? (craft[o.p.craft] && craft[o.p.craft].info.model) || o.p.key : o.p.key === "apollo11" ? "apollolm" : o.p.key) : null;
     // the detailed model is fetched first; a slow connection never holds the film up for more than a moment
+    // shown once, over the first launch film
+    function launchGuide(ov) {
+      if (save.tips.launch || (/[?&]debug\b/.test(location.search) && !/[?&]guide\b/.test(location.search))) return null;
+      return new Promise(res => {
+        const g = document.createElement("div"); g.className = "lx-guide"; g.setAttribute("role", "dialog");
+        const row = (cls, b, t) => `<li><i class="lg-ic ${cls}" aria-hidden="true"><u></u></i><span><b>${b}</b>${t}</span></li>`;
+        g.innerHTML = `<h3>${L("발사 장면 보는 법")}</h3><ul>${row("two", L("두 번 터치"), L("다음 장면으로 바로 넘어가요"))}${row("hold", L("누르고 있기"), L("누르는 동안 빨라져요"))}${row("skip", L("건너뛰기"), L("발사를 끝까지 넘겨요"))}</ul><button type="button" class="lens-btn"><svg class="lens" viewBox="0 0 316 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q158 -24 316 30 Q158 84 0 30Z" fill="#DCE2EA"/></svg><span>${L("발사 보기")}</span></button>`;
+        g.querySelector("button").addEventListener("click", () => { sfx.click(); save.tips.launch = 1; persistSave(); g.remove(); res(); });
+        ov.appendChild(g);
+      });
+    }
     async function playLaunch(o) {
       const mk = lxModelKey(o);
       // one film at a time: a second launch waits for the first to end (they share one stage)
@@ -14374,7 +14416,7 @@ const ShipLab = (() => {
         if (RD.nose === "shuttle") ev.push({ k: "et", t: t += 1.6, label: L("외부 탱크 분리") });
         const T_ASC = t + 1.6;
         const REC = rec ? (rec === "rtls" ? 9.5 : rec === "catch" ? 9.5 : rec === "chute" ? 8 : 9) : 0;
-        const T_REC = T_ASC, T_ORB = T_ASC + REC, T_END = T_ORB + (short ? 3.2 : 4.2);
+        const T_REC = T_ASC, T_ORB = T_ASC + REC, FAR = !!payload && !o.demo && !short && !(o.p && o.p.key === "apollo11"), T_END = T_ORB + (short ? 3.2 : FAR ? FLY_S : 4.2);   // Apollo 11 goes on with the docking film
         // the short cut (a rocket you have seen before): ignition at full speed, a time-lapse up to the one moment that matters
         // (the fairing opening on this payload if there is one), the time-lapse again, and the payload set free (about 7-8 s)
         const keyEv = ev.find(e => e.k === "fair") || ev[ev.length - 1] || null;
@@ -14389,7 +14431,7 @@ const ShipLab = (() => {
           return 9;
         };
         // hold anywhere (not on the skip button) to run three times faster
-        const onDown = (e) => { if (e.target.closest && e.target.closest(".lx-skip")) return; hold = true; ov.classList.add("ff"); };
+        const onDown = (e) => { if (e.target.closest && e.target.closest(".lx-skip, .lx-guide")) return; hold = true; ov.classList.add("ff"); };
         const onUp = () => { hold = false; ov.classList.remove("ff"); };
         const onHide = () => { if (document.hidden) onUp(); };
         ov.addEventListener("pointerdown", onDown); window.addEventListener("pointerup", onUp); window.addEventListener("pointercancel", onUp);
@@ -14397,8 +14439,9 @@ const ShipLab = (() => {
         const fired = new Set();
         const size = () => { const w = ov.clientWidth, h = ov.clientHeight; X.R.setSize(w, h, false); X.cam.aspect = w / h; X.cam.updateProjectionMatrix(); };
         size();
-        const finish = () => { if (done) return; done = true; cancelAnimationFrame(raf); ov.removeEventListener("pointerdown", onDown); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onUp); window.removeEventListener("blur", onUp); document.removeEventListener("visibilitychange", onHide); ov.classList.remove("show", "ff"); if (story) story.classList.remove("show"); ov.querySelector(".lx-skip").onclick = null; window.removeEventListener("resize", size); lxDispose(X); res(); };
+        const finish = () => { if (done) return; done = true; tapsOff(); { const g = ov.querySelector(".lx-guide"); if (g) g.remove(); } cancelAnimationFrame(raf); ov.removeEventListener("pointerdown", onDown); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onUp); window.removeEventListener("blur", onUp); document.removeEventListener("visibilitychange", onHide); ov.classList.remove("show", "ff"); if (story) story.classList.remove("show"); ov.querySelector(".lx-skip").onclick = null; window.removeEventListener("resize", size); lxDispose(X); res(); };
         ov.querySelector(".lx-skip").onclick = () => { sfx.click(); finish(); };
+        const guide = launchGuide(ov); let wait0 = !!guide; if (guide) guide.then(() => { wait0 = false; });   // the first film ever waits until its controls have been explained
         window.addEventListener("resize", size);
         // ascent profile in units; the rocket pitches slowly downrange (+x)
         const altAt = (lt) => lt <= 0 ? 0 : H * (0.05 * lt * lt + 0.012 * lt * lt * lt);
@@ -14406,12 +14449,32 @@ const ShipLab = (() => {
         const pitchAt = (lt) => -Math.min(0.55, Math.max(0, lt) * Math.max(0, lt) * 0.01);
         const dropPart = (obj, kind, extra) => { X.drop.push(Object.assign({ o: obj, kind, t0: ft, p0: obj.position.clone(), r0: obj.rotation.clone() }, extra || {})); };
         const sepCam = { on: false };
+        const fireSep = (e, quiet) => {
+              fired.add(e.k);
+              // in the short cut only the one key moment gets its label, buzz and close-up; the rest go by in the time-lapse
+              if (!quiet && (!short || e === keyEv)) { sub.textContent = e.label; haptic(30, 1); sepCam.on = true; sepCam.k = e.k; sepCam.t0 = ft; }
+              if (e.k === "bsep") for (const b of rig.boosters) { b.flame.material.uniforms.uP.value = RD.full ? 0 : 0.15; dropPart(b.g, "booster", { dir: b.dir.clone(), b }); }
+              if (e.k === "skirt") { dropPart(rig.stages[0].g, "skirt"); }
+              if (e.k === "s1") { const s0 = rig.stages[0]; s0.flame.material.uniforms.uP.value = RD.nose === "starship" ? 0.4 : 0; dropPart(s0.g, "stage", { s: s0 }); const s1 = rig.stages[1]; if (s1) { s1.flame.material.uniforms.uP.value = 1; s1.flame.material.uniforms.uT.value = ft; } }
+              if (e.k === "s2" || e.k === "s3") { const i = e.k === "s2" ? 1 : 2, si = rig.stages[i]; si.flame.material.uniforms.uP.value = 0; dropPart(si.g, "stage", { s: si }); const nx = rig.stages[i + 1]; if (nx) nx.flame.material.uniforms.uP.value = 1; }
+              if (e.k === "les" && rig.les) dropPart(rig.les, "les");
+              if (e.k === "fair") { rig.fairing.forEach((f, i) => dropPart(f, "fairing", { side: i ? -1 : 1 })); if (payload) payload.visible = true; }
+              if (e.k === "et") { dropPart(rig.stages[0].g, "tank"); rig.top && dropPart(rig.top, "tank"); }
+        };
+        // two quick taps: from the rise to the craft flying off, and from there to the end
+        let cutAt = -1e9;
+        const nextScene = () => {
+          if (done) return; if (ft >= T_ORB) { finish(); return; }
+          for (const e of ev) if (!fired.has(e.k)) fireSep(e, true);
+          ign = true; sepCam.on = false; lastCount = ""; cnt.textContent = ""; X.recInit = false; ft = T_ORB; cutAt = performance.now();
+        };
+        const tapsOff = twoTaps(ov, nextScene, ".lx-skip");
         const frame = (now) => {
           if (done) return;
           const rdt = window.__lxDt || Math.min(0.06, Math.max(0.005, (now - (lastNow || now)) / 1000)); lastNow = now;
           if (window.__lxHold && ft >= window.__lxHold) { lxDraw(X, X.scene, X.cam); raf = requestAnimationFrame(frame); return; }
-          const dt = rdt * rate(ft) * (hold ? 3 : 1); ft += dt;
-          if (story && lf.story) story.classList.toggle("show", short ? ft > (keyEv ? keyEv.t - 0.2 : T_LIFT) && ft < T_END - 0.8 : ft > T_LIFT + 1.2 && ft < T_END - 0.6); window.__lxFt = ft; window.__lxEnd = T_END;
+          const dt = wait0 ? 0 : rdt * rate(ft) * (hold ? 3 : 1); ft += dt;
+          if (story && lf.story) story.classList.toggle("show", short ? ft > (keyEv ? keyEv.t - 0.2 : T_LIFT) && ft < T_END - 0.8 : ft > T_LIFT + 1.2 && ft < (FAR ? T_ORB + 3 : T_END - 0.6)); window.__lxFt = ft; window.__lxEnd = T_END;
           const lt = ft - T_LIFT;
           // countdown
           const c = ft < 4 ? String(Math.max(1, 4 - Math.floor(ft))) : ft < T_LIFT ? L("점화") : ft < 7.5 ? L("발사!") : "";
@@ -14439,16 +14502,7 @@ const ShipLab = (() => {
             // separations
             for (const e of ev) {
               if (fired.has(e.k) || ft < e.t) continue;
-              fired.add(e.k);
-              // in the short cut only the one key moment gets its label, buzz and close-up; the rest go by in the time-lapse
-              if (!short || e === keyEv) { sub.textContent = e.label; haptic(30, 1); sepCam.on = true; sepCam.k = e.k; sepCam.t0 = ft; }
-              if (e.k === "bsep") for (const b of rig.boosters) { b.flame.material.uniforms.uP.value = RD.full ? 0 : 0.15; dropPart(b.g, "booster", { dir: b.dir.clone(), b }); }
-              if (e.k === "skirt") { dropPart(rig.stages[0].g, "skirt"); }
-              if (e.k === "s1") { const s0 = rig.stages[0]; s0.flame.material.uniforms.uP.value = RD.nose === "starship" ? 0.4 : 0; dropPart(s0.g, "stage", { s: s0 }); const s1 = rig.stages[1]; if (s1) { s1.flame.material.uniforms.uP.value = 1; s1.flame.material.uniforms.uT.value = ft; } }
-              if (e.k === "s2" || e.k === "s3") { const i = e.k === "s2" ? 1 : 2, si = rig.stages[i]; si.flame.material.uniforms.uP.value = 0; dropPart(si.g, "stage", { s: si }); const nx = rig.stages[i + 1]; if (nx) nx.flame.material.uniforms.uP.value = 1; }
-              if (e.k === "les" && rig.les) dropPart(rig.les, "les");
-              if (e.k === "fair") { rig.fairing.forEach((f, i) => dropPart(f, "fairing", { side: i ? -1 : 1 })); if (payload) payload.visible = true; }
-              if (e.k === "et") { dropPart(rig.stages[0].g, "tank"); rig.top && dropPart(rig.top, "tank"); }
+              fireSep(e);
             }
             // upper-stage plumes keep burning
             for (let i = 1; i < rig.stages.length; i++) { const f = rig.stages[i].flame.material.uniforms; f.uT.value = ft; }
@@ -14532,7 +14586,9 @@ const ShipLab = (() => {
           if (ft >= T_ORB) {
             const k = ft - T_ORB;
             if (!X.orbInit) {
-              X.orbInit = true; X.recInit = false;
+              X.orbInit = true; X.recInit = false; X.saidFar = false;
+              // a night launch climbs into sunlight: up here the craft must be seen
+              if (X.el < 12) { X.hemi.intensity = 0.7; X.hemi.color.setHex(0x9FB8F0); X.sun.color.setRGB(1, 0.95, 0.88); X.sun.intensity = 2; X.sunDir = new T.Vector3(-0.55, 0.6, SH.side * 0.6).normalize(); X.sun.position.copy(X.sunDir).multiplyScalar(200); }
               X.earth.visible = true; X.ground.visible = X.sea.visible = X.dsh.visible = X.lz.visible = false; pad.g.visible = false; X.chutes.forEach(c => c.visible = false);
               X.skyU.uAlt.value = 1; X.stars.material.opacity = 1; X.smoke.visible = false; X.plume.intensity = 0;
               X.glare.visible = true; X.glare.material.opacity = 0.8; X.glare.position.copy(X.sunDir || new T.Vector3(0.6, 0.3, -0.7)).multiplyScalar(3300);
@@ -14555,7 +14611,9 @@ const ShipLab = (() => {
             if (payload) {
               // out of the payload bay (orbiter) or straight ahead off the top of the last stage
               const o0 = rig.root.localToWorld(new T.Vector3(0, 0, 0)), dirW = rig.root.localToWorld(rig.orbiter ? new T.Vector3(0, 0.25, 1) : new T.Vector3(0.15, 1, 0.2)).sub(o0).normalize();
-              payload.position.copy(X.pay0).addScaledVector(dirW, Rr * 0.9 * Math.pow(Math.max(0, k - 0.5), 1.2)); payload.rotation.set(0.3, k * 0.35, 0.2);
+              payload.position.copy(X.pay0).addScaledVector(dirW, Rr * 0.9 * (Math.pow(Math.max(0, Math.min(k, 4.2) - 0.5), 1.2) + (k > 4.2 ? 1.35 * (k - 4.2) : 0))); payload.rotation.set(0.3, k * (FAR ? 0.35 - 0.2 * ease((k - 3) / 4) : 0.35), 0.2);
+              if (FAR && k > NEAR_AT && !X.saidFar) { X.saidFar = true; const g = o.p && o.p.legs && o.p.legs.length ? DEST_MAP[o.p.legs[0][0]] : null; const ob = o.p && o.p.craft && craft[o.p.craft] && craft[o.p.craft].info.orbit;
+                sub.textContent = o.p && (o.p.earth || (ob && (ob.kind === "leo" || ob.kind === "ellipse"))) ? L("지구 둘레를 돌아요") : g ? L`지구를 떠나 ${g.name} 쪽으로 가요` : o.p && o.p.scope ? L("지구를 떠나 별을 볼 자리로 가요") : L("지구를 떠나 먼 길을 가요"); }
             }
             if (o.ours) rig.root.position.x += 0;
             // frame the last stage together with the payload drifting ahead of it
@@ -14571,15 +14629,22 @@ const ShipLab = (() => {
               const e = ease(clamp01((k - 1.2) / 2.2)) * 0.94, o1 = rig.root.localToWorld(new T.Vector3(0, 0, 0)), ahead = rig.root.localToWorld(rig.orbiter ? new T.Vector3(0, 0.25, 1) : new T.Vector3(0.15, 1, 0.2)).sub(o1).normalize();
               const to = cam.position.clone().sub(look).normalize().addScaledVector(ahead, rig.orbiter ? 1.2 : 0.45).normalize().multiplyScalar(payload.userData.r * 2.5 / Math.tan(cam.fov * Math.PI / 360) / Math.min(1, cam.aspect * 1.9));
               cam.position.lerp(to.add(payload.position), e); look.lerp(payload.position, e);
+              if (FAR && k > NEAR_AT) {   // close beside it: the lens drifts slowly round the craft as it flies on
+                const w = ease((k - NEAR_AT) / 2); look.lerp(payload.position, w);
+                const v = cam.position.clone().sub(payload.position), base = payload.userData.r * 2.5 / Math.tan(cam.fov * Math.PI / 360) / Math.min(1, cam.aspect * 1.9);
+                const x = k - NEAR_AT, turn = 0.17 * (x - 1 + Math.exp(-x));
+                v.setLength(v.length() + (base - v.length()) * w).multiplyScalar(1 - 0.14 * ease(x / 4)).applyAxisAngle(new T.Vector3(0, 1, 0), SH.side * turn); v.y += base * 0.1 * ease(x / 5);
+                cam.position.copy(payload.position).add(v); look.copy(payload.position);
+              }
             }
             cam.lookAt(look);
             // the Earth goes where the camera can see it: its bright limb across the lower part of the frame, the payload above it in the dark
-            { cam.updateMatrixWorld(); const fw = look.clone().sub(cam.position).normalize(), upv = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), dE = 1350, aR = Math.asin(400 / dE), a = aR + cam.fov * Math.PI / 180 * 0.2;
+            { cam.updateMatrixWorld(); const fw = look.clone().sub(cam.position).normalize(), upv = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), dE = 1350 + (FAR && !(o.p && o.p.earth) ? 700 * ease((k - NEAR_AT) / 5) : 0), aR = Math.asin(400 / dE), a = aR + cam.fov * Math.PI / 180 * 0.2;
               X.earth.position.copy(cam.position).addScaledVector(fw, dE * Math.cos(a)).addScaledVector(upv, -dE * Math.sin(a)); }
             if (o.ours) { rig.root.position.x += dt * H * 0.3 * k; }
           }
           cam.updateProjectionMatrix();
-          const fade = clamp01((ft - (T_END - 1)) / 1); ov.style.setProperty("--lx-fade", fade.toFixed(3));
+          const fade = Math.max(clamp01((ft - (T_END - 1)) / 1), clamp01(1 - (now - cutAt) / 500)); ov.style.setProperty("--lx-fade", fade.toFixed(3));
           X.seaU.uT.value = now / 1000;
           lxDraw(X, X.scene, cam, rdt);
           if (ft >= T_END) { X.orbInit = false; X.recInit = false; finish(); return; }
@@ -14848,7 +14913,7 @@ const ShipLab = (() => {
         window.addEventListener("blur", onUp); document.addEventListener("visibilitychange", onHide); window.addEventListener("resize", size);
         size();
         const finish = (how) => {
-          if (done) return; done = true; cancelAnimationFrame(raf);
+          if (done) return; done = true; tapsOff(); cancelAnimationFrame(raf);
           ov.removeEventListener("pointerdown", onDown); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onUp);
           window.removeEventListener("blur", onUp); document.removeEventListener("visibilitychange", onHide); window.removeEventListener("resize", size);
           ov.classList.remove("show", "ff"); ov.style.setProperty("--lx-fade", "0"); if (story) story.classList.remove("show"); S.cnt.style.cssText = ""; S.cnt.textContent = ""; S.sub.textContent = "";
@@ -14860,6 +14925,7 @@ const ShipLab = (() => {
           res(how);
         };
         ov.querySelector(".lx-skip").onclick = () => { sfx.click(); finish("skipped"); };
+        const tapsOff = twoTaps(ov, () => finish(), ".lx-skip");
         const frame = (now) => {
           if (done) return;
           const rdt = window.__lxDt || Math.min(0.06, Math.max(0.005, (now - (last || now)) / 1000)); last = now;
@@ -15497,7 +15563,37 @@ const ShipLab = (() => {
       if (kind === "probe") { const k = probeModelKey(item); if (!CraftFile.has(k)) CraftFile.load(k).then(ok => { if (ok && vhItem && vhItem.item === item && $("vehicle-modal").classList.contains("show")) viewerBuild(kind, item); }); }
       if (!VW.raf) VW.raf = requestAnimationFrame(viewerLoop);
     }
+    // ---- a probe on the map, and the way back to the list it was chosen from ----
+    let mapRet = null;   // { item, top }: the map was opened from the list of probes
+    const mapProbes = () => Object.values(VOY_PROBES).filter(p => probeOpen(p) && !p.earth && craft[probeCraftId(p)]);
+    function mapRetSet(r) { mapRet = r; $("map-ret").hidden = !r; syncMapInsets(); if (r) $("mr-name").textContent = r.item.name; }
+    function mapShowProbe(item) {
+      const c = craft[probeCraftId(item)]; if (!c) return;
+      const sheet = $("history-modal").querySelector(".sheet"), top = mapRet ? mapRet.top : $("history-modal").classList.contains("show") ? sheet.scrollTop : 0, was = !!mapRet;
+      for (const id of ["vehicle-modal", "atlas-modal", "history-modal"]) closeModal(id);   // the list used to stay open on top of the map
+      if (!was) openMap("solar"); mapRetSet({ item, top });
+      setTimeout(() => { if (!mapRet || mapRet.item !== item) return; mapState.sel = c.dest; showMapInfo(c.dest); syncMapInsets(); mapFitCraft(c); }, was ? 0 : 160);
+    }
+    // frame the whole path of a craft
+    function mapFitCraft(c) {
+      if (!use3D() || mapState.scale !== "solar") return;
+      if (c.info.orbit) { const e = DEST_MAP.earth, p = worldPos(e); mapState.trackOut = null; mapState.follow = e; animMap({ target: [p[0], p[1]], targetH: p[2] || 0, zoom: D0 / (Space3D.r3("earth") * 13) }, 900); return; }   // one that circles the Earth: go there and stay with it
+      const now = sim.days - JREF, a = c.t0 + 1, b = Math.min(now > a ? now : 1e9, c.tOff || 1e9, c.tEnd || 1e9), P = [];
+      for (let i = 0; i <= 40; i++) { const W = craftWorld(c.id, a + (b - a) * i / 40); if (W && isFinite(W[0])) P.push(W); }
+      if (!P.length) return;
+      if (Math.cos(mapState.pitch) < 0.3 || Math.sin(mapState.pitch) < 0) mapState.pitch = LEVEL;
+      const E = eclToWorld(eclPos(elemOf("earth"), now)); P.push(E);
+      // as seen by the camera: across the screen and into it, in the part of the screen the panels leave free
+      const T = mapState, H = [Math.sin(T.yaw), Math.cos(T.yaw)], u = P.map(p => p[0] * H[1] - p[1] * H[0]), v = P.map(p => p[0] * H[0] + p[1] * H[1]);
+      const u0 = Math.min(...u), u1 = Math.max(...u), v0 = Math.min(...v), v1 = Math.max(...v), r = mapRect(), time = $("map-time");
+      const px = (n) => parseFloat($("map-body").style.getPropertyValue(n)) || 0, top = px("--map-top") + 10, bot = r.height - px("--map-bot") - (time.hidden ? 0 : time.offsetHeight + 16), f = Math.max(0.2, (bot - top) / r.height), k = 2 * Math.tan(21 * Math.PI / 180), cp = Math.max(0.25, Math.cos(T.pitch));
+      const D = Math.min(D0 / zMin(), Math.max(0.35, (u1 - u0) / (k * r.width / r.height) * 1.25, (v1 - v0) * cp / (k * f) * 1.35)), mu = (u0 + u1) / 2, mv = (v0 + v1) / 2 + (0.5 - (top + bot) / 2 / r.height) * k * D / cp;
+      Object.assign(mapState, { follow: null, anim: null, target: [mu * H[1] + mv * H[0], mv * H[1] - mu * H[0]], targetH: 0, zoom: D0 / D });
+    }
+    function mapToList() { const r = mapRet; mapRetSet(null); openLobby(); openHistory("probes"); if (r) requestAnimationFrame(() => { $("history-modal").querySelector(".sheet").scrollTop = r.top; }); }
     function catalogInit() {
+      $("mr-list").addEventListener("click", () => { sfx.click(); mapToList(); });
+      for (const [id, d] of [["mr-prev", -1], ["mr-next", 1]]) $(id).addEventListener("click", () => { if (!mapRet) return; sfx.click(); const A = mapProbes(), i = A.indexOf(mapRet.item); mapShowProbe(A[(i + d + A.length) % A.length]); });
       $("vh-play").addEventListener("click", async () => {
         if (!vhItem) return; sfx.click(); const { kind, item } = vhItem;
         closeModal("vehicle-modal");
@@ -15508,9 +15604,7 @@ const ShipLab = (() => {
       $("vh-map").addEventListener("click", () => {
         if (!vhItem || vhItem.kind !== "probe") return; sfx.click();
         const c = craft[probeCraftId(vhItem.item)]; if (!c) return;
-        closeModal("vehicle-modal"); closeModal("atlas-modal");
-        openMap("solar");
-        setTimeout(() => { mapState.sel = c.dest; showMapInfo(c.dest); }, 160);
+        mapShowProbe(vhItem.item);
       });
     }
     // =====================================================
@@ -18612,6 +18706,7 @@ const ShipLab = (() => {
       sync3dButton();
     }
     function openMap(scale = null) {
+      mapRetSet(null);
       const d = curDest();
       showScreen("map-screen");
       requestAnimationFrame(() => { setScaleView(scale || scaleOfDest(d)); renderScaleTabs(); showMapInfo(null); voyMapOpen(); });
@@ -18680,7 +18775,7 @@ const ShipLab = (() => {
       const proj = cam.proj, z = Math.min(14, mapState.zoom);
       const toScr = (p) => proj(p.length === 2 ? [p[0], p[1], 0] : p);
       const sc = SCALES.find(x => x.key === mapState.scale);
-      const tilted = mapState.pitch > 0.05;
+      const tilted = Math.abs(mapState.pitch) > 0.05;
       ctx.clearRect(0, 0, w, h);
 
       // ---- backdrop per scale ----
@@ -18916,7 +19011,7 @@ const ShipLab = (() => {
     function syncMapInsets() {
       const scr = $("map-screen"), body = $("map-body"), info = $("map-info");
       if (!scr.classList.contains("active")) return;
-      const top0 = scr.getBoundingClientRect().top, top = $("scale-tabs").getBoundingClientRect().bottom - top0 + 8;
+      const top0 = scr.getBoundingClientRect().top, top = $($("map-ret").hidden ? "scale-tabs" : "map-ret").getBoundingClientRect().bottom - top0 + 8;
       const pb = parseFloat(getComputedStyle(scr).paddingBottom) || 12, bot = pb + (info.hidden ? 0 : info.offsetHeight + 8);
       body.style.setProperty("--map-top", Math.round(top) + "px"); body.style.setProperty("--map-bot", Math.round(bot) + "px");
     }
@@ -19058,6 +19153,7 @@ const ShipLab = (() => {
     const ZMIN = 0.5, ZMAX = 14;
     const mapRect = () => mapCanvas.getBoundingClientRect();
     function keepUnder(sx, sy, change) { // apply a camera change while the map point under (sx, sy) stays put
+      if (edgeOn()) { change(); return; }
       const r = mapRect(), W = camera(r.width, r.height).unproj(sx, sy);
       change();
       const W2 = camera(r.width, r.height).unproj(sx, sy);
@@ -19072,10 +19168,21 @@ const ShipLab = (() => {
     }
     function panBy(dx, dy) {
       if (Math.abs(dx) + Math.abs(dy) > 0.5) mapState.follow = null;
+      if (edgeOn()) {   // slide in the plane of the screen instead
+        const r = mapRect(), k = camera(r.width, r.height).k, y = mapState.yaw, cp = Math.cos(mapState.pitch), sp = Math.sin(mapState.pitch);
+        mapState.target = [mapState.target[0] + (-dx * Math.cos(y) - dy * Math.sin(y) * cp) / k, mapState.target[1] + (dx * Math.sin(y) - dy * Math.cos(y) * cp) / k]; mapState.targetH = (mapState.targetH || 0) + dy * sp / k; return;
+      }
       const r = mapRect(), c = camera(r.width, r.height), a = c.unproj(c.cx, c.cy), b = c.unproj(c.cx + dx, c.cy + dy);
       mapState.target = [mapState.target[0] - (b[0] - a[0]), mapState.target[1] - (b[1] - a[1])];
     }
-    const setPitch = (p) => { if (mapState.trackOut) { stopTrack(); return; } mapState.pitch = isFlat() ? 0 : Math.max(0, Math.min(use3Dcam() ? 1.5 : PITCH_MAX, p)); sync3dButton(); };
+    const setPitch = (p) => { if (mapState.trackOut) { stopTrack(); return; } mapState.pitch = isFlat() ? 0 : use3Dcam() ? p : Math.max(0, Math.min(PITCH_MAX, p)); sync3dButton(); };   // the 3D maps turn all the way round, under the plane and back over the top
+    const pitchNorm = (p) => { p %= TAU; return p > Math.PI ? p - TAU : p <= -Math.PI ? p + TAU : p; };
+    const edgeOn = () => use3Dcam() && Math.abs(Math.cos(mapState.pitch)) < 0.35;   // the plane seen nearly from the side: a finger no longer points at a place on it
+    const LEVEL = 1.05;   // the slanting view from above that the map opens with
+    function levelMap() {
+      stopTrack(); let p = pitchNorm(mapState.pitch); if (p < LEVEL - Math.PI) p += TAU; mapState.pitch = p;
+      animMap(Object.assign({ pitch: LEVEL }, mapState.follow ? {} : { target: mapState.target.slice(), targetH: 0 }), 700);
+    }
     const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; };
     const localXY = (e) => { const r = mapRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     function twoInfo() {
@@ -19085,9 +19192,9 @@ const ShipLab = (() => {
     mapCanvas.addEventListener("contextmenu", e => e.preventDefault());
     mapCanvas.addEventListener("pointerdown", e => {
       try { mapCanvas.setPointerCapture(e.pointerId); } catch (_) {}
-      mapState.anim = null;
+      mapState.anim = null; replayFrame = false;
       const xy = localXY(e); mapState.ptrs.set(e.pointerId, xy);
-      if (mapState.ptrs.size === 1) mapState.gest = { type: "one", start: xy, last: xy, moved: false, rotate: e.button === 2 || e.shiftKey };
+      if (mapState.ptrs.size === 1) mapState.gest = { type: "one", start: xy, last: xy, moved: false, rotate: e.button === 2 || e.shiftKey, side: Math.sin(mapState.pitch) < -0.02 ? -1 : 1 };
       else if (mapState.ptrs.size === 2) { const t = twoInfo(); mapState.gest = { type: "two", mode: null, start: t, last: t, moved: true }; }
     });
     mapCanvas.addEventListener("pointermove", e => {
@@ -19099,7 +19206,7 @@ const ShipLab = (() => {
         if (Math.hypot(xy[0] - g.start[0], xy[1] - g.start[1]) > 6) g.moved = true;
         if (g.moved) {
           if ((g.rotate || use3Dcam()) && !isFlat()) {
-            if (use3Dcam()) { mapState.yaw -= dx * 0.007; setPitch(mapState.pitch - dy * 0.006); }
+            if (use3Dcam()) { mapState.yaw -= dx * 0.007 * (g.side || 1); setPitch(mapState.pitch - dy * 0.006); }
             else { const r = mapRect(), c = camera(r.width, r.height); keepUnder(c.cx, c.cy, () => { mapState.yaw += dx * 0.008; }); setPitch(mapState.pitch - dy * 0.006); }
           }
           else panBy(dx, dy);
@@ -19135,6 +19242,7 @@ const ShipLab = (() => {
       for (const n of mapState.nodes) { const dd = Math.hypot(n.x - x, n.y - y); if (dd < (n.r || 26) && dd < bd) { bd = dd; best = n.d; } }
       mapState.sel = best; if (best) sfx.click(); showMapInfo(best);
     }
+    twoTaps(mapCanvas, () => voyReplayEnd());
     mapCanvas.addEventListener("pointerup", e => endPointer(e, false));
     mapCanvas.addEventListener("pointercancel", e => endPointer(e, true));
     mapCanvas.addEventListener("wheel", e => {
@@ -19147,15 +19255,17 @@ const ShipLab = (() => {
     function sync3dButton() {
       const b = $("map-3d"); if (!b) return;
       b.hidden = isFlat();
-      const on = mapState.pitch > 0.05;
+      const on = Math.abs(pitchNorm(mapState.pitch)) > 0.05;
       b.setAttribute("aria-pressed", on ? "true" : "false");
       b.setAttribute("aria-label", on ? L("평면으로 보기") : L("입체로 보기"));
       b.classList.toggle("on", on);
     }
     $("map-ground").addEventListener("click", () => { sfx.click(); const d = mapState.sel && mapState.sel.cat === "constellation" ? mapState.sel : null; openSkyView({ focus: d }); });
+    $("map-level").addEventListener("click", () => { sfx.click(); if (!isFlat()) levelMap(); });
     $("map-3d").addEventListener("click", () => {
       sfx.click(); if (isFlat()) return;
-      const on = mapState.pitch > 0.05;
+      const on = Math.abs(pitchNorm(mapState.pitch)) > 0.05;
+      mapState.pitch = pitchNorm(mapState.pitch);
       animMap(on ? { pitch: 0, yaw: Math.round(mapState.yaw / TAU) * TAU } : { pitch: PITCH_DEF[mapState.scale] });
       setTimeout(sync3dButton, 470);
     });
@@ -19202,7 +19312,7 @@ const ShipLab = (() => {
       else if (use3D()) flyTo(d);
       else mapFocus(d, true);
     });
-    $("map-back").addEventListener("click", () => { sfx.click(); openLobby(); });
+    $("map-back").addEventListener("click", () => { sfx.click(); if (mapRet) mapToList(); else openLobby(); });
     $("open-map").addEventListener("click", () => { sfx.click(); openMap(); });
 
 
@@ -19213,6 +19323,15 @@ const ShipLab = (() => {
     let travel = null, travelFF = false;
     // One rule for every scene: it runs faster only while a finger rests on the screen, and goes back to normal when it lifts.
     // A tap never jumps ahead; only the skip button does that.
+    // two quick taps on a scene
+    function twoTaps(el, go, not) {
+      let down = 0, last = -1e9; not = not ? not + ", .lx-guide" : ".lx-guide";
+      const d = (e) => { down = e.isPrimary === false || (e.target.closest && e.target.closest(not)) ? 0 : e.timeStamp; };
+      const u = (e) => { const n = e.timeStamp;   // when the finger really touched, however late a busy phone gets round to it
+        if (!down || n - down > 260) { last = -1e9; return; } if (n - last < 420) { last = -1e9; go(); } else last = n; };
+      el.addEventListener("pointerdown", d, true); el.addEventListener("pointerup", u, true);
+      return () => { el.removeEventListener("pointerdown", d, true); el.removeEventListener("pointerup", u, true); };
+    }
     function holdFF(el, set, when, not) {
       let id = null, timer = 0;
       const off = () => { if (id == null) return; id = null; clearTimeout(timer); set(false); };
@@ -19269,6 +19388,7 @@ const ShipLab = (() => {
       else { after(); toast(L`${dest.name}에 도착했어요.`); }
     }
     $("travel-skip").addEventListener("click", () => { sfx.click(); finishTravel(); });
+    twoTaps($("travel"), () => { if (travel) finishTravel(); }, "#travel-skip");
     holdFF($("travel"), (on) => { travelFF = on; $("travel").classList.toggle("ff", on); }, () => !!travel, "#travel-skip");
     // ---- cinematic 3D flight: zoom in on the departure body, swing behind the ship, warp, arrive and enter orbit ----
     const travelCam = { look: null, pos: null, up: null, fov: 42, ship: null, follow: null, zoom: 1 };
@@ -19608,9 +19728,9 @@ const ShipLab = (() => {
     holdFF($("game-screen"), (on) => { gameFF = on; setFast(on, finaleOn ? 3 : 2); }, () => finaleOn || (busy && !roundEnded));
     // two quick taps anywhere once the goals are met: on to the result
     { let down = 0, last = -1e9;
-      $("game-screen").addEventListener("pointerdown", (e) => { down = e.isPrimary === false ? 0 : performance.now(); }, true);
-      $("game-screen").addEventListener("pointerup", () => {
-        const n = performance.now(); if (!down || n - down > 260 || roundEnded || !(finaleOn || (busy && allGoalsDone()))) { last = -1e9; return; }
+      $("game-screen").addEventListener("pointerdown", (e) => { down = e.isPrimary === false ? 0 : e.timeStamp; }, true);
+      $("game-screen").addEventListener("pointerup", (e) => {
+        const n = e.timeStamp; if (!down || n - down > 260 || roundEnded || !(finaleOn || (busy && allGoalsDone()))) { last = -1e9; return; }
         if (n - last < 420) { last = -1e9; leavePuzzle(); } else last = n;
       }, true); }
     async function finaleFireworks() {
@@ -20472,7 +20592,7 @@ const ShipLab = (() => {
     document.addEventListener("visibilitychange", () => { if (document.hidden) music.stop(); else if (save.music && audioCtx) music.start(); });
 
     if (/[?&]debug/.test(location.search)) {
-      window.__so = { canReach, zoneBake, stretchPlaces, showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
+      window.__so = { canReach, mapShowProbe, voyLaunches, clockAnim, zoneBake, stretchPlaces, showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
         subState, probePath, swingCells, tidalCells, diamondKeys, handleSpecialSwap, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         FarScene, openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, litCell, BEING_OF, touchBeing, ringCells, farState: () => FS, FS: () => FS,
         // tests: how many tiles a swap would clear, with a bonus for those beside a being (0 = not a match)

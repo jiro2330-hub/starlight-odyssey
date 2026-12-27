@@ -150,7 +150,37 @@
       if (kind === "probe") { const k = probeModelKey(item); if (!CraftFile.has(k)) CraftFile.load(k).then(ok => { if (ok && vhItem && vhItem.item === item && $("vehicle-modal").classList.contains("show")) viewerBuild(kind, item); }); }
       if (!VW.raf) VW.raf = requestAnimationFrame(viewerLoop);
     }
+    // ---- a probe on the map, and the way back to the list it was chosen from ----
+    let mapRet = null;   // { item, top }: the map was opened from the list of probes
+    const mapProbes = () => Object.values(VOY_PROBES).filter(p => probeOpen(p) && !p.earth && craft[probeCraftId(p)]);
+    function mapRetSet(r) { mapRet = r; $("map-ret").hidden = !r; syncMapInsets(); if (r) $("mr-name").textContent = r.item.name; }
+    function mapShowProbe(item) {
+      const c = craft[probeCraftId(item)]; if (!c) return;
+      const sheet = $("history-modal").querySelector(".sheet"), top = mapRet ? mapRet.top : $("history-modal").classList.contains("show") ? sheet.scrollTop : 0, was = !!mapRet;
+      for (const id of ["vehicle-modal", "atlas-modal", "history-modal"]) closeModal(id);   // the list used to stay open on top of the map
+      if (!was) openMap("solar"); mapRetSet({ item, top });
+      setTimeout(() => { if (!mapRet || mapRet.item !== item) return; mapState.sel = c.dest; showMapInfo(c.dest); syncMapInsets(); mapFitCraft(c); }, was ? 0 : 160);
+    }
+    // frame the whole path of a craft
+    function mapFitCraft(c) {
+      if (!use3D() || mapState.scale !== "solar") return;
+      if (c.info.orbit) { const e = DEST_MAP.earth, p = worldPos(e); mapState.trackOut = null; mapState.follow = e; animMap({ target: [p[0], p[1]], targetH: p[2] || 0, zoom: D0 / (Space3D.r3("earth") * 13) }, 900); return; }   // one that circles the Earth: go there and stay with it
+      const now = sim.days - JREF, a = c.t0 + 1, b = Math.min(now > a ? now : 1e9, c.tOff || 1e9, c.tEnd || 1e9), P = [];
+      for (let i = 0; i <= 40; i++) { const W = craftWorld(c.id, a + (b - a) * i / 40); if (W && isFinite(W[0])) P.push(W); }
+      if (!P.length) return;
+      if (Math.cos(mapState.pitch) < 0.3 || Math.sin(mapState.pitch) < 0) mapState.pitch = LEVEL;
+      const E = eclToWorld(eclPos(elemOf("earth"), now)); P.push(E);
+      // as seen by the camera: across the screen and into it, in the part of the screen the panels leave free
+      const T = mapState, H = [Math.sin(T.yaw), Math.cos(T.yaw)], u = P.map(p => p[0] * H[1] - p[1] * H[0]), v = P.map(p => p[0] * H[0] + p[1] * H[1]);
+      const u0 = Math.min(...u), u1 = Math.max(...u), v0 = Math.min(...v), v1 = Math.max(...v), r = mapRect(), time = $("map-time");
+      const px = (n) => parseFloat($("map-body").style.getPropertyValue(n)) || 0, top = px("--map-top") + 10, bot = r.height - px("--map-bot") - (time.hidden ? 0 : time.offsetHeight + 16), f = Math.max(0.2, (bot - top) / r.height), k = 2 * Math.tan(21 * Math.PI / 180), cp = Math.max(0.25, Math.cos(T.pitch));
+      const D = Math.min(D0 / zMin(), Math.max(0.35, (u1 - u0) / (k * r.width / r.height) * 1.25, (v1 - v0) * cp / (k * f) * 1.35)), mu = (u0 + u1) / 2, mv = (v0 + v1) / 2 + (0.5 - (top + bot) / 2 / r.height) * k * D / cp;
+      Object.assign(mapState, { follow: null, anim: null, target: [mu * H[1] + mv * H[0], mv * H[1] - mu * H[0]], targetH: 0, zoom: D0 / D });
+    }
+    function mapToList() { const r = mapRet; mapRetSet(null); openLobby(); openHistory("probes"); if (r) requestAnimationFrame(() => { $("history-modal").querySelector(".sheet").scrollTop = r.top; }); }
     function catalogInit() {
+      $("mr-list").addEventListener("click", () => { sfx.click(); mapToList(); });
+      for (const [id, d] of [["mr-prev", -1], ["mr-next", 1]]) $(id).addEventListener("click", () => { if (!mapRet) return; sfx.click(); const A = mapProbes(), i = A.indexOf(mapRet.item); mapShowProbe(A[(i + d + A.length) % A.length]); });
       $("vh-play").addEventListener("click", async () => {
         if (!vhItem) return; sfx.click(); const { kind, item } = vhItem;
         closeModal("vehicle-modal");
@@ -161,8 +191,6 @@
       $("vh-map").addEventListener("click", () => {
         if (!vhItem || vhItem.kind !== "probe") return; sfx.click();
         const c = craft[probeCraftId(vhItem.item)]; if (!c) return;
-        closeModal("vehicle-modal"); closeModal("atlas-modal");
-        openMap("solar");
-        setTimeout(() => { mapState.sel = c.dest; showMapInfo(c.dest); }, 160);
+        mapShowProbe(vhItem.item);
       });
     }

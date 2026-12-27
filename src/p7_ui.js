@@ -822,6 +822,7 @@
       sync3dButton();
     }
     function openMap(scale = null) {
+      mapRetSet(null);
       const d = curDest();
       showScreen("map-screen");
       requestAnimationFrame(() => { setScaleView(scale || scaleOfDest(d)); renderScaleTabs(); showMapInfo(null); voyMapOpen(); });
@@ -890,7 +891,7 @@
       const proj = cam.proj, z = Math.min(14, mapState.zoom);
       const toScr = (p) => proj(p.length === 2 ? [p[0], p[1], 0] : p);
       const sc = SCALES.find(x => x.key === mapState.scale);
-      const tilted = mapState.pitch > 0.05;
+      const tilted = Math.abs(mapState.pitch) > 0.05;
       ctx.clearRect(0, 0, w, h);
 
       // ---- backdrop per scale ----
@@ -1126,7 +1127,7 @@
     function syncMapInsets() {
       const scr = $("map-screen"), body = $("map-body"), info = $("map-info");
       if (!scr.classList.contains("active")) return;
-      const top0 = scr.getBoundingClientRect().top, top = $("scale-tabs").getBoundingClientRect().bottom - top0 + 8;
+      const top0 = scr.getBoundingClientRect().top, top = $($("map-ret").hidden ? "scale-tabs" : "map-ret").getBoundingClientRect().bottom - top0 + 8;
       const pb = parseFloat(getComputedStyle(scr).paddingBottom) || 12, bot = pb + (info.hidden ? 0 : info.offsetHeight + 8);
       body.style.setProperty("--map-top", Math.round(top) + "px"); body.style.setProperty("--map-bot", Math.round(bot) + "px");
     }
@@ -1268,6 +1269,7 @@
     const ZMIN = 0.5, ZMAX = 14;
     const mapRect = () => mapCanvas.getBoundingClientRect();
     function keepUnder(sx, sy, change) { // apply a camera change while the map point under (sx, sy) stays put
+      if (edgeOn()) { change(); return; }
       const r = mapRect(), W = camera(r.width, r.height).unproj(sx, sy);
       change();
       const W2 = camera(r.width, r.height).unproj(sx, sy);
@@ -1282,10 +1284,21 @@
     }
     function panBy(dx, dy) {
       if (Math.abs(dx) + Math.abs(dy) > 0.5) mapState.follow = null;
+      if (edgeOn()) {   // slide in the plane of the screen instead
+        const r = mapRect(), k = camera(r.width, r.height).k, y = mapState.yaw, cp = Math.cos(mapState.pitch), sp = Math.sin(mapState.pitch);
+        mapState.target = [mapState.target[0] + (-dx * Math.cos(y) - dy * Math.sin(y) * cp) / k, mapState.target[1] + (dx * Math.sin(y) - dy * Math.cos(y) * cp) / k]; mapState.targetH = (mapState.targetH || 0) + dy * sp / k; return;
+      }
       const r = mapRect(), c = camera(r.width, r.height), a = c.unproj(c.cx, c.cy), b = c.unproj(c.cx + dx, c.cy + dy);
       mapState.target = [mapState.target[0] - (b[0] - a[0]), mapState.target[1] - (b[1] - a[1])];
     }
-    const setPitch = (p) => { if (mapState.trackOut) { stopTrack(); return; } mapState.pitch = isFlat() ? 0 : Math.max(0, Math.min(use3Dcam() ? 1.5 : PITCH_MAX, p)); sync3dButton(); };
+    const setPitch = (p) => { if (mapState.trackOut) { stopTrack(); return; } mapState.pitch = isFlat() ? 0 : use3Dcam() ? p : Math.max(0, Math.min(PITCH_MAX, p)); sync3dButton(); };   // the 3D maps turn all the way round, under the plane and back over the top
+    const pitchNorm = (p) => { p %= TAU; return p > Math.PI ? p - TAU : p <= -Math.PI ? p + TAU : p; };
+    const edgeOn = () => use3Dcam() && Math.abs(Math.cos(mapState.pitch)) < 0.35;   // the plane seen nearly from the side: a finger no longer points at a place on it
+    const LEVEL = 1.05;   // the slanting view from above that the map opens with
+    function levelMap() {
+      stopTrack(); let p = pitchNorm(mapState.pitch); if (p < LEVEL - Math.PI) p += TAU; mapState.pitch = p;
+      animMap(Object.assign({ pitch: LEVEL }, mapState.follow ? {} : { target: mapState.target.slice(), targetH: 0 }), 700);
+    }
     const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; };
     const localXY = (e) => { const r = mapRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     function twoInfo() {
@@ -1295,9 +1308,9 @@
     mapCanvas.addEventListener("contextmenu", e => e.preventDefault());
     mapCanvas.addEventListener("pointerdown", e => {
       try { mapCanvas.setPointerCapture(e.pointerId); } catch (_) {}
-      mapState.anim = null;
+      mapState.anim = null; replayFrame = false;
       const xy = localXY(e); mapState.ptrs.set(e.pointerId, xy);
-      if (mapState.ptrs.size === 1) mapState.gest = { type: "one", start: xy, last: xy, moved: false, rotate: e.button === 2 || e.shiftKey };
+      if (mapState.ptrs.size === 1) mapState.gest = { type: "one", start: xy, last: xy, moved: false, rotate: e.button === 2 || e.shiftKey, side: Math.sin(mapState.pitch) < -0.02 ? -1 : 1 };
       else if (mapState.ptrs.size === 2) { const t = twoInfo(); mapState.gest = { type: "two", mode: null, start: t, last: t, moved: true }; }
     });
     mapCanvas.addEventListener("pointermove", e => {
@@ -1309,7 +1322,7 @@
         if (Math.hypot(xy[0] - g.start[0], xy[1] - g.start[1]) > 6) g.moved = true;
         if (g.moved) {
           if ((g.rotate || use3Dcam()) && !isFlat()) {
-            if (use3Dcam()) { mapState.yaw -= dx * 0.007; setPitch(mapState.pitch - dy * 0.006); }
+            if (use3Dcam()) { mapState.yaw -= dx * 0.007 * (g.side || 1); setPitch(mapState.pitch - dy * 0.006); }
             else { const r = mapRect(), c = camera(r.width, r.height); keepUnder(c.cx, c.cy, () => { mapState.yaw += dx * 0.008; }); setPitch(mapState.pitch - dy * 0.006); }
           }
           else panBy(dx, dy);
@@ -1345,6 +1358,7 @@
       for (const n of mapState.nodes) { const dd = Math.hypot(n.x - x, n.y - y); if (dd < (n.r || 26) && dd < bd) { bd = dd; best = n.d; } }
       mapState.sel = best; if (best) sfx.click(); showMapInfo(best);
     }
+    twoTaps(mapCanvas, () => voyReplayEnd());
     mapCanvas.addEventListener("pointerup", e => endPointer(e, false));
     mapCanvas.addEventListener("pointercancel", e => endPointer(e, true));
     mapCanvas.addEventListener("wheel", e => {
@@ -1357,15 +1371,17 @@
     function sync3dButton() {
       const b = $("map-3d"); if (!b) return;
       b.hidden = isFlat();
-      const on = mapState.pitch > 0.05;
+      const on = Math.abs(pitchNorm(mapState.pitch)) > 0.05;
       b.setAttribute("aria-pressed", on ? "true" : "false");
       b.setAttribute("aria-label", on ? L("평면으로 보기") : L("입체로 보기"));
       b.classList.toggle("on", on);
     }
     $("map-ground").addEventListener("click", () => { sfx.click(); const d = mapState.sel && mapState.sel.cat === "constellation" ? mapState.sel : null; openSkyView({ focus: d }); });
+    $("map-level").addEventListener("click", () => { sfx.click(); if (!isFlat()) levelMap(); });
     $("map-3d").addEventListener("click", () => {
       sfx.click(); if (isFlat()) return;
-      const on = mapState.pitch > 0.05;
+      const on = Math.abs(pitchNorm(mapState.pitch)) > 0.05;
+      mapState.pitch = pitchNorm(mapState.pitch);
       animMap(on ? { pitch: 0, yaw: Math.round(mapState.yaw / TAU) * TAU } : { pitch: PITCH_DEF[mapState.scale] });
       setTimeout(sync3dButton, 470);
     });
@@ -1412,7 +1428,7 @@
       else if (use3D()) flyTo(d);
       else mapFocus(d, true);
     });
-    $("map-back").addEventListener("click", () => { sfx.click(); openLobby(); });
+    $("map-back").addEventListener("click", () => { sfx.click(); if (mapRet) mapToList(); else openLobby(); });
     $("open-map").addEventListener("click", () => { sfx.click(); openMap(); });
 
 
@@ -1423,6 +1439,15 @@
     let travel = null, travelFF = false;
     // One rule for every scene: it runs faster only while a finger rests on the screen, and goes back to normal when it lifts.
     // A tap never jumps ahead; only the skip button does that.
+    // two quick taps on a scene
+    function twoTaps(el, go, not) {
+      let down = 0, last = -1e9; not = not ? not + ", .lx-guide" : ".lx-guide";
+      const d = (e) => { down = e.isPrimary === false || (e.target.closest && e.target.closest(not)) ? 0 : e.timeStamp; };
+      const u = (e) => { const n = e.timeStamp;   // when the finger really touched, however late a busy phone gets round to it
+        if (!down || n - down > 260) { last = -1e9; return; } if (n - last < 420) { last = -1e9; go(); } else last = n; };
+      el.addEventListener("pointerdown", d, true); el.addEventListener("pointerup", u, true);
+      return () => { el.removeEventListener("pointerdown", d, true); el.removeEventListener("pointerup", u, true); };
+    }
     function holdFF(el, set, when, not) {
       let id = null, timer = 0;
       const off = () => { if (id == null) return; id = null; clearTimeout(timer); set(false); };
@@ -1479,6 +1504,7 @@
       else { after(); toast(L`${dest.name}에 도착했어요.`); }
     }
     $("travel-skip").addEventListener("click", () => { sfx.click(); finishTravel(); });
+    twoTaps($("travel"), () => { if (travel) finishTravel(); }, "#travel-skip");
     holdFF($("travel"), (on) => { travelFF = on; $("travel").classList.toggle("ff", on); }, () => !!travel, "#travel-skip");
     // ---- cinematic 3D flight: zoom in on the departure body, swing behind the ship, warp, arrive and enter orbit ----
     const travelCam = { look: null, pos: null, up: null, fov: 42, ship: null, follow: null, zoom: 1 };
@@ -1818,9 +1844,9 @@
     holdFF($("game-screen"), (on) => { gameFF = on; setFast(on, finaleOn ? 3 : 2); }, () => finaleOn || (busy && !roundEnded));
     // two quick taps anywhere once the goals are met: on to the result
     { let down = 0, last = -1e9;
-      $("game-screen").addEventListener("pointerdown", (e) => { down = e.isPrimary === false ? 0 : performance.now(); }, true);
-      $("game-screen").addEventListener("pointerup", () => {
-        const n = performance.now(); if (!down || n - down > 260 || roundEnded || !(finaleOn || (busy && allGoalsDone()))) { last = -1e9; return; }
+      $("game-screen").addEventListener("pointerdown", (e) => { down = e.isPrimary === false ? 0 : e.timeStamp; }, true);
+      $("game-screen").addEventListener("pointerup", (e) => {
+        const n = e.timeStamp; if (!down || n - down > 260 || roundEnded || !(finaleOn || (busy && allGoalsDone()))) { last = -1e9; return; }
         if (n - last < 420) { last = -1e9; leavePuzzle(); } else last = n;
       }, true); }
     async function finaleFireworks() {
@@ -2682,7 +2708,7 @@
     document.addEventListener("visibilitychange", () => { if (document.hidden) music.stop(); else if (save.music && audioCtx) music.start(); });
 
     if (/[?&]debug/.test(location.search)) {
-      window.__so = { canReach, zoneBake, stretchPlaces, showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
+      window.__so = { canReach, mapShowProbe, voyLaunches, clockAnim, zoneBake, stretchPlaces, showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
         subState, probePath, swingCells, tidalCells, diamondKeys, handleSpecialSwap, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         FarScene, openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, litCell, BEING_OF, touchBeing, ringCells, farState: () => FS, FS: () => FS,
         // tests: how many tiles a swap would clear, with a bonus for those beside a being (0 = not a match)

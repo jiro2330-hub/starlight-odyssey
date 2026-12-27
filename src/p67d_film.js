@@ -189,8 +189,20 @@
       ours: { utc: [2026, 12, 1, 15, 0], site: "starbase", pad: "", story: "" },
     };
     // ----- the film -----
+    const NEAR_AT = 3.4, FLY_S = NEAR_AT + 4 + 1;   // the lens reaches the craft, four seconds close beside it, then the fade (2026-12-27, the user's wish)
     const lxModelKey = (o) => o.p ? (o.p.craft ? (craft[o.p.craft] && craft[o.p.craft].info.model) || o.p.key : o.p.key === "apollo11" ? "apollolm" : o.p.key) : null;
     // the detailed model is fetched first; a slow connection never holds the film up for more than a moment
+    // shown once, over the first launch film
+    function launchGuide(ov) {
+      if (save.tips.launch || (/[?&]debug\b/.test(location.search) && !/[?&]guide\b/.test(location.search))) return null;
+      return new Promise(res => {
+        const g = document.createElement("div"); g.className = "lx-guide"; g.setAttribute("role", "dialog");
+        const row = (cls, b, t) => `<li><i class="lg-ic ${cls}" aria-hidden="true"><u></u></i><span><b>${b}</b>${t}</span></li>`;
+        g.innerHTML = `<h3>${L("발사 장면 보는 법")}</h3><ul>${row("two", L("두 번 터치"), L("다음 장면으로 바로 넘어가요"))}${row("hold", L("누르고 있기"), L("누르는 동안 빨라져요"))}${row("skip", L("건너뛰기"), L("발사를 끝까지 넘겨요"))}</ul><button type="button" class="lens-btn"><svg class="lens" viewBox="0 0 316 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q158 -24 316 30 Q158 84 0 30Z" fill="#DCE2EA"/></svg><span>${L("발사 보기")}</span></button>`;
+        g.querySelector("button").addEventListener("click", () => { sfx.click(); save.tips.launch = 1; persistSave(); g.remove(); res(); });
+        ov.appendChild(g);
+      });
+    }
     async function playLaunch(o) {
       const mk = lxModelKey(o);
       // one film at a time: a second launch waits for the first to end (they share one stage)
@@ -259,7 +271,7 @@
         if (RD.nose === "shuttle") ev.push({ k: "et", t: t += 1.6, label: L("외부 탱크 분리") });
         const T_ASC = t + 1.6;
         const REC = rec ? (rec === "rtls" ? 9.5 : rec === "catch" ? 9.5 : rec === "chute" ? 8 : 9) : 0;
-        const T_REC = T_ASC, T_ORB = T_ASC + REC, T_END = T_ORB + (short ? 3.2 : 4.2);
+        const T_REC = T_ASC, T_ORB = T_ASC + REC, FAR = !!payload && !o.demo && !short && !(o.p && o.p.key === "apollo11"), T_END = T_ORB + (short ? 3.2 : FAR ? FLY_S : 4.2);   // Apollo 11 goes on with the docking film
         // the short cut (a rocket you have seen before): ignition at full speed, a time-lapse up to the one moment that matters
         // (the fairing opening on this payload if there is one), the time-lapse again, and the payload set free (about 7-8 s)
         const keyEv = ev.find(e => e.k === "fair") || ev[ev.length - 1] || null;
@@ -274,7 +286,7 @@
           return 9;
         };
         // hold anywhere (not on the skip button) to run three times faster
-        const onDown = (e) => { if (e.target.closest && e.target.closest(".lx-skip")) return; hold = true; ov.classList.add("ff"); };
+        const onDown = (e) => { if (e.target.closest && e.target.closest(".lx-skip, .lx-guide")) return; hold = true; ov.classList.add("ff"); };
         const onUp = () => { hold = false; ov.classList.remove("ff"); };
         const onHide = () => { if (document.hidden) onUp(); };
         ov.addEventListener("pointerdown", onDown); window.addEventListener("pointerup", onUp); window.addEventListener("pointercancel", onUp);
@@ -282,8 +294,9 @@
         const fired = new Set();
         const size = () => { const w = ov.clientWidth, h = ov.clientHeight; X.R.setSize(w, h, false); X.cam.aspect = w / h; X.cam.updateProjectionMatrix(); };
         size();
-        const finish = () => { if (done) return; done = true; cancelAnimationFrame(raf); ov.removeEventListener("pointerdown", onDown); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onUp); window.removeEventListener("blur", onUp); document.removeEventListener("visibilitychange", onHide); ov.classList.remove("show", "ff"); if (story) story.classList.remove("show"); ov.querySelector(".lx-skip").onclick = null; window.removeEventListener("resize", size); lxDispose(X); res(); };
+        const finish = () => { if (done) return; done = true; tapsOff(); { const g = ov.querySelector(".lx-guide"); if (g) g.remove(); } cancelAnimationFrame(raf); ov.removeEventListener("pointerdown", onDown); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onUp); window.removeEventListener("blur", onUp); document.removeEventListener("visibilitychange", onHide); ov.classList.remove("show", "ff"); if (story) story.classList.remove("show"); ov.querySelector(".lx-skip").onclick = null; window.removeEventListener("resize", size); lxDispose(X); res(); };
         ov.querySelector(".lx-skip").onclick = () => { sfx.click(); finish(); };
+        const guide = launchGuide(ov); let wait0 = !!guide; if (guide) guide.then(() => { wait0 = false; });   // the first film ever waits until its controls have been explained
         window.addEventListener("resize", size);
         // ascent profile in units; the rocket pitches slowly downrange (+x)
         const altAt = (lt) => lt <= 0 ? 0 : H * (0.05 * lt * lt + 0.012 * lt * lt * lt);
@@ -291,12 +304,32 @@
         const pitchAt = (lt) => -Math.min(0.55, Math.max(0, lt) * Math.max(0, lt) * 0.01);
         const dropPart = (obj, kind, extra) => { X.drop.push(Object.assign({ o: obj, kind, t0: ft, p0: obj.position.clone(), r0: obj.rotation.clone() }, extra || {})); };
         const sepCam = { on: false };
+        const fireSep = (e, quiet) => {
+              fired.add(e.k);
+              // in the short cut only the one key moment gets its label, buzz and close-up; the rest go by in the time-lapse
+              if (!quiet && (!short || e === keyEv)) { sub.textContent = e.label; haptic(30, 1); sepCam.on = true; sepCam.k = e.k; sepCam.t0 = ft; }
+              if (e.k === "bsep") for (const b of rig.boosters) { b.flame.material.uniforms.uP.value = RD.full ? 0 : 0.15; dropPart(b.g, "booster", { dir: b.dir.clone(), b }); }
+              if (e.k === "skirt") { dropPart(rig.stages[0].g, "skirt"); }
+              if (e.k === "s1") { const s0 = rig.stages[0]; s0.flame.material.uniforms.uP.value = RD.nose === "starship" ? 0.4 : 0; dropPart(s0.g, "stage", { s: s0 }); const s1 = rig.stages[1]; if (s1) { s1.flame.material.uniforms.uP.value = 1; s1.flame.material.uniforms.uT.value = ft; } }
+              if (e.k === "s2" || e.k === "s3") { const i = e.k === "s2" ? 1 : 2, si = rig.stages[i]; si.flame.material.uniforms.uP.value = 0; dropPart(si.g, "stage", { s: si }); const nx = rig.stages[i + 1]; if (nx) nx.flame.material.uniforms.uP.value = 1; }
+              if (e.k === "les" && rig.les) dropPart(rig.les, "les");
+              if (e.k === "fair") { rig.fairing.forEach((f, i) => dropPart(f, "fairing", { side: i ? -1 : 1 })); if (payload) payload.visible = true; }
+              if (e.k === "et") { dropPart(rig.stages[0].g, "tank"); rig.top && dropPart(rig.top, "tank"); }
+        };
+        // two quick taps: from the rise to the craft flying off, and from there to the end
+        let cutAt = -1e9;
+        const nextScene = () => {
+          if (done) return; if (ft >= T_ORB) { finish(); return; }
+          for (const e of ev) if (!fired.has(e.k)) fireSep(e, true);
+          ign = true; sepCam.on = false; lastCount = ""; cnt.textContent = ""; X.recInit = false; ft = T_ORB; cutAt = performance.now();
+        };
+        const tapsOff = twoTaps(ov, nextScene, ".lx-skip");
         const frame = (now) => {
           if (done) return;
           const rdt = window.__lxDt || Math.min(0.06, Math.max(0.005, (now - (lastNow || now)) / 1000)); lastNow = now;
           if (window.__lxHold && ft >= window.__lxHold) { lxDraw(X, X.scene, X.cam); raf = requestAnimationFrame(frame); return; }
-          const dt = rdt * rate(ft) * (hold ? 3 : 1); ft += dt;
-          if (story && lf.story) story.classList.toggle("show", short ? ft > (keyEv ? keyEv.t - 0.2 : T_LIFT) && ft < T_END - 0.8 : ft > T_LIFT + 1.2 && ft < T_END - 0.6); window.__lxFt = ft; window.__lxEnd = T_END;
+          const dt = wait0 ? 0 : rdt * rate(ft) * (hold ? 3 : 1); ft += dt;
+          if (story && lf.story) story.classList.toggle("show", short ? ft > (keyEv ? keyEv.t - 0.2 : T_LIFT) && ft < T_END - 0.8 : ft > T_LIFT + 1.2 && ft < (FAR ? T_ORB + 3 : T_END - 0.6)); window.__lxFt = ft; window.__lxEnd = T_END;
           const lt = ft - T_LIFT;
           // countdown
           const c = ft < 4 ? String(Math.max(1, 4 - Math.floor(ft))) : ft < T_LIFT ? L("점화") : ft < 7.5 ? L("발사!") : "";
@@ -324,16 +357,7 @@
             // separations
             for (const e of ev) {
               if (fired.has(e.k) || ft < e.t) continue;
-              fired.add(e.k);
-              // in the short cut only the one key moment gets its label, buzz and close-up; the rest go by in the time-lapse
-              if (!short || e === keyEv) { sub.textContent = e.label; haptic(30, 1); sepCam.on = true; sepCam.k = e.k; sepCam.t0 = ft; }
-              if (e.k === "bsep") for (const b of rig.boosters) { b.flame.material.uniforms.uP.value = RD.full ? 0 : 0.15; dropPart(b.g, "booster", { dir: b.dir.clone(), b }); }
-              if (e.k === "skirt") { dropPart(rig.stages[0].g, "skirt"); }
-              if (e.k === "s1") { const s0 = rig.stages[0]; s0.flame.material.uniforms.uP.value = RD.nose === "starship" ? 0.4 : 0; dropPart(s0.g, "stage", { s: s0 }); const s1 = rig.stages[1]; if (s1) { s1.flame.material.uniforms.uP.value = 1; s1.flame.material.uniforms.uT.value = ft; } }
-              if (e.k === "s2" || e.k === "s3") { const i = e.k === "s2" ? 1 : 2, si = rig.stages[i]; si.flame.material.uniforms.uP.value = 0; dropPart(si.g, "stage", { s: si }); const nx = rig.stages[i + 1]; if (nx) nx.flame.material.uniforms.uP.value = 1; }
-              if (e.k === "les" && rig.les) dropPart(rig.les, "les");
-              if (e.k === "fair") { rig.fairing.forEach((f, i) => dropPart(f, "fairing", { side: i ? -1 : 1 })); if (payload) payload.visible = true; }
-              if (e.k === "et") { dropPart(rig.stages[0].g, "tank"); rig.top && dropPart(rig.top, "tank"); }
+              fireSep(e);
             }
             // upper-stage plumes keep burning
             for (let i = 1; i < rig.stages.length; i++) { const f = rig.stages[i].flame.material.uniforms; f.uT.value = ft; }
@@ -417,7 +441,9 @@
           if (ft >= T_ORB) {
             const k = ft - T_ORB;
             if (!X.orbInit) {
-              X.orbInit = true; X.recInit = false;
+              X.orbInit = true; X.recInit = false; X.saidFar = false;
+              // a night launch climbs into sunlight: up here the craft must be seen
+              if (X.el < 12) { X.hemi.intensity = 0.7; X.hemi.color.setHex(0x9FB8F0); X.sun.color.setRGB(1, 0.95, 0.88); X.sun.intensity = 2; X.sunDir = new T.Vector3(-0.55, 0.6, SH.side * 0.6).normalize(); X.sun.position.copy(X.sunDir).multiplyScalar(200); }
               X.earth.visible = true; X.ground.visible = X.sea.visible = X.dsh.visible = X.lz.visible = false; pad.g.visible = false; X.chutes.forEach(c => c.visible = false);
               X.skyU.uAlt.value = 1; X.stars.material.opacity = 1; X.smoke.visible = false; X.plume.intensity = 0;
               X.glare.visible = true; X.glare.material.opacity = 0.8; X.glare.position.copy(X.sunDir || new T.Vector3(0.6, 0.3, -0.7)).multiplyScalar(3300);
@@ -440,7 +466,9 @@
             if (payload) {
               // out of the payload bay (orbiter) or straight ahead off the top of the last stage
               const o0 = rig.root.localToWorld(new T.Vector3(0, 0, 0)), dirW = rig.root.localToWorld(rig.orbiter ? new T.Vector3(0, 0.25, 1) : new T.Vector3(0.15, 1, 0.2)).sub(o0).normalize();
-              payload.position.copy(X.pay0).addScaledVector(dirW, Rr * 0.9 * Math.pow(Math.max(0, k - 0.5), 1.2)); payload.rotation.set(0.3, k * 0.35, 0.2);
+              payload.position.copy(X.pay0).addScaledVector(dirW, Rr * 0.9 * (Math.pow(Math.max(0, Math.min(k, 4.2) - 0.5), 1.2) + (k > 4.2 ? 1.35 * (k - 4.2) : 0))); payload.rotation.set(0.3, k * (FAR ? 0.35 - 0.2 * ease((k - 3) / 4) : 0.35), 0.2);
+              if (FAR && k > NEAR_AT && !X.saidFar) { X.saidFar = true; const g = o.p && o.p.legs && o.p.legs.length ? DEST_MAP[o.p.legs[0][0]] : null; const ob = o.p && o.p.craft && craft[o.p.craft] && craft[o.p.craft].info.orbit;
+                sub.textContent = o.p && (o.p.earth || (ob && (ob.kind === "leo" || ob.kind === "ellipse"))) ? L("지구 둘레를 돌아요") : g ? L`지구를 떠나 ${g.name} 쪽으로 가요` : o.p && o.p.scope ? L("지구를 떠나 별을 볼 자리로 가요") : L("지구를 떠나 먼 길을 가요"); }
             }
             if (o.ours) rig.root.position.x += 0;
             // frame the last stage together with the payload drifting ahead of it
@@ -456,15 +484,22 @@
               const e = ease(clamp01((k - 1.2) / 2.2)) * 0.94, o1 = rig.root.localToWorld(new T.Vector3(0, 0, 0)), ahead = rig.root.localToWorld(rig.orbiter ? new T.Vector3(0, 0.25, 1) : new T.Vector3(0.15, 1, 0.2)).sub(o1).normalize();
               const to = cam.position.clone().sub(look).normalize().addScaledVector(ahead, rig.orbiter ? 1.2 : 0.45).normalize().multiplyScalar(payload.userData.r * 2.5 / Math.tan(cam.fov * Math.PI / 360) / Math.min(1, cam.aspect * 1.9));
               cam.position.lerp(to.add(payload.position), e); look.lerp(payload.position, e);
+              if (FAR && k > NEAR_AT) {   // close beside it: the lens drifts slowly round the craft as it flies on
+                const w = ease((k - NEAR_AT) / 2); look.lerp(payload.position, w);
+                const v = cam.position.clone().sub(payload.position), base = payload.userData.r * 2.5 / Math.tan(cam.fov * Math.PI / 360) / Math.min(1, cam.aspect * 1.9);
+                const x = k - NEAR_AT, turn = 0.17 * (x - 1 + Math.exp(-x));
+                v.setLength(v.length() + (base - v.length()) * w).multiplyScalar(1 - 0.14 * ease(x / 4)).applyAxisAngle(new T.Vector3(0, 1, 0), SH.side * turn); v.y += base * 0.1 * ease(x / 5);
+                cam.position.copy(payload.position).add(v); look.copy(payload.position);
+              }
             }
             cam.lookAt(look);
             // the Earth goes where the camera can see it: its bright limb across the lower part of the frame, the payload above it in the dark
-            { cam.updateMatrixWorld(); const fw = look.clone().sub(cam.position).normalize(), upv = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), dE = 1350, aR = Math.asin(400 / dE), a = aR + cam.fov * Math.PI / 180 * 0.2;
+            { cam.updateMatrixWorld(); const fw = look.clone().sub(cam.position).normalize(), upv = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), dE = 1350 + (FAR && !(o.p && o.p.earth) ? 700 * ease((k - NEAR_AT) / 5) : 0), aR = Math.asin(400 / dE), a = aR + cam.fov * Math.PI / 180 * 0.2;
               X.earth.position.copy(cam.position).addScaledVector(fw, dE * Math.cos(a)).addScaledVector(upv, -dE * Math.sin(a)); }
             if (o.ours) { rig.root.position.x += dt * H * 0.3 * k; }
           }
           cam.updateProjectionMatrix();
-          const fade = clamp01((ft - (T_END - 1)) / 1); ov.style.setProperty("--lx-fade", fade.toFixed(3));
+          const fade = Math.max(clamp01((ft - (T_END - 1)) / 1), clamp01(1 - (now - cutAt) / 500)); ov.style.setProperty("--lx-fade", fade.toFixed(3));
           X.seaU.uT.value = now / 1000;
           lxDraw(X, X.scene, cam, rdt);
           if (ft >= T_END) { X.orbInit = false; X.recInit = false; finish(); return; }

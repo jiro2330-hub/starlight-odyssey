@@ -194,7 +194,7 @@
         window.addEventListener("blur", onUp); document.addEventListener("visibilitychange", onHide); window.addEventListener("resize", size);
         size();
         const finish = (how) => {
-          if (done) return; done = true; cancelAnimationFrame(raf);
+          if (done) return; done = true; tapsOff(); cancelAnimationFrame(raf);
           ov.removeEventListener("pointerdown", onDown); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onUp);
           window.removeEventListener("blur", onUp); document.removeEventListener("visibilitychange", onHide); window.removeEventListener("resize", size);
           ov.classList.remove("show", "ff"); ov.style.setProperty("--lx-fade", "0"); if (story) story.classList.remove("show"); S.cnt.style.cssText = ""; S.cnt.textContent = ""; S.sub.textContent = "";
@@ -206,6 +206,7 @@
           res(how);
         };
         ov.querySelector(".lx-skip").onclick = () => { sfx.click(); finish("skipped"); };
+        const tapsOff = twoTaps(ov, () => finish(), ".lx-skip");
         const frame = (now) => {
           if (done) return;
           const rdt = window.__lxDt || Math.min(0.06, Math.max(0.005, (now - (last || now)) / 1000)); last = now;

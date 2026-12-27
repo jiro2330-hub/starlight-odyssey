@@ -73,6 +73,7 @@
         <div class="wallet tp tnum"><span data-icon="compass"></span><span id="tp-map">0</span></div>
       </header>
       <div id="scale-tabs" class="scale-tabs" role="tablist"></div>
+      <div id="map-ret" class="map-ret" hidden><button id="mr-list" type="button">‹ 탐사선 목록</button><button id="mr-prev" type="button" aria-label="이전 탐사선">◀</button><b id="mr-name"></b><button id="mr-next" type="button" aria-label="다음 탐사선">▶</button></div>
       <div id="map-body" class="map-body">
         <canvas id="map-gl" hidden></canvas>
         <canvas id="map-canvas"></canvas>
@@ -95,6 +96,7 @@
           <button id="map-zoom-out" class="icon-btn" type="button" aria-label="축소" data-icon="zout"></button>
           <button id="map-real" class="icon-btn" type="button" aria-label="실제 크기 비율로 보기" aria-pressed="false" data-icon="ruler" hidden></button>
           <button id="map-3d" class="icon-btn" type="button" aria-label="평면으로 보기" aria-pressed="true" data-icon="cube"></button>
+          <button id="map-level" class="icon-btn" type="button" aria-label="수평 맞추기" data-icon="level"></button>
           <button id="map-here" class="icon-btn" type="button" aria-label="현재 위치로" data-icon="rocket"></button>
           <button id="map-ground" class="icon-btn" type="button" aria-label="지상에서 보기" data-icon="compass" hidden></button>
         </div>

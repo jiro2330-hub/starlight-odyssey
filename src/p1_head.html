@@ -50,7 +50,8 @@
           x[0].media.mediaText = on ? (ok ? "all" : "not all") : x[1];
         });
       };
-      var angle = function () { var o = typeof window.orientation === "number" ? window.orientation : screen.orientation ? screen.orientation.angle : 0; o = ((o % 360) + 360) % 360; return o === 90 ? -90 : o === 270 ? 90 : 0; };
+      var angle = function () { var o = typeof window.orientation === "number" ? window.orientation : screen.orientation ? screen.orientation.angle : 0; o = ((o % 360) + 360) % 360; if (!o && /iPhone/.test(navigator.userAgent) && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "")) return -90;   // iOS 26: a home-screen app can be told it is upright while it is not
+        return o === 90 ? -90 : o === 270 ? 90 : 0; };
       var measure = function () {   // held upright: remember how large everything is
         if (!probe) return; seen = true; T.w = rw(); T.h = probe.offsetHeight || rh(); T.vh = probe.firstChild.offsetHeight / 100 || T.h / 100; var c = getComputedStyle(probe.lastChild); T.sat = c.paddingTop; T.sab = c.paddingBottom;
       };
@@ -66,7 +67,11 @@
         de.classList.add("turned"); if (!was && document.body) media(true); return was;
       };
       var dw = 0, dh = 0, same = function () { var w = window.innerWidth, h = window.innerHeight, r = w === dw && h === dh; dw = w; dh = h; return r; };
-      window.addEventListener("resize", function (e) { if (!e.isTrusted) return; var was = turn(), r = same(); if (r && (was || T.on)) e.stopImmediatePropagation(); });   // the same size as before: no redrawing
+      window.addEventListener("resize", function (e) { if (!e.isTrusted) return; watch(); var was = turn(), r = same(); if (r && (was || T.on)) e.stopImmediatePropagation(); });   // the same size as before: no redrawing
+      // iOS turns its own picture of the page for about a third of a second and gives no way to stop it: nothing is shown meanwhile, so nothing is seen to swing round
+      var hush = 0, wide = rw() > rh(), quiet = function () { if (!matchMedia("(pointer: coarse)").matches) return; de.classList.add("turning"); clearTimeout(hush); hush = setTimeout(function () { de.classList.remove("turning"); }, 380); };
+      function watch() { var w = rw() > rh(); if (w !== wide) { wide = w; quiet(); } }
+      window.addEventListener("orientationchange", quiet, true);
       var again = function () { turn(); if (!same()) window.dispatchEvent(new Event("resize")); };
       window.addEventListener("orientationchange", function () { again(); setTimeout(again, 80); setTimeout(again, 400); }); window.addEventListener("pageshow", again);
       // browsers do not agree on which way a list moves inside a page turned on its side, so while turned the lists are moved here
@@ -578,6 +583,18 @@
     .launch-ov .lx-cap small { color: #C3CBD8; }
     .launch-ov .lx-ff { position: absolute; left: 16px; top: calc(calc(var(--vh) * 9) + 14px); color: #F4F8FF; font-size: 0.8125rem; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
     .launch-ov.ff .lx-ff { opacity: 1; }
+    .lx-guide { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 24px; background: rgba(0, 0, 0, 0.82); color: #F2F4F8; font-family: var(--sans); }
+    .lx-guide h3 { margin: 0; font-size: 1.5rem; font-weight: 800; }
+    .lx-guide ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; width: min(100%, 300px); }
+    .lx-guide li { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 14px; font-size: 1rem; line-height: 1.4; word-break: keep-all; }
+    .lx-guide li b { display: block; color: #86B6FF; font-size: 1.125rem; }
+    .lg-ic { position: relative; width: 60px; height: 60px; border-radius: 50%; border: 1.5px solid #86B6FF; }
+    .lg-ic u { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: #fff; }
+    .lg-ic.two u { animation: lgTwo 1.6s infinite; } .lg-ic.hold::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 3px solid #fff; animation: lgHold 1.6s infinite; }
+    .lg-ic.skip u { width: 26px; height: 18px; margin: -9px -13px; border-radius: 0; background: #fff; clip-path: polygon(0 0, 50% 50%, 50% 0, 92% 50%, 92% 0, 100% 0, 100% 100%, 92% 100%, 92% 50%, 50% 100%, 50% 50%, 0 100%); }
+    @keyframes lgTwo { 0%, 12%, 26%, 40%, 100% { transform: scale(1); } 6%, 33% { transform: scale(0.45); } }
+    @keyframes lgHold { 0% { transform: scale(0.5); opacity: 1; } 70%, 100% { transform: scale(1.05); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .lg-ic u, .lg-ic.hold::after { animation: none !important; } }
     @media (prefers-reduced-motion: reduce) { .launch-ov .lx-story { transition: none; transform: none; } }
     .story-ov { position: fixed; inset: 0; z-index: 92; display: none; align-items: center; justify-content: center; padding: 20px;
       background: radial-gradient(circle at 50% 35%, rgba(19,34,74,0.985), rgba(3,6,15,0.995)); }
@@ -814,6 +831,12 @@
     .map-titlebar small { color: var(--mist); font-size: 0.75rem; }
     .scale-tabs { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; scrollbar-width: none; }
     .scale-tabs::-webkit-scrollbar { display: none; }
+    .map-ret { position: relative; z-index: 4; display: flex; align-items: center; gap: 6px; margin-top: 8px; color: #F2F4F8; font-family: var(--sans); }
+    .map-ret[hidden] { display: none; }
+    .map-info.craft .btn-row .btn { word-break: keep-all; padding: 0 8px; }
+    .map-ret button { flex: none; min-width: 44px; height: 44px; border-radius: 12px; background: #000; border: 1px solid #86B6FF; color: #fff; font-size: 0.875rem; font-weight: 700; }
+    .map-ret #mr-list { padding: 0 14px; background: #86B6FF; color: #000; font-size: 0.9375rem; }
+    .map-ret b { flex: 1; min-width: 0; text-align: center; font-size: 0.9375rem; font-weight: 700; line-height: 1.2; word-break: keep-all; text-shadow: 0 0 6px #000; }
     .scale-tabs button { flex: none; height: 32px; padding: 0 12px; border-radius: 99px; font-size: 0.8125rem; font-weight: 600; color: var(--mist); border: 1px solid var(--line-soft); }
     .scale-tabs button.active { background: var(--ivory); color: var(--night); border-color: var(--ivory); }
     .scale-tabs button:disabled { opacity: 0.35; }
@@ -1013,6 +1036,7 @@
     /* a phone or tablet laid on its side: the page keeps its upright size and stays put on the glass (first script in the head) */
     html.turned { height: 100% !important; overflow: hidden; background: #000; --sat: var(--t-sat); --sar: 0px; --sab: var(--t-sab); --vw: calc(var(--t-w) / 100); --vh: var(--t-vh); }
     html.turned.short { --sab: 6px; }
+    html.turning { background: #000; } html.turning body { opacity: 0; } html body { transition: opacity 0.12s; } html.turning body { transition: none; }
     html.turned body { position: fixed !important; left: 50% !important; top: 50% !important; margin: 0 !important; width: var(--t-w) !important; height: var(--t-h) !important; min-height: 0 !important; transform: translate(-50%, -50%) rotate(var(--t-a)) scale(var(--t-s)); transform-origin: 50% 50%; }
     html.turned .sv-video { inset: auto; left: 50%; top: 50%; width: var(--t-h); height: var(--t-w); transform: translate(-50%, -50%) rotate(calc(var(--t-a) * -1)); }
 

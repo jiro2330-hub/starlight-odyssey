@@ -2772,3 +2772,19 @@ W 모양 한가운데에서 빛나는, 맨눈에도 보이는 별	A star you can
 미지의 행성 가기	Go to unknown planet
 완주 장면 보기	End-of-stretch scenes
 엔딩	Ending
+{0} 비행 중 · 두 번 터치하면 바로 끝나요	{0} in flight · Tap twice to finish
+발사 장면 보는 법	Watching a launch
+두 번 터치	Tap twice
+다음 장면으로 바로 넘어가요	Go straight to the next scene
+누르고 있기	Press and hold
+누르는 동안 빨라져요	Runs faster while you hold
+발사를 끝까지 넘겨요	Skips the whole launch
+발사 보기	Watch the launch
+지구 둘레를 돌아요	Circling the Earth
+지구를 떠나 {0} 쪽으로 가요	Leaving Earth for {0}
+지구를 떠나 별을 볼 자리로 가요	Leaving Earth for its place to watch the stars
+‹ 탐사선 목록	‹ Probes
+이전 탐사선	Previous probe
+다음 탐사선	Next probe
+지구를 떠나 먼 길을 가요	Leaving Earth on a long journey
+수평 맞추기	Level the view
