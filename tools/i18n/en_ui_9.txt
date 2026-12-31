@@ -2802,3 +2802,5 @@ W 모양 한가운데에서 빛나는, 맨눈에도 보이는 별	A star you can
 퍼즐 안내는 다음 판에서 나와요.	The puzzle guide appears in your next level.
 처음 안내	First steps
 다시 보기	Show again
+{0}번 막힌 판 · 이동 +{1}	Stuck {0} times · +{1} moves
+다음 도전부터 이 판을 깰 때까지 이동을 {0}회 더 드려요.	From your next try, you get {0} extra moves until you clear this level.

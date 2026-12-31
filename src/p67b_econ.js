@@ -39,6 +39,15 @@
       H.n--; heartStaked = true; persistSave(); return true;
     }
     function heartsRefund() { if (!heartStaked) return; heartStaked = false; save.hearts.n = Math.min(heartMax(), save.hearts.n + 1); if (save.hearts.n >= heartMax()) save.hearts.t = 0; persistSave(); }
+    // stuck on one level: after STUCK_AFTER failures in a row on the same level, every further try starts with STUCK_MOVES more moves.
+    // Clearing any level ends it. Another place has another board: no help there, and failing there starts a new count. Both numbers are changed here and nowhere else.
+    const STUCK_AFTER = 5, STUCK_MOVES = 2;
+    let stuckCounted = false;   // one try counts once, also when moves were bought and ran out again
+    const stuckKey = () => save.level + "@" + save.loc;
+    const stuckN = () => save.stuck && save.stuck.k === stuckKey() ? Number(save.stuck.n) || 0 : 0;
+    const stuckMoves = () => stuckN() >= STUCK_AFTER ? STUCK_MOVES : 0;
+    function stuckFail() { if (stuckCounted) return; stuckCounted = true; save.stuck = { k: stuckKey(), n: stuckN() + 1 }; }
+    function stuckClear() { delete save.stuck; }
     function syncHearts() {
       const el = $("hearts-pill"); if (!el) return;
       heartsTick();
