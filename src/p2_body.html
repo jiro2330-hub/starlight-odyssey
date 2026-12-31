@@ -469,6 +469,23 @@
       </div>
       <div class="set-row"><span>처음 안내</span><button id="set-tut" class="btn" type="button">다시 보기</button></div>
       <div class="set-row"><span>도움말</span><button id="set-help" class="btn" type="button">특수 블록 보기</button></div>
+      <div class="set-row"><span>기록 옮기기<small>새 폰이나 새 아이콘에서 이어 하기</small></span><button id="set-move-out" class="btn" type="button">코드 복사</button></div>
+      <div id="move-out" class="over-ask" hidden>
+        <b id="move-out-t"></b><p id="move-out-p"></p>
+        <textarea id="move-code" class="move-box" rows="3" readonly spellcheck="false" aria-label="기록 코드"></textarea>
+        <div><button id="move-out-no" class="btn" type="button">닫기</button></div>
+      </div>
+      <div class="set-row"><span>옮긴 기록 넣기<small>다른 곳에서 복사한 코드로 이어 하기</small></span><button id="set-move-in" class="btn" type="button">코드 넣기</button></div>
+      <div id="move-in" class="over-ask" hidden>
+        <b>복사한 코드를 붙여 넣으세요</b><p>아래 칸을 길게 눌러 붙여 넣으면 돼요.</p>
+        <textarea id="move-text" class="move-box" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="기록 코드 붙여 넣는 칸"></textarea>
+        <p id="move-bad" class="move-bad" role="alert" hidden></p>
+        <div><button id="move-in-no" class="btn" type="button">그만두기</button><button id="move-in-yes" class="btn primary" type="button">확인</button></div>
+      </div>
+      <div id="move-sure" class="over-ask" hidden>
+        <b id="move-sure-t"></b><p id="move-sure-p"></p>
+        <div><button id="move-sure-no" class="btn" type="button">그만두기</button><button id="move-sure-yes" class="btn primary" type="button">바꾸기</button></div>
+      </div>
       <div class="set-row"><span>처음부터 다시 시작<small id="set-over-sub">레벨 1, 스푸트니크 1호부터</small></span><button id="set-over" class="btn" type="button">다시 시작</button></div>
       <div id="over-ask" class="over-ask" hidden>
         <b id="over-t"></b><p id="over-p"></p>
