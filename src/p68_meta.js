@@ -245,7 +245,7 @@
       if (left > 0 && left <= 60) return { icon: "compass", label: L("이곳의 남은 이름"), text: L`${d.name} · ${left.toLocaleString()}개`, btn: L("출발"), act: () => openPreLevel() };
       // 4) the old recommendation / blocker
       const rec = recommendDest(), blk = nextBlocker();
-      if (rec) return { icon: "map", label: L`추천 목적지 · ${zoneOf(rec).name}`, text: isVisited(rec) ? rec.name : L("미확인 천체"), btn: L("출발"), act: () => startTravel(rec) };
+      if (rec) return { icon: "map", label: L`추천 목적지 · ${zoneOf(rec).name}`, text: isNamed(rec) ? rec.name : L("미확인 천체"), btn: L("출발"), act: () => startTravel(rec) };
       if (blk) return { icon: "engine", label: L("다음 목적지로 가려면"), text: blk.part === "engine" ? L`엔진 ${engNo(blk.need)}단계 · ${ZONES[blk.need].engine}` : L`항속 거리 ${blk.need}단계`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
       if (left > 0) return { icon: "compass", label: L("이곳의 남은 이름"), text: L`${d.name} · ${left.toLocaleString()}개`, btn: L("출발"), act: () => openPreLevel() };
       return { icon: "map", label: L("대항해 완료"), text: L("모든 목적지를 다녀왔어요"), btn: L("지도"), act: () => openMap() };

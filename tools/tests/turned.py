@@ -14,7 +14,7 @@ async def main():
             cx = await b.new_context(viewport={'width': W, 'height': H}, locale=lang, has_touch=True, is_mobile=True, device_scale_factor=1); pg = await cx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); cdp = await cx.new_cdp_session(pg)
             async def hold(a, cut=0):   # a: 0 세움, 90·270 눕힘. cut: 브라우저 막대만큼 낮아진 화면
                 w, h = (W, H) if not a else (H, W - cut)
-                await cdp.send('Emulation.setDeviceMetricsOverride', {'width': w, 'height': h, 'deviceScaleFactor': 1, 'mobile': True, 'screenWidth': W, 'screenHeight': H, 'screenOrientation': {'type': 'portraitPrimary' if not a else 'landscapePrimary' if a == 90 else 'landscapeSecondary', 'angle': a}}); await pg.wait_for_timeout(700)
+                await cdp.send('Emulation.setDeviceMetricsOverride', {'width': w, 'height': h, 'deviceScaleFactor': 1, 'mobile': True, 'screenWidth': W, 'screenHeight': H, 'screenOrientation': {'type': 'portraitPrimary' if not a else 'landscapePrimary' if a == 90 else 'landscapeSecondary', 'angle': a}}); await pg.wait_for_timeout(1100)   # 검은 동안(약 0.5초)과 밝아지는 시간까지
             async def shot(): return Image.open(io.BytesIO(base64.b64decode((await cdp.send('Page.captureScreenshot', {'format': 'png'}))['data'])))
             def out(a, x, y, cut=0):   # 게임 안의 자리 → 유리 위의 자리
                 w, h = H, W - cut; s = min(1, h / W); dx, dy = (x - W / 2) * s, (y - H / 2) * s; return (w / 2 + dy, h / 2 - dx) if a == 90 else (w / 2 - dy, h / 2 + dx)

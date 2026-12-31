@@ -50,14 +50,21 @@
           x[0].media.mediaText = on ? (ok ? "all" : "not all") : x[1];
         });
       };
-      var angle = function () { var o = typeof window.orientation === "number" ? window.orientation : screen.orientation ? screen.orientation.angle : 0; o = ((o % 360) + 360) % 360; if (!o && /iPhone/.test(navigator.userAgent) && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "")) return -90;   // iOS 26: a home-screen app can be told it is upright while it is not
-        return o === 90 ? -90 : o === 270 ? 90 : 0; };
+      // iOS tells the new size first and the angle later, and some versions leave the angle at 0 (WebKit bug 315120). Until it is told, an iPhone
+      // that is plainly wide keeps the side it was last on. An iPhone's screen size never turns, so the keyboard cannot make it look wide.
+      var phone = /iPhone/.test(navigator.userAgent), side = -90, sure = true;
+      var lying = function () { return phone ? rw() > Math.min(screen.width, screen.height) * 1.15 : rw() > rh(); };
+      var angle = function () {
+        var n = function (v) { return ((v || 0) % 360 + 360) % 360; }, o = typeof window.orientation === "number" ? n(window.orientation) : 0, k = screen.orientation;
+        if (!o && k) o = n(k.angle); sure = o === 90 || o === 270; if (sure) return side = o === 90 ? -90 : 90;
+        return phone ? side : 0;
+      };
       var measure = function () {   // held upright: remember how large everything is
-        if (!probe) return; seen = true; T.w = rw(); T.h = probe.offsetHeight || rh(); T.vh = probe.firstChild.offsetHeight / 100 || T.h / 100; var c = getComputedStyle(probe.lastChild); T.sat = c.paddingTop; T.sab = c.paddingBottom;
+        if (!probe) return; seen = true; T.w = rw(); T.h = Math.max(probe.offsetHeight, rh()); T.vh = probe.firstChild.offsetHeight / 100 || T.h / 100; var c = getComputedStyle(probe.lastChild); T.sat = c.paddingTop; T.sab = c.paddingBottom;
       };
       var turn = function () {
-        var W = rw(), H = rh(), a = W > H && window.top === window.self && matchMedia("(pointer: coarse)").matches ? angle() : 0, was = T.on;
-        if (!a) { if (was) { T.on = false; de.classList.remove("turned"); media(false); } if (W <= H) measure(); return was; }
+        var W = rw(), H = rh(), a = lying() && window.top === window.self && matchMedia("(pointer: coarse)").matches ? angle() : 0, was = T.on;
+        if (!a) { if (was) { T.on = false; de.classList.remove("turned"); media(false); } if (W <= H && !lying()) measure(); return was; }
         if (!seen) {   // opened lying down: nothing measured yet, so take it from the screen
           T.w = Math.min(screen.width, screen.height); T.h = Math.max(screen.width, screen.height); T.vh = T.h / 100; T.sat = T.sab = "0px";
           if (probe) { var c = getComputedStyle(probe.lastChild), l = parseFloat(c.paddingLeft) || 0, r = parseFloat(c.paddingRight) || 0; T.sat = Math.max(l, r) + "px"; T.sab = c.paddingBottom; }
@@ -68,12 +75,20 @@
       };
       var dw = 0, dh = 0, same = function () { var w = window.innerWidth, h = window.innerHeight, r = w === dw && h === dh; dw = w; dh = h; return r; };
       window.addEventListener("resize", function (e) { if (!e.isTrusted) return; watch(); var was = turn(), r = same(); if (r && (was || T.on)) e.stopImmediatePropagation(); });   // the same size as before: no redrawing
-      // iOS turns its own picture of the page for about a third of a second and gives no way to stop it: nothing is shown meanwhile, so nothing is seen to swing round
-      var hush = 0, wide = rw() > rh(), quiet = function () { if (!matchMedia("(pointer: coarse)").matches) return; de.classList.add("turning"); clearTimeout(hush); hush = setTimeout(function () { de.classList.remove("turning"); }, 380); };
-      function watch() { var w = rw() > rh(); if (w !== wide) { wide = w; quiet(); } }
+      // iOS turns its own picture of the page and gives no way to stop it: nothing is shown until the size and the angle have both settled, so
+      // nothing is seen to swing round, and a late angle is put right behind the dark
+      var hush = 0, wide = lying(), t0 = 0, t1 = 0, key = "", quiet = function () {
+        if (!matchMedia("(pointer: coarse)").matches) return; t0 = performance.now(); if (hush) return; key = ""; de.classList.add("turning"); hush = setInterval(settle, 50);
+      };
+      function settle() {
+        var n = performance.now(); again(); var k = rw() + " " + rh() + " " + T.a + T.on + sure; if (k !== key) { key = k; t1 = n; }
+        if (n - t0 < 480 || (n - t0 < 1100 && (n - t1 < 200 || (T.on && !sure)))) return;
+        clearInterval(hush); hush = 0; de.classList.remove("turning");
+      }
+      function watch() { var w = lying(); if (w !== wide) { wide = w; quiet(); } }
       window.addEventListener("orientationchange", quiet, true);
       var again = function () { turn(); if (!same()) window.dispatchEvent(new Event("resize")); };
-      window.addEventListener("orientationchange", function () { again(); setTimeout(again, 80); setTimeout(again, 400); }); window.addEventListener("pageshow", again);
+      window.addEventListener("orientationchange", function () { again(); setTimeout(again, 80); setTimeout(again, 400); setTimeout(again, 1500); }); window.addEventListener("pageshow", again);
       // browsers do not agree on which way a list moves inside a page turned on its side, so while turned the lists are moved here
       var D = null, glide = 0, speed = 0, still = false;
       var at = function (e) { var t = e.changedTouches[0]; return back(t.clientX, t.clientY); };
@@ -1049,9 +1064,10 @@
     html.short { --sab: 6px; }
     html.alone, html.alone body { height: 100vh; }
     /* a phone or tablet laid on its side: the page keeps its upright size and stays put on the glass (first script in the head) */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* iOS makes letters bigger in a wide window */
     html.turned { height: 100% !important; overflow: hidden; background: #000; --sat: var(--t-sat); --sar: 0px; --sab: var(--t-sab); --vw: calc(var(--t-w) / 100); --vh: var(--t-vh); }
     html.turned.short { --sab: 6px; }
-    html.turning { background: #000; } html.turning body { opacity: 0; } html body { transition: opacity 0.12s; } html.turning body { transition: none; }
+    html.turning { background: #000; } html.turning body { opacity: 0; } html body { transition: opacity 0.18s; } html.turning body { transition: none; }
     html.turned body { position: fixed !important; left: 50% !important; top: 50% !important; margin: 0 !important; width: var(--t-w) !important; height: var(--t-h) !important; min-height: 0 !important; transform: translate(-50%, -50%) rotate(var(--t-a)) scale(var(--t-s)); transform-origin: 50% 50%; }
     html.turned .sv-video { inset: auto; left: 50%; top: 50%; width: var(--t-h); height: var(--t-w); transform: translate(-50%, -50%) rotate(calc(var(--t-a) * -1)); }
 
