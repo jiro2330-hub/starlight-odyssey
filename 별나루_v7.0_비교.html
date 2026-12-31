@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>별나루 첫 5판 비교</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#F4F8FF;font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+body{display:flex;flex-direction:column}header{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;flex-wrap:wrap}
+button{height:44px;min-width:44px;padding:0 14px;border:0;border-radius:22px;background:#1A2A4A;color:#F4F8FF;font:700 16px inherit;font-family:inherit;cursor:pointer}button.on{background:#fff;color:#05070F}
+main{flex:1;min-height:0;display:flex;justify-content:center;gap:32px;padding:0 16px 14px}
+section{display:flex;flex-direction:column;align-items:center;height:100%;width:min(420px,46vw)}h1{margin:0 0 8px;font-size:17px}iframe{flex:1;width:100%;border:1px solid #2B4270;border-radius:18px;background:#000}
+#who{display:none}
+@media(max-width:760px){main{padding:0}section{width:100%}section.off{display:none}h1{display:none}iframe{border:0;border-radius:0}#who{display:flex;gap:8px}button{padding:0 10px}}
+</style></head><body>
+<header><div id="who"><button data-w="a">지금 판</button><button data-w="b" class="on">시안</button></div><div id="lv" style="display:flex;gap:8px"></div></header>
+<main><section id="a" class="off"><h1>지금 판 (6.0)</h1><iframe title="지금 판" src="index_v6.0_비교용.html?lv=1"></iframe></section><section id="b"><h1>시안 (7.0)</h1><iframe title="시안" src="index_v7.0_시안.html?lv=1"></iframe></section></main>
+<script>
+const box=document.getElementById("lv");for(let n=1;n<=5;n++){const b=document.createElement("button");b.textContent=n+"판";if(n===1)b.className="on";b.onclick=()=>{box.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("iframe").forEach(f=>f.contentWindow.postMessage({lv:n},"*"))};box.append(b)}
+document.querySelectorAll("#who button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#who button").forEach(x=>x.classList.toggle("on",x===b));for(const s of document.querySelectorAll("section"))s.classList.toggle("off",s.id!==b.dataset.w)});
+</script></body></html>

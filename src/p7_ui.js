@@ -76,8 +76,32 @@
     // =====================================================
     const curDest = () => DEST_MAP[save.loc] || DEST_MAP.earth;
     const isVisited = (d) => save.visited.includes(d.id);
+    const isKnown = (d) => isVisited(d) || scopeShot(d);   // its name and looks may be shown: we have been there, or a telescope has photographed it
+    const shotLabel = (d) => PHOTO_CUT.has(d.id) ? L("망원경이 찍은 모습") : L("망원경이 찍은 곳 · 그림");   // only these have the real photograph in the game
     const foundCount = (d) => Math.min(d.cards.length, save.foundN[d.id] || 0);
     const canReach = (d) => spineOK(d) && d.zi <= save.ship.engine && d.range <= save.ship.tank;
+    // its name may be shown and its looks only as a blur (2026-12-31, the user's choice, in place of "?"). Still a riddle: the constellations, found by looking up, and the unknown universe
+    const isNamed = (d) => isKnown(d) || (isDetected(d) && !isCons(d) && d.id !== "unknown");
+    // the blur: the ready-made small picture from the "whole stretch" sheet, shrunk to a few pixels and spread out again (Safari has no canvas filter). Its own colours until the sheet is here
+    const blurCache = {};
+    function blurPic(d) {
+      const had = blurCache[d.id]; if (had) return had;
+      const z = stretchOf(d.id), far = z === "deep", sheet = far ? null : photoCut("zs_" + z), i = sheet && window.__zoneIds && window.__zoneIds[z] ? window.__zoneIds[z].indexOf(d.id) : -1;   // the far galaxies have no sheet
+      const mk = (n) => { const c = document.createElement("canvas"); c.width = c.height = n; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; return [c, g]; };
+      const [a, ga] = mk(32), [b, gb] = mk(11), [c, gc] = mk(96);
+      if (i >= 0) ga.drawImage(sheet, i % 8 * 128, (i >> 3) * 128, 128, 128, 0, 0, 32, 32);
+      else { const q = ga.createRadialGradient(13, 12, 1, 16, 16, 13); q.addColorStop(0, d.p1 || "#C9D6F2"); q.addColorStop(0.7, d.p2 || d.p1 || "#5C7BB5"); q.addColorStop(1, "rgba(0,0,0,0)"); ga.fillStyle = q; ga.fillRect(0, 0, 32, 32); }
+      gb.drawImage(a, 1, 1, 9, 9); { const q = gc.createRadialGradient(48, 48, 4, 48, 48, 44); q.addColorStop(0, "rgba(195,203,216,0.3)"); q.addColorStop(1, "rgba(195,203,216,0)"); gc.fillStyle = q; gc.fillRect(0, 0, 96, 96); }   // so that a dark moon is not lost on the black
+      gc.drawImage(b, 0, 0, 96, 96);
+      gc.globalCompositeOperation = "destination-in"; const m = gc.createRadialGradient(48, 48, 18, 48, 48, 48); m.addColorStop(0, "#000"); m.addColorStop(1, "rgba(0,0,0,0)"); gc.fillStyle = m; gc.fillRect(0, 0, 96, 96);
+      if (sheet || far) blurCache[d.id] = c;
+      return c;
+    }
+    const drawBlur = (ctx, x, y, r, d) => { ctx.save(); ctx.globalAlpha *= 0.8; ctx.imageSmoothingQuality = "high"; ctx.drawImage(blurPic(d), x - r * 1.3, y - r * 1.3, r * 2.6, r * 2.6); ctx.restore(); };
+    function paintBlur(cv, d, k = 0.4, again = 0) {
+      const s = sizeCanvas(cv); if (!s) return; const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h); drawBlur(ctx, w / 2, h / 2, Math.min(w, h) * k, d);
+      if (!blurCache[d.id] && again < 8) setTimeout(() => { if (cv.isConnected && cv.offsetParent) paintBlur(cv, d, k, again + 1); }, 500);
+    }
     // shown on the map: places visited, places we can fly to, and signals sent back by probes and telescopes
     function isDetected(d) {
       return voyShown(d);
@@ -762,7 +786,7 @@
     const use3Dcam = () => use3D() || glDeep();
     function deepItems() {
       const sc = SCALES.find(x => x.key === mapState.scale), sz = { stars: 0.06, galaxy: 0.06, deep: 0.035 }[mapState.scale] || 0.06;
-      return DESTS.filter(d => sc.zones.includes(d.zi) && d.id !== "cmb" && isDetected(d)).map(d => ({ id: d.id + (isVisited(d) ? "+" : ""), pos: worldPos(d), color: d.p1, size: sz * (d.cat === "star" ? 1.2 : 1), visited: isVisited(d) }));
+      return DESTS.filter(d => sc.zones.includes(d.zi) && d.id !== "cmb" && isDetected(d)).map(d => ({ id: d.id + (isKnown(d) ? "+" : ""), pos: worldPos(d), color: d.p1, size: sz * (d.cat === "star" ? 1.2 : 1), visited: isKnown(d) }));
     }
     function mapFocus(d, smooth = false) {
       const p = worldPos(d);
@@ -963,7 +987,7 @@
       if (sc.key === "solar") hole(proj([0, 0, 0]), 40 + 30 * z, 1);
       if (sc.key === "stars" || sc.key === "deep") hole(proj([0, 0, 0]), 50, 1);
       if (sc.key === "galaxy") hole(proj([0, 0.53, 0]), 50, 1);
-      for (const d of shown) hole(proj(worldPos(d)), isVisited(d) ? 70 + 10 * z : 34, isVisited(d) ? 1 : 0.75);
+      for (const d of shown) hole(proj(worldPos(d)), isKnown(d) ? 70 + 10 * z : 34, isKnown(d) ? 1 : 0.75);
       if (is3) hole([w / 2, h / 2, 1], Math.min(w, h) * 0.2, 0.6);
       ctx.drawImage(fogCanvas, 0, 0, w, h);
       if (sc.key === "solar" && !(is3 && Space3D.real)) drawGuideProbe(ctx, proj, now);
@@ -991,7 +1015,7 @@
       items.sort((a, b) => b.p[3] - a.p[3]);
       // small pictures that would cover each other step aside; a thin line leads back to the true place
       if (sc.key === "galaxy" || sc.key === "stars") {
-        const li = items.filter(o => isVisited(o.d)).sort((a, b) => a.d.order - b.d.order), rad = (o) => (PHOTO_CUT.has(o.d.id) || FarScene.has(o.d.id) ? 14 : 9) * Math.min(1.7, Math.max(0.55, o.p[2]));
+        const li = items.filter(o => isNamed(o.d)).sort((a, b) => a.d.order - b.d.order), rad = (o) => (PHOTO_CUT.has(o.d.id) || FarScene.has(o.d.id) ? 14 : 9) * Math.min(1.7, Math.max(0.55, o.p[2]));
         // each picture keeps a plot of its own, wide enough for the name under it, while there is room on the screen
         const inn = li.filter(o => o.p[0] > 0 && o.p[0] < w && o.p[1] > 0 && o.p[1] < h), tight = Math.min(1, Math.sqrt(w * h * 0.34 / Math.max(1, inn.length * 64 * 46)));
         for (const o of li) { o.q0 = [o.p[0], o.p[1]]; o.p = [...o.p]; o.in = inn.includes(o); }
@@ -1010,7 +1034,7 @@
         const sz = Math.min(1.7, Math.max(0.55, p[2]));
         const in3 = meshed.has(d.id), phR = isD ? Space3D.deepPhotoR(d.id) : 0, pr3 = is3 ? cam.pxR(Space3D.r3(d.id), p) : phR ? cam.pxR(phR, p) : 0;
         mapState.nodes.push({ d, x: p[0], y: p[1], r: Math.max(26, pr3 * 1.05) });
-        const v = isVisited(d);
+        const v = isKnown(d);
         // height stem down to the map plane
         if (tilted && Math.abs(wp[2] || 0) > 0.004 && !MOON_OF[d.id] && !(is3 && pr3 > 3)) {
           const b = proj([wp[0], wp[1], 0]);
@@ -1035,14 +1059,17 @@
           // the galaxy's photograph is drawn by the 3D layer
         } else if (v) {
           drawCelestial(ctx, p[0], p[1], (d.render === "comet" ? 5 : MOON_OF[d.id] ? 4.5 : PHOTO_CUT.has(d.id) || FarScene.has(d.id) ? 13 : 7.5) * sz, d, now);
+        } else if (isNamed(d)) {
+          drawBlur(ctx, p[0], p[1], (MOON_OF[d.id] ? 6 : 10) * sz, d);
         } else {
           ctx.fillStyle = "rgba(159,184,240,0.25)"; ctx.beginPath(); ctx.arc(p[0], p[1], 9 * sz, 0, TAU); ctx.fill();
           ctx.fillStyle = "#C9D6F2"; ctx.font = "800 11px Pretendard Variable, sans-serif"; ctx.fillText("?", p[0], p[1] + 4);
         }
+        if (v && !isVisited(d)) { ctx.save(); ctx.strokeStyle = "#86B6FF"; ctx.lineWidth = 1.2; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(16 * sz, phR ? pr3 * 1.05 : 0), 0, TAU); ctx.stroke(); ctx.restore(); }   // seen by a telescope, not been to yet
         const ringR = Math.max(15 * sz, pr3 * (d.id === "saturn" ? 2.4 : 1.15) + 6);
         if (d === rec) { ctx.strokeStyle = `rgba(134,182,255,${(0.55 + 0.4 * Math.sin(now * 0.005)).toFixed(2)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p[0], p[1], ringR, 0, TAU); ctx.stroke(); }
         if (mapState.sel === d) { ctx.strokeStyle = "#86B6FF"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], ringR + 4, 0, TAU); ctx.stroke(); }
-        if (v && (d === fol || (isNear(wp) && !behind(p)))) labels.push({ d, py: p[1], x: p[0], y: p[1] + Math.max(14 + 7 * sz, pr3 * (d.id === "saturn" ? 1.3 : 1.05) + 13), pri: d === cur || d === mapState.sel ? 3 : PLANET_EL[d.id] ? 2 : 1 });
+        if ((v || isNamed(d)) && (d === fol || (isNear(wp) && !behind(p)))) labels.push({ d, color: v ? null : "#C3CBD8", py: p[1], x: p[0], y: p[1] + Math.max(14 + 7 * sz, pr3 * (d.id === "saturn" ? 1.3 : 1.05) + 13), pri: d === cur || d === mapState.sel ? 3 : PLANET_EL[d.id] ? 2 : v ? 1 : 0.7 });
         if (d === cur && save.voy.act >= 3 && !(is3 && mapState.ship) && !(is3 && pr3 > 45 && !Space3D.real)) {
           const a = now * 0.002, orb = Math.max(16 * sz, pr3 * (d.id === "saturn" ? 2.5 : 1.35) + 10);
           drawPlayerShip(ctx, p[0] + Math.cos(a) * orb, p[1] + Math.sin(a) * orb * (tilted ? Math.max(0.45, cam.cp) : 1), a + Math.PI / 2, pr3 > 60 ? 0.8 : 0.5, getSkin(), now);
@@ -1240,12 +1267,14 @@
       const box = $("map-info");
       if (!d) { box.hidden = true; return; }
       box.hidden = false; box.replaceChildren();
-      const v = isVisited(d), here = d.id === save.loc, z = zoneOf(d);
+      const been = isVisited(d), v = isKnown(d), named = isNamed(d), here = d.id === save.loc, z = zoneOf(d);
       const cv = document.createElement("canvas"); box.appendChild(cv);
-      const nm = document.createElement("div"); nm.className = "mi-name"; nm.textContent = v ? d.name : L("미확인 천체"); box.appendChild(nm);
+      const nm = document.createElement("div"); nm.className = "mi-name"; nm.textContent = named ? d.name : L("미확인 천체"); box.appendChild(nm);
       const sub = document.createElement("div"); sub.className = "mi-sub";
-      if (v) sub.textContent = L`${z.name} · ${d.catLabel} · 이름 ${foundCount(d)}/${d.cards.length} 발견`;
+      if (v && !been) sub.textContent = L`${z.name} · ${d.catLabel} · ${shotLabel(d)}, 아직 안 가 본 곳`;
+      else if (v) sub.textContent = L`${z.name} · ${d.catLabel} · 이름 ${foundCount(d)}/${d.cards.length} 발견`;
       else if (isCons(d)) sub.textContent = L("밤하늘에서 관측하면 이름이 밝혀져요");
+      else if (named) sub.textContent = L`${z.name} · 아직 안 가 본 곳` + (canReach(d) ? "" : ` · ${!spineOK(d) ? voyBlockMsg(d) : d.zi > save.ship.engine ? L`엔진 ${engNo(d.zi)}단계(${ZONES[d.zi].engine}) 필요` : L`항속 거리 ${d.range}단계 필요`}`);
       else if (canReach(d)) sub.textContent = L`${z.name} · 가 보면 정체가 드러나요`;
       else if (!spineOK(d)) sub.textContent = `${z.name} · ${voyBlockMsg(d)}`;   // no ship yet, or not its turn: an upgrade would not help
       else sub.textContent = `${z.name} · ${d.zi > save.ship.engine ? L`엔진 ${engNo(d.zi)}단계(${ZONES[d.zi].engine}) 필요` : L`항속 거리 ${d.range}단계 필요`}`;
@@ -1255,8 +1284,8 @@
       const row = document.createElement("div"); row.className = "btn-row";
       if (v && use3D() && d.zi <= 6) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = L("가까이 보기"); b.addEventListener("click", () => { sfx.click(); flyTo(d); }); row.appendChild(b); }
       if (v) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = L("기록 보기"); b.addEventListener("click", () => { sfx.click(); openDetail(d); }); row.appendChild(b); }
-      if (v && skyJoinHas(d)) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.wordBreak = "keep-all"; b.textContent = L("별 이어 보기"); b.addEventListener("click", () => { sfx.click(); skyJoin(d); }); row.appendChild(b); }
-      if (v && flyInHas(d)) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.wordBreak = "keep-all"; b.textContent = L("들어가 보기"); b.addEventListener("click", () => { sfx.click(); playFlyIn(d); }); row.appendChild(b); }
+      if (been && skyJoinHas(d)) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.wordBreak = "keep-all"; b.textContent = L("별 이어 보기"); b.addEventListener("click", () => { sfx.click(); skyJoin(d); }); row.appendChild(b); }
+      if (been && flyInHas(d)) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.wordBreak = "keep-all"; b.textContent = L("들어가 보기"); b.addEventListener("click", () => { sfx.click(); playFlyIn(d); }); row.appendChild(b); }
       const go = document.createElement("button"); go.type = "button"; go.className = "btn primary";
       if (isCons(d)) { go.textContent = L("밤하늘에서 찾기"); go.addEventListener("click", () => { sfx.click(); openSkyView({ focus: d }); }); }
       else if (here) { go.textContent = L("지금 여기 있어요"); go.disabled = true; }
@@ -1264,7 +1293,7 @@
       else if (!spineOK(d)) { go.textContent = L("퍼즐 풀기"); go.addEventListener("click", () => { sfx.click(); openLobby(); openPreLevel(); }); }
       else { go.textContent = L("정비소로"); go.addEventListener("click", () => { sfx.click(); openShop("upgrade"); }); }
       row.appendChild(go); box.appendChild(row);
-      requestAnimationFrame(() => paintBodyThumb(cv, v ? d : null, 0.3, !v));
+      requestAnimationFrame(() => named && !v ? paintBlur(cv, d) : paintBodyThumb(cv, v ? d : null, 0.3, !v));
     }
     // ---- touch / mouse control: 1 finger pans, 2 fingers pinch-zoom + twist-rotate, 2 fingers up/down tilt ----
     const ZMIN = 0.5, ZMAX = 14;
@@ -1475,7 +1504,7 @@
       if (in3 && Space3D.real) setRealScale(false);
       travel = { from, to: dest, start: performance.now(), dur: in3 ? 11000 : 4300, el: 0, last: 0, style, span, done: false, in3 };
       $("travel-engine").textContent = engineZone.engine;
-      $("travel-to").textContent = `${from.name} → ${isVisited(dest) ? dest.name : L("미확인 천체")}`;
+      $("travel-to").textContent = `${from.name} → ${isNamed(dest) ? dest.name : L("미확인 천체")}`;
       $("travel").classList.add("show");
       sfx.warp(); warpSpeed = 14;
     }
@@ -1618,7 +1647,7 @@
           const q = cam.proj(worldPos(d)); if (!q[2] || q[0] < 0 || q[0] > w || q[1] < 40 || q[1] > h - 40) continue;
           const qr = cam.pxR(Space3D.r3(d.id), q);
           ctx.fillStyle = d === T.to ? "#86B6FF" : "#F2F4F8";
-          ctx.fillText(d === T.to && !isVisited(d) ? L("미확인 천체") : d.name, q[0], q[1] + Math.max(10, qr * 1.08) + 13);
+          ctx.fillText(d === T.to && !isNamed(d) ? L("미확인 천체") : d.name, q[0], q[1] + Math.max(10, qr * 1.08) + 13);
         }
         ctx.textAlign = "start";
       }
@@ -2018,7 +2047,7 @@
       const en = revealed ? cardAlt(c) : ""; if (en) it.querySelector(".en").textContent = en; else it.querySelector(".en").remove();
       const sub = revealed ? cardSub(c) : ""; if (sub) it.querySelector("p").textContent = sub; else it.querySelector("p").remove();
       it.querySelector(".where").textContent = isVisited(d) || isDetected(d) ? `${d.name} · ${zoneOf(d).name}` : zoneOf(d).name;
-      it.addEventListener("click", () => { if (!isVisited(d)) { toast(L("가 보면 발견할 수 있어요.")); return; } sfx.click(); openDetail(d); });
+      it.addEventListener("click", () => { if (!isKnown(d)) { toast(L("가 보면 발견할 수 있어요.")); return; } sfx.click(); openDetail(d); });
       return it;
     }
     function renderSearch(q) {
@@ -2063,14 +2092,14 @@
       if (!sub.hidden) for (const [k, n] of [["all", L("모든 곳")], ["solar", L("태양계")], ["stars", L("별과 외계 행성")], ["deep", L("성운과 은하")]]) { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.className = k === atlasCat ? "on" : ""; b.addEventListener("click", () => { sfx.click(); atlasCat = k; renderAtlas(); }); sub.appendChild(b); }
       const todo = [];
       for (const d of seen) {
-        const v = isVisited(d), here = d.id === save.loc;
+        const been = isVisited(d), v = isKnown(d), named = isNamed(d), here = d.id === save.loc;
         const card = document.createElement("button"); card.type = "button"; card.className = "atlas-card" + (v ? "" : " locked") + (here ? " current" : "");
         const cv = document.createElement("canvas"); card.appendChild(cv);
-        const nm = document.createElement("b"); nm.textContent = v ? d.name : L("미확인"); card.appendChild(nm);
-        const sm = document.createElement("small"); sm.textContent = !v ? isCons(d) ? L("밤하늘에서 관측하면 드러나요") : L("가 보면 드러나요") : (here ? L("지금 여기") + " · " : "") + L`이름 ${foundCount(d).toLocaleString()} / ${d.cards.length.toLocaleString()}`; card.appendChild(sm);
-        card.addEventListener("click", () => { if (!v) { if (isCons(d)) { sfx.click(); closeModal("atlas-modal"); openSkyView({ focus: d }); return; } toast(L("가 보면 정체가 드러나요.")); return; } sfx.click(); openDetail(d); });
+        const nm = document.createElement("b"); nm.textContent = named ? d.name : L("미확인"); card.appendChild(nm);
+        const sm = document.createElement("small"); sm.textContent = !v ? isCons(d) ? L("밤하늘에서 관측하면 드러나요") : named ? L("아직 안 가 본 곳") : L("가 보면 드러나요") : !been ? shotLabel(d) : (here ? L("지금 여기") + " · " : "") + L`이름 ${foundCount(d).toLocaleString()} / ${d.cards.length.toLocaleString()}`; card.appendChild(sm);
+        card.addEventListener("click", () => { if (!v) { if (isCons(d)) { sfx.click(); closeModal("atlas-modal"); openSkyView({ focus: d }); return; } toast(named ? L("가 보면 선명한 모습과 이야기가 나와요.") : L("가 보면 정체가 드러나요.")); return; } sfx.click(); openDetail(d); });
         list.appendChild(card);
-        todo.push(() => { if (v) paintWorld(cv, d); else { const s = sizeCanvas(cv); if (s) { const { ctx, w, h } = s; ctx.strokeStyle = "#86B6FF"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.4, 0, TAU); ctx.stroke(); } } });
+        todo.push(() => { if (v) paintWorld(cv, d); else if (named) paintBlur(cv, d, 0.42); else { const s = sizeCanvas(cv); if (s) { const { ctx, w, h } = s; ctx.strokeStyle = "#86B6FF"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.4, 0, TAU); ctx.stroke(); } } });
       }
       const step = () => { if (!$("atlas-modal").classList.contains("show")) return; for (let i = 0; i < 4 && todo.length; i++) todo.shift()(); if (todo.length) requestAnimationFrame(step); }; requestAnimationFrame(step);
       if (!seen.length || isCon) { const n = document.createElement("div"); n.className = "atlas-note"; n.textContent = isCon ? L("밤하늘까지 나아가면 별자리를 하나씩 다녀올 수 있어요.") : L("아직 다녀온 곳이 없어요."); if (!seen.length || seen.length < 6) list.appendChild(n); }
@@ -2103,6 +2132,8 @@
       $("detail-more").textContent = d.more || ""; { let cr = $("detail-credit"); if (!cr) { cr = document.createElement("p"); cr.id = "detail-credit"; cr.className = "note"; $("detail-more").after(cr); } const ph = PHOTO_CUT.has(d.id) ? L("사진: ") + PHOTO_CREDIT[d.id] : d.id === "unknown" ? L("그림: 이 게임이 지어낸 행성") : FarScene.has(d.id) || DRAWN.has(d.id) ? L("그림: 알려진 사실에 맞춰 그린 상상도") : ""; cr.textContent = ph; cr.hidden = !ph; } $("detail-more").hidden = !d.more;
       const hist = $("detail-hist"); hist.replaceChildren();
       for (const para of (INF && INF.t) || []) { if (!para) continue; const p = document.createElement("p"); p.textContent = para; hist.appendChild(p); }
+      const been = isVisited(d);
+      if (!been && scopeShot(d)) { $("detail-more").textContent = PHOTO_CUT.has(d.id) ? L("망원경이 찍은 모습이에요. 우리 우주선으로 가면 이곳의 이야기와 이름을 더 찾을 수 있어요.") : L("망원경이 찍은 곳이에요. 위 모습은 사진이 아니라 그림이에요. 우리 우주선으로 가면 이곳의 이야기와 이름을 더 찾을 수 있어요."); $("detail-more").hidden = false; hist.replaceChildren(); }
       $("detail-hist-label").hidden = hist.hidden = !hist.childElementCount;
       $("detail-sky").hidden = d.cat !== "constellation";
       // telescope pictures of this place (or, for Earth, the whole album)
@@ -2110,7 +2141,7 @@
       hb.hidden = !aps.length;
       if (aps.length) {
         albumCheck();
-        const shown = aps.find(albumOpen) || aps[0], open = albumOpen(shown), nOpen = aps.filter(albumOpen).length;
+        const shown = aps.find(albumSeen) || aps[0], open = albumSeen(shown), nOpen = aps.filter(albumSeen).length;
         hb.replaceChildren();
         const im = document.createElement("img"); im.src = `data/tex/hubble/${shown.id}_s.jpg`; im.alt = ""; im.loading = "lazy"; if (!open) im.className = "locked";
         const tx = document.createElement("div"), t1 = document.createElement("strong"), t2 = document.createElement("small");
@@ -2151,7 +2182,7 @@
       const go = $("detail-go");
       if (d.id === save.loc) { go.textContent = L("지금 여기 있어요"); go.disabled = true; }
       else if (canReach(d)) { go.textContent = L("이곳으로 출발"); go.disabled = false; }
-      else { go.textContent = L("엔진이 부족해요"); go.disabled = true; }
+      else { go.textContent = !been && !spineOK(d) ? L("아직 갈 차례가 아니에요") : L("엔진이 부족해요"); go.disabled = true; }
       openModal("detail-modal");
     }
     // ---- one name card in detail ----
@@ -2712,7 +2743,7 @@
     document.addEventListener("visibilitychange", () => { if (document.hidden) music.stop(); else if (save.music && audioCtx) music.start(); });
 
     if (/[?&]debug/.test(location.search)) {
-      window.__so = { canReach, mapShowProbe, voyLaunches, clockAnim, zoneBake, stretchPlaces, showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
+      window.__so = { isNamed, isKnown, scopeShot, ALBUM, albumSeen, albumOpen, albumCheck, openAlbum, canReach, mapShowProbe, voyLaunches, clockAnim, zoneBake, stretchPlaces, showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
         subState, probePath, swingCells, tidalCells, diamondKeys, handleSpecialSwap, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         FarScene, openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, litCell, BEING_OF, touchBeing, ringCells, farState: () => FS, FS: () => FS,
         // tests: how many tiles a swap would clear, with a bonus for those beside a being (0 = not a match)

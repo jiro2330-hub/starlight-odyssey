@@ -321,7 +321,21 @@
     // shown on the map: the Earth and the Moon, every place the ship has been, and the signals the probes sent back
     // the Trojans wait for a probe that arrives in 2027: our ship may go there once it has reached Jupiter. The new places were found from Earth
     const voySignal = (d) => save.voy.sig.includes(d.id) || (save.voy.act === 3 && (NEW_PLACES.has(d.id) || (d.id === "trojans" && save.visited.includes("jupiter"))));
-    function voyShown(d) { return d.id === "earth" || d.id === "moon" || save.visited.includes(d.id) || voySignal(d); }
+    // places whose picture a space telescope has already sent back in the story (2026-12-31, the user's wish): their name and picture are
+    // shown before our ship gets there. Going there still brings the names, the story and the visit itself.
+    const SHOT_NEWS = { hubble: 1995, chandra: 1999, jwst: 2022 };   // the news in the history act that is about pictures (the others only measured or counted)
+    let shotAt = null;   // place -> the story level after which its picture is known
+    function scopeShot(d) {
+      if (!shotAt) {
+        shotAt = {}; const put = (id, at) => { if (shotAt[id] == null || at < shotAt[id]) shotAt[id] = at; };
+        for (const e of VOY_HIST) if (e.kind === "F" && SHOT_NEWS[e.p.key] === e.date[0]) for (const id of e.to) put(id, e.at);
+        const eyes = ["hubble", "spitzer", "jwst"].map(k => VOY_PROBES[k].name);
+        for (const [lv, id, , by] of SENT) if (eyes.includes(by) && id !== "trappist") put(id, lv[0]);   // Spitzer only saw the light of TRAPPIST-1 dim
+      }
+      const at = shotAt[d.id], v = save.voy; if (at == null || !v) return false;
+      return v.act === 3 || at <= (v.act === 1 ? v.hi : VOY_H_TOTAL + v.part * PART_LV + v.done);
+    }
+    function voyShown(d) { return d.id === "earth" || d.id === "moon" || save.visited.includes(d.id) || voySignal(d) || scopeShot(d); }
     // where the ship may fly
     function spineOK(d) {
       if (isCons(d)) return false;   // seen from the Earth, not a place to fly to
@@ -600,7 +614,7 @@
           if (e.to.includes("moon")) { await showStory({ year: voyDate(e.date), title: L("달 착륙"), art: "moon", text: e.note, extra: L("이제 달에서 퍼즐을 풀며 탐사를 이어가요.") }); continue; }
           const title = e.p.scope ? (more ? L`${e.p.name}이(가) ${nm} 외 ${more}곳을 관측했어요` : L`${e.p.name}이(가) ${nm}을(를) 관측했어요`) : (more ? L`${nm} 외 ${more}곳의 첫 모습이 도착했어요` : L`${nm}의 첫 모습이 도착했어요`);
           await showStory({ year: `${voyDate(e.date)} · ${e.p.name}`, title, body: d, text: e.note,
-            extra: L("지도에는 흐린 신호로만 표시돼요. 우리 우주선으로 도착하면 지도에 나타나요.") });
+            extra: d && scopeShot(d) ? L("망원경이 찍은 모습은 지도와 도감에서 바로 볼 수 있어요. 우리 우주선으로 가면 그곳의 이름과 이야기를 찾아요.") : L("지도에 이름과 흐린 모습이 나타나요. 우리 우주선으로 도착하면 선명해져요.") });
         } else if (x.kind === "act2") {
           await showStory({ year: L("2026년"), title: L("이제 우리 우주선을 만들 차례예요"), art: "parts", text: L`탐사선들이 보낸 사진으로 갈 곳이 생겼어요. 메인 퍼즐로 부품 ${SHIP_PARTS.length}가지를 모아 사람이 탈 우주선을 만들어요.`, extra: L("탐사선들은 이제 각자의 궤도를 따라 계속 날아가요.") });
         } else if (x.kind === "part") {
