@@ -639,7 +639,8 @@
     // =====================================================
     // 13. SPACE TELESCOPES AND THE STATION: an album of their landmark pictures (NASA, ESA, CSA, STScI, CXC, JPL-Caltech)
     //     A picture opens when the player reaches what it shows (u.v), reaches a stretch of the journey (u.z = zone index),
-    //     or finds its constellation in the real sky (u.o) - whichever comes first.
+    //     or finds its constellation in the real sky (u.o) - whichever comes first. That is what pays the exploration points.
+    //     To look at it, it is enough that the story has reached the year it was taken (2026-12-31, the user's wish).
     // =====================================================
     const SCOPES = [
       ["hubble", "허블"], ["chandra", "찬드라"], ["spitzer", "스피처"], ["kepler", "케플러"], ["tess", "테스"],
@@ -685,7 +686,9 @@
     ];
     const scopeName = (id) => L((SCOPES.find(s => s[0] === id) || [id, id])[1]);
     const albumFor = (destId) => ALBUM.filter(p => p.u.v === destId);
-    const albumOpen = (p) => !!(save.album && save.album[p.id]);
+    const albumOpen = (p) => !!(save.album && save.album[p.id]);   // collected: the points were paid
+    const albumTaken = (p) => { const v = save.voy; if (!v) return false; if (v.act !== 1) return true; return new Date(Date.UTC(2000, 0, 1, 12) + voyClock() * 86400000).getUTCFullYear() >= p.year; };
+    const albumSeen = (p) => albumOpen(p) || albumTaken(p);        // may be looked at
     function albumMet(p) {
       const u = p.u;
       if (u.v && save.visited.includes(u.v)) return true;
@@ -694,7 +697,7 @@
       return false;
     }
     function albumHint(p) {
-      const u = p.u, parts = [];
+      const u = p.u, parts = [L`이야기 속 ${p.year}년에 도달`];
       if (u.v && DEST_MAP[u.v]) parts.push(L`${DEST_MAP[u.v].name}에 도착`);
       if (u.z != null && ZONES[u.z]) parts.push(L`'${ZONES[u.z].name}' 구간 열기`);
       if (u.o && DEST_MAP[u.o]) parts.push(L`실제 하늘에서 ${DEST_MAP[u.o].name} 관측`);
@@ -708,7 +711,7 @@
       if (!fresh.length) { save._albumQuiet = 0; return; }
       if (!save._albumQuiet) {
         save.tp += 20 * fresh.length;
-        toast(fresh.length === 1 ? L`관측 앨범에 새 사진: ${fresh[0].title} (탐사 포인트 +20)` : L`관측 앨범에 새 사진 ${fresh.length}장 (탐사 포인트 +${20 * fresh.length})`);
+        toast(fresh.length === 1 ? L`망원경 사진 속 장소를 찾았어요: ${fresh[0].title} (탐사 포인트 +20)` : L`망원경 사진 속 장소 ${fresh.length}곳을 찾았어요 (탐사 포인트 +${20 * fresh.length})`);
       } else if (fresh.length) toast(L`관측 앨범이 생겼어요. 사진 ${fresh.length}장이 열려 있어요.`);
       save._albumQuiet = 0;
       if (ALBUM.every(albumOpen) && !save.albumDone) { save.albumDone = 1; save.tp += 500; setTimeout(() => toast(L("관측 앨범 완성! 탐사 포인트 +500")), 1800); }
@@ -806,32 +809,32 @@
       st.addEventListener("pointerup", e => {
         if (sx == null) return; const dx = e.clientX - sx; sx = null;
         if (Math.abs(dx) > 40) showAlbum(alIdx + (dx < 0 ? 1 : -1));
-        else if (Math.abs(dx) < 8 && e.target.id === "hg-img") { const p = alList()[alIdx]; if (albumOpen(p)) { sfx.click(); photoViewer(`data/tex/hubble/${p.id}.jpg`, `${p.title} · ${scopeName(p.scope)} · ${LANG === "en" ? p.year : p.year + "년"} · ${L("사진: ")}${PHOTO_CR[p.id] || ""}`); } }
+        else if (Math.abs(dx) < 8 && e.target.id === "hg-img") { const p = alList()[alIdx]; if (albumSeen(p)) { sfx.click(); photoViewer(`data/tex/hubble/${p.id}.jpg`, `${p.title} · ${scopeName(p.scope)} · ${LANG === "en" ? p.year : p.year + "년"} · ${L("사진: ")}${PHOTO_CR[p.id] || ""}`); } }
       });
       return el;
     }
     function albumScopes() {
       const el = albumRoot(), box = el.querySelector("#hg-scopes"); box.replaceChildren();
       for (const [id] of SCOPES) {
-        const list = ALBUM.filter(p => p.scope === id), n = list.filter(albumOpen).length;
+        const list = ALBUM.filter(p => p.scope === id), n = list.filter(albumSeen).length;
         const b = document.createElement("button"); b.type = "button"; b.className = "hg-scope" + (id === alScope ? " on" : "");
         b.textContent = `${scopeName(id)} ${n}/${list.length}`;
         b.addEventListener("click", () => { sfx.click(); alScope = id; alIdx = 0; albumScopes(); albumStrip(); showAlbum(0); });
         box.appendChild(b);
       }
-      const all = ALBUM.filter(albumOpen).length; el.querySelector("#hg-count").textContent = L`사진 ${all}/${ALBUM.length} · 그곳에 가거나 실제 하늘에서 찾으면 열려요`;
+      const all = ALBUM.filter(albumSeen).length; el.querySelector("#hg-count").textContent = L`사진 ${all}/${ALBUM.length} · 이야기 속에서 망원경이 찍으면 열려요`;
     }
     function albumStrip() {
       const strip = albumRoot().querySelector("#hg-strip"); strip.replaceChildren();
       alList().forEach((p, i) => {
         const b = document.createElement("button"); b.type = "button";
-        if (albumOpen(p)) b.style.backgroundImage = `url(data/tex/hubble/${p.id}_s.jpg)`; else b.classList.add("locked");
-        b.setAttribute("aria-label", albumOpen(p) ? p.title : L("잠긴 사진"));
+        if (albumSeen(p)) b.style.backgroundImage = `url(data/tex/hubble/${p.id}_s.jpg)`; else b.classList.add("locked");
+        b.setAttribute("aria-label", albumSeen(p) ? p.title : L("잠긴 사진"));
         b.addEventListener("click", () => { sfx.click(); showAlbum(i); }); strip.appendChild(b);
       });
     }
     function showAlbum(i) {
-      const el = albumRoot(), list = alList(), n = list.length; alIdx = ((i % n) + n) % n; const p = list[alIdx], open = albumOpen(p);
+      const el = albumRoot(), list = alList(), n = list.length; alIdx = ((i % n) + n) % n; const p = list[alIdx], open = albumSeen(p);
       const img = el.querySelector("#hg-img"); img.src = `data/tex/hubble/${p.id}.jpg`; img.alt = open ? p.title : "";
       img.classList.toggle("locked", !open);
       const lock = el.querySelector("#hg-lock"); lock.hidden = open; if (!open) lock.textContent = L`🔒 ${albumHint(p)}하면 열려요`;
@@ -840,7 +843,7 @@
       el.querySelector("#hg-credit").textContent = open && PHOTO_CR[p.id] ? L("사진: ") + PHOTO_CR[p.id] : "";
       el.querySelector("#hg-desc").textContent = open ? p.text : L`${scopeName(p.scope)}이(가) ${p.year}년에 남긴 사진입니다. ${albumHint(p)}하면 볼 수 있어요.`;
       el.querySelectorAll("#hg-strip button").forEach((b, k) => b.classList.toggle("on", k === alIdx));
-      const go = el.querySelector("#hg-go"), d = p.u.v && DEST_MAP[p.u.v];
+      const go = el.querySelector("#hg-go"), d = p.u.v && DEST_MAP[p.u.v] && isKnown(DEST_MAP[p.u.v]) ? DEST_MAP[p.u.v] : null;
       go.hidden = !d || !open;
       if (d && open) { go.textContent = L`게임 속 ${d.name}의 기록 보기`; go.onclick = () => { sfx.click(); el.hidden = true; openDetail(d); }; }
     }

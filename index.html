@@ -50,14 +50,21 @@
           x[0].media.mediaText = on ? (ok ? "all" : "not all") : x[1];
         });
       };
-      var angle = function () { var o = typeof window.orientation === "number" ? window.orientation : screen.orientation ? screen.orientation.angle : 0; o = ((o % 360) + 360) % 360; if (!o && /iPhone/.test(navigator.userAgent) && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "")) return -90;   // iOS 26: a home-screen app can be told it is upright while it is not
-        return o === 90 ? -90 : o === 270 ? 90 : 0; };
+      // iOS tells the new size first and the angle later, and some versions leave the angle at 0 (WebKit bug 315120). Until it is told, an iPhone
+      // that is plainly wide keeps the side it was last on. An iPhone's screen size never turns, so the keyboard cannot make it look wide.
+      var phone = /iPhone/.test(navigator.userAgent), side = -90, sure = true;
+      var lying = function () { return phone ? rw() > Math.min(screen.width, screen.height) * 1.15 : rw() > rh(); };
+      var angle = function () {
+        var n = function (v) { return ((v || 0) % 360 + 360) % 360; }, o = typeof window.orientation === "number" ? n(window.orientation) : 0, k = screen.orientation;
+        if (!o && k) o = n(k.angle); sure = o === 90 || o === 270; if (sure) return side = o === 90 ? -90 : 90;
+        return phone ? side : 0;
+      };
       var measure = function () {   // held upright: remember how large everything is
-        if (!probe) return; seen = true; T.w = rw(); T.h = probe.offsetHeight || rh(); T.vh = probe.firstChild.offsetHeight / 100 || T.h / 100; var c = getComputedStyle(probe.lastChild); T.sat = c.paddingTop; T.sab = c.paddingBottom;
+        if (!probe) return; seen = true; T.w = rw(); T.h = Math.max(probe.offsetHeight, rh()); T.vh = probe.firstChild.offsetHeight / 100 || T.h / 100; var c = getComputedStyle(probe.lastChild); T.sat = c.paddingTop; T.sab = c.paddingBottom;
       };
       var turn = function () {
-        var W = rw(), H = rh(), a = W > H && window.top === window.self && matchMedia("(pointer: coarse)").matches ? angle() : 0, was = T.on;
-        if (!a) { if (was) { T.on = false; de.classList.remove("turned"); media(false); } if (W <= H) measure(); return was; }
+        var W = rw(), H = rh(), a = lying() && window.top === window.self && matchMedia("(pointer: coarse)").matches ? angle() : 0, was = T.on;
+        if (!a) { if (was) { T.on = false; de.classList.remove("turned"); media(false); } if (W <= H && !lying()) measure(); return was; }
         if (!seen) {   // opened lying down: nothing measured yet, so take it from the screen
           T.w = Math.min(screen.width, screen.height); T.h = Math.max(screen.width, screen.height); T.vh = T.h / 100; T.sat = T.sab = "0px";
           if (probe) { var c = getComputedStyle(probe.lastChild), l = parseFloat(c.paddingLeft) || 0, r = parseFloat(c.paddingRight) || 0; T.sat = Math.max(l, r) + "px"; T.sab = c.paddingBottom; }
@@ -68,12 +75,20 @@
       };
       var dw = 0, dh = 0, same = function () { var w = window.innerWidth, h = window.innerHeight, r = w === dw && h === dh; dw = w; dh = h; return r; };
       window.addEventListener("resize", function (e) { if (!e.isTrusted) return; watch(); var was = turn(), r = same(); if (r && (was || T.on)) e.stopImmediatePropagation(); });   // the same size as before: no redrawing
-      // iOS turns its own picture of the page for about a third of a second and gives no way to stop it: nothing is shown meanwhile, so nothing is seen to swing round
-      var hush = 0, wide = rw() > rh(), quiet = function () { if (!matchMedia("(pointer: coarse)").matches) return; de.classList.add("turning"); clearTimeout(hush); hush = setTimeout(function () { de.classList.remove("turning"); }, 380); };
-      function watch() { var w = rw() > rh(); if (w !== wide) { wide = w; quiet(); } }
+      // iOS turns its own picture of the page and gives no way to stop it: nothing is shown until the size and the angle have both settled, so
+      // nothing is seen to swing round, and a late angle is put right behind the dark
+      var hush = 0, wide = lying(), t0 = 0, t1 = 0, key = "", quiet = function () {
+        if (!matchMedia("(pointer: coarse)").matches) return; t0 = performance.now(); if (hush) return; key = ""; de.classList.add("turning"); hush = setInterval(settle, 50);
+      };
+      function settle() {
+        var n = performance.now(); again(); var k = rw() + " " + rh() + " " + T.a + T.on + sure; if (k !== key) { key = k; t1 = n; }
+        if (n - t0 < 480 || (n - t0 < 1100 && (n - t1 < 200 || (T.on && !sure)))) return;
+        clearInterval(hush); hush = 0; de.classList.remove("turning");
+      }
+      function watch() { var w = lying(); if (w !== wide) { wide = w; quiet(); } }
       window.addEventListener("orientationchange", quiet, true);
       var again = function () { turn(); if (!same()) window.dispatchEvent(new Event("resize")); };
-      window.addEventListener("orientationchange", function () { again(); setTimeout(again, 80); setTimeout(again, 400); }); window.addEventListener("pageshow", again);
+      window.addEventListener("orientationchange", function () { again(); setTimeout(again, 80); setTimeout(again, 400); setTimeout(again, 1500); }); window.addEventListener("pageshow", again);
       // browsers do not agree on which way a list moves inside a page turned on its side, so while turned the lists are moved here
       var D = null, glide = 0, speed = 0, still = false;
       var at = function (e) { var t = e.changedTouches[0]; return back(t.clientX, t.clientY); };
@@ -1049,9 +1064,10 @@
     html.short { --sab: 6px; }
     html.alone, html.alone body { height: 100vh; }
     /* a phone or tablet laid on its side: the page keeps its upright size and stays put on the glass (first script in the head) */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* iOS makes letters bigger in a wide window */
     html.turned { height: 100% !important; overflow: hidden; background: #000; --sat: var(--t-sat); --sar: 0px; --sab: var(--t-sab); --vw: calc(var(--t-w) / 100); --vh: var(--t-vh); }
     html.turned.short { --sab: 6px; }
-    html.turning { background: #000; } html.turning body { opacity: 0; } html body { transition: opacity 0.12s; } html.turning body { transition: none; }
+    html.turning { background: #000; } html.turning body { opacity: 0; } html body { transition: opacity 0.18s; } html.turning body { transition: none; }
     html.turned body { position: fixed !important; left: 50% !important; top: 50% !important; margin: 0 !important; width: var(--t-w) !important; height: var(--t-h) !important; min-height: 0 !important; transform: translate(-50%, -50%) rotate(var(--t-a)) scale(var(--t-s)); transform-origin: 50% 50%; }
     html.turned .sv-video { inset: auto; left: 50%; top: 50%; width: var(--t-h); height: var(--t-w); transform: translate(-50%, -50%) rotate(calc(var(--t-a) * -1)); }
 
@@ -12422,7 +12438,7 @@ const ShipLab = (() => {
       if (left > 0 && left <= 60) return { icon: "compass", label: L("이곳의 남은 이름"), text: L`${d.name} · ${left.toLocaleString()}개`, btn: L("출발"), act: () => openPreLevel() };
       // 4) the old recommendation / blocker
       const rec = recommendDest(), blk = nextBlocker();
-      if (rec) return { icon: "map", label: L`추천 목적지 · ${zoneOf(rec).name}`, text: isVisited(rec) ? rec.name : L("미확인 천체"), btn: L("출발"), act: () => startTravel(rec) };
+      if (rec) return { icon: "map", label: L`추천 목적지 · ${zoneOf(rec).name}`, text: isNamed(rec) ? rec.name : L("미확인 천체"), btn: L("출발"), act: () => startTravel(rec) };
       if (blk) return { icon: "engine", label: L("다음 목적지로 가려면"), text: blk.part === "engine" ? L`엔진 ${engNo(blk.need)}단계 · ${ZONES[blk.need].engine}` : L`항속 거리 ${blk.need}단계`, btn: L("정비소"), act: () => openShop("upgrade"), hot: true };
       if (left > 0) return { icon: "compass", label: L("이곳의 남은 이름"), text: L`${d.name} · ${left.toLocaleString()}개`, btn: L("출발"), act: () => openPreLevel() };
       return { icon: "map", label: L("대항해 완료"), text: L("모든 목적지를 다녀왔어요"), btn: L("지도"), act: () => openMap() };
@@ -13241,7 +13257,8 @@ const ShipLab = (() => {
     // =====================================================
     // 13. SPACE TELESCOPES AND THE STATION: an album of their landmark pictures (NASA, ESA, CSA, STScI, CXC, JPL-Caltech)
     //     A picture opens when the player reaches what it shows (u.v), reaches a stretch of the journey (u.z = zone index),
-    //     or finds its constellation in the real sky (u.o) - whichever comes first.
+    //     or finds its constellation in the real sky (u.o) - whichever comes first. That is what pays the exploration points.
+    //     To look at it, it is enough that the story has reached the year it was taken (2026-12-31, the user's wish).
     // =====================================================
     const SCOPES = [
       ["hubble", "허블"], ["chandra", "찬드라"], ["spitzer", "스피처"], ["kepler", "케플러"], ["tess", "테스"],
@@ -13287,7 +13304,9 @@ const ShipLab = (() => {
     ];
     const scopeName = (id) => L((SCOPES.find(s => s[0] === id) || [id, id])[1]);
     const albumFor = (destId) => ALBUM.filter(p => p.u.v === destId);
-    const albumOpen = (p) => !!(save.album && save.album[p.id]);
+    const albumOpen = (p) => !!(save.album && save.album[p.id]);   // collected: the points were paid
+    const albumTaken = (p) => { const v = save.voy; if (!v) return false; if (v.act !== 1) return true; return new Date(Date.UTC(2000, 0, 1, 12) + voyClock() * 86400000).getUTCFullYear() >= p.year; };
+    const albumSeen = (p) => albumOpen(p) || albumTaken(p);        // may be looked at
     function albumMet(p) {
       const u = p.u;
       if (u.v && save.visited.includes(u.v)) return true;
@@ -13296,7 +13315,7 @@ const ShipLab = (() => {
       return false;
     }
     function albumHint(p) {
-      const u = p.u, parts = [];
+      const u = p.u, parts = [L`이야기 속 ${p.year}년에 도달`];
       if (u.v && DEST_MAP[u.v]) parts.push(L`${DEST_MAP[u.v].name}에 도착`);
       if (u.z != null && ZONES[u.z]) parts.push(L`'${ZONES[u.z].name}' 구간 열기`);
       if (u.o && DEST_MAP[u.o]) parts.push(L`실제 하늘에서 ${DEST_MAP[u.o].name} 관측`);
@@ -13310,7 +13329,7 @@ const ShipLab = (() => {
       if (!fresh.length) { save._albumQuiet = 0; return; }
       if (!save._albumQuiet) {
         save.tp += 20 * fresh.length;
-        toast(fresh.length === 1 ? L`관측 앨범에 새 사진: ${fresh[0].title} (탐사 포인트 +20)` : L`관측 앨범에 새 사진 ${fresh.length}장 (탐사 포인트 +${20 * fresh.length})`);
+        toast(fresh.length === 1 ? L`망원경 사진 속 장소를 찾았어요: ${fresh[0].title} (탐사 포인트 +20)` : L`망원경 사진 속 장소 ${fresh.length}곳을 찾았어요 (탐사 포인트 +${20 * fresh.length})`);
       } else if (fresh.length) toast(L`관측 앨범이 생겼어요. 사진 ${fresh.length}장이 열려 있어요.`);
       save._albumQuiet = 0;
       if (ALBUM.every(albumOpen) && !save.albumDone) { save.albumDone = 1; save.tp += 500; setTimeout(() => toast(L("관측 앨범 완성! 탐사 포인트 +500")), 1800); }
@@ -13408,32 +13427,32 @@ const ShipLab = (() => {
       st.addEventListener("pointerup", e => {
         if (sx == null) return; const dx = e.clientX - sx; sx = null;
         if (Math.abs(dx) > 40) showAlbum(alIdx + (dx < 0 ? 1 : -1));
-        else if (Math.abs(dx) < 8 && e.target.id === "hg-img") { const p = alList()[alIdx]; if (albumOpen(p)) { sfx.click(); photoViewer(`data/tex/hubble/${p.id}.jpg`, `${p.title} · ${scopeName(p.scope)} · ${LANG === "en" ? p.year : p.year + "년"} · ${L("사진: ")}${PHOTO_CR[p.id] || ""}`); } }
+        else if (Math.abs(dx) < 8 && e.target.id === "hg-img") { const p = alList()[alIdx]; if (albumSeen(p)) { sfx.click(); photoViewer(`data/tex/hubble/${p.id}.jpg`, `${p.title} · ${scopeName(p.scope)} · ${LANG === "en" ? p.year : p.year + "년"} · ${L("사진: ")}${PHOTO_CR[p.id] || ""}`); } }
       });
       return el;
     }
     function albumScopes() {
       const el = albumRoot(), box = el.querySelector("#hg-scopes"); box.replaceChildren();
       for (const [id] of SCOPES) {
-        const list = ALBUM.filter(p => p.scope === id), n = list.filter(albumOpen).length;
+        const list = ALBUM.filter(p => p.scope === id), n = list.filter(albumSeen).length;
         const b = document.createElement("button"); b.type = "button"; b.className = "hg-scope" + (id === alScope ? " on" : "");
         b.textContent = `${scopeName(id)} ${n}/${list.length}`;
         b.addEventListener("click", () => { sfx.click(); alScope = id; alIdx = 0; albumScopes(); albumStrip(); showAlbum(0); });
         box.appendChild(b);
       }
-      const all = ALBUM.filter(albumOpen).length; el.querySelector("#hg-count").textContent = L`사진 ${all}/${ALBUM.length} · 그곳에 가거나 실제 하늘에서 찾으면 열려요`;
+      const all = ALBUM.filter(albumSeen).length; el.querySelector("#hg-count").textContent = L`사진 ${all}/${ALBUM.length} · 이야기 속에서 망원경이 찍으면 열려요`;
     }
     function albumStrip() {
       const strip = albumRoot().querySelector("#hg-strip"); strip.replaceChildren();
       alList().forEach((p, i) => {
         const b = document.createElement("button"); b.type = "button";
-        if (albumOpen(p)) b.style.backgroundImage = `url(data/tex/hubble/${p.id}_s.jpg)`; else b.classList.add("locked");
-        b.setAttribute("aria-label", albumOpen(p) ? p.title : L("잠긴 사진"));
+        if (albumSeen(p)) b.style.backgroundImage = `url(data/tex/hubble/${p.id}_s.jpg)`; else b.classList.add("locked");
+        b.setAttribute("aria-label", albumSeen(p) ? p.title : L("잠긴 사진"));
         b.addEventListener("click", () => { sfx.click(); showAlbum(i); }); strip.appendChild(b);
       });
     }
     function showAlbum(i) {
-      const el = albumRoot(), list = alList(), n = list.length; alIdx = ((i % n) + n) % n; const p = list[alIdx], open = albumOpen(p);
+      const el = albumRoot(), list = alList(), n = list.length; alIdx = ((i % n) + n) % n; const p = list[alIdx], open = albumSeen(p);
       const img = el.querySelector("#hg-img"); img.src = `data/tex/hubble/${p.id}.jpg`; img.alt = open ? p.title : "";
       img.classList.toggle("locked", !open);
       const lock = el.querySelector("#hg-lock"); lock.hidden = open; if (!open) lock.textContent = L`🔒 ${albumHint(p)}하면 열려요`;
@@ -13442,7 +13461,7 @@ const ShipLab = (() => {
       el.querySelector("#hg-credit").textContent = open && PHOTO_CR[p.id] ? L("사진: ") + PHOTO_CR[p.id] : "";
       el.querySelector("#hg-desc").textContent = open ? p.text : L`${scopeName(p.scope)}이(가) ${p.year}년에 남긴 사진입니다. ${albumHint(p)}하면 볼 수 있어요.`;
       el.querySelectorAll("#hg-strip button").forEach((b, k) => b.classList.toggle("on", k === alIdx));
-      const go = el.querySelector("#hg-go"), d = p.u.v && DEST_MAP[p.u.v];
+      const go = el.querySelector("#hg-go"), d = p.u.v && DEST_MAP[p.u.v] && isKnown(DEST_MAP[p.u.v]) ? DEST_MAP[p.u.v] : null;
       go.hidden = !d || !open;
       if (d && open) { go.textContent = L`게임 속 ${d.name}의 기록 보기`; go.onclick = () => { sfx.click(); el.hidden = true; openDetail(d); }; }
     }
@@ -13779,7 +13798,21 @@ const ShipLab = (() => {
     // shown on the map: the Earth and the Moon, every place the ship has been, and the signals the probes sent back
     // the Trojans wait for a probe that arrives in 2027: our ship may go there once it has reached Jupiter. The new places were found from Earth
     const voySignal = (d) => save.voy.sig.includes(d.id) || (save.voy.act === 3 && (NEW_PLACES.has(d.id) || (d.id === "trojans" && save.visited.includes("jupiter"))));
-    function voyShown(d) { return d.id === "earth" || d.id === "moon" || save.visited.includes(d.id) || voySignal(d); }
+    // places whose picture a space telescope has already sent back in the story (2026-12-31, the user's wish): their name and picture are
+    // shown before our ship gets there. Going there still brings the names, the story and the visit itself.
+    const SHOT_NEWS = { hubble: 1995, chandra: 1999, jwst: 2022 };   // the news in the history act that is about pictures (the others only measured or counted)
+    let shotAt = null;   // place -> the story level after which its picture is known
+    function scopeShot(d) {
+      if (!shotAt) {
+        shotAt = {}; const put = (id, at) => { if (shotAt[id] == null || at < shotAt[id]) shotAt[id] = at; };
+        for (const e of VOY_HIST) if (e.kind === "F" && SHOT_NEWS[e.p.key] === e.date[0]) for (const id of e.to) put(id, e.at);
+        const eyes = ["hubble", "spitzer", "jwst"].map(k => VOY_PROBES[k].name);
+        for (const [lv, id, , by] of SENT) if (eyes.includes(by) && id !== "trappist") put(id, lv[0]);   // Spitzer only saw the light of TRAPPIST-1 dim
+      }
+      const at = shotAt[d.id], v = save.voy; if (at == null || !v) return false;
+      return v.act === 3 || at <= (v.act === 1 ? v.hi : VOY_H_TOTAL + v.part * PART_LV + v.done);
+    }
+    function voyShown(d) { return d.id === "earth" || d.id === "moon" || save.visited.includes(d.id) || voySignal(d) || scopeShot(d); }
     // where the ship may fly
     function spineOK(d) {
       if (isCons(d)) return false;   // seen from the Earth, not a place to fly to
@@ -14058,7 +14091,7 @@ const ShipLab = (() => {
           if (e.to.includes("moon")) { await showStory({ year: voyDate(e.date), title: L("달 착륙"), art: "moon", text: e.note, extra: L("이제 달에서 퍼즐을 풀며 탐사를 이어가요.") }); continue; }
           const title = e.p.scope ? (more ? L`${e.p.name}이(가) ${nm} 외 ${more}곳을 관측했어요` : L`${e.p.name}이(가) ${nm}을(를) 관측했어요`) : (more ? L`${nm} 외 ${more}곳의 첫 모습이 도착했어요` : L`${nm}의 첫 모습이 도착했어요`);
           await showStory({ year: `${voyDate(e.date)} · ${e.p.name}`, title, body: d, text: e.note,
-            extra: L("지도에는 흐린 신호로만 표시돼요. 우리 우주선으로 도착하면 지도에 나타나요.") });
+            extra: d && scopeShot(d) ? L("망원경이 찍은 모습은 지도와 도감에서 바로 볼 수 있어요. 우리 우주선으로 가면 그곳의 이름과 이야기를 찾아요.") : L("지도에 이름과 흐린 모습이 나타나요. 우리 우주선으로 도착하면 선명해져요.") });
         } else if (x.kind === "act2") {
           await showStory({ year: L("2026년"), title: L("이제 우리 우주선을 만들 차례예요"), art: "parts", text: L`탐사선들이 보낸 사진으로 갈 곳이 생겼어요. 메인 퍼즐로 부품 ${SHIP_PARTS.length}가지를 모아 사람이 탈 우주선을 만들어요.`, extra: L("탐사선들은 이제 각자의 궤도를 따라 계속 날아가요.") });
         } else if (x.kind === "part") {
@@ -18133,8 +18166,32 @@ const ShipLab = (() => {
     // =====================================================
     const curDest = () => DEST_MAP[save.loc] || DEST_MAP.earth;
     const isVisited = (d) => save.visited.includes(d.id);
+    const isKnown = (d) => isVisited(d) || scopeShot(d);   // its name and looks may be shown: we have been there, or a telescope has photographed it
+    const shotLabel = (d) => PHOTO_CUT.has(d.id) ? L("망원경이 찍은 모습") : L("망원경이 찍은 곳 · 그림");   // only these have the real photograph in the game
     const foundCount = (d) => Math.min(d.cards.length, save.foundN[d.id] || 0);
     const canReach = (d) => spineOK(d) && d.zi <= save.ship.engine && d.range <= save.ship.tank;
+    // its name may be shown and its looks only as a blur (2026-12-31, the user's choice, in place of "?"). Still a riddle: the constellations, found by looking up, and the unknown universe
+    const isNamed = (d) => isKnown(d) || (isDetected(d) && !isCons(d) && d.id !== "unknown");
+    // the blur: the ready-made small picture from the "whole stretch" sheet, shrunk to a few pixels and spread out again (Safari has no canvas filter). Its own colours until the sheet is here
+    const blurCache = {};
+    function blurPic(d) {
+      const had = blurCache[d.id]; if (had) return had;
+      const z = stretchOf(d.id), far = z === "deep", sheet = far ? null : photoCut("zs_" + z), i = sheet && window.__zoneIds && window.__zoneIds[z] ? window.__zoneIds[z].indexOf(d.id) : -1;   // the far galaxies have no sheet
+      const mk = (n) => { const c = document.createElement("canvas"); c.width = c.height = n; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; return [c, g]; };
+      const [a, ga] = mk(32), [b, gb] = mk(11), [c, gc] = mk(96);
+      if (i >= 0) ga.drawImage(sheet, i % 8 * 128, (i >> 3) * 128, 128, 128, 0, 0, 32, 32);
+      else { const q = ga.createRadialGradient(13, 12, 1, 16, 16, 13); q.addColorStop(0, d.p1 || "#C9D6F2"); q.addColorStop(0.7, d.p2 || d.p1 || "#5C7BB5"); q.addColorStop(1, "rgba(0,0,0,0)"); ga.fillStyle = q; ga.fillRect(0, 0, 32, 32); }
+      gb.drawImage(a, 1, 1, 9, 9); { const q = gc.createRadialGradient(48, 48, 4, 48, 48, 44); q.addColorStop(0, "rgba(195,203,216,0.3)"); q.addColorStop(1, "rgba(195,203,216,0)"); gc.fillStyle = q; gc.fillRect(0, 0, 96, 96); }   // so that a dark moon is not lost on the black
+      gc.drawImage(b, 0, 0, 96, 96);
+      gc.globalCompositeOperation = "destination-in"; const m = gc.createRadialGradient(48, 48, 18, 48, 48, 48); m.addColorStop(0, "#000"); m.addColorStop(1, "rgba(0,0,0,0)"); gc.fillStyle = m; gc.fillRect(0, 0, 96, 96);
+      if (sheet || far) blurCache[d.id] = c;
+      return c;
+    }
+    const drawBlur = (ctx, x, y, r, d) => { ctx.save(); ctx.globalAlpha *= 0.8; ctx.imageSmoothingQuality = "high"; ctx.drawImage(blurPic(d), x - r * 1.3, y - r * 1.3, r * 2.6, r * 2.6); ctx.restore(); };
+    function paintBlur(cv, d, k = 0.4, again = 0) {
+      const s = sizeCanvas(cv); if (!s) return; const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h); drawBlur(ctx, w / 2, h / 2, Math.min(w, h) * k, d);
+      if (!blurCache[d.id] && again < 8) setTimeout(() => { if (cv.isConnected && cv.offsetParent) paintBlur(cv, d, k, again + 1); }, 500);
+    }
     // shown on the map: places visited, places we can fly to, and signals sent back by probes and telescopes
     function isDetected(d) {
       return voyShown(d);
@@ -18819,7 +18876,7 @@ const ShipLab = (() => {
     const use3Dcam = () => use3D() || glDeep();
     function deepItems() {
       const sc = SCALES.find(x => x.key === mapState.scale), sz = { stars: 0.06, galaxy: 0.06, deep: 0.035 }[mapState.scale] || 0.06;
-      return DESTS.filter(d => sc.zones.includes(d.zi) && d.id !== "cmb" && isDetected(d)).map(d => ({ id: d.id + (isVisited(d) ? "+" : ""), pos: worldPos(d), color: d.p1, size: sz * (d.cat === "star" ? 1.2 : 1), visited: isVisited(d) }));
+      return DESTS.filter(d => sc.zones.includes(d.zi) && d.id !== "cmb" && isDetected(d)).map(d => ({ id: d.id + (isKnown(d) ? "+" : ""), pos: worldPos(d), color: d.p1, size: sz * (d.cat === "star" ? 1.2 : 1), visited: isKnown(d) }));
     }
     function mapFocus(d, smooth = false) {
       const p = worldPos(d);
@@ -19020,7 +19077,7 @@ const ShipLab = (() => {
       if (sc.key === "solar") hole(proj([0, 0, 0]), 40 + 30 * z, 1);
       if (sc.key === "stars" || sc.key === "deep") hole(proj([0, 0, 0]), 50, 1);
       if (sc.key === "galaxy") hole(proj([0, 0.53, 0]), 50, 1);
-      for (const d of shown) hole(proj(worldPos(d)), isVisited(d) ? 70 + 10 * z : 34, isVisited(d) ? 1 : 0.75);
+      for (const d of shown) hole(proj(worldPos(d)), isKnown(d) ? 70 + 10 * z : 34, isKnown(d) ? 1 : 0.75);
       if (is3) hole([w / 2, h / 2, 1], Math.min(w, h) * 0.2, 0.6);
       ctx.drawImage(fogCanvas, 0, 0, w, h);
       if (sc.key === "solar" && !(is3 && Space3D.real)) drawGuideProbe(ctx, proj, now);
@@ -19048,7 +19105,7 @@ const ShipLab = (() => {
       items.sort((a, b) => b.p[3] - a.p[3]);
       // small pictures that would cover each other step aside; a thin line leads back to the true place
       if (sc.key === "galaxy" || sc.key === "stars") {
-        const li = items.filter(o => isVisited(o.d)).sort((a, b) => a.d.order - b.d.order), rad = (o) => (PHOTO_CUT.has(o.d.id) || FarScene.has(o.d.id) ? 14 : 9) * Math.min(1.7, Math.max(0.55, o.p[2]));
+        const li = items.filter(o => isNamed(o.d)).sort((a, b) => a.d.order - b.d.order), rad = (o) => (PHOTO_CUT.has(o.d.id) || FarScene.has(o.d.id) ? 14 : 9) * Math.min(1.7, Math.max(0.55, o.p[2]));
         // each picture keeps a plot of its own, wide enough for the name under it, while there is room on the screen
         const inn = li.filter(o => o.p[0] > 0 && o.p[0] < w && o.p[1] > 0 && o.p[1] < h), tight = Math.min(1, Math.sqrt(w * h * 0.34 / Math.max(1, inn.length * 64 * 46)));
         for (const o of li) { o.q0 = [o.p[0], o.p[1]]; o.p = [...o.p]; o.in = inn.includes(o); }
@@ -19067,7 +19124,7 @@ const ShipLab = (() => {
         const sz = Math.min(1.7, Math.max(0.55, p[2]));
         const in3 = meshed.has(d.id), phR = isD ? Space3D.deepPhotoR(d.id) : 0, pr3 = is3 ? cam.pxR(Space3D.r3(d.id), p) : phR ? cam.pxR(phR, p) : 0;
         mapState.nodes.push({ d, x: p[0], y: p[1], r: Math.max(26, pr3 * 1.05) });
-        const v = isVisited(d);
+        const v = isKnown(d);
         // height stem down to the map plane
         if (tilted && Math.abs(wp[2] || 0) > 0.004 && !MOON_OF[d.id] && !(is3 && pr3 > 3)) {
           const b = proj([wp[0], wp[1], 0]);
@@ -19092,14 +19149,17 @@ const ShipLab = (() => {
           // the galaxy's photograph is drawn by the 3D layer
         } else if (v) {
           drawCelestial(ctx, p[0], p[1], (d.render === "comet" ? 5 : MOON_OF[d.id] ? 4.5 : PHOTO_CUT.has(d.id) || FarScene.has(d.id) ? 13 : 7.5) * sz, d, now);
+        } else if (isNamed(d)) {
+          drawBlur(ctx, p[0], p[1], (MOON_OF[d.id] ? 6 : 10) * sz, d);
         } else {
           ctx.fillStyle = "rgba(159,184,240,0.25)"; ctx.beginPath(); ctx.arc(p[0], p[1], 9 * sz, 0, TAU); ctx.fill();
           ctx.fillStyle = "#C9D6F2"; ctx.font = "800 11px Pretendard Variable, sans-serif"; ctx.fillText("?", p[0], p[1] + 4);
         }
+        if (v && !isVisited(d)) { ctx.save(); ctx.strokeStyle = "#86B6FF"; ctx.lineWidth = 1.2; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(16 * sz, phR ? pr3 * 1.05 : 0), 0, TAU); ctx.stroke(); ctx.restore(); }   // seen by a telescope, not been to yet
         const ringR = Math.max(15 * sz, pr3 * (d.id === "saturn" ? 2.4 : 1.15) + 6);
         if (d === rec) { ctx.strokeStyle = `rgba(134,182,255,${(0.55 + 0.4 * Math.sin(now * 0.005)).toFixed(2)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p[0], p[1], ringR, 0, TAU); ctx.stroke(); }
         if (mapState.sel === d) { ctx.strokeStyle = "#86B6FF"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], ringR + 4, 0, TAU); ctx.stroke(); }
-        if (v && (d === fol || (isNear(wp) && !behind(p)))) labels.push({ d, py: p[1], x: p[0], y: p[1] + Math.max(14 + 7 * sz, pr3 * (d.id === "saturn" ? 1.3 : 1.05) + 13), pri: d === cur || d === mapState.sel ? 3 : PLANET_EL[d.id] ? 2 : 1 });
+        if ((v || isNamed(d)) && (d === fol || (isNear(wp) && !behind(p)))) labels.push({ d, color: v ? null : "#C3CBD8", py: p[1], x: p[0], y: p[1] + Math.max(14 + 7 * sz, pr3 * (d.id === "saturn" ? 1.3 : 1.05) + 13), pri: d === cur || d === mapState.sel ? 3 : PLANET_EL[d.id] ? 2 : v ? 1 : 0.7 });
         if (d === cur && save.voy.act >= 3 && !(is3 && mapState.ship) && !(is3 && pr3 > 45 && !Space3D.real)) {
           const a = now * 0.002, orb = Math.max(16 * sz, pr3 * (d.id === "saturn" ? 2.5 : 1.35) + 10);
           drawPlayerShip(ctx, p[0] + Math.cos(a) * orb, p[1] + Math.sin(a) * orb * (tilted ? Math.max(0.45, cam.cp) : 1), a + Math.PI / 2, pr3 > 60 ? 0.8 : 0.5, getSkin(), now);
@@ -19297,12 +19357,14 @@ const ShipLab = (() => {
       const box = $("map-info");
       if (!d) { box.hidden = true; return; }
       box.hidden = false; box.replaceChildren();
-      const v = isVisited(d), here = d.id === save.loc, z = zoneOf(d);
+      const been = isVisited(d), v = isKnown(d), named = isNamed(d), here = d.id === save.loc, z = zoneOf(d);
       const cv = document.createElement("canvas"); box.appendChild(cv);
-      const nm = document.createElement("div"); nm.className = "mi-name"; nm.textContent = v ? d.name : L("미확인 천체"); box.appendChild(nm);
+      const nm = document.createElement("div"); nm.className = "mi-name"; nm.textContent = named ? d.name : L("미확인 천체"); box.appendChild(nm);
       const sub = document.createElement("div"); sub.className = "mi-sub";
-      if (v) sub.textContent = L`${z.name} · ${d.catLabel} · 이름 ${foundCount(d)}/${d.cards.length} 발견`;
+      if (v && !been) sub.textContent = L`${z.name} · ${d.catLabel} · ${shotLabel(d)}, 아직 안 가 본 곳`;
+      else if (v) sub.textContent = L`${z.name} · ${d.catLabel} · 이름 ${foundCount(d)}/${d.cards.length} 발견`;
       else if (isCons(d)) sub.textContent = L("밤하늘에서 관측하면 이름이 밝혀져요");
+      else if (named) sub.textContent = L`${z.name} · 아직 안 가 본 곳` + (canReach(d) ? "" : ` · ${!spineOK(d) ? voyBlockMsg(d) : d.zi > save.ship.engine ? L`엔진 ${engNo(d.zi)}단계(${ZONES[d.zi].engine}) 필요` : L`항속 거리 ${d.range}단계 필요`}`);
       else if (canReach(d)) sub.textContent = L`${z.name} · 가 보면 정체가 드러나요`;
       else if (!spineOK(d)) sub.textContent = `${z.name} · ${voyBlockMsg(d)}`;   // no ship yet, or not its turn: an upgrade would not help
       else sub.textContent = `${z.name} · ${d.zi > save.ship.engine ? L`엔진 ${engNo(d.zi)}단계(${ZONES[d.zi].engine}) 필요` : L`항속 거리 ${d.range}단계 필요`}`;
@@ -19312,8 +19374,8 @@ const ShipLab = (() => {
       const row = document.createElement("div"); row.className = "btn-row";
       if (v && use3D() && d.zi <= 6) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = L("가까이 보기"); b.addEventListener("click", () => { sfx.click(); flyTo(d); }); row.appendChild(b); }
       if (v) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = L("기록 보기"); b.addEventListener("click", () => { sfx.click(); openDetail(d); }); row.appendChild(b); }
-      if (v && skyJoinHas(d)) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.wordBreak = "keep-all"; b.textContent = L("별 이어 보기"); b.addEventListener("click", () => { sfx.click(); skyJoin(d); }); row.appendChild(b); }
-      if (v && flyInHas(d)) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.wordBreak = "keep-all"; b.textContent = L("들어가 보기"); b.addEventListener("click", () => { sfx.click(); playFlyIn(d); }); row.appendChild(b); }
+      if (been && skyJoinHas(d)) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.wordBreak = "keep-all"; b.textContent = L("별 이어 보기"); b.addEventListener("click", () => { sfx.click(); skyJoin(d); }); row.appendChild(b); }
+      if (been && flyInHas(d)) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.wordBreak = "keep-all"; b.textContent = L("들어가 보기"); b.addEventListener("click", () => { sfx.click(); playFlyIn(d); }); row.appendChild(b); }
       const go = document.createElement("button"); go.type = "button"; go.className = "btn primary";
       if (isCons(d)) { go.textContent = L("밤하늘에서 찾기"); go.addEventListener("click", () => { sfx.click(); openSkyView({ focus: d }); }); }
       else if (here) { go.textContent = L("지금 여기 있어요"); go.disabled = true; }
@@ -19321,7 +19383,7 @@ const ShipLab = (() => {
       else if (!spineOK(d)) { go.textContent = L("퍼즐 풀기"); go.addEventListener("click", () => { sfx.click(); openLobby(); openPreLevel(); }); }
       else { go.textContent = L("정비소로"); go.addEventListener("click", () => { sfx.click(); openShop("upgrade"); }); }
       row.appendChild(go); box.appendChild(row);
-      requestAnimationFrame(() => paintBodyThumb(cv, v ? d : null, 0.3, !v));
+      requestAnimationFrame(() => named && !v ? paintBlur(cv, d) : paintBodyThumb(cv, v ? d : null, 0.3, !v));
     }
     // ---- touch / mouse control: 1 finger pans, 2 fingers pinch-zoom + twist-rotate, 2 fingers up/down tilt ----
     const ZMIN = 0.5, ZMAX = 14;
@@ -19532,7 +19594,7 @@ const ShipLab = (() => {
       if (in3 && Space3D.real) setRealScale(false);
       travel = { from, to: dest, start: performance.now(), dur: in3 ? 11000 : 4300, el: 0, last: 0, style, span, done: false, in3 };
       $("travel-engine").textContent = engineZone.engine;
-      $("travel-to").textContent = `${from.name} → ${isVisited(dest) ? dest.name : L("미확인 천체")}`;
+      $("travel-to").textContent = `${from.name} → ${isNamed(dest) ? dest.name : L("미확인 천체")}`;
       $("travel").classList.add("show");
       sfx.warp(); warpSpeed = 14;
     }
@@ -19675,7 +19737,7 @@ const ShipLab = (() => {
           const q = cam.proj(worldPos(d)); if (!q[2] || q[0] < 0 || q[0] > w || q[1] < 40 || q[1] > h - 40) continue;
           const qr = cam.pxR(Space3D.r3(d.id), q);
           ctx.fillStyle = d === T.to ? "#86B6FF" : "#F2F4F8";
-          ctx.fillText(d === T.to && !isVisited(d) ? L("미확인 천체") : d.name, q[0], q[1] + Math.max(10, qr * 1.08) + 13);
+          ctx.fillText(d === T.to && !isNamed(d) ? L("미확인 천체") : d.name, q[0], q[1] + Math.max(10, qr * 1.08) + 13);
         }
         ctx.textAlign = "start";
       }
@@ -20074,7 +20136,7 @@ const ShipLab = (() => {
       const en = revealed ? cardAlt(c) : ""; if (en) it.querySelector(".en").textContent = en; else it.querySelector(".en").remove();
       const sub = revealed ? cardSub(c) : ""; if (sub) it.querySelector("p").textContent = sub; else it.querySelector("p").remove();
       it.querySelector(".where").textContent = isVisited(d) || isDetected(d) ? `${d.name} · ${zoneOf(d).name}` : zoneOf(d).name;
-      it.addEventListener("click", () => { if (!isVisited(d)) { toast(L("가 보면 발견할 수 있어요.")); return; } sfx.click(); openDetail(d); });
+      it.addEventListener("click", () => { if (!isKnown(d)) { toast(L("가 보면 발견할 수 있어요.")); return; } sfx.click(); openDetail(d); });
       return it;
     }
     function renderSearch(q) {
@@ -20119,14 +20181,14 @@ const ShipLab = (() => {
       if (!sub.hidden) for (const [k, n] of [["all", L("모든 곳")], ["solar", L("태양계")], ["stars", L("별과 외계 행성")], ["deep", L("성운과 은하")]]) { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.className = k === atlasCat ? "on" : ""; b.addEventListener("click", () => { sfx.click(); atlasCat = k; renderAtlas(); }); sub.appendChild(b); }
       const todo = [];
       for (const d of seen) {
-        const v = isVisited(d), here = d.id === save.loc;
+        const been = isVisited(d), v = isKnown(d), named = isNamed(d), here = d.id === save.loc;
         const card = document.createElement("button"); card.type = "button"; card.className = "atlas-card" + (v ? "" : " locked") + (here ? " current" : "");
         const cv = document.createElement("canvas"); card.appendChild(cv);
-        const nm = document.createElement("b"); nm.textContent = v ? d.name : L("미확인"); card.appendChild(nm);
-        const sm = document.createElement("small"); sm.textContent = !v ? isCons(d) ? L("밤하늘에서 관측하면 드러나요") : L("가 보면 드러나요") : (here ? L("지금 여기") + " · " : "") + L`이름 ${foundCount(d).toLocaleString()} / ${d.cards.length.toLocaleString()}`; card.appendChild(sm);
-        card.addEventListener("click", () => { if (!v) { if (isCons(d)) { sfx.click(); closeModal("atlas-modal"); openSkyView({ focus: d }); return; } toast(L("가 보면 정체가 드러나요.")); return; } sfx.click(); openDetail(d); });
+        const nm = document.createElement("b"); nm.textContent = named ? d.name : L("미확인"); card.appendChild(nm);
+        const sm = document.createElement("small"); sm.textContent = !v ? isCons(d) ? L("밤하늘에서 관측하면 드러나요") : named ? L("아직 안 가 본 곳") : L("가 보면 드러나요") : !been ? shotLabel(d) : (here ? L("지금 여기") + " · " : "") + L`이름 ${foundCount(d).toLocaleString()} / ${d.cards.length.toLocaleString()}`; card.appendChild(sm);
+        card.addEventListener("click", () => { if (!v) { if (isCons(d)) { sfx.click(); closeModal("atlas-modal"); openSkyView({ focus: d }); return; } toast(named ? L("가 보면 선명한 모습과 이야기가 나와요.") : L("가 보면 정체가 드러나요.")); return; } sfx.click(); openDetail(d); });
         list.appendChild(card);
-        todo.push(() => { if (v) paintWorld(cv, d); else { const s = sizeCanvas(cv); if (s) { const { ctx, w, h } = s; ctx.strokeStyle = "#86B6FF"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.4, 0, TAU); ctx.stroke(); } } });
+        todo.push(() => { if (v) paintWorld(cv, d); else if (named) paintBlur(cv, d, 0.42); else { const s = sizeCanvas(cv); if (s) { const { ctx, w, h } = s; ctx.strokeStyle = "#86B6FF"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.arc(w / 2, h / 2, w * 0.4, 0, TAU); ctx.stroke(); } } });
       }
       const step = () => { if (!$("atlas-modal").classList.contains("show")) return; for (let i = 0; i < 4 && todo.length; i++) todo.shift()(); if (todo.length) requestAnimationFrame(step); }; requestAnimationFrame(step);
       if (!seen.length || isCon) { const n = document.createElement("div"); n.className = "atlas-note"; n.textContent = isCon ? L("밤하늘까지 나아가면 별자리를 하나씩 다녀올 수 있어요.") : L("아직 다녀온 곳이 없어요."); if (!seen.length || seen.length < 6) list.appendChild(n); }
@@ -20159,6 +20221,8 @@ const ShipLab = (() => {
       $("detail-more").textContent = d.more || ""; { let cr = $("detail-credit"); if (!cr) { cr = document.createElement("p"); cr.id = "detail-credit"; cr.className = "note"; $("detail-more").after(cr); } const ph = PHOTO_CUT.has(d.id) ? L("사진: ") + PHOTO_CREDIT[d.id] : d.id === "unknown" ? L("그림: 이 게임이 지어낸 행성") : FarScene.has(d.id) || DRAWN.has(d.id) ? L("그림: 알려진 사실에 맞춰 그린 상상도") : ""; cr.textContent = ph; cr.hidden = !ph; } $("detail-more").hidden = !d.more;
       const hist = $("detail-hist"); hist.replaceChildren();
       for (const para of (INF && INF.t) || []) { if (!para) continue; const p = document.createElement("p"); p.textContent = para; hist.appendChild(p); }
+      const been = isVisited(d);
+      if (!been && scopeShot(d)) { $("detail-more").textContent = PHOTO_CUT.has(d.id) ? L("망원경이 찍은 모습이에요. 우리 우주선으로 가면 이곳의 이야기와 이름을 더 찾을 수 있어요.") : L("망원경이 찍은 곳이에요. 위 모습은 사진이 아니라 그림이에요. 우리 우주선으로 가면 이곳의 이야기와 이름을 더 찾을 수 있어요."); $("detail-more").hidden = false; hist.replaceChildren(); }
       $("detail-hist-label").hidden = hist.hidden = !hist.childElementCount;
       $("detail-sky").hidden = d.cat !== "constellation";
       // telescope pictures of this place (or, for Earth, the whole album)
@@ -20166,7 +20230,7 @@ const ShipLab = (() => {
       hb.hidden = !aps.length;
       if (aps.length) {
         albumCheck();
-        const shown = aps.find(albumOpen) || aps[0], open = albumOpen(shown), nOpen = aps.filter(albumOpen).length;
+        const shown = aps.find(albumSeen) || aps[0], open = albumSeen(shown), nOpen = aps.filter(albumSeen).length;
         hb.replaceChildren();
         const im = document.createElement("img"); im.src = `data/tex/hubble/${shown.id}_s.jpg`; im.alt = ""; im.loading = "lazy"; if (!open) im.className = "locked";
         const tx = document.createElement("div"), t1 = document.createElement("strong"), t2 = document.createElement("small");
@@ -20207,7 +20271,7 @@ const ShipLab = (() => {
       const go = $("detail-go");
       if (d.id === save.loc) { go.textContent = L("지금 여기 있어요"); go.disabled = true; }
       else if (canReach(d)) { go.textContent = L("이곳으로 출발"); go.disabled = false; }
-      else { go.textContent = L("엔진이 부족해요"); go.disabled = true; }
+      else { go.textContent = !been && !spineOK(d) ? L("아직 갈 차례가 아니에요") : L("엔진이 부족해요"); go.disabled = true; }
       openModal("detail-modal");
     }
     // ---- one name card in detail ----
@@ -20768,7 +20832,7 @@ const ShipLab = (() => {
     document.addEventListener("visibilitychange", () => { if (document.hidden) music.stop(); else if (save.music && audioCtx) music.start(); });
 
     if (/[?&]debug/.test(location.search)) {
-      window.__so = { canReach, mapShowProbe, voyLaunches, clockAnim, zoneBake, stretchPlaces, showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
+      window.__so = { isNamed, isKnown, scopeShot, ALBUM, albumSeen, albumOpen, albumCheck, openAlbum, canReach, mapShowProbe, voyLaunches, clockAnim, zoneBake, stretchPlaces, showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
         subState, probePath, swingCells, tidalCells, diamondKeys, handleSpecialSwap, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         FarScene, openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, litCell, BEING_OF, touchBeing, ringCells, farState: () => FS, FS: () => FS,
         // tests: how many tiles a swap would clear, with a bonus for those beside a being (0 = not a match)
