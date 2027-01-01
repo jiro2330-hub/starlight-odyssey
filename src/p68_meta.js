@@ -271,21 +271,34 @@
       box.appendChild(b);
     }
 
+    // ---- the cards that come up after a level (legend, story) ----
+    // One black veil stays behind them from the first card until the result is there, so the bright board never shows for a moment in between.
+    let cardFlow = false;
+    function cardVeil(on) {
+      const v = $("card-veil"); clearTimeout(v._t);
+      if (on) { if (cardFlow) { v.classList.remove("off"); v.classList.add("show"); } return; }
+      cardFlow = false; if (!v.classList.contains("show")) return;
+      v.classList.add("off"); v._t = setTimeout(() => v.classList.remove("show", "off"), 360);
+    }
+    // the exact letters a card is about to show (the font comes in pieces: a piece that arrives late would redraw the card while it moves)
+    const cardFonts = (els) => document.fonts && document.fonts.load ? Promise.all(els.filter(e => e && e.textContent).map(e => { const c = getComputedStyle(e); return document.fonts.load(`${c.fontWeight} 16px ${c.fontFamily}`, e.textContent).catch(() => 0); })) : Promise.resolve();
+    const cardWait = (job, ms) => Promise.race([job, new Promise(r => setTimeout(r, ms))]);
+    const twoFrames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    // a card opened over another one of the same kind takes its place: the first is counted as closed, or whoever waits for it (and the veil) would wait for ever
+    function cardOpen(ov, end) { const was = ov._end; ov._end = end; if (was) was(); ov._n = (ov._n || 0) + 1; ov.classList.remove("go", "out"); ov.classList.add("show"); cardVeil(true); return ov._n; }
+    function cardClose(ov, res) { const n = ov._n; ov._end = null; ov.classList.add("out"); setTimeout(() => { if (ov._n === n) ov.classList.remove("show", "go", "out"); res(); }, 220); }
+
     async function showLegend(c) {
-      // everything the card needs is ready before it moves: the letters of the name (the serif comes in pieces) and one quiet frame
-      if (document.fonts && document.fonts.load) await Promise.race([document.fonts.load(`700 28px Hahmlet`, cardName(c)).catch(() => 0), new Promise(r => setTimeout(r, 350))]);
-      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      return new Promise((res) => {
-        const ov = $("legend-overlay");
-        ov.querySelector(".lg-name").textContent = cardName(c);
-        ov.querySelector(".lg-kind").textContent = kindL(c[2]);
-        ov.querySelector(".lg-desc").textContent = cardSub(c) || "";
-        ov.classList.remove("go"); ov.classList.add("show");
-        requestAnimationFrame(() => requestAnimationFrame(() => { ov.classList.add("go"); sfx.warp(); haptic(60, 3); }));   // drawn once while still hidden, then it only turns
-        const done = () => { ov.classList.remove("show", "go"); ov.removeEventListener("click", done); res(); };
-        setTimeout(() => ov.addEventListener("click", done), 500);
-        setTimeout(done, 4200);
-      });
+      const ov = $("legend-overlay"), q = (k) => ov.querySelector(k);
+      q(".lg-name").textContent = cardName(c); q(".lg-kind").textContent = kindL(c[2]); q(".lg-desc").textContent = cardSub(c) || "";
+      let over = false, end; const shut = new Promise(r => { end = r; }), n = cardOpen(ov, () => { over = true; end(); });
+      await cardWait(cardFonts([".lg-tag", ".lg-name", ".lg-kind", ".lg-desc", ".lg-hint"].map(q)), 350); await twoFrames();   // drawn once while still hidden, then it only turns
+      if (over || ov._n !== n) return;
+      const done = () => { ov.removeEventListener("click", done); if (over) return; over = true; cardClose(ov, end); };
+      setTimeout(() => { if (!over) ov.addEventListener("click", done); }, 500);
+      setTimeout(done, 4200);
+      ov.classList.add("go"); sfx.warp(); haptic(60, 3);
+      return shut;
     }
 
     // ---- collection tab ----
@@ -373,9 +386,9 @@
     }
     // a large globe takes a phone about a quarter of a second: worked out beforehand a few milliseconds at a time, so nothing ever stops for it
     const BIG_DISC = 800;
-    function warmDisc(d, px) {
-      if (PC["p_" + d.id] || d.render === "star") return; px = Math.min(BIG_DISC, px);
-      const w = discWork(d, px), go = () => { const t = performance.now(); let r; do r = w.next(); while (!r.done && performance.now() - t < 3); if (!r.done) setTimeout(go, 24); }; go();
+    function warmDisc(d, px, gap = 24, done) {
+      if (PC["p_" + d.id] || d.render === "star") { if (done) done(); return; } px = Math.min(BIG_DISC, px);
+      const w = discWork(d, px), go = () => { const t = performance.now(); let r; do r = w.next(); while (!r.done && performance.now() - t < 3); if (!r.done) setTimeout(go, gap); else if (done) done(); }; go();
     }
     function* discWork(d, px) {
       const id = d.id + ":" + px; if (discCache[id]) return discCache[id];

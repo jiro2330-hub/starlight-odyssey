@@ -61,7 +61,7 @@
     }
 
     function showScreen(id) { for (const s of ["lobby-screen", "map-screen", "game-screen"]) $(s).classList.toggle("active", s === id); }
-    function openModal(id) { $(id).classList.add("show"); }
+    function openModal(id) { $(id).classList.add("show"); if (id === "result-modal") { $(id).classList.toggle("behind", $("card-veil").classList.contains("show")); cardVeil(false); } }   // behind the veil it is simply there: only the veil fades
     function closeModal(id) { $(id).classList.remove("show"); }
     document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => { sfx.click(); closeModal(b.dataset.close); }));
     document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m && m.id !== "result-modal") closeModal(m.id); }));
@@ -1985,6 +1985,7 @@
         prim.onclick = async () => { closeModal("result-modal"); await voyLaunches(vEv); };
         sec.onclick = async () => { sfx.click(); closeModal("result-modal"); openLobby(); await voyLaunches(vEv); };
       }
+      cardFlow = true;   // the cards from here to the result share one black veil
       const legend = got.find(c => c.r === 2);
       if (legend) await showLegend(legend);
       const vOther = vEv.filter(x => x.kind !== "launch");
@@ -2701,7 +2702,7 @@
       if (perf3D.ema > 24 && perf3D.q > 0.55 && Space3D.mapScale) { perf3D.q *= 0.8; Space3D.mapScale(perf3D.q); perf3D.ema = 16.7; }
     }
     // a full-screen layer or a dialog covers the screens below: nothing underneath needs drawing
-    const covered = () => sideways() || SV.open || $("sub-game").classList.contains("show") || $("story-overlay").classList.contains("show") || $("legend-overlay").classList.contains("show") || $("launch-ov").classList.contains("show") || !!document.querySelector(".modal.show");
+    const covered = () => sideways() || SV.open || $("sub-game").classList.contains("show") || $("story-overlay").classList.contains("show") || $("legend-overlay").classList.contains("show") || $("card-veil").classList.contains("show") && !$("card-veil").classList.contains("off") || $("launch-ov").classList.contains("show") || !!document.querySelector(".modal.show");
     // frame meter: shown with ?debug or ?fps, or after tapping the version line in the profile five times
     let fpsEl = null; const fpsS = { n: 0, worst: 0, t: 0 };
     function fpsShow(on) { if (on && !fpsEl) { fpsEl = document.createElement("div"); fpsEl.id = "fps-meter"; document.body.appendChild(fpsEl); } else if (!on && fpsEl) { fpsEl.remove(); fpsEl = null; } }
@@ -2752,7 +2753,7 @@
           if (n && farX("botEnd")) n += farX("botEnd")(b);
           if (n && cfg.world === "lure") for (const [r, c] of beingCells()) { const near = (y, x) => Math.min(...FS.pools.map(q => Math.abs(q[0] - y) + Math.abs(q[1] - x))); let y = r, x = c; for (let i = 0; i < 2; i++) { const dy = b.r - y, dx = b.c - x; if (Math.abs(dy) >= Math.abs(dx)) y += Math.sign(dy); else x += Math.sign(dx); } n += 4 * Math.max(0, near(r, c) - near(y, x)); }
           if (m) f(m.a, m.b); f(a, b); return n; }, setPlaceTry: (k) => { placeTry = k; }, setFoeTry: (o) => { foeTry = o; }, setSentTry: (n) => { sentTry = n; }, SENT, SENT_AT, storyLevel, unkPlan, unkName, BEINGS, foeCells, FOE_DO, FOE_KINDS, ink: () => ink, isCons, engNext, syncObserve, voyNext, voyComplete, setSignalTry: (v) => { signalTry = v; }, openSignal, worldOf, FAR_RULES, get frostAim() { return frostAim; }, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
-        craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, playApollo, playBlackHole, playFlyIn, solarDone, zoomAt, CraftFile, hitCells: (ks) => applyDamage(new Set(ks), new Set()), hurtBoss, bossPenalty, bossIceLeft, bossAim, bossStrike, setBossTry: (k) => { bossTry = k; }, bossKindOf, BOSS, get fog() { return fog; }, get iceGrid() { return ice; }, skyJoin, skyJoinHas, subWeekPair, flyTo, voyClock, spineOK, showStory, voyStoryFor, MODS, modLv, voyN, shipUpgrade, observe, robotTrip, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
+        voyPlay, craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, playApollo, playBlackHole, playFlyIn, solarDone, zoomAt, CraftFile, hitCells: (ks) => applyDamage(new Set(ks), new Set()), hurtBoss, bossPenalty, bossIceLeft, bossAim, bossStrike, setBossTry: (k) => { bossTry = k; }, bossKindOf, BOSS, get fog() { return fog; }, get iceGrid() { return ice; }, skyJoin, skyJoinHas, subWeekPair, flyTo, voyClock, spineOK, showStory, voyStoryFor, MODS, modLv, voyN, shipUpgrade, observe, robotTrip, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
       };
     }
