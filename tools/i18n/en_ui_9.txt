@@ -2802,6 +2802,8 @@ W 모양 한가운데에서 빛나는, 맨눈에도 보이는 별	A star you can
 퍼즐 안내는 다음 판에서 나와요.	The puzzle guide appears in your next level.
 처음 안내	First steps
 다시 보기	Show again
+{0}번 막힌 판 · 이동 +{1}	Stuck {0} times · +{1} moves
+다음 도전부터 이 판을 깰 때까지 이동을 {0}회 더 드려요.	From your next try, you get {0} extra moves until you clear this level.
 망원경이 찍은 모습은 지도와 도감에서 바로 볼 수 있어요. 우리 우주선으로 가면 그곳의 이름과 이야기를 찾아요.	See the telescope's pictures on the map and in the atlas right away. Fly there with our ship to find the names and the story.
 이야기 속 {0}년에 도달	reach {0} in the story
 망원경 사진 속 장소를 찾았어요: {0} (탐사 포인트 +20)	You found the place in the telescope picture: {0} (+20 exploration points)

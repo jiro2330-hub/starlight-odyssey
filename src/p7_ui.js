@@ -1775,7 +1775,7 @@
       { const n = document.createElement("b"), t = document.createElement("small"); n.className = "tnum"; n.textContent = c.moves; t.textContent = L("이동"); mv.append(n, t); } pg.appendChild(mv);
       $("pre-best").textContent = c.intro ? MECH_TIPS[c.intro] : (foundCount(d) < d.cards.length ? L`깨면 ${d.name}의 이름 붙은 천체를 ${perLevel(d) > 1 ? L`약 ${perLevel(d).toLocaleString()}개` : L("하나")} 발견해요.` : save.voy.act === 3 ? L("이곳의 이름은 모두 찾았어요. 탐사 포인트를 모아 다음 목적지로 가 보세요.") : L("이곳의 이름은 모두 찾았어요. 깨면 탐사 포인트를 받아요."));
       const skM = save.lastRes === "fail" ? 0 : Math.min(3, Math.floor((save.streak || 0) / 2));   // the same moves the level will start with (see launchLevel)
-      $("pre-stars").textContent = L`별 3개: 이동 ${starNeed(3, c.moves + skM + (preSel.plusMoves ? 3 : 0))}회 이상 남기기`;
+      $("pre-stars").textContent = L`별 3개: 이동 ${starNeed(3, c.moves + skM + stuckMoves() + (preSel.plusMoves ? 3 : 0))}회 이상 남기기`;
       const g = $("booster-grid"); g.replaceChildren();
       for (const [key, label] of [["laser", L("탐사선 2개")], ["plusMoves", L("이동 +3")], ["blackhole", L("초신성")]]) {
         const n = save.boosters[key] || 0;
@@ -1796,7 +1796,7 @@
       $("pre-start-t").textContent = noHeart ? (save.am >= HEART_PRICE ? L`하트 1개 받기 · 반물질 ${HEART_PRICE}` : L`다음 하트까지 ${mmss(heartLeftMs())}`) : L("출발");
       ps.disabled = noHeart && save.am < HEART_PRICE;
       const skN = save.lastRes === "fail" ? 0 : (save.streak || 0);
-      $("pre-hearts").textContent = (c.hard ? L("깨면 반물질 100 · ") : "") + (skN >= 2 ? L`${skN}연승 중 · ` : "") + (heartFree() ? L`처음 ${FREE_LV}판은 하트가 줄지 않아요` : L`하트 ${save.hearts.n}/${heartMax()} · 실패하면 1개가 줄어요` + (save.hearts.n < heartMax() && !ps.disabled ? L` · 다음 하트 ${mmss(heartLeftMs())}` : ""));
+      $("pre-hearts").textContent = (c.hard ? L("깨면 반물질 100 · ") : "") + (skN >= 2 ? L`${skN}연승 중 · ` : "") + (stuckMoves() ? L`${stuckN()}번 막힌 판 · 이동 +${stuckMoves()}` + " · " : "") + (heartFree() ? L`처음 ${FREE_LV}판은 하트가 줄지 않아요` : L`하트 ${save.hearts.n}/${heartMax()} · 실패하면 1개가 줄어요` + (save.hearts.n < heartMax() && !ps.disabled ? L` · 다음 하트 ${mmss(heartLeftMs())}` : ""));
       openModal("pre-modal");
     }
     $("pre-start").addEventListener("click", () => {
@@ -1827,8 +1827,8 @@
       showScreen("game-screen");
       // win streak: a few extra moves (the board itself always starts without special blocks)
       if (save.lastRes === "fail") save.streak = 0;
-      const sk = save.streak || 0, skMoves = Math.min(3, Math.floor(sk / 2));
-      movesTotal = cfg.moves + (boosters.plusMoves ? 3 : 0) + skMoves; movesLeft = movesTotal;
+      const sk = save.streak || 0, skMoves = Math.min(3, Math.floor(sk / 2)), help = stuckMoves(); stuckCounted = false;   // the help never meets a streak: a failure ends the streak, a clear ends the help
+      movesTotal = cfg.moves + (boosters.plusMoves ? 3 : 0) + skMoves + help; movesLeft = movesTotal;
       progress = { energy: 0, gems: {}, ice: 0, rock: 0, lock: 0, probe: 0, cloud: 0, fog: 0, boss: 0, mission: 0, alien: 0, foe: 0 };
       fever = 0; score = 0; selected = null; drag = null; busy = false; roundEnded = false; askDone(); hintPair = []; armedTool = null; contCount = 0;
       resizeBoard(); buildBoard();
@@ -1862,6 +1862,7 @@
       else if (cfg.hard && !cfg.isBoss) tip = L("어려운 판이에요. 깨면 반물질 100개와 서브 퍼즐 이동을 더 받아요.");
       if (cfg.hist) tip = HIST_MISSIONS[cfg.hist].tip;
       if (sk >= 2) setTimeout(() => toast(L`${sk}연승 · 이동 +${skMoves}`), 700);
+      else if (help) { const say = L`${stuckN()}번 막힌 판 · 이동 +${help}`; setTimeout(() => toast(say), 700); }
       setStatus(tip); resetHintTimer();
       histIntro(); beingIntro(); coachLevel();
       playWarp(L`${d.name} · 레벨 ${cfg.level.toLocaleString()}`);
@@ -1938,7 +1939,7 @@
       save.tp += tp + bonus; save.lifetimeTp += tp + bonus; save.wallet += energy;
       const rw = levelRewards(stars, !!cfg.hard); heartsRefund();
       const pa = passAdd(PASS_PT);
-      save.streak = (save.lastRes === "fail" ? 0 : (save.streak || 0)) + 1; save.lastRes = "clear";
+      save.streak = (save.lastRes === "fail" ? 0 : (save.streak || 0)) + 1; save.lastRes = "clear"; stuckClear();
       save.level = lv + 1;
       const vEv = voyOnClear();
       persistSave();
@@ -2000,11 +2001,11 @@
       if (finaleOn) return;
       if (leaving) leaveOff(true); else if (fastFwd) setFast(false);
       roundEnded = true; clearHint(); busy = false; sfx.invalid();
-      save.lastRes = "fail"; persistSave();
+      save.lastRes = "fail"; stuckFail(); persistSave();
       $("result-stars").innerHTML = STAR_SVG(false).repeat(3); $("result-cards").replaceChildren();
       $("result-title").textContent = L("이동이 모두 끝났어요");
       const left = cfg.goals.filter(g => goalCurrent(g) < g.target).map(g => L`${GOAL_LABEL[g.type](g)} ${g.target - goalCurrent(g)}개`).join(", ");
-      $("result-copy").textContent = L("특수 블록끼리 바꾸면 한 번에 많이 지울 수 있어요."); $("result-found").hidden = true;
+      $("result-copy").textContent = stuckMoves() ? L`다음 도전부터 이 판을 깰 때까지 이동을 ${stuckMoves()}회 더 드려요.` : L("특수 블록끼리 바꾸면 한 번에 많이 지울 수 있어요."); $("result-found").hidden = true;
       const cost = contCost(), rw = $("result-reward"); rw.innerHTML = "";
       { const row = document.createElement("div"); row.className = "pre-goals"; row.setAttribute("aria-label", L`남은 목표: ${left}`);   // what was still missing, as pictures
         for (const g of cfg.goals) { const n = g.target - goalCurrent(g); if (n <= 0) continue; const el = document.createElement("div"), b = document.createElement("b"), t = document.createElement("small"); el.className = "pg"; b.className = "tnum"; b.textContent = n.toLocaleString(); t.textContent = GOAL_LABEL[g.type](g); el.append(goalIcon(g), b, t); row.appendChild(el); }
