@@ -37,4 +37,5 @@ p67b_econ.js
 p67c_sub.js
 p67f_lobby6.js
 p7a_coach.js
+p7b_move.js
 p7_ui.js

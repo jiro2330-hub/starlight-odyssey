@@ -2761,7 +2761,7 @@
     fillIcons();
     subInput();
     catalogInit();
-    lobby6Init();
+    lobby6Init(); moveInit();
     labInit();
     if (ALL_OPEN) openEverything();
     initSpaceBg();

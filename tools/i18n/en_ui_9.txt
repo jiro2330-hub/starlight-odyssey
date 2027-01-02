@@ -2802,6 +2802,27 @@ W 모양 한가운데에서 빛나는, 맨눈에도 보이는 별	A star you can
 퍼즐 안내는 다음 판에서 나와요.	The puzzle guide appears in your next level.
 처음 안내	First steps
 다시 보기	Show again
+기록 옮기기	Move your voyage
+새 폰이나 새 아이콘에서 이어 하기	Carry on from a new phone or a new icon
+코드 복사	Copy code
+기록 코드	Voyage code
+옮긴 기록 넣기	Bring in a voyage
+다른 곳에서 복사한 코드로 이어 하기	Carry on with a code copied elsewhere
+코드 넣기	Enter code
+복사한 코드를 붙여 넣으세요	Paste the code you copied
+아래 칸을 길게 눌러 붙여 넣으면 돼요.	Touch and hold the box below to paste.
+기록 코드 붙여 넣는 칸	Box for pasting the voyage code
+확인	Check
+바꾸기	Switch
+기록 코드를 복사했어요	Voyage code copied
+아래 코드를 직접 복사해 주세요	Please copy the code below yourself
+레벨 {0} 항해예요. 메모나 나에게 보내는 메시지에 붙여 두고, 옮길 곳의 설정에서 '코드 넣기'를 누르세요.	This is your level {0} voyage. Paste the code into a note or a message to yourself, then tap 'Enter code' in the settings where you want to carry on.
+코드를 길게 눌러 모두 선택한 뒤 복사하세요. 옮길 곳의 설정에서 '코드 넣기'를 누르면 돼요.	Touch and hold the code, select all of it and copy. Then tap 'Enter code' in the settings where you want to carry on.
+맞는 기록 코드가 아니에요. 코드를 처음부터 끝까지 다시 복사해 주세요. 지금 기록은 그대로예요.	This is not a valid voyage code. Please copy the whole code again from start to end. Your voyage here is unchanged.
+복사한 코드를 위 칸에 붙여 넣어 주세요.	Paste the code you copied into the box above.
+레벨 {0} 항해로 바꿀까요?	Switch to the level {0} voyage?
+지금 항해(레벨 {0})는 지워지고, 보관해 둔 레벨 {1} 항해는 그대로 남아요.	The voyage here (level {0}) will be erased, and the kept level {1} voyage stays as it is.
+저장할 자리가 모자라 바꾸지 못했어요. 지금 기록은 그대로예요.	There was not enough room to switch. Your voyage here is unchanged.
 {0}번 막힌 판 · 이동 +{1}	Stuck {0} times · +{1} moves
 다음 도전부터 이 판을 깰 때까지 이동을 {0}회 더 드려요.	From your next try, you get {0} extra moves until you clear this level.
 망원경이 찍은 모습은 지도와 도감에서 바로 볼 수 있어요. 우리 우주선으로 가면 그곳의 이름과 이야기를 찾아요.	See the telescope's pictures on the map and in the atlas right away. Fly there with our ship to find the names and the story.
