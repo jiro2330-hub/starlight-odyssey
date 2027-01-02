@@ -533,21 +533,40 @@
         if (o.list) o.list.forEach(([y, t], i) => { const li = document.createElement("li"); li.style.animationDelay = (0.25 + i * 0.32) + "s"; li.innerHTML = "<b></b><span></span>"; li.querySelector("b").textContent = y; li.querySelector("span").textContent = t; ol.appendChild(li); });
         const cv = ov.querySelector(".st-art"); cv.hidden = !o.art && !o.body;
         const btn = ov.querySelector(".st-btn"); btn.textContent = o.btn || L("계속");
-        ov.classList.remove("go"); void ov.offsetWidth; ov.classList.add("show", "go");
+        let t0 = performance.now(), alive = true;
+        btn.onclick = null;
+        const n = cardOpen(ov, () => { alive = false; res(); });
         cancelAnimationFrame(storyArtRaf);
-        const t0 = performance.now();
-        let alive = true;
         const paint = (now) => {
           if (!alive) return;
           if (o.body) paintWorld(cv, o.body, 0, o.body.id === "saturn" ? 0.6 : 0.82);
           else if (o.art) drawStoryArt(cv, o.art, (now - t0) / 1000, o.key);
-          if (o.art) storyArtRaf = requestAnimationFrame(paint);
+          if (o.art && ov.classList.contains("go")) storyArtRaf = requestAnimationFrame(paint);
         };
-        requestAnimationFrame(paint);
-        sfx.warp(); haptic(40, 2);
-        const done = () => { alive = false; cancelAnimationFrame(storyArtRaf); ov.classList.remove("show", "go"); btn.onclick = null; res(); };
-        btn.onclick = () => { sfx.click(); done(); };
+        // the letters and the picture are finished behind the black first; only then does the card come up
+        cardWait(storyReady(ov, cv, o).catch(e => console.error(e)), 800).then(async () => {
+          if (!alive || ov._n !== n) return;
+          try { t0 = performance.now(); paint(t0); } catch (e) { console.error(e); }   // without its picture the card still comes, with its words and its button
+          await twoFrames();
+          if (!alive || ov._n !== n) return;
+          setTimeout(() => { if (alive) btn.onclick = () => { sfx.click(); done(); }; }, 200);   // not before it can be seen
+          t0 = performance.now(); ov.classList.add("go"); sfx.warp(); haptic(40, 2);
+          if (o.art) storyArtRaf = requestAnimationFrame(paint);
+        });
+        const done = () => { alive = false; cancelAnimationFrame(storyArtRaf); btn.onclick = null; cardClose(ov, res); };
       });
+    }
+    // everything a story card shows: its letters, the maps of its globe and the pictures laid over it
+    async function storyReady(ov, cv, o) {
+      const till = performance.now() + 700, until = (ok) => new Promise(r => { const go = () => ok() || performance.now() > till ? r() : setTimeout(go, 30); go(); });
+      const globe = (d, px) => until(() => PC["p_" + d.id] || !(Space3D.textured && Space3D.textured(d.id) && !Space3D.texImage(d.id) || cutWait(d.id))).then(() => new Promise(r => warmDisc(d, px, 0, r)));
+      const jobs = [new Promise(r => setTimeout(r, 140)), cardFonts([...ov.querySelectorAll(".st-year,.st-title,.st-text,.st-extra,.st-list,.st-btn")])];
+      if (o.body) { const b = cv.getBoundingClientRect(); jobs.push(globe(o.body, Math.round(Math.min(b.width, b.height) * 0.94 * (o.body.id === "saturn" ? 0.6 : 0.82) * Math.min(3, window.devicePixelRatio || 1)))); }
+      else if (o.art === "zone") jobs.push(until(() => photoCut("zs_" + o.key)));
+      else if (o.art === "moon") jobs.push(globe(DEST_MAP.moon, 600), until(() => craftImg("apollolm")));
+      else if (o.art === "being") jobs.push(until(() => !cutWait(BEINGS[o.key].home)));
+      else if (o.art && o.art !== "signal") { jobs.push(globe(DEST_MAP.earth, 600)); if (o.art === "craft") jobs.push(until(() => craftImg(o.key || "sputnik1"))); }
+      return Promise.all(jobs);
     }
     // pictures of the story cards, put together from the game's own globes and spacecraft (nothing here is a photograph)
     const storyImg = {}; const craftImg = (k) => { let im = storyImg[k]; if (!im) { im = storyImg[k] = new Image(); im.src = `data/craft/t_${k}.webp`; } return im.complete && im.naturalWidth ? im : null; };
@@ -591,7 +610,12 @@
       if (hi === F0 + 1) return { kind: "apollo", stage: "ascent", left: 1, date: [1969, 7, 21] };
       return null;
     }
-    async function voyPlay(events) {
+    async function voyPlay(events) {   // the veil stays up from the first card or film to the last; after a level the result takes it down (openModal)
+      const own = !cardFlow; let ok = false; cardFlow = true;
+      if (save.launchFilm !== "off" && events.some(x => ["apollo", "bh", "shipdone"].includes(x.kind)) && !storyOff()) cardVeil(true);   // behind a film too; the cards bring it up themselves
+      try { await voyPlayAll(events); ok = true; } finally { if (own || !ok) cardVeil(false); }
+    }
+    async function voyPlayAll(events) {
       for (const x of events) {
         if (x.kind === "apollo") { await playApollo(x); continue; }
         if (x.kind === "planet") { await showStory({ year: L`미지의 우주 · ${x.n}번째 행성`, title: unkName(x.n), body: DEST_MAP.unknown, text: x.n % 10 === 0 ? L("여기까지 온 사람은 아주 드물어요. 외계인들도 이제 우리를 알아보기 시작했어요.") : L("아무도 와 본 적 없는 행성이에요. 이곳의 규칙과 외계인을 살펴보세요."), extra: L("미지의 우주는 이 게임이 지어낸 곳이에요."), btn: L("퍼즐 풀러 가기") }); updateLobby(); continue; }

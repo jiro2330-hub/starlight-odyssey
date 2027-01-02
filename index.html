@@ -488,6 +488,7 @@
     .over-ask { margin: 4px 0 10px; padding: 14px; border-radius: 16px; background: #0B1226; } .over-ask[hidden] { display: none; } .over-ask b { font-size: 1rem; } .over-ask p { margin: 6px 0 12px; font-size: 0.875rem; line-height: 1.5; color: #E6ECF8; word-break: keep-all; } .over-ask > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .over-ask .btn { min-height: 48px; }
     /* after a level: the world you are at fills the top, the stars sit on its orbit; no boxes */
     #result-modal .sheet { max-width: none; display: flex; flex-direction: column; overflow: hidden; text-align: center; }
+    #result-modal.show { animation-duration: 0.32s; } #result-modal.show .sheet, #result-modal.show.behind { animation: none; }
     .rs-hero { position: relative; flex: none; height: 39%; min-height: 150px; max-height: 350px; overflow: hidden; }
     #result-world { position: absolute; left: 50%; bottom: 12%; width: min(calc(var(--vw) * 110), calc(var(--vh) * 56)); aspect-ratio: 1; transform: translateX(-50%); }
     .rs-hero.whole #result-world { left: 0; bottom: 9%; width: 100%; height: 91%; aspect-ratio: auto; transform: none; }
@@ -628,9 +629,15 @@
     @media (prefers-reduced-motion: reduce) { .launch-ov .lx-story { transition: none; transform: none; } }
     .story-ov { position: fixed; inset: 0; z-index: 92; display: none; align-items: center; justify-content: center; padding: 20px;
       background: radial-gradient(circle at 50% 35%, rgba(19,34,74,0.985), rgba(3,6,15,0.995)); }
-    .story-ov.show { display: flex; }
+    .story-ov.show { display: flex; animation: fadeIn 0.28s ease both; }
+    .story-ov.show.out, .legend-overlay.show.out { animation: cardOut 0.22s ease both; pointer-events: none; }
+    @keyframes cardOut { from { opacity: 1; } to { opacity: 0; } }
+    /* stays behind the cards after a level, so the board never shows for a moment between two of them */
+    .card-veil { position: fixed; inset: 0; z-index: 89; display: none; background: #000; }
+    .card-veil.show { display: block; animation: fadeIn 0.28s ease both; } .card-veil.show.off { animation: cardOut 0.34s ease both; }   /* still takes the taps: a second tap on "continue" must not press a button nobody has seen yet */
     .story-ov .st-card { width: min(calc(var(--vw) * 88), 360px); max-height: calc(var(--vh) * 92); overflow: auto; display: flex; flex-direction: column; gap: 8px; text-align: left; }
-    .story-ov.go .st-card { animation: stIn 0.9s cubic-bezier(.15,.9,.25,1) both; }
+    .story-ov .st-card { opacity: 0; will-change: transform, opacity; }
+    .story-ov.go .st-card { opacity: 1; animation: stIn 0.6s cubic-bezier(.22,.61,.36,1) both; }
     @keyframes stIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
     .story-ov .st-art { width: 100%; aspect-ratio: 16 / 10; border-radius: 14px; border: 1px solid rgba(217,178,106,0.35); background: #050A1C; }
     .story-ov .st-year { color: var(--brass-hi); font-size: 0.8125rem; font-weight: 700; margin-top: 6px; }
@@ -645,19 +652,22 @@
     .result-cards .rc-title.voy { color: #86B6FF; }
     .legend-overlay { position: fixed; inset: 0; z-index: 90; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
       background: radial-gradient(circle at 50% 45%, rgba(60, 44, 12, 0.85), rgba(3, 5, 14, 0.96) 70%); }
-    .legend-overlay.show { display: flex; }
+    .legend-overlay.show { display: flex; animation: fadeIn 0.28s ease both; }
     /* the glow is a still picture behind the card, not a shadow drawn again on every frame of the turn */
     .legend-overlay::before { content: ""; position: absolute; left: 50%; top: 50%; width: 560px; height: 560px; margin: -280px 0 0 -280px; background: radial-gradient(circle, rgba(240,211,148,0.5) 0, rgba(240,211,148,0.18) 38%, rgba(240,211,148,0) 66%); pointer-events: none; opacity: 0; will-change: opacity; }
     .legend-overlay.go::before { opacity: 1; transition: opacity 0.7s ease 0.25s; }
     .legend-overlay .lg-card { position: relative; opacity: 0; will-change: transform, opacity; width: min(calc(var(--vw) * 78), 300px); padding: 26px 20px; border-radius: 18px; text-align: center;
       background: linear-gradient(160deg, #3A2E12, #1A1608); border: 1.5px solid var(--brass-hi); }
-    .legend-overlay.go .lg-card { opacity: 1; animation: lgIn 1.1s cubic-bezier(.15,.9,.25,1) both; }
+    .legend-overlay.go .lg-card { opacity: 1; animation: lgIn 0.9s cubic-bezier(.22,.61,.36,1) both; }
+    .legend-overlay .lg-hint { opacity: 0; } .legend-overlay.go .lg-hint { opacity: 1; transition: opacity 0.4s ease 0.6s; }
+    @media (prefers-reduced-motion: reduce) { .legend-overlay.go .lg-card { animation: fadeIn 0.3s ease both; } }
     .legend-overlay .lg-tag { display: block; font-style: normal; font-size: 0.6875rem; font-weight: 700; color: var(--brass-hi); letter-spacing: 0.08em; }
     .legend-overlay .lg-name { display: block; font-family: var(--serif); font-size: 1.75rem; margin: 10px 0 4px; color: #FFF1CC; }
     .legend-overlay .lg-kind { color: var(--brass); font-size: 0.75rem; }
     .legend-overlay .lg-desc { margin: 12px 0 0; color: #E8DFC6; font-size: 0.8125rem; line-height: 1.6; }
     .legend-overlay .lg-hint { color: rgba(242, 234, 214, 0.5); font-size: 0.75rem; }
-    @keyframes lgIn { 0% { transform: perspective(700px) rotateY(540deg) scale(0.2); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+    /* a quarter turn: the old one and a half turns moved almost 50 degrees between two frames, which the eye sees as a stutter */
+    @keyframes lgIn { 0% { transform: perspective(900px) rotateY(-88deg) scale(0.86); opacity: 0; } 30% { opacity: 1; } 100% { transform: perspective(900px) rotateY(0deg) scale(1); opacity: 1; } }
     /* ---- atlas: tiers, new, sets ---- */
     .card-item.r1 { border-color: rgba(127, 212, 216, 0.45); background: rgba(127, 212, 216, 0.06); }
     .card-item.r2 { border-color: rgba(240, 211, 148, 0.65); background: rgba(240, 211, 148, 0.08); }
@@ -1075,7 +1085,7 @@
        sits under dialogs (z 50) so the result card always covers it, and a tap closes it */
     .phen-card { position: fixed; z-index: 45; left: 50%; top: calc(var(--sat) + 10px); width: min(calc(var(--vw) * 92), 420px); transform: translate(-50%, -140%);
       padding: 12px 16px 12px; border-radius: 18px; background: rgba(12,18,44,0.96); border: 1px solid rgba(217,178,106,0.7);
-      box-shadow: 0 14px 40px -10px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.12); color: #F6F0E0; transition: transform .45s cubic-bezier(.2,.9,.25,1.15); }
+      box-shadow: 0 14px 40px -10px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.12); color: #F6F0E0; transition: transform .45s cubic-bezier(.22,.61,.36,1); will-change: transform; }
     .phen-card.show { transform: translate(-50%, 0); }
     .phen-card .pc-k { display: block; font-size: 0.75rem; font-weight: 700; color: #F2CC7A; }
     .phen-card .pc-t { display: block; font-family: var(--serif); font-size: 1.125rem; margin: 2px 0 4px; color: #FFFFFF; }
@@ -2052,6 +2062,7 @@
     </div>
   </div>
 
+  <div id="card-veil" class="card-veil" aria-hidden="true"></div>
   <div id="legend-overlay" class="legend-overlay" aria-live="polite">
     <div class="lg-card"><i class="lg-tag">전설 카드</i><b class="lg-name"></b><small class="lg-kind"></small><p class="lg-desc"></p></div>
     <small class="lg-hint">눌러서 계속</small>
@@ -12482,21 +12493,34 @@ const ShipLab = (() => {
       box.appendChild(b);
     }
 
+    // ---- the cards that come up after a level (legend, story) ----
+    // One black veil stays behind them from the first card until the result is there, so the bright board never shows for a moment in between.
+    let cardFlow = false;
+    function cardVeil(on) {
+      const v = $("card-veil"); clearTimeout(v._t);
+      if (on) { if (cardFlow) { v.classList.remove("off"); v.classList.add("show"); } return; }
+      cardFlow = false; if (!v.classList.contains("show")) return;
+      v.classList.add("off"); v._t = setTimeout(() => v.classList.remove("show", "off"), 360);
+    }
+    // the exact letters a card is about to show (the font comes in pieces: a piece that arrives late would redraw the card while it moves)
+    const cardFonts = (els) => document.fonts && document.fonts.load ? Promise.all(els.filter(e => e && e.textContent).map(e => { const c = getComputedStyle(e); return document.fonts.load(`${c.fontWeight} 16px ${c.fontFamily}`, e.textContent).catch(() => 0); })) : Promise.resolve();
+    const cardWait = (job, ms) => Promise.race([job, new Promise(r => setTimeout(r, ms))]);
+    const twoFrames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    // a card opened over another one of the same kind takes its place: the first is counted as closed, or whoever waits for it (and the veil) would wait for ever
+    function cardOpen(ov, end) { const was = ov._end; ov._end = end; if (was) was(); ov._n = (ov._n || 0) + 1; ov.classList.remove("go", "out"); ov.classList.add("show"); cardVeil(true); return ov._n; }
+    function cardClose(ov, res) { const n = ov._n; ov._end = null; ov.classList.add("out"); setTimeout(() => { if (ov._n === n) ov.classList.remove("show", "go", "out"); res(); }, 220); }
+
     async function showLegend(c) {
-      // everything the card needs is ready before it moves: the letters of the name (the serif comes in pieces) and one quiet frame
-      if (document.fonts && document.fonts.load) await Promise.race([document.fonts.load(`700 28px Hahmlet`, cardName(c)).catch(() => 0), new Promise(r => setTimeout(r, 350))]);
-      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      return new Promise((res) => {
-        const ov = $("legend-overlay");
-        ov.querySelector(".lg-name").textContent = cardName(c);
-        ov.querySelector(".lg-kind").textContent = kindL(c[2]);
-        ov.querySelector(".lg-desc").textContent = cardSub(c) || "";
-        ov.classList.remove("go"); ov.classList.add("show");
-        requestAnimationFrame(() => requestAnimationFrame(() => { ov.classList.add("go"); sfx.warp(); haptic(60, 3); }));   // drawn once while still hidden, then it only turns
-        const done = () => { ov.classList.remove("show", "go"); ov.removeEventListener("click", done); res(); };
-        setTimeout(() => ov.addEventListener("click", done), 500);
-        setTimeout(done, 4200);
-      });
+      const ov = $("legend-overlay"), q = (k) => ov.querySelector(k);
+      q(".lg-name").textContent = cardName(c); q(".lg-kind").textContent = kindL(c[2]); q(".lg-desc").textContent = cardSub(c) || "";
+      let over = false, end; const shut = new Promise(r => { end = r; }), n = cardOpen(ov, () => { over = true; end(); });
+      await cardWait(cardFonts([".lg-tag", ".lg-name", ".lg-kind", ".lg-desc", ".lg-hint"].map(q)), 350); await twoFrames();   // drawn once while still hidden, then it only turns
+      if (over || ov._n !== n) return;
+      const done = () => { ov.removeEventListener("click", done); if (over) return; over = true; cardClose(ov, end); };
+      setTimeout(() => { if (!over) ov.addEventListener("click", done); }, 500);
+      setTimeout(done, 4200);
+      ov.classList.add("go"); sfx.warp(); haptic(60, 3);
+      return shut;
     }
 
     // ---- collection tab ----
@@ -12584,9 +12608,9 @@ const ShipLab = (() => {
     }
     // a large globe takes a phone about a quarter of a second: worked out beforehand a few milliseconds at a time, so nothing ever stops for it
     const BIG_DISC = 800;
-    function warmDisc(d, px) {
-      if (PC["p_" + d.id] || d.render === "star") return; px = Math.min(BIG_DISC, px);
-      const w = discWork(d, px), go = () => { const t = performance.now(); let r; do r = w.next(); while (!r.done && performance.now() - t < 3); if (!r.done) setTimeout(go, 24); }; go();
+    function warmDisc(d, px, gap = 24, done) {
+      if (PC["p_" + d.id] || d.render === "star") { if (done) done(); return; } px = Math.min(BIG_DISC, px);
+      const w = discWork(d, px), go = () => { const t = performance.now(); let r; do r = w.next(); while (!r.done && performance.now() - t < 3); if (!r.done) setTimeout(go, gap); else if (done) done(); }; go();
     }
     function* discWork(d, px) {
       const id = d.id + ":" + px; if (discCache[id]) return discCache[id];
@@ -14028,21 +14052,40 @@ const ShipLab = (() => {
         if (o.list) o.list.forEach(([y, t], i) => { const li = document.createElement("li"); li.style.animationDelay = (0.25 + i * 0.32) + "s"; li.innerHTML = "<b></b><span></span>"; li.querySelector("b").textContent = y; li.querySelector("span").textContent = t; ol.appendChild(li); });
         const cv = ov.querySelector(".st-art"); cv.hidden = !o.art && !o.body;
         const btn = ov.querySelector(".st-btn"); btn.textContent = o.btn || L("계속");
-        ov.classList.remove("go"); void ov.offsetWidth; ov.classList.add("show", "go");
+        let t0 = performance.now(), alive = true;
+        btn.onclick = null;
+        const n = cardOpen(ov, () => { alive = false; res(); });
         cancelAnimationFrame(storyArtRaf);
-        const t0 = performance.now();
-        let alive = true;
         const paint = (now) => {
           if (!alive) return;
           if (o.body) paintWorld(cv, o.body, 0, o.body.id === "saturn" ? 0.6 : 0.82);
           else if (o.art) drawStoryArt(cv, o.art, (now - t0) / 1000, o.key);
-          if (o.art) storyArtRaf = requestAnimationFrame(paint);
+          if (o.art && ov.classList.contains("go")) storyArtRaf = requestAnimationFrame(paint);
         };
-        requestAnimationFrame(paint);
-        sfx.warp(); haptic(40, 2);
-        const done = () => { alive = false; cancelAnimationFrame(storyArtRaf); ov.classList.remove("show", "go"); btn.onclick = null; res(); };
-        btn.onclick = () => { sfx.click(); done(); };
+        // the letters and the picture are finished behind the black first; only then does the card come up
+        cardWait(storyReady(ov, cv, o).catch(e => console.error(e)), 800).then(async () => {
+          if (!alive || ov._n !== n) return;
+          try { t0 = performance.now(); paint(t0); } catch (e) { console.error(e); }   // without its picture the card still comes, with its words and its button
+          await twoFrames();
+          if (!alive || ov._n !== n) return;
+          setTimeout(() => { if (alive) btn.onclick = () => { sfx.click(); done(); }; }, 200);   // not before it can be seen
+          t0 = performance.now(); ov.classList.add("go"); sfx.warp(); haptic(40, 2);
+          if (o.art) storyArtRaf = requestAnimationFrame(paint);
+        });
+        const done = () => { alive = false; cancelAnimationFrame(storyArtRaf); btn.onclick = null; cardClose(ov, res); };
       });
+    }
+    // everything a story card shows: its letters, the maps of its globe and the pictures laid over it
+    async function storyReady(ov, cv, o) {
+      const till = performance.now() + 700, until = (ok) => new Promise(r => { const go = () => ok() || performance.now() > till ? r() : setTimeout(go, 30); go(); });
+      const globe = (d, px) => until(() => PC["p_" + d.id] || !(Space3D.textured && Space3D.textured(d.id) && !Space3D.texImage(d.id) || cutWait(d.id))).then(() => new Promise(r => warmDisc(d, px, 0, r)));
+      const jobs = [new Promise(r => setTimeout(r, 140)), cardFonts([...ov.querySelectorAll(".st-year,.st-title,.st-text,.st-extra,.st-list,.st-btn")])];
+      if (o.body) { const b = cv.getBoundingClientRect(); jobs.push(globe(o.body, Math.round(Math.min(b.width, b.height) * 0.94 * (o.body.id === "saturn" ? 0.6 : 0.82) * Math.min(3, window.devicePixelRatio || 1)))); }
+      else if (o.art === "zone") jobs.push(until(() => photoCut("zs_" + o.key)));
+      else if (o.art === "moon") jobs.push(globe(DEST_MAP.moon, 600), until(() => craftImg("apollolm")));
+      else if (o.art === "being") jobs.push(until(() => !cutWait(BEINGS[o.key].home)));
+      else if (o.art && o.art !== "signal") { jobs.push(globe(DEST_MAP.earth, 600)); if (o.art === "craft") jobs.push(until(() => craftImg(o.key || "sputnik1"))); }
+      return Promise.all(jobs);
     }
     // pictures of the story cards, put together from the game's own globes and spacecraft (nothing here is a photograph)
     const storyImg = {}; const craftImg = (k) => { let im = storyImg[k]; if (!im) { im = storyImg[k] = new Image(); im.src = `data/craft/t_${k}.webp`; } return im.complete && im.naturalWidth ? im : null; };
@@ -14086,7 +14129,12 @@ const ShipLab = (() => {
       if (hi === F0 + 1) return { kind: "apollo", stage: "ascent", left: 1, date: [1969, 7, 21] };
       return null;
     }
-    async function voyPlay(events) {
+    async function voyPlay(events) {   // the veil stays up from the first card or film to the last; after a level the result takes it down (openModal)
+      const own = !cardFlow; let ok = false; cardFlow = true;
+      if (save.launchFilm !== "off" && events.some(x => ["apollo", "bh", "shipdone"].includes(x.kind)) && !storyOff()) cardVeil(true);   // behind a film too; the cards bring it up themselves
+      try { await voyPlayAll(events); ok = true; } finally { if (own || !ok) cardVeil(false); }
+    }
+    async function voyPlayAll(events) {
       for (const x of events) {
         if (x.kind === "apollo") { await playApollo(x); continue; }
         if (x.kind === "planet") { await showStory({ year: L`미지의 우주 · ${x.n}번째 행성`, title: unkName(x.n), body: DEST_MAP.unknown, text: x.n % 10 === 0 ? L("여기까지 온 사람은 아주 드물어요. 외계인들도 이제 우리를 알아보기 시작했어요.") : L("아무도 와 본 적 없는 행성이에요. 이곳의 규칙과 외계인을 살펴보세요."), extra: L("미지의 우주는 이 게임이 지어낸 곳이에요."), btn: L("퍼즐 풀러 가기") }); updateLobby(); continue; }
@@ -15763,6 +15811,15 @@ const ShipLab = (() => {
       H.n--; heartStaked = true; persistSave(); return true;
     }
     function heartsRefund() { if (!heartStaked) return; heartStaked = false; save.hearts.n = Math.min(heartMax(), save.hearts.n + 1); if (save.hearts.n >= heartMax()) save.hearts.t = 0; persistSave(); }
+    // stuck on one level: after STUCK_AFTER failures in a row on the same level, every further try starts with STUCK_MOVES more moves.
+    // Clearing any level ends it. Another place has another board: no help there, and failing there starts a new count. Both numbers are changed here and nowhere else.
+    const STUCK_AFTER = 5, STUCK_MOVES = 2;
+    let stuckCounted = false;   // one try counts once, also when moves were bought and ran out again
+    const stuckKey = () => save.level + "@" + save.loc;
+    const stuckN = () => save.stuck && save.stuck.k === stuckKey() ? Number(save.stuck.n) || 0 : 0;
+    const stuckMoves = () => stuckN() >= STUCK_AFTER ? STUCK_MOVES : 0;
+    function stuckFail() { if (stuckCounted) return; stuckCounted = true; save.stuck = { k: stuckKey(), n: stuckN() + 1 }; }
+    function stuckClear() { delete save.stuck; }
     function syncHearts() {
       const el = $("hearts-pill"); if (!el) return;
       heartsTick();
@@ -18258,7 +18315,7 @@ const ShipLab = (() => {
     }
 
     function showScreen(id) { for (const s of ["lobby-screen", "map-screen", "game-screen"]) $(s).classList.toggle("active", s === id); }
-    function openModal(id) { $(id).classList.add("show"); }
+    function openModal(id) { $(id).classList.add("show"); if (id === "result-modal") { $(id).classList.toggle("behind", $("card-veil").classList.contains("show")); cardVeil(false); } }   // behind the veil it is simply there: only the veil fades
     function closeModal(id) { $(id).classList.remove("show"); }
     document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => { sfx.click(); closeModal(b.dataset.close); }));
     document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m && m.id !== "result-modal") closeModal(m.id); }));
@@ -19972,7 +20029,7 @@ const ShipLab = (() => {
       { const n = document.createElement("b"), t = document.createElement("small"); n.className = "tnum"; n.textContent = c.moves; t.textContent = L("이동"); mv.append(n, t); } pg.appendChild(mv);
       $("pre-best").textContent = c.intro ? MECH_TIPS[c.intro] : (foundCount(d) < d.cards.length ? L`깨면 ${d.name}의 이름 붙은 천체를 ${perLevel(d) > 1 ? L`약 ${perLevel(d).toLocaleString()}개` : L("하나")} 발견해요.` : save.voy.act === 3 ? L("이곳의 이름은 모두 찾았어요. 탐사 포인트를 모아 다음 목적지로 가 보세요.") : L("이곳의 이름은 모두 찾았어요. 깨면 탐사 포인트를 받아요."));
       const skM = save.lastRes === "fail" ? 0 : Math.min(3, Math.floor((save.streak || 0) / 2));   // the same moves the level will start with (see launchLevel)
-      $("pre-stars").textContent = L`별 3개: 이동 ${starNeed(3, c.moves + skM + (preSel.plusMoves ? 3 : 0))}회 이상 남기기`;
+      $("pre-stars").textContent = L`별 3개: 이동 ${starNeed(3, c.moves + skM + stuckMoves() + (preSel.plusMoves ? 3 : 0))}회 이상 남기기`;
       const g = $("booster-grid"); g.replaceChildren();
       for (const [key, label] of [["laser", L("탐사선 2개")], ["plusMoves", L("이동 +3")], ["blackhole", L("초신성")]]) {
         const n = save.boosters[key] || 0;
@@ -19993,7 +20050,7 @@ const ShipLab = (() => {
       $("pre-start-t").textContent = noHeart ? (save.am >= HEART_PRICE ? L`하트 1개 받기 · 반물질 ${HEART_PRICE}` : L`다음 하트까지 ${mmss(heartLeftMs())}`) : L("출발");
       ps.disabled = noHeart && save.am < HEART_PRICE;
       const skN = save.lastRes === "fail" ? 0 : (save.streak || 0);
-      $("pre-hearts").textContent = (c.hard ? L("깨면 반물질 100 · ") : "") + (skN >= 2 ? L`${skN}연승 중 · ` : "") + (heartFree() ? L`처음 ${FREE_LV}판은 하트가 줄지 않아요` : L`하트 ${save.hearts.n}/${heartMax()} · 실패하면 1개가 줄어요` + (save.hearts.n < heartMax() && !ps.disabled ? L` · 다음 하트 ${mmss(heartLeftMs())}` : ""));
+      $("pre-hearts").textContent = (c.hard ? L("깨면 반물질 100 · ") : "") + (skN >= 2 ? L`${skN}연승 중 · ` : "") + (stuckMoves() ? L`${stuckN()}번 막힌 판 · 이동 +${stuckMoves()}` + " · " : "") + (heartFree() ? L`처음 ${FREE_LV}판은 하트가 줄지 않아요` : L`하트 ${save.hearts.n}/${heartMax()} · 실패하면 1개가 줄어요` + (save.hearts.n < heartMax() && !ps.disabled ? L` · 다음 하트 ${mmss(heartLeftMs())}` : ""));
       openModal("pre-modal");
     }
     $("pre-start").addEventListener("click", () => {
@@ -20024,8 +20081,8 @@ const ShipLab = (() => {
       showScreen("game-screen");
       // win streak: a few extra moves (the board itself always starts without special blocks)
       if (save.lastRes === "fail") save.streak = 0;
-      const sk = save.streak || 0, skMoves = Math.min(3, Math.floor(sk / 2));
-      movesTotal = cfg.moves + (boosters.plusMoves ? 3 : 0) + skMoves; movesLeft = movesTotal;
+      const sk = save.streak || 0, skMoves = Math.min(3, Math.floor(sk / 2)), help = stuckMoves(); stuckCounted = false;   // the help never meets a streak: a failure ends the streak, a clear ends the help
+      movesTotal = cfg.moves + (boosters.plusMoves ? 3 : 0) + skMoves + help; movesLeft = movesTotal;
       progress = { energy: 0, gems: {}, ice: 0, rock: 0, lock: 0, probe: 0, cloud: 0, fog: 0, boss: 0, mission: 0, alien: 0, foe: 0 };
       fever = 0; score = 0; selected = null; drag = null; busy = false; roundEnded = false; askDone(); hintPair = []; armedTool = null; contCount = 0;
       resizeBoard(); buildBoard();
@@ -20059,6 +20116,7 @@ const ShipLab = (() => {
       else if (cfg.hard && !cfg.isBoss) tip = L("어려운 판이에요. 깨면 반물질 100개와 서브 퍼즐 이동을 더 받아요.");
       if (cfg.hist) tip = HIST_MISSIONS[cfg.hist].tip;
       if (sk >= 2) setTimeout(() => toast(L`${sk}연승 · 이동 +${skMoves}`), 700);
+      else if (help) { const say = L`${stuckN()}번 막힌 판 · 이동 +${help}`; setTimeout(() => toast(say), 700); }
       setStatus(tip); resetHintTimer();
       histIntro(); beingIntro(); coachLevel();
       playWarp(L`${d.name} · 레벨 ${cfg.level.toLocaleString()}`);
@@ -20135,7 +20193,7 @@ const ShipLab = (() => {
       save.tp += tp + bonus; save.lifetimeTp += tp + bonus; save.wallet += energy;
       const rw = levelRewards(stars, !!cfg.hard); heartsRefund();
       const pa = passAdd(PASS_PT);
-      save.streak = (save.lastRes === "fail" ? 0 : (save.streak || 0)) + 1; save.lastRes = "clear";
+      save.streak = (save.lastRes === "fail" ? 0 : (save.streak || 0)) + 1; save.lastRes = "clear"; stuckClear();
       save.level = lv + 1;
       const vEv = voyOnClear();
       persistSave();
@@ -20182,6 +20240,7 @@ const ShipLab = (() => {
         prim.onclick = async () => { closeModal("result-modal"); await voyLaunches(vEv); };
         sec.onclick = async () => { sfx.click(); closeModal("result-modal"); openLobby(); await voyLaunches(vEv); };
       }
+      cardFlow = true;   // the cards from here to the result share one black veil
       const legend = got.find(c => c.r === 2);
       if (legend) await showLegend(legend);
       const vOther = vEv.filter(x => x.kind !== "launch");
@@ -20196,11 +20255,11 @@ const ShipLab = (() => {
       if (finaleOn) return;
       if (leaving) leaveOff(true); else if (fastFwd) setFast(false);
       roundEnded = true; clearHint(); busy = false; sfx.invalid();
-      save.lastRes = "fail"; persistSave();
+      save.lastRes = "fail"; stuckFail(); persistSave();
       $("result-stars").innerHTML = STAR_SVG(false).repeat(3); $("result-cards").replaceChildren();
       $("result-title").textContent = L("이동이 모두 끝났어요");
       const left = cfg.goals.filter(g => goalCurrent(g) < g.target).map(g => L`${GOAL_LABEL[g.type](g)} ${g.target - goalCurrent(g)}개`).join(", ");
-      $("result-copy").textContent = L("특수 블록끼리 바꾸면 한 번에 많이 지울 수 있어요."); $("result-found").hidden = true;
+      $("result-copy").textContent = stuckMoves() ? L`다음 도전부터 이 판을 깰 때까지 이동을 ${stuckMoves()}회 더 드려요.` : L("특수 블록끼리 바꾸면 한 번에 많이 지울 수 있어요."); $("result-found").hidden = true;
       const cost = contCost(), rw = $("result-reward"); rw.innerHTML = "";
       { const row = document.createElement("div"); row.className = "pre-goals"; row.setAttribute("aria-label", L`남은 목표: ${left}`);   // what was still missing, as pictures
         for (const g of cfg.goals) { const n = g.target - goalCurrent(g); if (n <= 0) continue; const el = document.createElement("div"), b = document.createElement("b"), t = document.createElement("small"); el.className = "pg"; b.className = "tnum"; b.textContent = n.toLocaleString(); t.textContent = GOAL_LABEL[g.type](g); el.append(goalIcon(g), b, t); row.appendChild(el); }
@@ -20898,7 +20957,7 @@ const ShipLab = (() => {
       if (perf3D.ema > 24 && perf3D.q > 0.55 && Space3D.mapScale) { perf3D.q *= 0.8; Space3D.mapScale(perf3D.q); perf3D.ema = 16.7; }
     }
     // a full-screen layer or a dialog covers the screens below: nothing underneath needs drawing
-    const covered = () => sideways() || SV.open || $("sub-game").classList.contains("show") || $("story-overlay").classList.contains("show") || $("legend-overlay").classList.contains("show") || $("launch-ov").classList.contains("show") || !!document.querySelector(".modal.show");
+    const covered = () => sideways() || SV.open || $("sub-game").classList.contains("show") || $("story-overlay").classList.contains("show") || $("legend-overlay").classList.contains("show") || $("card-veil").classList.contains("show") && !$("card-veil").classList.contains("off") || $("launch-ov").classList.contains("show") || !!document.querySelector(".modal.show");
     // frame meter: shown with ?debug or ?fps, or after tapping the version line in the profile five times
     let fpsEl = null; const fpsS = { n: 0, worst: 0, t: 0 };
     function fpsShow(on) { if (on && !fpsEl) { fpsEl = document.createElement("div"); fpsEl.id = "fps-meter"; document.body.appendChild(fpsEl); } else if (!on && fpsEl) { fpsEl.remove(); fpsEl = null; } }
@@ -20949,7 +21008,7 @@ const ShipLab = (() => {
           if (n && farX("botEnd")) n += farX("botEnd")(b);
           if (n && cfg.world === "lure") for (const [r, c] of beingCells()) { const near = (y, x) => Math.min(...FS.pools.map(q => Math.abs(q[0] - y) + Math.abs(q[1] - x))); let y = r, x = c; for (let i = 0; i < 2; i++) { const dy = b.r - y, dx = b.c - x; if (Math.abs(dy) >= Math.abs(dx)) y += Math.sign(dy); else x += Math.sign(dx); } n += 4 * Math.max(0, near(r, c) - near(y, x)); }
           if (m) f(m.a, m.b); f(a, b); return n; }, setPlaceTry: (k) => { placeTry = k; }, setFoeTry: (o) => { foeTry = o; }, setSentTry: (n) => { sentTry = n; }, SENT, SENT_AT, storyLevel, unkPlan, unkName, BEINGS, foeCells, FOE_DO, FOE_KINDS, ink: () => ink, isCons, engNext, syncObserve, voyNext, voyComplete, setSignalTry: (v) => { signalTry = v; }, openSignal, worldOf, FAR_RULES, get frostAim() { return frostAim; }, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
-        craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, playApollo, playBlackHole, playFlyIn, solarDone, zoomAt, CraftFile, hitCells: (ks) => applyDamage(new Set(ks), new Set()), hurtBoss, bossPenalty, bossIceLeft, bossAim, bossStrike, setBossTry: (k) => { bossTry = k; }, bossKindOf, BOSS, get fog() { return fog; }, get iceGrid() { return ice; }, skyJoin, skyJoinHas, subWeekPair, flyTo, voyClock, spineOK, showStory, voyStoryFor, MODS, modLv, voyN, shipUpgrade, observe, robotTrip, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
+        voyPlay, craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, playApollo, playBlackHole, playFlyIn, solarDone, zoomAt, CraftFile, hitCells: (ks) => applyDamage(new Set(ks), new Set()), hurtBoss, bossPenalty, bossIceLeft, bossAim, bossStrike, setBossTry: (k) => { bossTry = k; }, bossKindOf, BOSS, get fog() { return fog; }, get iceGrid() { return ice; }, skyJoin, skyJoinHas, subWeekPair, flyTo, voyClock, spineOK, showStory, voyStoryFor, MODS, modLv, voyN, shipUpgrade, observe, robotTrip, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
       };
     }

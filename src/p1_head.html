@@ -488,6 +488,7 @@
     .over-ask { margin: 4px 0 10px; padding: 14px; border-radius: 16px; background: #0B1226; } .over-ask[hidden] { display: none; } .over-ask b { font-size: 1rem; } .over-ask p { margin: 6px 0 12px; font-size: 0.875rem; line-height: 1.5; color: #E6ECF8; word-break: keep-all; } .over-ask > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .over-ask .btn { min-height: 48px; }
     /* after a level: the world you are at fills the top, the stars sit on its orbit; no boxes */
     #result-modal .sheet { max-width: none; display: flex; flex-direction: column; overflow: hidden; text-align: center; }
+    #result-modal.show { animation-duration: 0.32s; } #result-modal.show .sheet, #result-modal.show.behind { animation: none; }
     .rs-hero { position: relative; flex: none; height: 39%; min-height: 150px; max-height: 350px; overflow: hidden; }
     #result-world { position: absolute; left: 50%; bottom: 12%; width: min(calc(var(--vw) * 110), calc(var(--vh) * 56)); aspect-ratio: 1; transform: translateX(-50%); }
     .rs-hero.whole #result-world { left: 0; bottom: 9%; width: 100%; height: 91%; aspect-ratio: auto; transform: none; }
@@ -628,9 +629,15 @@
     @media (prefers-reduced-motion: reduce) { .launch-ov .lx-story { transition: none; transform: none; } }
     .story-ov { position: fixed; inset: 0; z-index: 92; display: none; align-items: center; justify-content: center; padding: 20px;
       background: radial-gradient(circle at 50% 35%, rgba(19,34,74,0.985), rgba(3,6,15,0.995)); }
-    .story-ov.show { display: flex; }
+    .story-ov.show { display: flex; animation: fadeIn 0.28s ease both; }
+    .story-ov.show.out, .legend-overlay.show.out { animation: cardOut 0.22s ease both; pointer-events: none; }
+    @keyframes cardOut { from { opacity: 1; } to { opacity: 0; } }
+    /* stays behind the cards after a level, so the board never shows for a moment between two of them */
+    .card-veil { position: fixed; inset: 0; z-index: 89; display: none; background: #000; }
+    .card-veil.show { display: block; animation: fadeIn 0.28s ease both; } .card-veil.show.off { animation: cardOut 0.34s ease both; }   /* still takes the taps: a second tap on "continue" must not press a button nobody has seen yet */
     .story-ov .st-card { width: min(calc(var(--vw) * 88), 360px); max-height: calc(var(--vh) * 92); overflow: auto; display: flex; flex-direction: column; gap: 8px; text-align: left; }
-    .story-ov.go .st-card { animation: stIn 0.9s cubic-bezier(.15,.9,.25,1) both; }
+    .story-ov .st-card { opacity: 0; will-change: transform, opacity; }
+    .story-ov.go .st-card { opacity: 1; animation: stIn 0.6s cubic-bezier(.22,.61,.36,1) both; }
     @keyframes stIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
     .story-ov .st-art { width: 100%; aspect-ratio: 16 / 10; border-radius: 14px; border: 1px solid rgba(217,178,106,0.35); background: #050A1C; }
     .story-ov .st-year { color: var(--brass-hi); font-size: 0.8125rem; font-weight: 700; margin-top: 6px; }
@@ -645,19 +652,22 @@
     .result-cards .rc-title.voy { color: #86B6FF; }
     .legend-overlay { position: fixed; inset: 0; z-index: 90; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
       background: radial-gradient(circle at 50% 45%, rgba(60, 44, 12, 0.85), rgba(3, 5, 14, 0.96) 70%); }
-    .legend-overlay.show { display: flex; }
+    .legend-overlay.show { display: flex; animation: fadeIn 0.28s ease both; }
     /* the glow is a still picture behind the card, not a shadow drawn again on every frame of the turn */
     .legend-overlay::before { content: ""; position: absolute; left: 50%; top: 50%; width: 560px; height: 560px; margin: -280px 0 0 -280px; background: radial-gradient(circle, rgba(240,211,148,0.5) 0, rgba(240,211,148,0.18) 38%, rgba(240,211,148,0) 66%); pointer-events: none; opacity: 0; will-change: opacity; }
     .legend-overlay.go::before { opacity: 1; transition: opacity 0.7s ease 0.25s; }
     .legend-overlay .lg-card { position: relative; opacity: 0; will-change: transform, opacity; width: min(calc(var(--vw) * 78), 300px); padding: 26px 20px; border-radius: 18px; text-align: center;
       background: linear-gradient(160deg, #3A2E12, #1A1608); border: 1.5px solid var(--brass-hi); }
-    .legend-overlay.go .lg-card { opacity: 1; animation: lgIn 1.1s cubic-bezier(.15,.9,.25,1) both; }
+    .legend-overlay.go .lg-card { opacity: 1; animation: lgIn 0.9s cubic-bezier(.22,.61,.36,1) both; }
+    .legend-overlay .lg-hint { opacity: 0; } .legend-overlay.go .lg-hint { opacity: 1; transition: opacity 0.4s ease 0.6s; }
+    @media (prefers-reduced-motion: reduce) { .legend-overlay.go .lg-card { animation: fadeIn 0.3s ease both; } }
     .legend-overlay .lg-tag { display: block; font-style: normal; font-size: 0.6875rem; font-weight: 700; color: var(--brass-hi); letter-spacing: 0.08em; }
     .legend-overlay .lg-name { display: block; font-family: var(--serif); font-size: 1.75rem; margin: 10px 0 4px; color: #FFF1CC; }
     .legend-overlay .lg-kind { color: var(--brass); font-size: 0.75rem; }
     .legend-overlay .lg-desc { margin: 12px 0 0; color: #E8DFC6; font-size: 0.8125rem; line-height: 1.6; }
     .legend-overlay .lg-hint { color: rgba(242, 234, 214, 0.5); font-size: 0.75rem; }
-    @keyframes lgIn { 0% { transform: perspective(700px) rotateY(540deg) scale(0.2); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+    /* a quarter turn: the old one and a half turns moved almost 50 degrees between two frames, which the eye sees as a stutter */
+    @keyframes lgIn { 0% { transform: perspective(900px) rotateY(-88deg) scale(0.86); opacity: 0; } 30% { opacity: 1; } 100% { transform: perspective(900px) rotateY(0deg) scale(1); opacity: 1; } }
     /* ---- atlas: tiers, new, sets ---- */
     .card-item.r1 { border-color: rgba(127, 212, 216, 0.45); background: rgba(127, 212, 216, 0.06); }
     .card-item.r2 { border-color: rgba(240, 211, 148, 0.65); background: rgba(240, 211, 148, 0.08); }
@@ -1075,7 +1085,7 @@
        sits under dialogs (z 50) so the result card always covers it, and a tap closes it */
     .phen-card { position: fixed; z-index: 45; left: 50%; top: calc(var(--sat) + 10px); width: min(calc(var(--vw) * 92), 420px); transform: translate(-50%, -140%);
       padding: 12px 16px 12px; border-radius: 18px; background: rgba(12,18,44,0.96); border: 1px solid rgba(217,178,106,0.7);
-      box-shadow: 0 14px 40px -10px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.12); color: #F6F0E0; transition: transform .45s cubic-bezier(.2,.9,.25,1.15); }
+      box-shadow: 0 14px 40px -10px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.12); color: #F6F0E0; transition: transform .45s cubic-bezier(.22,.61,.36,1); will-change: transform; }
     .phen-card.show { transform: translate(-50%, 0); }
     .phen-card .pc-k { display: block; font-size: 0.75rem; font-weight: 700; color: #F2CC7A; }
     .phen-card .pc-t { display: block; font-family: var(--serif); font-size: 1.125rem; margin: 2px 0 4px; color: #FFFFFF; }
