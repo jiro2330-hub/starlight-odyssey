@@ -85,7 +85,7 @@
         if (one) {
           tutDone("l1");
           if (!four) { const mv = findPossibleMove(); if (mv && mv.length === 2 && !(await push(mv, L("손가락 방향으로 밀어 같은 천체 세 개를 맞춰 보세요.")))) return; }
-          if (!(await still({ text: L("여기가 목표예요. 다 모으면 판을 깨요."), rect: () => elRect("goal-board") }))) return;
+          if (!(await still({ text: cfg.trip ? L("여기가 목표예요. 맞춘 만큼 연료가 차고, 다 모으면 로켓이 출발해요.") : L("여기가 목표예요. 다 모으면 판을 깨요."), rect: () => elRect("goal-board") }))) return;
           if (!(await still({ text: L("남은 이동이에요. 0이 되기 전에 목표를 모으세요."), rect: () => elRect("moves-box") }))) return;
         }
         if (three) { tutDone("l3"); await still({ text: L("막힐 때 쓰는 도구예요. 망치는 고른 한 칸을 바로 부숴요."), rect: () => { const r = document.querySelector("#game-screen .tool-row"); return r && r.getBoundingClientRect(); } }); }

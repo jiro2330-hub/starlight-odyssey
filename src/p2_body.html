@@ -1,4 +1,3 @@
-<body>
   <canvas id="space-bg"></canvas>
   <div class="sky-wash" id="sky-wash" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -35,6 +34,7 @@
         <div class="side side-r">
           <button id="open-pass" class="side-btn" type="button"><span class="sb-ic" data-icon="oreward"></span><i id="pass-badge" class="sb-num" hidden></i><span class="sb-tx"><small id="pass-t" class="sb-t tnum"></small><em id="pass-sub" class="sb-sub tnum" hidden></em></span></button>
           <button id="open-daily" class="side-btn" type="button"><span class="sb-ic" data-icon="osupply"></span><i id="daily-badge" class="sb-dot" hidden></i><span class="sb-tx"><small id="daily-t">보급·임무</small></span></button>
+          <button id="open-photo" class="side-btn" type="button" hidden><span class="sb-ic" data-icon="ocam"></span><span class="sb-tx"><small class="sb-t">허블 촬영</small><em id="photo-n" class="sb-sub tnum"></em></span></button>
           <button id="open-store" class="side-btn" style="--ac:#FFA48C" type="button" hidden><span class="sb-ic" data-icon="bag2"></span><small>상점</small></button>
         </div>
       </div>
@@ -107,6 +107,7 @@
     <!-- ================= GAME ================= -->
     <main id="game-screen" class="screen" aria-label="퍼즐">
       <canvas id="game-sky" class="game-sky" aria-hidden="true"></canvas>
+      <canvas id="trip-cv" aria-hidden="true"></canvas><canvas id="trip-fx" aria-hidden="true"></canvas>
       <!-- the same quiet black as the home: no boxes, big numbers, the world we are at with our warp charge going round it -->
       <header class="game-top">
         <button id="game-back" class="icon-btn" type="button" aria-label="항해 중단" data-icon="back"></button>
@@ -128,6 +129,7 @@
         </div>
       </div>
 
+      <div id="trip-bar" class="trip-bar" hidden><p id="trip-val" class="tnum"></p><div class="tb-row"><span id="trip-from"></span><div class="tb-track"><i id="trip-fill"></i><b id="trip-dot"></b></div><span id="trip-to"></span></div></div>
       <section class="board-stage">
         <div id="tool-tip" class="tutorial-tip"></div>
         <canvas id="board-canvas"></canvas>

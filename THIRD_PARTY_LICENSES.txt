@@ -71,7 +71,14 @@ SOFTWARE.
    CC BY-SA 4.0 지도와 그 수정본(크기 조정)은 같은 CC BY-SA 4.0으로 배포합니다.
 
 6. ESA/Hubble, ESA/Webb 공동 공개 사진 — CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-   사진마다 게임 화면에 출처를 표시합니다. 크기를 줄이고 가장자리를 흐리게 했습니다.
+   사진마다 게임 화면(앨범·카드)에 출처를 표시합니다. 크기를 줄이고 가장자리를 흐리게 했습니다.
+
+   첫 로딩 화면의 그림(tools/boot/*.webp, index.html 안에 들어 있음):
+   galaxy = 소용돌이 은하 M51: NASA, ESA, S. Beckwith (STScI), Hubble Heritage Team (STScI/AURA). 잘라 내고 가장자리를 흐리게 했음.
+   deep = 허블 울트라 딥 필드: NASA, ESA, S. Beckwith (STScI), HUDF Team. 크기를 줄였음.
+   mw = 우리은하 상상도: NASA/JPL-Caltech/R. Hurt (SSC/Caltech). 크기를 줄이고 어두운 곳을 투명하게 했음.
+   earth, moon, outer, inner = 4번 Solar System Scope 지도(CC BY 4.0)로 만든 천체 그림. 궤도선과 태양 빛은 이 게임에서 그렸음(행성은 실제보다 크게 그림).
+   stars = 이 게임에서 만든 별 그림(실제 별자리가 아님).
 
 7. NASA 사진·지도·3D 모형·궤도 자료 — NASA 미디어 이용 지침에 따라 사용 (NASA 로고·휘장은 쓰지 않으며, NASA가 이 게임을 보증하지 않습니다).
    Hubble/Webb/Chandra/Spitzer/GALEX/Kepler/TESS/ISS 사진, NASA 3D Resources, JPL Horizons, USGS 행성 지명 사전.

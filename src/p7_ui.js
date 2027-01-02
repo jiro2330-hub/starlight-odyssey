@@ -13,6 +13,7 @@
     function setStatus(t) { $("status-line").textContent = t; }
     let toastTimer = null;
     function toast(msg) {
+      if (window.__boot && !window.__boot.over) { window.__boot.gone.then(() => toast(msg)); return; }   // still behind the loading screen
       const el = $("toast"); el.textContent = msg; el.classList.add("show");
       clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
     }
@@ -39,16 +40,17 @@
     }
     function updateHUD() {
       if (!cfg) return;
-      $("game-level").textContent = L`레벨 ${cfg.level.toLocaleString()}${cfg.isBoss ? L(" · 보스") : ""}`;
-      $("game-sector").textContent = sentDest().name;
+      $("game-level").textContent = cfg.photo ? L("사진 임무") : L`레벨 ${cfg.level.toLocaleString()}${cfg.isBoss ? L(" · 보스") : ""}`;
+      $("game-sector").textContent = cfg.trip ? cfg.trip.name : sentDest().name;
       const gb = $("goal-board"); gb.replaceChildren();
       const remain = cfg.goals.reduce((n, g) => n + Math.max(0, g.target - goalCurrent(g)), 0);
       gb.classList.toggle("near", remain > 0 && remain <= 2);
-      if (remain > 0 && remain <= 2 && !cfg._near && !roundEnded) { cfg._near = 1; setStatus(remain === 1 ? L("목표까지 1개!") : L("목표까지 2개!")); sfx.star(1); }
+      if (remain > 0 && remain <= 2 && !cfg.photo && !cfg._near && !roundEnded) { cfg._near = 1; setStatus(remain === 1 ? L("목표까지 1개!") : L("목표까지 2개!")); sfx.star(1); }
       for (const g of cfg.goals) {
         const cur = Math.min(g.target, goalCurrent(g)), done = cur >= g.target;
         gb.appendChild(goalChip(g, "goal-pill" + (done ? " done" : ""), done ? L("완료") : `${g.target - cur}`));
       }
+      if (cfg.photo && PH && PH.n < 3) { const e = goalChip({ type: "gem", gemId: PHOTO_LIT[PH.n][0] }, "goal-pill lit", L("빛 2배")); e.insertBefore(goalIcon({ type: "gem", gemId: PHOTO_LIT[PH.n][1] }), e.lastChild); e.style.setProperty("--lit", PHOTO_COL[PH.n]); gb.appendChild(e); }   // what this filter lets through best
       if (boss && boss.hp > 0) {   // what the boss has thrown: a warning once it starts to cost stars
         const n = bossIceLeft(), pn = bossPenalty(); if (n) gb.appendChild(goalChip({ type: BOSS_SAY[boss.kind].icon, dust: 1 }, "goal-pill" + (pn ? " cost" : ""), pn ? `${n} · ★−${pn}` : String(n)));
       }
@@ -200,7 +202,7 @@
     // 12. LOBBY
     // =====================================================
     function updateLobby() {
-      albumCheck();
+      albumCheck(); photoHome();
       const d = curDest(), z = zoneOf(d);
       lobbyBody = d; applySkyMood(d); music.setChapter(d.order);
       $("obs-kicker").textContent = `${z.name} · ${d.catLabel}`;
@@ -235,7 +237,7 @@
       syncSideIcons(); syncProfileChip();
       syncWallet();
     }
-    function openLobby() { histTry = null; clearHint(); armedTool = null; showScreen("lobby-screen"); updateLobby(); homeIntroMaybe(); signalMaybe(); setTimeout(() => { if (homeDue() && $("lobby-screen").classList.contains("active") && !document.querySelector(".modal.show, .story-ov.show, .launch-ov.show")) coachHome(); }, 700); }
+    function openLobby() { histTry = null; photoLeave(); clearHint(); armedTool = null; showScreen("lobby-screen"); updateLobby(); homeIntroMaybe(); signalMaybe(); setTimeout(() => { if (homeDue() && $("lobby-screen").classList.contains("active") && !document.querySelector(".modal.show, .story-ov.show, .launch-ov.show")) coachHome(); }, 700); }
 
     // =====================================================
     // 13. SPACE MAP
@@ -1822,12 +1824,12 @@
     function launchLevel(boosters = {}) {
       speedScale = SPEED_MAP[save.speed] || 1;   // never carry a slow-motion beat into a new level
       const d = curDest();
-      cfg = getLevelConfig(save.level, d);
+      cfg = PH ? photoConfig() : getLevelConfig(save.level, d);
       lobbyBody = d; applySkyMood(d);
-      showScreen("game-screen");
+      showScreen("game-screen"); $("game-screen").classList.toggle("photo", !!cfg.photo);
       // win streak: a few extra moves (the board itself always starts without special blocks)
       if (save.lastRes === "fail") save.streak = 0;
-      const sk = save.streak || 0, skMoves = Math.min(3, Math.floor(sk / 2)), help = stuckMoves(); stuckCounted = false;   // the help never meets a streak: a failure ends the streak, a clear ends the help
+      const sk = cfg.photo ? 0 : save.streak || 0, skMoves = Math.min(3, Math.floor(sk / 2)), help = cfg.photo ? 0 : stuckMoves(); stuckCounted = false;   // the help never meets a streak: a failure ends the streak, a clear ends the help
       movesTotal = cfg.moves + (boosters.plusMoves ? 3 : 0) + skMoves + help; movesLeft = movesTotal;
       progress = { energy: 0, gems: {}, ice: 0, rock: 0, lock: 0, probe: 0, cloud: 0, fog: 0, boss: 0, mission: 0, alien: 0, foe: 0 };
       fever = 0; score = 0; selected = null; drag = null; busy = false; roundEnded = false; askDone(); hintPair = []; armedTool = null; contCount = 0;
@@ -1839,7 +1841,7 @@
       if (boosters.blackhole && free.length) pickFree().special = "rainbow";
       const ev = eventFor(d);
       if (ev && ev.kind === "meteor") for (let i = 0; i < 4 && free.length; i++) { const t = pickFree(); t.kind = "rock"; t.hp = 1; t.special = null; }
-      drawGameSky(sentDest(), ev);
+      drawGameSky(sentDest(), ev); tripStart();
       setTimeout(() => warmDisc(d, resultWorldPx()), 1800);   // the big globe for the end of the level
       updateHUD(); syncTools();
       let tip = L`${sentDest().name} 궤도에서 탐사 중이에요. 같은 색 3개를 맞추세요.`;
@@ -1863,9 +1865,10 @@
       if (cfg.hist) tip = HIST_MISSIONS[cfg.hist].tip;
       if (sk >= 2) setTimeout(() => toast(L`${sk}연승 · 이동 +${skMoves}`), 700);
       else if (help) { const say = L`${stuckN()}번 막힌 판 · 이동 +${help}`; setTimeout(() => toast(say), 700); }
+      if (cfg.trip && cfg.trip.tip && !cfg.hist) tip = cfg.level === 3 ? cfg.trip.tip + " " + tip : cfg.trip.tip;
       setStatus(tip); resetHintTimer();
-      histIntro(); beingIntro(); coachLevel();
-      playWarp(L`${d.name} · 레벨 ${cfg.level.toLocaleString()}`);
+      histIntro(); if (!cfg.photo) { beingIntro(); coachLevel(); }
+      playWarp(cfg.trip ? cfg.trip.title : L`${d.name} · 레벨 ${cfg.level.toLocaleString()}`);
       if (cfg.boss) { const bn = BOSS[cfg.boss.kind]; setTimeout(() => banner(L`보스 · ${bn.name}`, bn.col), 900); }
       else if (cfg.shower) setTimeout(() => banner(L("유성우 보너스!"), "#F0D394"), 900);
       else if (cfg.hard && !cfg.isBoss) setTimeout(() => banner(L("어려운 판"), "#EE8A7A"), 900);
@@ -1878,7 +1881,7 @@
     { let down = 0, last = -1e9;
       $("game-screen").addEventListener("pointerdown", (e) => { down = e.isPrimary === false ? 0 : e.timeStamp; }, true);
       $("game-screen").addEventListener("pointerup", (e) => {
-        const n = e.timeStamp; if (!down || n - down > 260 || roundEnded || !(finaleOn || (busy && allGoalsDone()))) { last = -1e9; return; }
+        const n = e.timeStamp; if (!down || n - down > 260 || roundEnded || cfg.photo || !(finaleOn || (busy && allGoalsDone()))) { last = -1e9; return; }
         if (n - last < 420) { last = -1e9; leavePuzzle(); } else last = n;
       }, true); }
     async function finaleFireworks() {
@@ -1916,8 +1919,10 @@
       if (finaleOn) return;
       if (cfg && cfg._slow) { speedScale = SPEED_MAP[save.speed] || 1; }
       if (fastFwd) setFast(false);
+      if (cfg.photo) { if (!cfg._sent) { cfg._sent = 1; await photoClear(); } return; }
       busy = true; clearHint();
-      const bonusMoves = movesLeft;
+      const bonusMoves = movesLeft, trip = cfg.trip || null;
+      if (trip) await tripArrive();
       await finaleFireworks();
       if (leaving) { await leaveDone; leaveOff(); }
       score += Math.max(0, movesLeft) * 120;   // moves beyond the fireworks still count
@@ -1946,7 +1951,7 @@
 
       const starBox = $("result-stars"); starBox.innerHTML = "";
       for (let i = 0; i < 3; i++) starBox.insertAdjacentHTML("beforeend", STAR_SVG(false));
-      $("result-title").textContent = L`레벨 ${lv.toLocaleString()} 클리어`;
+      $("result-title").textContent = trip ? trip.res : L`레벨 ${lv.toLocaleString()} 클리어`;
       $("result-copy").textContent = L`${score.toLocaleString()}점 · 이동 ${bonusMoves}회 남김`;
       if (save.streak >= 2) { const e = document.createElement("em"); e.textContent = L`${save.streak}연승 · 다음 판 이동 +${Math.min(3, Math.floor(save.streak / 2))}`; $("result-copy").append(" · ", e); }
       if (full > stars) penalty = L`치우지 않은 ${BOSS_SAY[boss.kind].left} ${boss.left}개 때문에 별이 ${full - stars}개 줄었어요.`;
@@ -1991,7 +1996,7 @@
       if (legend) await showLegend(legend);
       const vOther = vEv.filter(x => x.kind !== "launch");
       if (vOther.length) await voyPlay(vOther);
-      openModal("result-modal"); setTimeout(() => $("game-screen").classList.remove("leaving"), 400); paintResultWorld(d); syncWallet();
+      openModal("result-modal"); setTimeout(() => $("game-screen").classList.remove("leaving"), 400); paintResultWorld(d); syncWallet(); if (trip && trip.world) paintResultWorld(DEST_MAP[trip.world]);
       for (let i = 0; i < stars; i++) { await wait(260 + i * 240); starBox.querySelectorAll("svg")[i].outerHTML = STAR_SVG(true); sfx.star(i); }
       await wait(200); sfx.coin();
     }
@@ -2000,12 +2005,13 @@
       if (cfg && cfg._slow) { speedScale = SPEED_MAP[save.speed] || 1; }
       if (finaleOn) return;
       if (leaving) leaveOff(true); else if (fastFwd) setFast(false);
+      if (cfg.photo) { if (PH) photoFailed(); return; }   // no heart, no streak, no story: just once more
       roundEnded = true; clearHint(); busy = false; sfx.invalid();
       save.lastRes = "fail"; stuckFail(); persistSave();
       $("result-stars").innerHTML = STAR_SVG(false).repeat(3); $("result-cards").replaceChildren();
       $("result-title").textContent = L("이동이 모두 끝났어요");
       const left = cfg.goals.filter(g => goalCurrent(g) < g.target).map(g => L`${GOAL_LABEL[g.type](g)} ${g.target - goalCurrent(g)}개`).join(", ");
-      $("result-copy").textContent = stuckMoves() ? L`다음 도전부터 이 판을 깰 때까지 이동을 ${stuckMoves()}회 더 드려요.` : L("특수 블록끼리 바꾸면 한 번에 많이 지울 수 있어요."); $("result-found").hidden = true;
+      $("result-copy").textContent = cfg.trip && !stuckMoves() ? tripLeft() : stuckMoves() ? L`다음 도전부터 이 판을 깰 때까지 이동을 ${stuckMoves()}회 더 드려요.` : L("특수 블록끼리 바꾸면 한 번에 많이 지울 수 있어요."); $("result-found").hidden = true;
       const cost = contCost(), rw = $("result-reward"); rw.innerHTML = "";
       { const row = document.createElement("div"); row.className = "pre-goals"; row.setAttribute("aria-label", L`남은 목표: ${left}`);   // what was still missing, as pictures
         for (const g of cfg.goals) { const n = g.target - goalCurrent(g); if (n <= 0) continue; const el = document.createElement("div"), b = document.createElement("b"), t = document.createElement("small"); el.className = "pg"; b.className = "tnum"; b.textContent = n.toLocaleString(); t.textContent = GOAL_LABEL[g.type](g); el.append(goalIcon(g), b, t); row.appendChild(el); }
@@ -2657,7 +2663,7 @@
     });
 
     // ---------- Game controls ----------
-    $("game-back").addEventListener("click", () => { if (busy) return; sfx.click(); roundEnded = true; toast(L("레벨을 멈추고 항해선으로 돌아왔어요.")); openLobby(); });
+    $("game-back").addEventListener("click", () => { if (busy && !(PH && PH.focus && !PH.focus.hit)) return; sfx.click(); roundEnded = true; toast(L("레벨을 멈추고 항해선으로 돌아왔어요.")); openLobby(); });
     $("tool-hammer").addEventListener("click", () => {
       if (busy || roundEnded) return;
       if (armedTool === "hammer") { armedTool = null; syncTools(); setStatus(L("망치를 내려놓았어요.")); return; }
@@ -2728,7 +2734,7 @@
       else if ($("arrival").classList.contains("show") && arrival) renderArrival(now);
       else if ($("lobby-screen").classList.contains("active")) { if (now - lastObs > (homeBusy() ? 0 : 30)) { lastObs = now; lobbyGL = false; renderObservatory(now); if (!lobbyGL && mapGL.parentNode === $("observatory")) mapGL.style.visibility = "hidden"; watch3D(ms); } }
       else if ($("map-screen").classList.contains("active")) { renderMap(now); watch3D(ms); }
-      else if ($("game-screen").classList.contains("active")) { updatePhysics(dt); renderBoard(now); }
+      else if ($("game-screen").classList.contains("active")) { updatePhysics(dt); renderBoard(now); tripDraw(now); }
       if ($("detail-modal").classList.contains("show") && detailBody) {
         const s = sizeCanvas($("detail-canvas"));
         if (s) { s.ctx.clearRect(0, 0, s.w, s.h); drawCelestial(s.ctx, s.w / 2, s.h / 2, Math.min(s.w, s.h) * 0.3, detailBody, now); }
@@ -2744,7 +2750,7 @@
     document.addEventListener("visibilitychange", () => { if (document.hidden) music.stop(); else if (save.music && audioCtx) music.start(); });
 
     if (/[?&]debug/.test(location.search)) {
-      window.__so = { isNamed, isKnown, scopeShot, ALBUM, albumSeen, albumOpen, albumCheck, openAlbum, canReach, mapShowProbe, voyLaunches, clockAnim, zoneBake, stretchPlaces, showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
+      window.__so = { photoStart, photoPlan, photoFull, photoFeed, photoTurn, photoShots, focusAt, get PH() { return PH; }, get TR() { return TR; }, tripArrive, tripNow, setProg: (f) => { for (const g of cfg.goals) { const n = Math.floor(g.target * f); if (g.type === "energy") progress.energy = n; else if (g.type === "gem") progress.gems[g.gemId] = n; else progress[g.type] = n; } updateHUD(); }, isNamed, isKnown, scopeShot, ALBUM, albumSeen, albumOpen, albumCheck, openAlbum, canReach, mapShowProbe, voyLaunches, clockAnim, zoneBake, stretchPlaces, showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
         subState, probePath, swingCells, tidalCells, diamondKeys, handleSpecialSwap, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         FarScene, openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, litCell, BEING_OF, touchBeing, ringCells, farState: () => FS, FS: () => FS,
         // tests: how many tiles a swap would clear, with a bonus for those beside a being (0 = not a match)
@@ -2761,16 +2767,25 @@
     fillIcons();
     subInput();
     catalogInit();
-    lobby6Init(); moveInit();
+    lobby6Init(); { const b = $("open-photo"); if (b) b.addEventListener("click", () => { sfx.click(); photoPlan(); }); } moveInit();
     labInit();
     if (ALL_OPEN) openEverything();
     initSpaceBg();
     updateLobby();
     syncTools();
-    setTimeout(voyBoot, 700);
-    if (migratedFromOld) setTimeout(() => toast(L("새 항해가 시작됐어요. 모아 둔 에너지와 도구는 그대로 옮겼어요.")), 800);
-    else if (shipRefund) setTimeout(() => toast(L`우주선 방식이 바뀌어 탐사 포인트 ${shipRefund.toLocaleString()}을 돌려드렸어요.`), 900);
-    else if (speedMoved) { persistSave(); setTimeout(() => toast(L("연출 속도를 '보통'으로 바꿨어요. 설정에서 바꿀 수 있어요.")), 900); }
+    // the loading screen (p1b_boot.html) stays until the home is drawn with its real maps; the first story and the notices wait for it
+    const boot = window.__boot, afterBoot = (f, ms) => boot.gone.then(() => setTimeout(f, ms)), bootT = performance.now();
+    // the Earth of the loading screen settles onto the Earth of the home; anywhere else the home makes its own approach
+    boot.onleave = (ho, el) => {
+      if (!lobbyBody || lobbyBody.id !== "earth") { if (!homeView.introT) homeView.introT = performance.now(); return; }
+      const g = homeGeom(el.offsetWidth, el.offsetHeight); homeView.introT = 0;
+      ho.style.transform = `translateY(${g.ey - ho.offsetTop}px) scale(${g.er / (ho.firstElementChild.offsetWidth * 0.447)})`;   // the globe's radius is 0.447 of its picture's width
+    };
+    (function homeDrawn() { if (lobbyGL || performance.now() - bootT > 4000) boot.ready(); else setTimeout(homeDrawn, 60); })();
+    afterBoot(voyBoot, boot.over ? 700 : 0);   // straight after the loading screen: no moment in which a level could be started under the first story
+    if (migratedFromOld) afterBoot(() => toast(L("새 항해가 시작됐어요. 모아 둔 에너지와 도구는 그대로 옮겼어요.")), 800);
+    else if (shipRefund) afterBoot(() => toast(L`우주선 방식이 바뀌어 탐사 포인트 ${shipRefund.toLocaleString()}을 돌려드렸어요.`), 900);
+    else if (speedMoved) { persistSave(); afterBoot(() => toast(L("연출 속도를 '보통'으로 바꿨어요. 설정에서 바꿀 수 있어요.")), 900); }
     fpsShow(/[?&](debug|fps)/.test(location.search) || !!save.fpsMeter);
     requestAnimationFrame(loop);
   })();

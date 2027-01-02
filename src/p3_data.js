@@ -89,6 +89,7 @@
       star: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.2l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg>`,
       // home v8 (design H2): thin-line instruments, drawn for this game
       omap: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="16" cy="16" r="2.4" fill="currentColor" stroke="none"/><ellipse cx="16" cy="16" rx="7" ry="5" transform="rotate(-18 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="9" transform="rotate(-18 16 16)" stroke-dasharray="2 2.4"/><circle cx="27.6" cy="12.2" r="2.2" fill="currentColor" stroke="none"/></svg>`,
+      ocam: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 10h6l2-4h8l2 4h6v15H4z"/><circle cx="16" cy="17" r="5"/></svg>`,
       opuzzle: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M16 4l5 5-5 5-5-5z"/><path d="M9 11l5 5-5 5-5-5z"/><path d="M23 11l5 5-5 5-5-5z" fill="currentColor"/><path d="M16 18l5 5-5 5-5-5z"/></svg>`,
       oreward: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 25 Q14 18 21 11" stroke-dasharray="1.6 2.6"/><path d="M22 4.5l1.6 4.9 4.9 1.6-4.9 1.6L22 17.5l-1.6-4.9-4.9-1.6 4.9-1.6z" fill="currentColor" stroke="none"/></svg>`,
       osupply: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M10 26h12l-2-13h-8z"/><path d="M12 13a4 4 0 0 1 8 0"/><circle cx="16" cy="19" r="2"/><path d="M16 9V4M12.5 5.5L16 4l3.5 1.5"/></svg>`,
@@ -117,7 +118,7 @@
     const REAL_KEY = "starlightOdysseySave_v5", SAVE_KEY = ALL_OPEN ? REAL_KEY + "_open" : REAL_KEY;
     if (!ALL_OPEN && !OPEN_TRIAL) try { localStorage.removeItem(REAL_KEY + "_open"); } catch (_) {}   // the trial copy has done its work
     if (ALL_OPEN) try { if (!localStorage.getItem(SAVE_KEY) && localStorage.getItem(REAL_KEY)) localStorage.setItem(SAVE_KEY, localStorage.getItem(REAL_KEY)); } catch (_) {}
-    const GAME_VERSION = "6.0";
+    const GAME_VERSION = "7.0";
     const OLD_SAVE_KEY = "starlightOdysseySave_v4";
 
     const GEMS = [

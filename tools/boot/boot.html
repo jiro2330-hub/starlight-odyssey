@@ -1,0 +1,76 @@
+<body>
+  <!-- The loading screen: one unbroken dive from the far galaxies through the Milky Way and the Solar System down to the Earth. It stands first in the page with its own pictures
+       and letters inside, so it shows before the big files below are read. Made by tools/boot/make_boot.py from tools/boot/boot.html: edit that one.
+       Only transform and opacity move, which a browser can keep going even while the scripts below hold the main thread. -->
+  <style>
+/*FONT*/
+    #boot { position: fixed; inset: 0; z-index: 9990; overflow: hidden; background: #000; color: #fff; font-family: BootSans, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; transition: opacity .5s; cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: none; }
+    #boot.off { opacity: 0; }   /* still takes the finger until it is gone: a second tap must not press the home behind it */
+    #boot * { position: absolute; }
+    #boot img { display: block; max-width: none; -webkit-user-drag: none; }
+    #boot .o { left: 50%; top: calc(40.3 * var(--vh)); }
+    /* every picture is a layer of one and the same dive: make_boot.py writes the steps (see LAYERS there) */
+    #boot .o { width: calc(var(--w) * var(--vw)); margin: calc(var(--w) * var(--vw) / -2); }
+    #boot .de { --w: 100; width: calc(max(125 * var(--vh), 125 * var(--vw))); margin: calc(max(125 * var(--vh), 125 * var(--vw)) / -2); }
+    #boot .st { --w: 100; width: calc(max(170 * var(--vh), 170 * var(--vw))); margin: calc(max(170 * var(--vh), 170 * var(--vw)) / -2); }
+    #boot .ga { --w: 34; } #boot .mw { --w: 125; } #boot .ou { --w: 150; } #boot .inn { --w: 190; } #boot .mo { --w: 15; }
+    #boot .ho { left: 50%; top: calc(40.3 * var(--vh)); width: 0; height: 0; transition: transform .5s cubic-bezier(.3,0,.2,1); }
+    #boot .ho img { --e: min(92 * var(--vw), 46 * var(--vh)); left: 0; top: 0; width: calc(var(--e)); margin: calc(var(--e) / -2); }
+/*ZOOM*/
+    #boot .lab { left: 0; right: 0; top: calc(72 * var(--vh)); text-align: center; opacity: 0; }
+    #boot .lab::before { content: ""; position: absolute; inset: calc(-5 * var(--vh)) 0; background: radial-gradient(closest-side, rgba(0,0,0,.7), transparent); }
+    #boot .lab b { position: relative; display: block; }
+    #boot .lab b { font-weight: 800; font-size: clamp(1.625rem, calc(8 * var(--vw)), 2.375rem); line-height: 1.15; letter-spacing: -.03em; }
+    #boot .l1 { animation: bt-lab 1.7s .1s both; } #boot .l2 { animation: bt-lab 1.5s 1.75s both; } #boot .l3 { animation: bt-lab 2s 3.25s both; }
+    @keyframes bt-lab { 0%, 100% { opacity: 0; } 22%, 78% { opacity: 1; } }
+    #boot .name { left: 0; right: 0; top: calc(68 * var(--vh)); text-align: center; }
+    #boot .name b { position: static; display: block; font-weight: 800; font-size: clamp(3.5rem, calc(19 * var(--vw)), 5.75rem); line-height: 1; letter-spacing: -.04em; animation: bt-ttl 1.1s 5.5s cubic-bezier(.1,.7,.2,1) both; }
+    #boot .name span { position: static; display: block; margin-top: 14px; font-weight: 600; font-size: clamp(1rem, calc(4.6 * var(--vw)), 1.25rem); line-height: 1.3; animation: bt-up .8s 5.9s both; }
+    @keyframes bt-ttl { from { opacity: 0; transform: scale(1.25); } to { opacity: 1; transform: none; } }
+    @keyframes bt-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes bt-in { from { opacity: 0; } to { opacity: 1; } }
+    #boot .bar { left: 50%; bottom: calc(max(5 * var(--vh), var(--sab) + 20px)); width: calc(42 * var(--vw)); height: 3px; margin-left: calc(-21 * var(--vw)); border-radius: 2px; background: #2B3B5C; overflow: hidden; }
+    #boot .bar i, #boot .bar u { inset: 0; background: #fff; transform-origin: 0 50%; }
+    #boot .bar i { animation: bt-bar 6.6s cubic-bezier(.3,.1,.3,1) both; }
+    #boot .bar u { transform: scaleX(0); transition: transform .25s; }
+    #boot.rdy .bar u { transform: none; }
+    @keyframes bt-bar { from { transform: scaleX(0); } to { transform: scaleX(.92); } }
+    #boot .tip { left: 0; right: 0; bottom: calc(max(5 * var(--vh), var(--sab) + 20px) + 14px); text-align: center; font-weight: 600; font-size: 0.875rem; line-height: 1.4; animation: bt-in .5s 1.1s both; }
+    #boot[lang=en] .name b { font-size: clamp(2.75rem, calc(14 * var(--vw)), 4.25rem); }
+    @media (min-width: 700px) { #boot .name b { font-size: 8rem; } #boot[lang=en] .name b { font-size: 6.5rem; } #boot .lab b { font-size: 3.25rem; } #boot .name span { font-size: 1.75rem; } #boot .tip { font-size: 1.125rem; } }
+    /* less motion asked for: the last picture at once */
+    @media (prefers-reduced-motion: reduce) { #boot .o:not(.s7), #boot .lab { display: none; } #boot .o, #boot .ho img, #boot .name b, #boot .name span, #boot .tip { animation: none; } }
+  </style>
+  <div id="boot" lang="ko" role="status">
+    <img class="o de" src="{{deep.webp}}" alt=""><img class="o ga" src="{{galaxy.webp}}" alt=""><img class="o mw" src="{{mw.webp}}" alt="">
+    <img class="o st s1" src="{{stars.webp}}" alt=""><img class="o st s2" alt=""><img class="o st s3" alt=""><img class="o st s4" alt=""><img class="o st s5" alt=""><img class="o st s6" alt=""><img class="o st s7" alt="">
+    <img class="o ou" src="{{outer.webp}}" alt=""><img class="o inn" src="{{inner.webp}}" alt=""><img class="o mo" src="{{moon.webp}}" alt=""><div class="ho"><img src="{{earth.webp}}" alt=""></div>
+    <div class="lab l1"><b data-en="Distant galaxies">먼 은하들</b></div><div class="lab l2"><b data-en="The Milky Way">우리은하</b></div><div class="lab l3"><b data-en="The Solar System">태양계</b></div>
+    <div class="name"><b data-en="Byeolnaru">별나루</b><span data-en="From Earth to the edge of the universe">지구에서 우주의 끝까지</span></div>
+    <div class="tip" data-en="Tap to skip">화면을 누르면 넘어가요</div><div class="bar"><i></i><u></u></div>
+  </div>
+  <script>
+    // It leaves when the home is drawn (ready(), called from p7_ui.js) and the name has been read, or at once after a tap. If the game never calls,
+    // it leaves by itself a while after the page has loaded; if the page never finishes loading, a tap opens it again. So it can never lock the player out.
+    (function () {
+      var el = document.getElementById("boot"), q = location.search, t0 = performance.now(), ready = false, tap = false, slow = false, out = null, B = window.__boot = { over: false };
+      B.gone = new Promise(function (f) { out = f; });
+      var st = el.querySelectorAll(".st"); for (var i = 1; i < st.length; i++) st[i].src = st[0].src;   // the same stars, turned
+      var finish = function () { B.over = true; if (el) el.remove(); el = null; out(); };
+      if (navigator.webdriver && !/[?&]boot/.test(q)) { B.ready = function () {}; finish(); return; }   // the automatic tests go straight to the home (boot_screen.py asks for it with ?boot)
+      var en = false; try { var v = localStorage.getItem("starlightLang"); en = v === "en" || v !== "ko" && !/^ko/i.test(navigator.language || ""); } catch (_) { en = !/^ko/i.test(navigator.language || ""); }
+      if (en) { el.lang = "en"; el.querySelectorAll("[data-en]").forEach(function (x) { x.textContent = x.dataset.en; }); }
+      var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, MIN = calm ? 900 : 7200, leaving = false;
+      var leave = function () {
+        if (leaving || !ready) return; var left = MIN - (performance.now() - t0);
+        if (!tap && left > 0) { setTimeout(leave, left + 5); return; } leaving = true;   // a timer may fire a hair early: ask again
+        if (B.onleave) B.onleave(el.querySelector(".ho"), el); el.classList.add("off"); setTimeout(finish, 520);
+      };
+      B.ready = function () { if (ready) return; ready = true; el.classList.add("rdy"); leave(); };
+      var say = function (t) { el.querySelector(".tip").textContent = t; };
+      el.addEventListener("click", function () { if (slow && !ready) { location.reload(); return; } if (tap) return; tap = true; if (!ready) say(en ? "Almost there" : "거의 다 됐어요"); leave(); });
+      // a file that never arrives holds up the whole game: say so, and let a tap open it afresh (it still goes on by itself if the file comes after all)
+      setTimeout(function () { if (ready || !el) return; slow = true; say(en ? "The connection is slow. Tap to reload" : "인터넷이 느려요. 누르면 다시 열어요"); }, 25000);
+      window.addEventListener("load", function () { setTimeout(B.ready, 8000); });
+    })();
+  </script>

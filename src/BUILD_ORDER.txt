@@ -1,4 +1,5 @@
 p1_head.html
+p1b_boot.html
 p2_body.html
 p3_data.js
 p65_space3d.js
@@ -36,6 +37,8 @@ p67e_catalog.js
 p67b_econ.js
 p67c_sub.js
 p67f_lobby6.js
+p67k_trip.js
+p67l_photo.js
 p7a_coach.js
 p7b_move.js
 p7_ui.js

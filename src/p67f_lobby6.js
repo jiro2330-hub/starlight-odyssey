@@ -315,8 +315,9 @@
         const e = VOY_HIST[voyFired()];
         if (!e) return { big: L("우주 탐사의 역사"), line: L("우리 우주선 개발로 넘어가요"), frac: 1, next: "" };
         const prevAt = e.i ? VOY_HIST[e.i - 1].at : 0, got = Math.max(0, v.hi - prevAt);
-        const yr = new Date(Date.UTC(2000, 0, 1, 12) + voyClock() * 86400000).getUTCFullYear();
-        const what = voyWhat(e), left = Math.max(1, e.cost - got);
+        const yr = voyYear();
+        const what = voyWhat(e), left = Math.max(1, e.cost - got), tn = tripNext();
+        if (tn) return { big: L`${yr}년`, line: `${tn.name} · ${tn.title}`, frac: Math.min(1, v.hi / VOY_H_TOTAL), next: tn.res };
         return { big: L`${yr}년`, line: L`다음: ${what}까지 ${left}판`, frac: Math.min(1, v.hi / VOY_H_TOTAL), next: left === 1 ? (e.kind === "L" ? L`${e.p.name} 발사 장면` : e.p.key === "apollo11" ? voyWhat(e) : L`${e.p.name} 소식`) : "" };
       }
       if (v.act === 2) {

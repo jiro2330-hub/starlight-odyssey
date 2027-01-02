@@ -1328,6 +1328,44 @@
     @media (max-height: 600px) { #game-screen .gh-r, #warp-orbit { width: 116px !important; } #warp-orbit { height: 81px !important; } #game-screen .moves-box strong { font-size: 2.25rem !important; } #game-screen .status-line { font-size: 0.75rem; margin-top: 4px; line-height: 1.3; } #game-screen .board-stage { margin-top: 4px; min-height: 220px; } #game-screen .gh-cap { font-size: 0.75rem; padding: 0; } }
     @media (max-height: 700px) { #game-screen .moves-box strong { font-size: 2.75rem; } #game-screen .gh-r, #warp-orbit { width: 150px; } #warp-orbit { height: 105px; } #game-screen .tool-btn .orb { width: 48px; height: 48px; } #game-screen .tool-btn .orb svg { width: 44px; height: 44px; } }
     html[lang="en"] #game-screen .tool-row .tool-btn { white-space: normal; text-align: center; line-height: 1.1; }
+    /* the journey above the board: scene behind the numbers, one line of route under them */
+    #game-screen > #trip-cv, #game-screen > #trip-fx { position: absolute; left: 0; width: 100%; pointer-events: none; display: none; }
+    #game-screen > #trip-cv { z-index: 0; } #game-screen > #trip-fx { top: 0; height: 100%; z-index: 5; }
+    #game-screen.trip > #trip-cv, #game-screen.trip > #trip-fx { display: block; }
+    #game-screen.trip #warp-orbit { visibility: hidden; } #game-screen.trip .gh-cap { display: none; }
+    #game-screen > .trip-bar { z-index: 2; } .trip-bar { padding: 4px 6px 5px; color: #F4F8FF; } .trip-bar[hidden] { display: none; }
+    .trip-bar p { margin: 0 0 3px; text-align: center; font-size: 0.9375rem; font-weight: 800; }
+    .tb-row { display: flex; align-items: center; gap: 12px; font-size: 0.875rem; font-weight: 700; white-space: nowrap; }
+    .tb-track { position: relative; flex: 1; margin: 0 6px; height: 4px; border-radius: 2px; background: #2B4270; }
+    .tb-track i { position: absolute; inset: 0; border-radius: 2px; background: #FFFFFF; transform: scaleX(0); transform-origin: 0 50%; }
+    .tb-track b { position: absolute; top: 50%; left: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 0 0 4px rgba(134, 182, 255, 0.45); }
+    /* the picture Hubble sends down */
+    @media (min-height: 760px) { #game-screen.photo .game-hud { min-height: calc(var(--vh) * 23); } }
+    #game-screen > .ph-shot { position: absolute; inset: 0; z-index: 8; width: 100%; background: none; border: 0; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+    .ph-shot.hit span { visibility: hidden; }
+    .ph-shot span { pointer-events: none; position: absolute; left: 50%; bottom: calc(var(--sab) + 26px); transform: translateX(-50%); min-width: 16rem; min-height: 60px; padding: 16px 22px; border-radius: 30px; background: #FFFFFF; color: #05070F; font: 800 1.125rem var(--sans); white-space: nowrap; }
+    #game-screen .goal-pill.lit { border-color: var(--lit); } #game-screen .goal-pill.lit span { white-space: nowrap; }
+    .ph-card, .ph-plan { position: fixed; inset: 0; z-index: 110; background: #000; color: #F4F8FF; font-family: var(--sans); display: flex; flex-direction: column; word-break: keep-all; overflow-y: auto; padding: var(--sat) 0 var(--sab); }
+    .ph-card { opacity: 0; transition: opacity 0.5s; } .ph-card.show { opacity: 1; }
+    .ph-top { flex: 1 1 auto; min-height: min(calc(var(--vh) * 44), 100%); position: relative; } .ph-top > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } .ph-top > [hidden] { display: none; }
+    .ph-tab { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 20px 0; } .ph-tab button { min-height: 44px; border-radius: 22px; border: 1.4px solid #34507E; background: #000; color: #F4F8FF; font: 700 0.9375rem var(--sans); } .ph-tab .on { border-color: #86B6FF; background: #16294D; }
+    .ph-txt { padding: 14px 22px 0; } .ph-txt h2, .ph-brief h2 { margin: 0 0 10px; font-size: 1.375rem; font-weight: 800; } .ph-txt p, .ph-brief p { margin: 0 0 8px; font-size: 1rem; line-height: 1.5; } .ph-txt i { font-style: normal; font-size: 0.8125rem; color: #C6D4EE; }
+    .ph-got { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; text-align: center; } .ph-got span { display: flex; flex-direction: column; align-items: center; gap: 4px; } .ph-got svg { width: 34px; height: 34px; } .ph-got b { font-size: 0.875rem; font-weight: 700; } .ph-am { display: block; margin-bottom: 8px; font-size: 1rem; color: #FFD76A; }
+    .ph-btn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 22px 18px; margin-top: auto; position: sticky; bottom: 0; background: #000; } .ph-btn button { min-height: 50px; border-radius: 25px; border: 1.4px solid #86B6FF; background: #000; color: #F4F8FF; font: 700 1rem var(--sans); cursor: pointer; } .ph-btn .on { grid-column: 1 / -1; background: #FFFFFF; color: #05070F; border-color: #FFFFFF; }
+    .ph-plan header { display: flex; align-items: center; gap: 10px; padding: 10px 14px; } .ph-plan header strong { flex: 1; font-size: 1.25rem; font-weight: 800; } .ph-plan header b { font-size: 1.0625rem; color: #FFD76A; white-space: nowrap; }
+    .ph-lead { margin: 4px 20px 14px; font-size: 1rem; line-height: 1.5; } .ph-list { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 20px; }
+    .ph-list button { display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 18px; border: 1.4px solid #34507E; background: #060B18; color: #F4F8FF; font-family: var(--sans); text-align: left; cursor: pointer; }
+    .ph-cut { flex: none; width: 84px; height: 84px; border-radius: 12px; overflow: hidden; background: #05070F; } .ph-cut.big { display: block; width: min(56vw, calc(var(--vh) * 26)); height: min(56vw, calc(var(--vh) * 26)); margin: 0 auto 16px; border-radius: 16px; }
+    .ph-th { display: block; width: 100%; height: 100%; background: center / cover; } .ph-th.yet { filter: blur(7px) brightness(0.75); transform: scale(1.15); }
+    .ph-nm { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .ph-nm b { font-size: 1.0625rem; } .ph-nm small { font-size: 0.9375rem; color: #A9CBFF; } .ph-stars svg { width: 20px; height: 20px; margin-right: 2px; }
+    .ph-brief { padding: 4px 22px 0; } .ph-brief h2 { text-align: center; } .ph-brief ol { margin: 0 0 14px; padding-left: 1.4em; font-size: 1rem; line-height: 1.5; } .ph-brief li { margin-bottom: 8px; } .ph-brief p { text-align: center; font-size: 0.9375rem; }
+    .ph-want { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; text-align: center; } .ph-want span { display: flex; flex-direction: column; align-items: center; gap: 4px; } .ph-want svg { width: 28px; height: 28px; } .ph-want b { font-size: 0.875rem; }
+    /* the launch you do yourself: hold to light the engines, touch to let the stage go */
+    .lx-do{position:absolute;left:0;right:0;bottom:calc(var(--vh)*9 + 14px);display:none;flex-direction:column;align-items:center;gap:12px;pointer-events:none;font-family:var(--sans);color:#F4F8FF}
+    .lx-do.show{display:flex}.lx-do svg{width:112px;height:112px;overflow:visible;filter:drop-shadow(0 0 8px rgba(0,0,0,.7))}
+    .lx-do p{margin:0;padding:0 24px;font-size:1.125rem;font-weight:800;text-align:center;word-break:keep-all;text-shadow:0 0 4px #000,0 1px 10px #000}
+    .launch-ov.play .lx-cap{transition:opacity .35s}.launch-ov.play.quiet .lx-cap{opacity:0}
+    .launch-ov.play .lx-count{top:15%;font-size:2.75rem}.launch-ov.play .lx-story{bottom:calc(var(--vh)*9 + 28px)}
 
     #game-screen .gh-cap span { white-space: nowrap; }
     @media (max-width: 340px) { .sub-game .sg-tt b { font-size: 1.0625rem; } .sub-game .sg-head .sg-badge { font-size: 0.875rem; } .sub-game .sg-act { padding: 0 12px; } #game-screen .gh-cap { flex-wrap: wrap; } }

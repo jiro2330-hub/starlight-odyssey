@@ -388,6 +388,7 @@
       }
       bCtx.globalAlpha = 1;
       try { fxDrawOver(bCtx, now); } catch (err) { cine = []; shards = []; console.warn(err); }   // one bad frame must never stop the game
+      if (cfg && cfg.photo) photoFrame(bCtx, pad, cell, now);
       if (cfg && cfg.mission && cfg.mission.kind === "beep") try { beepDrawOver(bCtx, pad, cell, now); } catch (_) {}
       try { dronesDraw(bCtx, pad, cell, now); } catch (_) { drones = []; }
       if (flashT > 0) { bCtx.save(); bCtx.globalCompositeOperation = "source-atop"; bCtx.fillStyle = `rgba(255,248,230,${(flashT * 0.45).toFixed(3)})`; bCtx.fillRect(0, 0, size, size);  bCtx.restore(); }
@@ -653,7 +654,7 @@
           }
         }
       }
-      farCleared(clearedCells);
+      farCleared(clearedCells); tripFeed(clearedCells);
       // the boss takes a hit for every tile cleared right beside it (and from beams through it)
       if (boss && boss.hp > 0) {
         let hit = bossBonus; bossBonus = 0;
@@ -890,7 +891,9 @@
         first = false; active = null;
       }
       if (fever >= 100 && !allGoalsDone()) await warpNukeDrop();
+      if (cfg.photo) await photoShots();
       if (allGoalsDone()) { await onLevelClear(); return; }
+      if (cfg.photo && !noWorld && cfg._turnMark !== moveNo) { cfg._turnMark = moveNo; photoTurn(); }
       // after each move the place itself takes a turn (clouds spread, asteroids drift, storms turn...)
       if (!noWorld && cfg._turnMark !== moveNo) {
         cfg._turnMark = moveNo;

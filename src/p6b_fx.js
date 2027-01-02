@@ -378,7 +378,7 @@
     function phenSeen(id) {
       if (!PHEN_MAP[id]) return;
       if (!save.phen) save.phen = {};
-      if (save.phen[id]) return;
+      if (save.phen[id] || (cfg && cfg.photo)) return;   // not over the picture being taken
       save.phen[id] = Date.now(); persistSave();
       const p = PHEN_MAP[id], el = $("phen-card"); if (!el) return;
       el.querySelector(".pc-k").textContent = L("새 우주 현상 발견");

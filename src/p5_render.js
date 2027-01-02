@@ -947,6 +947,7 @@
       else if (g.type === "alien" || g.type === "foe") drawBeing(ctx, g.who, 38, 0, { side: 1, awake: 1 });
       else if (g.type === "cloud") drawAcidCloud(ctx, 14, 0, 3);
       else if (g.type === "fog") drawNebulaFog(ctx, 34, 0, 4, !!g.dust);
+      else if (g.type === "mission" && g.kind === "photo") { ctx.lineWidth = 2.6; ctx.lineJoin = "round"; ctx.strokeStyle = "#F4F8FF"; ctx.beginPath(); ctx.roundRect(-15, -9, 30, 21, 4); ctx.moveTo(-6, -9); ctx.lineTo(-4, -14); ctx.lineTo(4, -14); ctx.lineTo(6, -9); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 1.5, 6, 0, TAU); ctx.stroke(); }
       else if (g.type === "mission") { drawMissionMark(ctx, 34, g.kind, 1, 0, 5); if (g.kind === "rover") drawRover(ctx, 34, false, 0); if (g.kind === "beep") drawSputnik(ctx, 3, -2, 6.5, 0); }
       else if (g.type === "boss") drawBoss(ctx, 0, 0, 9.5, { kind: cfg && cfg.boss ? cfg.boss.kind : "comet", hp: 0, max: 1, alive: 1, flash: 0 }, 0);
       else {   // starlight energy: the same little sun as its icon

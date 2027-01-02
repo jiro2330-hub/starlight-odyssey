@@ -113,6 +113,7 @@
       save.missions = m; return m;
     }
     function track(k, n = 1) {
+      if (PH && cfg && cfg.photo) return;   // a photo mission costs no heart, so it does not count for the daily tasks
       const m = ensureMissions();
       for (const x of [...m.daily, m.weekly]) if (x.k === k && x.p < x.n) x.p = Math.min(x.n, x.p + n);
       save.stats[k] = (save.stats[k] || 0) + n;
@@ -425,6 +426,7 @@
         const rnd = seeded("sky" + d.id);
         for (let i = 0; i < 120; i++) { const x = rnd() * w, y = rnd() * h, r = rnd() * 0.9 + 0.2; ctx.globalAlpha = 0.2 + rnd() * 0.55; ctx.fillStyle = "#EAF0FF"; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
         ctx.globalAlpha = 1;
+        if (tripNext()) return;   // the journey has its own scene there
         // the world sits inside the orbit line of the header
         const a = $("warp-orbit").getBoundingClientRect(), b = cv.getBoundingClientRect(), k = a.width / 200, X = a.left - b.left + 104 * k, Y = a.top - b.top + 66 * k, R = 54 * k, dpr = Math.min(3, window.devicePixelRatio || 1);
         ctx.save(); ctx.translate(X, Y);

@@ -45,7 +45,7 @@ async def main():
         await cx.close(); cx = await b.new_context(viewport={'width': 390, 'height': 844}, locale='ko-KR', has_touch=True, is_mobile=True); pg = await cx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(ROOT + 'index.html?debug&story'); await pg.wait_for_timeout(3000)
         await pg.evaluate("()=>{const S=__so,s=S.save;s.voy.seen.intro=1;let e=[];while(!e.some(x=>x.kind==='launch'&&x.e.p.key==='mariner4'))e=S.voyOnClear();window.__e=e;document.querySelectorAll('.show').forEach(x=>x.classList.remove('show'));S.voyLaunches(e)}"); await pg.wait_for_timeout(3500)
-        await two(); await pg.wait_for_timeout(900); await two(); await pg.wait_for_timeout(900); cl = "()=>{const c=__so.clockAnim;return [c.dur,(performance.now()-c.t0)/c.dur,__so.mapState.zoom]}"; q = await pg.evaluate(cl); await shot('떠남1'); await pg.wait_for_timeout(600); q2 = await pg.evaluate(cl); await shot('떠남2')
+        await pg.evaluate("()=>document.querySelector('.lx-skip').click()"); await pg.wait_for_timeout(900); cl = "()=>{const c=__so.clockAnim;return [c.dur,(performance.now()-c.t0)/c.dur,__so.mapState.zoom]}"; q = await pg.evaluate(cl); await shot('떠남1'); await pg.wait_for_timeout(600); q2 = await pg.evaluate(cl); await shot('떠남2')
         ck('지도에서 떠나는 모습이 가까이 보임', q[0] == 3500 and q[1] < 0.9 and q[2] > 5, (q, q2)); await pg.touchscreen.tap(195, 330); await pg.touchscreen.tap(195, 330); await pg.wait_for_timeout(400); q = await pg.evaluate(cl); ck('지도도 두 번 터치로 끝', q[1] >= 1, q); await shot('떠남3')
         await b.close()
     ck('오류 없음', not errs, errs[:3]); print('실패' if bad else '통과', bad); sys.exit(1 if bad else 0)
