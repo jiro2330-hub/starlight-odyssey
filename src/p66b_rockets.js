@@ -81,7 +81,8 @@
       spitzer: ["delta2", { name: L("델타 II 헤비") }], rosetta: ["ariane5", { name: L("아리안 5 G+") }], newhorizons: ["atlas5", { name: L("아틀라스 V 551") }],
       dawn: ["delta2", { name: L("델타 II 헤비") }], kepler: ["delta2", { name: L("델타 II") }], hayabusa2: ["h2a", { name: L("H-IIA") }],
       osirisrex: ["atlas5", { name: L("아틀라스 V 411"), boosters: 1 }], lucy: ["atlas5", { name: L("아틀라스 V 401"), boosters: 0 }],
-      dart: ["falcon9", { name: L("팰컨 9") }], jwst: ["ariane5", { name: L("아리안 5 ECA") }], hipparcos2: null
+      dart: ["falcon9", { name: L("팰컨 9") }], jwst: ["ariane5", { name: L("아리안 5 ECA") }], hipparcos2: null,
+      falcon9: ["falcon9", { rec: "pad" }], starship5: ["starship"], starship16: ["starship"]
     };
     const rocketFor = (key) => { const m = PROBE_ROCKET[key]; if (!m) return null; return Object.assign({}, ROCKET[m[0]], m[1] || {}, { base: m[0] }); };
     const OUR_ROCKET = () => Object.assign({}, ROCKET.starship, { name: L("스타십 · 우리 우주선"), base: "starship", ours: 1 });

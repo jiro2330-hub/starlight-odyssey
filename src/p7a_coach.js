@@ -13,20 +13,23 @@
     function coachStep(o) {
       if (coachNow) coachNow("gone");
       return new Promise(res => {
-        const el = document.createElement("div"); el.id = "coach"; el.className = o.until ? "do" : "tell"; el.setAttribute("role", "status");
-        el.innerHTML = `<i class="co-hole"></i><div class="co-tx"><p></p>${o.until ? "" : `<small>${L("화면을 터치하면 넘어가요")}</small>`}</div><i class="co-hand">${HAND_SVG}</i><button type="button" class="co-skip">${L("안내 그만 보기")}</button>`;
-        el.querySelector("p").textContent = o.text; document.body.appendChild(el);
+        const el = document.createElement("div"); el.id = "coach"; el.className = (o.until ? "do" : "tell") + (o.lesson ? " lesson" : ""); el.setAttribute("role", "status");
+        el.innerHTML = `<i class="co-hole"></i><div class="co-tx"><b class="co-tag" hidden></b><p></p>${o.until ? "" : `<small>${L("화면을 터치하면 넘어가요")}</small>`}</div><i class="co-hand">${HAND_SVG}</i><button type="button" class="co-skip">${L("건너뛰기")}</button>`;
+        el.querySelector("p").textContent = o.text; if (o.tag) { const t = el.querySelector(".co-tag"); t.hidden = false; t.textContent = o.tag; } document.body.appendChild(el);
         const hole = el.querySelector(".co-hole"), tx = el.querySelector(".co-tx"), hand = el.querySelector(".co-hand"); let done = false, timer = 0; const t0 = performance.now();
         const end = (how) => { if (done) return; done = true; clearInterval(timer); coachNow = null; el.remove(); res(how); };
         const place = () => {
           if (o.alive && !o.alive()) { end("gone"); return; } if (o.until && o.until()) { end("next"); return; }
+          el.style.visibility = (o.hide && o.hide()) || document.querySelector(o.over ? ".story-ov.show, .ship-up.show" : ".modal.show, .story-ov.show") ? "hidden" : "";   // a window opened meanwhile lies on top
           const r = o.rect(), H = innerHeight, p = 6; if (!r) return;
           Object.assign(hole.style, { left: r.left - p + "px", top: r.top - p + "px", width: r.width + p * 2 + "px", height: r.height + p * 2 + "px" });
           const above = r.top + r.height / 2 > H * 0.5; el.classList.toggle("low", r.top + r.height > H - 90); tx.style.top = above ? "auto" : r.top + r.height + p + 22 + "px"; tx.style.bottom = above ? H - r.top + p + 22 + "px" : "auto";
+          if (o.lesson) { const q = tx.getBoundingClientRect(), lo = 64, hi = H - 76 - q.height; if (q.top < lo || q.top > hi) { tx.style.bottom = "auto"; tx.style.top = Math.max(lo, Math.min(hi, q.top)) + "px"; } }   // a light as large as the board leaves no room beside it: the words stay on the screen
           const h = o.hand && o.hand(); hand.hidden = !h; if (h) { hand.classList.toggle("tap", h.length < 2); hand.style.left = h[0][0] + "px"; hand.style.top = h[0][1] + "px"; if (h[1]) { hand.style.setProperty("--dx", h[1][0] - h[0][0] + "px"); hand.style.setProperty("--dy", h[1][1] - h[0][1] + "px"); } }
         };
         el.querySelector(".co-skip").addEventListener("click", (e) => { e.stopPropagation(); sfx.click(); end("skip"); });
-        if (!o.until) el.addEventListener("click", () => { if (performance.now() - t0 > 350) { sfx.click(); end("next"); } });
+        let down = !matchMedia("(pointer: coarse)").matches; el.addEventListener("pointerdown", () => { down = true; });   // a finger that was already on the screen and is only lifted does not count
+        if (!o.until) el.addEventListener("click", () => { if (down && performance.now() - t0 > 350) { sfx.click(); end("next"); } });
         coachNow = end; place(); if (!done) timer = setInterval(place, 100);
       });
     }
@@ -43,8 +46,7 @@
     const inGame = (c0) => cfg === c0 && !roundEnded && $("game-screen").classList.contains("active");
     // the board is at rest: nothing falls, no scene runs, no window lies on top
     async function coachRest(c0) {
-      for (let i = 0, ok = 0; i < 400; i++) {
-        if (!inGame(c0)) return false;
+      for (let ok = 0; inGame(c0);) {   // as long as it takes: a window or a story card may stay open for minutes
         const calm = !busy && !finaleOn && !$("warp").classList.contains("active") && !document.querySelector(".modal.show, .story-ov.show") && grid.every(q => q.every(t => !t || !t.falling));
         ok = calm ? ok + 1 : 0; if (ok > 3) return true; await new Promise(r => setTimeout(r, 90));
       }
@@ -66,16 +68,16 @@
     }
     // called when a level starts (just after its board has been made)
     function coachLevel() {
-      if (!coachOn()) return; const T = tut(), c0 = cfg, re = !!T.re; if (T.off && !re) return;
+      if (!coachOn()) return null; const T = tut(), c0 = cfg, re = !!T.re; if (T.off && !re) return null;
       const one = re || (cfg.level === 1 && !T.l1), two = re ? !cfg.world && !cfg.boss && !cfg.hist && !cfg.mission : cfg.level === 2 && !T.l2, three = re || (cfg.level === 3 && !T.l3);
-      if (!one && !two && !three) return;
+      if (!one && !two && !three) return null;
       const four = two ? coachFour() : null;
-      (async () => {
+      return (async () => {
         const alive = () => inGame(c0), still = async (o) => { if (!(await coachRest(c0))) return false; const how = await coachStep(Object.assign({ alive }, o)); if (how === "skip") { save.tut = { off: 1 }; persistSave(); return false; } return how === "next"; };
         const push = async (mv, text) => { if (!(await coachRest(c0))) return false; const m = movesLeft, lit = pushRect(mv), W = innerWidth; clearHint(); return still({ text, rect: () => innerWidth === W ? lit : pushRect(mv), hand: () => mv.map(cellMid), until: () => movesLeft < m }); };
         await new Promise(r => setTimeout(r, 500)); if (!(await coachRest(c0))) return;
         if (four) {
-          tutDone("l2");
+          tutDone("l2"); met().s_row = 1;
           if (!(await push(four, L("네 개를 한 줄로 맞춰 보세요. 탐사선이 생겨요.")))) return;
           if (!(await coachRest(c0))) return;
           let at = null; for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) { const t = grid[r][c]; if (t && (t.special === "row" || t.special === "column")) at = { r, c }; }
@@ -102,4 +104,30 @@
         const how = await coachStep({ text, rect: () => elRect(id), alive }); if (how === "skip") { save.tut = { off: 1 }; persistSave(); return; } if (how === "gone") return;
       }
     }
-    function coachAgain() { save.tut = { re: 1 }; persistSave(); closeModal("settings-modal"); if ($("lobby-screen").classList.contains("active")) coachHome().then(() => toast(L("퍼즐 안내는 다음 판에서 나와요."))); else toast(L("퍼즐 안내는 다음 판에서 나와요.")); }
+    // our own ship, once it can fly (act 3): where to choose the next place, and in the workshop the engine, the modules and the breakthrough
+    const shipDue = (k) => coachOn() && save.voy.act >= 3 && !ALL_OPEN && !met()[k];
+    async function coachShipHome() {
+      if (!shipDue("o_fly")) return;
+      const alive = () => $("lobby-screen").classList.contains("active") && !document.querySelector(".modal.show, .story-ov.show, .launch-ov.show, .travel.show");
+      await new Promise(r => setTimeout(r, 450)); if (!alive() || coachNow) return; met().o_fly = 1; persistSave();
+      for (const [id, text] of [["open-map", L("이제 우리 우주선으로 직접 날아가요. 다음에 갈 곳은 지도에서 볼 수 있어요.")], ["open-shop", L("더 먼 곳은 우주선을 업그레이드해야 갈 수 있어요. 정비소에서 해요.")]])
+        if (await coachStep({ text, rect: () => elRect(id), alive }) !== "next") return;
+    }
+    // the first time something only happened along the way: its line on the result opens the scene
+    async function coachNews() {
+      if (!coachOn() || ALL_OPEN || met().o_news) return;
+      const q = () => document.querySelector("#result-modal.show .rc-news"), alive = () => !!q() && !document.querySelector(".launch-ov.show");
+      const L0 = save.level; for (let ok = 0; ok < 5;) { await new Promise(r => setTimeout(r, 300)); if (save.level !== L0 || $("lobby-screen").classList.contains("active")) return; ok = alive() && !coachNow && !document.querySelector(".story-ov.show") ? ok + 1 : 0; }   // the cards before the result may stay as long as they like
+      met().o_news = 1; persistSave();
+      q().scrollIntoView({ block: "center" }); await coachStep({ text: L("그사이 일어난 일은 한 줄로 알려 드려요. 누르면 그 장면을 볼 수 있어요."), rect: () => { const e = q(); return e && e.getBoundingClientRect(); }, alive, over: 1 });
+    }
+    async function coachShipShop() {
+      if (!shipDue("o_ship")) return;
+      const alive = () => $("shop-modal").classList.contains("show") && shopTab === "ship" && !upgrading;
+      await new Promise(r => setTimeout(r, 500)); if (!alive() || coachNow) return; met().o_ship = 1; persistSave();
+      const at = (q) => () => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; };
+      for (const [q, text] of [["#shop-list .eng-row", L("탐사 포인트로 엔진을 강화하면 더 먼 구간이 열려요.")], ["#shop-list .mod-row", L("모듈은 모두 10개예요. 하나 달 때마다 탐사에 도움이 돼요.")], ["#shop-list .sh-name", L("10개를 다 달면 돌파! 완전히 새로운 다음 우주선으로 바뀌어요.")]]) {
+        const e = document.querySelector(q); if (!e) continue; e.scrollIntoView({ block: "center" }); if (await coachStep({ text, rect: at(q), alive, over: 1 }) !== "next") return;
+      }
+    }
+    function coachAgain() { save.tut = { re: 1 }; save.met = {}; persistSave(); closeModal("settings-modal"); if ($("lobby-screen").classList.contains("active")) coachHome().then(() => toast(L("퍼즐 안내는 다음 판에서 나와요."))); else toast(L("퍼즐 안내는 다음 판에서 나와요.")); }

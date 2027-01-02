@@ -105,7 +105,7 @@
     }
     function renderProbes(list = $("atlas-list")) {
       list.replaceChildren(); list.className = "atlas-list";
-      const ps = Object.values(VOY_PROBES); let n = 0;
+      const ps = Object.values(VOY_PROBES).filter(p => !p.vehicle); let n = 0;
       for (const p of ps) { const o = probeOpen(p); if (o) n++; list.appendChild(vehicleCard("probe", p, o, p.name, String(p.launch[0]))); }
       const note = document.createElement("div"); note.className = "atlas-note"; note.style.gridColumn = "1 / -1";
       note.textContent = L`발사한 탐사선 ${n} / ${ps.length} · 눌러서 실제 모양과 궤도를 보세요`;
@@ -139,7 +139,7 @@
         $("vh-kicker").textContent = item.era === "pioneer" ? L("초창기 로켓") : item.era === "reusable" ? L("재사용 로켓") : L("현대 로켓");
         $("vh-name").textContent = item.name; $("vh-en").textContent = "";
         fact(L("첫 발사"), L`${item.year}년`); fact(L("높이"), L`${item.h} m`); fact(L("구조"), rocketStages(item)); fact(L("발사대"), item.padName); fact(L("회수"), REC_NAME[item.rec] || L("다시 쓰지 않음"));
-        const users = (ROCKET_USERS[item.key] || []).map(k => VOY_PROBES[k]).filter(Boolean);
+        const users = (ROCKET_USERS[item.key] || []).map(k => VOY_PROBES[k]).filter(p => p && !p.vehicle);
         if (users.length) fact(L("이 로켓 계열로 보낸 탐사선"), users.map(p => p.name).join(" · "));
         $("vh-desc").textContent = item.desc; $("vh-map").hidden = true; $("vh-note").textContent = L("모양은 실제 로켓을 단순하게 다시 만든 것이에요.");
       }

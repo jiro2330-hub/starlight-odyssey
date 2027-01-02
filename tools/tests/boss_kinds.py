@@ -38,7 +38,7 @@ async def main():
         r = await pg.evaluate("""async()=>{const S=__so,W=ms=>new Promise(r=>setTimeout(r,ms));S.save.seenWorld={};S.save.level=11;S.launchLevel({});await W(2200);const out=[];
           const t=S.grid[5][3];t.kind='rock';t.gemId=-1;t.special=null;t.locked=false;S.ice[5][3]=0;t.hp=4;t.fromBoss=0;const p0=S.state.progress.rock;for(let i=0;i<4;i++){S.hitCells(['5,3']);out.push(S.grid[5][3]?S.grid[5][3].hp:0)}out.push(S.state.progress.rock-p0);
           S.ice[2][3]=4;const i0=S.state.progress.ice;for(let i=0;i<4;i++){S.hitCells(['2,3']);out.push(S.ice[2][3])}out.push(S.state.progress.ice-i0,!!S.grid[2][3]);
-          S.save.level=92;S.launchLevel({});await W(300);out.push(!!S.save.seenWorld.rock3||!!S.save.seenWorld.rock2);return out}""")
+          S.save.level=92;S.launchLevel({});await W(300);out.push(S.lessonList().some(d=>d.key==='rock3'||d.key==='rock2'));return out}""")
         print(r)
         if r != [3, 2, 1, 0, 1, 3, 2, 1, 0, 4, True, True]: bad.append(['단계', r])
         await b.close()

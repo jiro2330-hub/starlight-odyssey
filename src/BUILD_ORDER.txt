@@ -41,4 +41,6 @@ p67k_trip.js
 p67l_photo.js
 p7a_coach.js
 p7b_move.js
+p7c_lesson.js
+p7d_sublesson.js
 p7_ui.js

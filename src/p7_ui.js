@@ -50,7 +50,7 @@
         const cur = Math.min(g.target, goalCurrent(g)), done = cur >= g.target;
         gb.appendChild(goalChip(g, "goal-pill" + (done ? " done" : ""), done ? L("완료") : `${g.target - cur}`));
       }
-      if (cfg.photo && PH && PH.n < 3) { const e = goalChip({ type: "gem", gemId: PHOTO_LIT[PH.n][0] }, "goal-pill lit", L("빛 2배")); e.insertBefore(goalIcon({ type: "gem", gemId: PHOTO_LIT[PH.n][1] }), e.lastChild); e.style.setProperty("--lit", PHOTO_COL[PH.n]); gb.appendChild(e); }   // what this filter lets through best
+      if (cfg.photo && litNow()) { const e = goalChip({ type: "gem", gemId: PHOTO_LIT[PH.n][0] }, "goal-pill lit", L("빛 2배")); e.insertBefore(goalIcon({ type: "gem", gemId: PHOTO_LIT[PH.n][1] }), e.lastChild); e.style.setProperty("--lit", PHOTO_COL[PH.n]); gb.appendChild(e); }   // what this filter lets through best
       if (boss && boss.hp > 0) {   // what the boss has thrown: a warning once it starts to cost stars
         const n = bossIceLeft(), pn = bossPenalty(); if (n) gb.appendChild(goalChip({ type: BOSS_SAY[boss.kind].icon, dust: 1 }, "goal-pill" + (pn ? " cost" : ""), pn ? `${n} · ★−${pn}` : String(n)));
       }
@@ -237,7 +237,7 @@
       syncSideIcons(); syncProfileChip();
       syncWallet();
     }
-    function openLobby() { histTry = null; photoLeave(); clearHint(); armedTool = null; showScreen("lobby-screen"); updateLobby(); homeIntroMaybe(); signalMaybe(); setTimeout(() => { if (homeDue() && $("lobby-screen").classList.contains("active") && !document.querySelector(".modal.show, .story-ov.show, .launch-ov.show")) coachHome(); }, 700); }
+    function openLobby() { histTry = null; photoLeave(); clearHint(); armedTool = null; showScreen("lobby-screen"); updateLobby(); homeIntroMaybe(); signalMaybe(); setTimeout(() => { if (homeDue() && $("lobby-screen").classList.contains("active") && !document.querySelector(".modal.show, .story-ov.show, .launch-ov.show")) coachHome(); else newFilmMaybe().then(coachShipHome); }, 700); }
 
     // =====================================================
     // 13. SPACE MAP
@@ -1846,28 +1846,22 @@
       updateHUD(); syncTools();
       let tip = L`${sentDest().name} 궤도에서 탐사 중이에요. 같은 색 3개를 맞추세요.`;
       if (cfg.level === 1) tip = L("천체를 옆 칸으로 밀어 같은 색 3개를 맞추세요. 4개는 탐사선, 2×2는 인공위성이 됩니다.");
-      else if (cfg.intro) { tip = MECH_TIPS[cfg.intro]; if (cfg.intro === "color6") { const say = tip; setTimeout(() => toast(say), 900); } }
+      else if (cfg.intro) tip = MECH_TIPS[cfg.intro];
       else if (cfg.level === 6) tip = MECH_TIPS.shape;
       else if (cfg.isBoss && !cfg.boss) tip = L("보스 레벨이에요. 특수 블록을 서로 바꾸면 훨씬 강해집니다.");
       const wk = cfg.boss ? cfg.boss.kind : cfg.world;
-      if (wk && WORLD_TIPS[wk] && !cfg.intro) {
-        tip = WORLD_TIPS[wk];
-        if (!cfg.sent && !save.seenWorld[wk]) { save.seenWorld[wk] = 1; persistSave(); setTimeout(() => toast(tip), 900); }
-      }
-      if (cfg.signal && !save.seenWorld.signal) { save.seenWorld.signal = 1; persistSave(); setTimeout(() => toast(L("이상한 신호가 잡혔어요. 하얀 파문이 이는 천체를 터뜨려 보세요.")), 2600); }
-      if (cfg.mission && !cfg.hist) { tip = MISSION_TIP[cfg.mission.kind]; if (!cfg.sent && !save.seenWorld["m_" + cfg.mission.kind]) { save.seenWorld["m_" + cfg.mission.kind] = 1; persistSave(); setTimeout(() => toast(tip), 1000); } }
-      if (!cfg.hist && !cfg.boss && !cfg.intro) {   // a rock or ice of a strength not met before: said once
-        const top = { rock: Math.max(0, ...cfg.rocks.map(x => x[2] || 1)), ice: Math.max(0, ...cfg.ice.map(x => x[2] || 1)) };
-        for (const k of ["rock", "ice"]) for (let n = 2; n <= top[k]; n++) if (!save.seenWorld[k + n] && (k === "rock" ? cfg.rocks : cfg.ice).some(x => x[2] === n)) { save.seenWorld[k + n] = 1; persistSave(); tip = TOUGH_TIP[k + n]; const say = tip; setTimeout(() => toast(say), 1000); n = 9; }
-      }
-      if (cfg.shower) tip = L("유성우 보너스 판이에요. 판을 하는 동안 특수 블록이 쏟아져요!");
-      else if (cfg.hard && !cfg.isBoss) tip = L("어려운 판이에요. 깨면 반물질 100개와 서브 퍼즐 이동을 더 받아요.");
+      // new things are taught by lessonLevel (p7c_lesson.js); this line stays under the board all the while, so the way to beat it comes before the kind of level
+      let how = !!cfg.intro; const wt = cfg.boss ? WORLD_TIPS[wk] : placeTip(wk); if (wt && !cfg.intro) { tip = wt; how = true; }
+      if (cfg.mission && !cfg.hist) { tip = MISSION_TIP[cfg.mission.kind]; how = true; }
+      if (!how && cfg.shower) tip = L("유성우 보너스 판이에요. 판을 하는 동안 특수 블록이 쏟아져요!");
+      else if (!how && cfg.hard && !cfg.isBoss) tip = L("어려운 판이에요. 깨면 반물질 100개와 서브 퍼즐 이동을 더 받아요.");
       if (cfg.hist) tip = HIST_MISSIONS[cfg.hist].tip;
       if (sk >= 2) setTimeout(() => toast(L`${sk}연승 · 이동 +${skMoves}`), 700);
       else if (help) { const say = L`${stuckN()}번 막힌 판 · 이동 +${help}`; setTimeout(() => toast(say), 700); }
-      if (cfg.trip && cfg.trip.tip && !cfg.hist) tip = cfg.level === 3 ? cfg.trip.tip + " " + tip : cfg.trip.tip;
+      if (cfg.trip && cfg.trip.tip && !cfg.hist) tip = how ? tip : cfg.trip.tip;
       setStatus(tip); resetHintTimer();
-      histIntro(); if (!cfg.photo) { beingIntro(); coachLevel(); }
+      const seen = () => Object.keys(save.seenWorld).length + Object.keys(save.voy.seen || {}).length, had = seen();
+      histIntro(); if (!cfg.photo) { beingIntro(); lessonLevel(coachLevel(), seen() > had); } else lessonLevel();
       playWarp(cfg.trip ? cfg.trip.title : L`${d.name} · 레벨 ${cfg.level.toLocaleString()}`);
       if (cfg.boss) { const bn = BOSS[cfg.boss.kind]; setTimeout(() => banner(L`보스 · ${bn.name}`, bn.col), 900); }
       else if (cfg.shower) setTimeout(() => banner(L("유성우 보너스!"), "#F0D394"), 900);
@@ -1979,6 +1973,8 @@
       if (nxD && !isVisited(nxD) && !canReach(nxD) && !(nxD.zi > save.ship.engine && save.tp >= ENGINE_COST[engNext(save.ship.engine)])) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = voyBlockMsg(nxD); rc.appendChild(tt); }
       const launches = vEv.filter(x => x.kind === "launch");
       if (launches.length) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.classList.add("set"); tt.textContent = L`발사 준비 완료 · ${launches.map(x => x.e.p.name).join(", ")}`; rc.appendChild(tt); }
+      voyNews(vEv, rc); if (rc.querySelector(".rc-news")) coachNews();
+      document.querySelector(".rs-hero").classList.toggle("slim", vEv.filter(x => x.kind === "news").length > 1);   // the lines need the room
       const eng = engNext(save.ship.engine);
       if (save.voy.act === 3 && eng < ZONES.length && save.tp >= ENGINE_COST[eng] && !recommendDest()) { const tt = document.createElement("div"); tt.className = "rc-title"; tt.textContent = L`엔진을 ${ZONES[eng].engine}(으)로 강화할 수 있어요`; rc.appendChild(tt); }
       const prim = $("result-primary"), sec = $("result-secondary");
@@ -1994,7 +1990,7 @@
       cardFlow = true;   // the cards from here to the result share one black veil
       const legend = got.find(c => c.r === 2);
       if (legend) await showLegend(legend);
-      const vOther = vEv.filter(x => x.kind !== "launch");
+      const vOther = vEv.filter(x => x.kind !== "launch" && x.kind !== "news");
       if (vOther.length) await voyPlay(vOther);
       openModal("result-modal"); setTimeout(() => $("game-screen").classList.remove("leaving"), 400); paintResultWorld(d); syncWallet(); if (trip && trip.world) paintResultWorld(DEST_MAP[trip.world]);
       for (let i = 0; i < stars; i++) { await wait(260 + i * 240); starBox.querySelectorAll("svg")[i].outerHTML = STAR_SVG(true); sfx.star(i); }
@@ -2363,11 +2359,11 @@
       if (hg) { const view = document.createElement("div"); view.className = "hangar-view"; view.appendChild(hg.cv); view.setAttribute("aria-label", L("끌어서 돌려 보기")); list.appendChild(view); }
       else { const p = document.createElement("p"); p.className = "shop-zone"; p.textContent = L("이 기기에서는 3D 격납고를 열 수 없어요."); list.appendChild(p); }
       const nm = document.createElement("div"); nm.className = "sh-name"; nm.innerHTML = `<div><h3>${td.name}</h3><small></small></div>` + (owned ? `<b>${n} / 10</b>` : "");
-      nm.querySelector("small").textContent = !owned ? L`${TI[t - 2].name}에 모듈 10개를 모두 달면 열려요` : full ? L("모듈 10개 완성") : t < 5 ? L`모듈 10개를 모두 달면 ${TI[t].name}` : L("모듈 10개를 모두 달면 완성");
+      nm.querySelector("small").textContent = !owned ? L`${TI[t - 2].name}에 모듈 10개를 모두 달면 열려요` : full ? L("모듈 10개 완성") : t < 5 ? L`돌파까지 모듈 ${10 - n}개 · 다음은 ${TI[t].name}` : L("모듈 10개를 모두 달면 완성");
       list.appendChild(nm);
       const act = document.createElement("div"); act.className = "sh-act hangar-info";
       if (owned && t === top && full && t < 5) {
-        const b = document.createElement("button"); b.type = "button"; b.className = "pill up lens-btn"; b.innerHTML = LENS_FILL + "<span></span>"; b.lastChild.textContent = L`${TI[t].name}(으)로 업그레이드`;
+        const b = document.createElement("button"); b.type = "button"; b.className = "pill up lens-btn"; b.innerHTML = LENS_FILL + "<span></span>"; b.lastChild.textContent = L`돌파 · ${TI[t].name}`;
         b.addEventListener("click", () => { sfx.click(); shipUpgrade(); }); act.appendChild(b);
       }
       if (owned && F.tier !== t) {
@@ -2393,7 +2389,7 @@
           b.addEventListener("click", () => {
             if (mods.includes(i) || save.tp < cost) return;
             const was = voyComplete(); save.tp -= cost; mods.push(i); hangarPreview = -1; persistSave(); sfx.coin(); haptic(30);
-            toast(shipFull(t) && t < 5 ? L("모듈 10개를 모두 달았어요. 이제 업그레이드할 수 있어요!") : L`${m.name} 장착 · ${m.fx(t)}`); renderShop(); updateLobby();
+            toast(shipFull(t) && t < 5 ? L("모듈 10개를 모두 달았어요. 이제 돌파할 수 있어요!") : L`${m.name} 장착 · ${m.fx(t)}`); renderShop(); updateLobby();
             hangarTop();   // see it appear on the ship
             if (m.key === "engine" && !was && voyComplete()) { const ev = voyNormalize().map(k => ({ kind: "enter", key: k })); if (!ev.length && voyNext()) ev.push({ kind: "open", ch: voyNext() }); persistSave(); setTimeout(() => voyPlay(ev), 1600); }
           });
@@ -2408,7 +2404,7 @@
     // the engine that opens the next stretch of space, and the range: used by the ship tab
     function engineRow(list) {
       const e = save.ship.engine, nx = engNext(e), early = save.voy.act !== 3, last = nx >= ZONES.length;
-      const it = dpRow(list, null, L`엔진 · ${ZONES[e].engine}`, last ? L("모든 구간이 열렸어요") : L`다음: ${ZONES[nx].engine} → ${ZONES[nx].name}`, `${engNo(e)} / ${ENG_MAX}`);
+      const it = dpRow(list, null, L`엔진 · ${ZONES[e].engine}`, last ? L("모든 구간이 열렸어요") : L`다음: ${ZONES[nx].engine} → ${ZONES[nx].name}`, `${engNo(e)} / ${ENG_MAX}`); it.classList.add("eng-row");
       if (last) it.appendChild(ownedTag(L("최대")));
       else {
         const cost = ENGINE_COST[nx], bar = document.createElement("div"); bar.className = "sh-bar"; bar.innerHTML = "<i></i>"; bar.firstChild.style.width = Math.min(100, save.tp / cost * 100) + "%"; it.querySelector(".dt").appendChild(bar);
@@ -2436,14 +2432,14 @@
       upgrading = true;
       F.owned.push(t + 1); F.tier = t + 1; hangarSel = t + 1; hangarPreview = -1; persistSave();   // saved first: closing the game midway loses nothing
       const td = ShipLab.TIERS[t], ov = $("ship-up"), done = $("su-go"), stage = ov.querySelector(".su-stage"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      ov.querySelector("small").textContent = ""; ov.querySelector("b").textContent = ""; ov.querySelector("p").textContent = ""; done.hidden = true;
+      ov.querySelector(".su-cap small").textContent = ""; ov.querySelector(".su-cap b").textContent = ""; ov.querySelector(".su-cap p").textContent = ""; ov.querySelector(".su-break b").textContent = L("돌파"); done.hidden = true;
       ov.className = "ship-up show"; ov.style.setProperty("--tier-ac", td.accentHex);
       if (HG) { stage.appendChild(HG.cv); hangarShow(t, [...FULL_MODS]); HG.auto = !calm; HG.pitch = 0.28; if (!calm) HG.spin = 1; }
-      sfx.warp(); await wait(calm ? 300 : 1900);
+      sfx.warp(); ov.classList.add("charge"); await wait(calm ? 300 : 2300);
       ov.classList.add("flash"); haptic(60, 3); await wait(calm ? 100 : 380);
       if (HG) { HG.spin = 0; HG.yaw = 0.7; hangarShow(t + 1, []); }
-      sfx.win(); ov.classList.remove("flash"); ov.classList.add("new");
-      ov.querySelector("small").textContent = L`${t + 1}번째 우주선`; ov.querySelector("b").textContent = td.name; ov.querySelector("p").textContent = td.description;
+      sfx.win(); sfx.impact(); haptic(90, 3); ov.classList.remove("flash", "charge"); ov.classList.add("burst"); await wait(calm ? 700 : 1500); ov.classList.add("new");
+      ov.querySelector(".su-cap small").textContent = L`돌파 성공 · ${t + 1}번째 우주선`; ov.querySelector(".su-cap b").textContent = td.name; ov.querySelector(".su-cap p").textContent = td.description;
       await wait(calm ? 100 : 900); done.hidden = false; done.focus();
       done.onclick = () => { done.onclick = null; sfx.click(); ov.className = "ship-up"; upgrading = false; if ($("shop-modal").classList.contains("show")) renderShop(); updateLobby(); };
     }
@@ -2471,6 +2467,7 @@
       document.querySelectorAll("#shop-modal [data-pic]").forEach(x => { if (!x.firstChild) { const im = new Image(); im.alt = ""; im.src = (window.PIECES || {})[x.dataset.pic] || ""; x.appendChild(im); } });
       openModal("shop-modal"); renderShop(); $("shop-modal").querySelector(".sheet").scrollTop = 0;
       if (paint) requestAnimationFrame(() => { const h = $("shop-list").querySelector(".dp-h"); if (h) h.scrollIntoView({ block: "center" }); });
+      else if (tab === "ship") coachShipShop();
     }
     function renderShop() {
       syncWallet();
@@ -2597,6 +2594,7 @@
     // the baked pictures arrive a moment after the first screen: repaint what was drawn without them
     pcThen.push(() => { try { syncSideIcons(); } catch (e) { /* not on the home */ } if (cfg && $("game-screen").classList.contains("active")) { updateHUD(); drawGameSky(sentDest(), null); } });
     $("game-settings").addEventListener("click", openSettings);
+    $("game-how").addEventListener("click", howOpen); $("goal-board").addEventListener("click", howOpen); $("sg-how").addEventListener("click", subHow);
     $("set-music").addEventListener("click", () => { save.music = !save.music; persistSave(); save.music ? music.start() : music.stop(); syncSettings(); });
     $("set-sound").addEventListener("click", () => { save.sound = !save.sound; persistSave(); sfx.click(); syncSettings(); });
     $("set-fxshort").addEventListener("click", () => { save.fxShort = !save.fxShort; persistSave(); sfx.click(); syncSettings(); });
@@ -2750,7 +2748,7 @@
     document.addEventListener("visibilitychange", () => { if (document.hidden) music.stop(); else if (save.music && audioCtx) music.start(); });
 
     if (/[?&]debug/.test(location.search)) {
-      window.__so = { photoStart, photoPlan, photoFull, photoFeed, photoTurn, photoShots, focusAt, get PH() { return PH; }, get TR() { return TR; }, tripArrive, tripNow, setProg: (f) => { for (const g of cfg.goals) { const n = Math.floor(g.target * f); if (g.type === "energy") progress.energy = n; else if (g.type === "gem") progress.gems[g.gemId] = n; else progress[g.type] = n; } updateHUD(); }, isNamed, isKnown, scopeShot, ALBUM, albumSeen, albumOpen, albumCheck, openAlbum, canReach, mapShowProbe, voyLaunches, clockAnim, zoneBake, stretchPlaces, showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
+      window.__so = { lessonWorlds: Object.keys(WORLD_TIPS).filter(k => k !== "flare" && !BOSS[k]).map(k => k === "flareAt" ? "flare" : k), lessonList, lessonMove, lessonLevel, howOpen, subLessons, subHow, photoStart, photoPlan, photoFull, photoFeed, photoTurn, photoShots, focusAt, get PH() { return PH; }, get TR() { return TR; }, tripArrive, tripNow, setProg: (f) => { for (const g of cfg.goals) { const n = Math.floor(g.target * f); if (g.type === "energy") progress.energy = n; else if (g.type === "gem") progress.gems[g.gemId] = n; else progress[g.type] = n; } updateHUD(); }, isNamed, isKnown, scopeShot, ALBUM, albumSeen, albumOpen, albumCheck, openAlbum, canReach, mapShowProbe, voyLaunches, clockAnim, zoneBake, stretchPlaces, showStory, showLegend, voyStory: voyStoryFor, levelRewards, setFoundFull, setFoundNow: () => { setFoundCache = null; return setFound(); }, subPair, get lxExtra() { return LX ? LX.scene.children.filter(c => !LX.set.has(c) && c !== (LX.rig && LX.rig.root) && c !== (LX.pad && LX.pad.g)).length : 0; },
         subState, probePath, swingCells, tidalCells, diamondKeys, handleSpecialSwap, gameWait: wait, setMoves: (n) => { movesLeft = n; updateHUD(); }, craftWorldAt: craftWorld, setFast, homeView, lobbyCam, get cfg() { return cfg; }, get mark() { return mark; }, setHistTry: (k) => { histTry = k; }, histMissionNow, get ice() { return ice; }, get mask() { return mask; },         get state() { return { busy, roundEnded, fast: fastFwd, movesLeft, level: cfg && cfg.level, progress, goals: cfg && cfg.goals, score }; },
         FarScene, openSkyView, SV, skyBodies, closeSkyView, skyDbg: { onOrient, sensorBasis }, findPossibleMove, litCell, BEING_OF, touchBeing, ringCells, farState: () => FS, FS: () => FS,
         // tests: how many tiles a swap would clear, with a bonus for those beside a being (0 = not a match)
@@ -2760,7 +2758,7 @@
           if (n && farX("botEnd")) n += farX("botEnd")(b);
           if (n && cfg.world === "lure") for (const [r, c] of beingCells()) { const near = (y, x) => Math.min(...FS.pools.map(q => Math.abs(q[0] - y) + Math.abs(q[1] - x))); let y = r, x = c; for (let i = 0; i < 2; i++) { const dy = b.r - y, dx = b.c - x; if (Math.abs(dy) >= Math.abs(dx)) y += Math.sign(dy); else x += Math.sign(dx); } n += 4 * Math.max(0, near(r, c) - near(y, x)); }
           if (m) f(m.a, m.b); f(a, b); return n; }, setPlaceTry: (k) => { placeTry = k; }, setFoeTry: (o) => { foeTry = o; }, setSentTry: (n) => { sentTry = n; }, SENT, SENT_AT, storyLevel, unkPlan, unkName, BEINGS, foeCells, FOE_DO, FOE_KINDS, ink: () => ink, isCons, engNext, syncObserve, voyNext, voyComplete, setSignalTry: (v) => { signalTry = v; }, openSignal, worldOf, FAR_RULES, get frostAim() { return frostAim; }, trySwap, tapSpecial, launchLevel, get grid() { return grid; }, get boss() { return boss; }, get binaryActive() { return binaryActive; }, get fogN() { return fog.flat().filter(Boolean).length; }, save, getLevelConfig, DESTS, startTravel, openMap, openLobby, openShop, persistSave, mapState, flyTo, sim, craft, showMapInfo, craftTrail, openDetail, onLevelClear, openAtlasTab, ensureMissions, track, setTravelT: (f) => { if (travel) { travel.start = performance.now() - f * travel.dur; travel.dur = 1e9 * 0 + travel.dur; travel.frozen = f; } },
-        voyPlay, craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, playApollo, playBlackHole, playFlyIn, solarDone, zoomAt, CraftFile, hitCells: (ks) => applyDamage(new Set(ks), new Set()), hurtBoss, bossPenalty, bossIceLeft, bossAim, bossStrike, setBossTry: (k) => { bossTry = k; }, bossKindOf, BOSS, get fog() { return fog; }, get iceGrid() { return ice; }, skyJoin, skyJoinHas, subWeekPair, flyTo, voyClock, spineOK, showStory, voyStoryFor, MODS, modLv, voyN, shipUpgrade, observe, robotTrip, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
+        voyPlay, craftWorld, worldPos, DEST_MAP, openCard, onLevelFail, openSub, startSubGame, subFinish, get SG() { return SG; }, SPINE, VOY_HIST, voyNews, voyGoal, voyOnClear, voyPlay, voyLaunches, playLaunch, playApollo, playBlackHole, playFlyIn, solarDone, zoomAt, CraftFile, hitCells: (ks) => applyDamage(new Set(ks), new Set()), hurtBoss, bossPenalty, bossIceLeft, bossAim, bossStrike, setBossTry: (k) => { bossTry = k; }, bossKindOf, BOSS, get fog() { return fog; }, get iceGrid() { return ice; }, skyJoin, skyJoinHas, subWeekPair, flyTo, voyClock, spineOK, showStory, voyStoryFor, MODS, modLv, voyN, shipUpgrade, observe, robotTrip, get Space3D() { return Space3D; }, ROCKET_DB, ROCKET, rocketFor, OUR_ROCKET, get LX() { return LX; }, openVehicle, renderProbes, renderRockets, VOY_PROBES, openRank, openHistory, openPass, openProfile, passAdd, passState, passClaim, get pass() { return save.pass; },
         setSpeed: (s) => { save.speed = s; speedScale = SPEED_MAP[s]; }
       };
     }

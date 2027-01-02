@@ -429,7 +429,7 @@
         const r = document.createElement("div"), i = document.createElement("input"), b = document.createElement("button"); r.className = "lab-row"; i.type = "number"; i.inputMode = "numeric"; i.min = 1; i.max = max; i.placeholder = "1 ~ " + max; i.setAttribute("aria-label", label); b.type = "button"; b.textContent = label;
         b.addEventListener("click", () => { const n = Math.round(+i.value); if (!(n >= 1 && n <= max)) { toast(L`1부터 ${max} 사이의 숫자를 넣어 주세요.`); return; } i.blur(); pan.hidden = true; go(n); }); r.append(i, b); pan.appendChild(r);
       };
-      pick(L("이 레벨 하기"), 5000, n => { save.level = n; if (n <= 122) save.loc = n > 15 ? "moon" : "earth"; persistSave(); launchLevel(); });
+      pick(L("이 레벨 하기"), 5000, n => { save.level = n; if (n <= STORY_LV) save.loc = n > 15 ? "moon" : "earth"; persistSave(); launchLevel(); });
       pick(L("미지의 행성 가기"), 500, n => { save.voy.unkIn = 1; save.voy.unk = n - 1; save.voy.ch = SPINE.length - 1; save.voy.done = 0; save.loc = "unknown"; if (save.level < 1000) save.level = 1091; if (save.level % 10 === 0) save.level++; persistSave(); launchLevel(); });
       const ends = [], zh = document.createElement("div"); zh.className = "lab-h"; zh.textContent = L("완주 장면 보기"); pan.appendChild(zh);
       for (const [n, ev, k] of [[L("태양계 완주"), { kind: "zone", z: "solar" }, "z_solar"], [L("이웃 별 완주"), { kind: "zone", z: "stars" }, "z_stars"], [L("우리은하 완주"), { kind: "zone", z: "galaxy" }, "z_galaxy"], [L("엔딩"), { kind: "ending" }, "ending"]]) {

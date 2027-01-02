@@ -1,4 +1,4 @@
-# 허블 사진 임무와 직접 발사: 다섯 가지 촬영의 규칙, 셔터, 별과 보상, 이야기 기록에 영향 없음, 발사 조작
+# 사진 임무와 직접 발사: 허블 다섯 가지와 매리너 4호·보이저·카시니·제임스 웹의 규칙, 열리는 때, 셔터, 별과 보상, 이야기 기록에 영향 없음, 발사 조작
 import asyncio, pathlib
 from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -53,6 +53,34 @@ async def main():
             await ev("()=>__so.photoStart('catseye')"); await pg.wait_for_timeout(400); r = await ev("f=>{const mk=eval(f),o=[];for(let i=0;i<6;i++){__so.photoTurn();o.push(__so.PH.hid)}for(let i=0;i<4;i++)__so.photoTurn();const a=__so.PH.light[0];__so.photoFeed(mk(3,0));return [o.join(),__so.PH.light[0]-a]}", CELLS); ck('네 번 보이고 두 번 가려짐, 가리면 빛 없음', r == ['0,0,0,1,1,0', 0], r)
             await ev("()=>__so.openLobby()"); await pg.wait_for_timeout(300); await ev("()=>__so.launchLevel({})"); await pg.wait_for_timeout(500); ck('보통 판으로 돌아옴', await ev("()=>!__so.cfg.photo&&!document.getElementById('game-screen').classList.contains('photo')"))
             ck('오류 없음', not pg.errs, pg.errs)
+        async def probes():   # 탐사선마다 다른 네 가지 촬영
+            pg = await page('?debug'); ev = pg.evaluate
+            btn = "()=>{__so.openLobby();return [document.getElementById('open-photo').hidden,document.getElementById('photo-dot').hidden,document.getElementById('photo-n').textContent].join()}"
+            ck('사진이 오기 전에는 단추가 없음', (await ev(btn)).startswith('true'))
+            await ev("()=>{const v=__so.save.voy;v.launched.mariner4=1}"); ck('발사만 하고 도착 전이면 아직 잠김', (await ev(btn)).startswith('true'))
+            await ev("()=>{__so.save.voy.sig.push('mars')}"); x = await ev(btn); ck('화성 사진이 오면 새 점과 함께 열림', x == 'false,false,★ 0/3', x)
+            await ev("()=>__so.photoPlan()"); ck('열린 임무만 보임', await ev("()=>[...document.querySelectorAll('.ph-list button')].map(b=>b.dataset.id).join()") == 'm4_mars'); await ev("()=>document.querySelectorAll('.ph-card').forEach(e=>e.remove())")
+            ck('보고 나면 점이 사라짐', (await ev(btn)) == 'false,true,★ 0/3')
+            await ev("()=>{const v=__so.save.voy;for(const k of ['voyager2','cassini','jwst','hubble'])v.launched[k]=1;v.sig.push('neptune','titan','carina');__so.photoPlan()}"); ck('탐사선마다 묶어 아홉 가지', await ev("()=>[document.querySelectorAll('.ph-list button').length,document.querySelectorAll('.ph-by').length].join()") == '9,5')
+            start = "k=>{document.querySelectorAll('.ph-card').forEach(e=>e.remove());__so.photoStart(k)}"
+            await ev(start, 'm4_mars'); await pg.wait_for_timeout(500)
+            r = await ev("()=>{const P=__so.PH,o=[];for(let i=0;i<8;i++){o.push(P.frames[0][1]);__so.photoTurn()}__so.photoFeed([[3,P.frames[0][1],'',0],[3,7,'',0]]);return [o.join(),P.light[0]]}"); ck('매리너: 띠가 한 칸씩 가고 띠 안만 셈', r == ['0,1,2,3,4,5,6,0', 1], r)
+            await ev(start, 'vg_tour'); await pg.wait_for_timeout(500)
+            r = await ev("()=>{const P=__so.PH,o=[],m=[];for(let i=0;i<10;i++){const [a,b,s]=P.frames[0];o.push(s);m.push(a>=0&&b>=0&&a+s<=8&&b+s<=8);P.light[0]=0;__so.photoFeed([[a,b,'',0]]);m.push(P.light[0]===(s===5?2:1));__so.photoTurn()}return [o.join(),m.every(Boolean)]}"); ck('보이저: 커졌다 작아지고, 가장 클 때 2배', r == ['3,3,4,4,5,5,4,4,3,3', True], r)
+            press = "want=>new Promise(r=>{const go=()=>{if(!__so.PH||!__so.PH.focus)return r();const a=__so.focusAt(performance.now());if(want?Math.abs(a.d-20)<24:a.d<-250&&a.d>-500){document.querySelector('.ph-shot').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));r()}else requestAnimationFrame(go)};go()})"
+            async def shot(w): await ev("()=>{__so.PH.light[0]=Math.max(__so.PH.light[0],99);__so.photoShots()}"); await pg.wait_for_timeout(450); await ev(press, w); await pg.wait_for_timeout(1100)
+            await ev("()=>__so.setMoves(4)"); await shot(1); ck('다음 행성에서 이동 10번을 새로 받음', await ev("()=>[__so.PH.n,__so.state.movesLeft].join()") == '1,10', await ev("()=>[__so.PH.n,__so.state.movesLeft].join()"))
+            await ev("()=>__so.setMoves(0)"); await shot(0); ck('보이저는 지나치면 끝', await ev("()=>__so.state.movesLeft") == 0)
+            await ev(start, 'cs_mosaic'); await pg.wait_for_timeout(500)
+            r = await ev("()=>{const P=__so.PH,q=[[2,0,'',0],[2,1,'',0],[2,0,'',0],[7,7,'',0]];__so.photoFeed(q);__so.photoFeed(q);return [P.light[0],P.got.size]}"); ck('카시니: 빈칸마다 한 번만', r == [2, 2], r)
+            await shot(1); ck('카시니: 찍으면 남은 조각도 제자리에', await ev("()=>[__so.PH.n,__so.PH.got.size].join()") == '1,12')
+            await ev("()=>{const P=__so.PH;__so.photoFeed([2,3,4,5].flatMap(r=>[[r,3,'',0],[r,4,'',0]]))}"); await shot(0); ck('카시니: 빗나가면 이번 조각만 절반', await ev("()=>[__so.PH.n,__so.PH.light[0],__so.PH.got.size].join()") == '1,3,15', await ev("()=>[__so.PH.n,__so.PH.light[0],__so.PH.got.size].join()"))
+            await ev(start, 'jw_cliffs'); await pg.wait_for_timeout(700)
+            r = await ev("()=>{const P=__so.PH,g=__so.grid,o=[P.stars.length];for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(P.stars[0]&&g[r][c]===P.stars[0].t&&o.length<2){const k=r?[r-1,c]:[r+1,c];const n=P.stars.length;__so.photoFeed([[k[0],k[1],'',0]]);o.push(P.light[0]===n-P.stars.length&&P.light[0]>0);break}return o.concat(P.light[0]+P.stars.length)}"); ck('웹: 별빛 여섯 개, 바로 옆을 맞춰도 거울이 맞춰짐', r == [6, True, 6], r)
+            await shot(0); await pg.wait_for_timeout(200); ck('웹: 빗나가면 거울 절반이 다시 어긋남', await ev("()=>[__so.PH.n,__so.PH.light[0],__so.PH.light[0]+__so.PH.stars.length].join()") == '0,3,6', await ev("()=>JSON.stringify([__so.PH.n,__so.PH.light[0],__so.PH.stars.length])"))
+            for _ in range(3): await shot(1)
+            ck('세 번 찍어 완성', await ev("()=>__so.PH.n") == 3); await ev("()=>__so.onLevelClear()"); await pg.wait_for_timeout(1500); ck('출처가 보임', await ev("()=>/NASA/.test(document.querySelector('.ph-card').innerText)"))
+            ck('새 임무 오류 없음', not pg.errs, pg.errs)
         async def launch():
             pg = await page('?debug&story'); ev = pg.evaluate
             await ev("()=>{window.__lxDt=.06;__so.save.tips.launch=1;const p=__so.VOY_PROBES.hubble;window.R=null;const o={name:p.name,date:'1990',p,play:1};__so.playLaunch(o).then(()=>window.R=o.grade||'-')}")
@@ -72,6 +100,6 @@ async def main():
             pg = await page('?debug', 'en-US', 320, 568); ev = pg.evaluate
             await ev("()=>{__so.save.voy.act=3;__so.photoPlan()}"); await pg.wait_for_timeout(300); await ev("()=>document.querySelector('.ph-list [data-id=crab]').click()"); ck('영어 화면에 한국어 없음', not await ev("()=>/[가-힣]/.test(document.querySelector('.ph-plan').innerText)"), await ev("()=>document.querySelector('.ph-plan').innerText"))
             r = await ev("()=>{const b=document.querySelector('.ph-plan [data-go]').getBoundingClientRect();return b.bottom<=innerHeight+1&&document.documentElement.scrollWidth<=innerWidth}"); ck('작은 화면: 시작 단추가 보이고 옆으로 넘치지 않음', r)
-        await asyncio.gather(rules(), launch(), small()); await b.close()
+        await asyncio.gather(rules(), probes(), launch(), small()); await b.close()
     print('실패' if bad else '통과', bad); print('ERR', bad)
 asyncio.run(main())

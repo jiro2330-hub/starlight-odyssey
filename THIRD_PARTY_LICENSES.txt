@@ -83,6 +83,10 @@ SOFTWARE.
 7. NASA 사진·지도·3D 모형·궤도 자료 — NASA 미디어 이용 지침에 따라 사용 (NASA 로고·휘장은 쓰지 않으며, NASA가 이 게임을 보증하지 않습니다).
    Hubble/Webb/Chandra/Spitzer/GALEX/Kepler/TESS/ISS 사진, NASA 3D Resources, JPL Horizons, USGS 행성 지명 사전.
    탐사선 상세 모형(data/craft/*.js, 19기): github.com/nasa/NASA-3D-Resources. 형식을 바꾸고 일부는 단순화했으며, 로고와 국기는 지웠음.
+   탐사선 사진 임무(data/tex/hubble/): 크기를 줄이고 잘라 냈으며, 사진 결과 화면에 출처를 표시합니다.
+     m4_paint = PIA14033, m4_mars = PIA14032 (매리너 4호): NASA/JPL-Caltech/Dan Goods
+     vg_1 = PIA01384 (목성, 보이저 1호), vg_3 = PIA01492 (해왕성, 보이저 2호): NASA/JPL · vg_2 = PIA00400 (토성, 보이저 2호): NASA/JPL/USGS · vg_tour = 이 세 장을 이어 붙인 것
+     cs_mosaic = PIA06193 (토성, 카시니): NASA/JPL/Space Science Institute
    위성 지도(data/tex): 그림마다 data/tex/licenses/ 안의 파일에 출처를 적음.
 
 8. 글꼴 Pretendard, Hahmlet — SIL Open Font License 1.1 (https://openfontlicense.org)

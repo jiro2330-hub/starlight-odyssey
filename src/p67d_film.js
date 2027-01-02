@@ -186,10 +186,15 @@
       lucy: { utc: [2021, 10, 16, 9, 34], site: "cape", pad: L("SLC-41"), story: L("화석 '루시'에서 이름을 딴 첫 목성 트로이 소행성 탐사선이다.") },
       dart: { utc: [2021, 11, 24, 6, 21], site: "vandenberg", pad: L("SLC-4E"), story: L("소행성에 부딪혀 공전 주기를 약 33분 줄인 첫 행성 방어 시험이다.") },
       jwst: { utc: [2021, 12, 25, 12, 20], site: "kourou", pad: L("ELA-3"), story: L("정확한 발사 덕분에 연료가 남아, 계획한 10년보다 훨씬 오래 쓸 수 있게 됐다.") },
-      ours: { utc: [2026, 12, 1, 15, 0], site: "starbase", pad: "", story: "" },
+      // the rockets that came home. Checked 2027-01-02: NASASpaceflight and Space.com (Falcon 9, 2015), Wikipedia's flight pages and list (Starship flights 5 and 16)
+      falcon9: { utc: [2015, 12, 22, 1, 29], site: "cape", pad: L("SLC-40"), story: L("위성 11기를 올려 보낸 로켓의 1단이 약 10분 뒤 돌아와, 처음으로 땅에 똑바로 내려앉았다.") },
+      starship5: { utc: [2024, 10, 13, 12, 25], site: "starbase", pad: "", story: L("이륙 약 7분 뒤, 돌아온 1단을 발사 타워의 두 팔이 처음으로 공중에서 붙잡았다.") },
+      starship16: { utc: [2026, 12, 21, 21, 15], site: "starbase", pad: "", story: L("1단에 이어 궤도를 돈 우주선까지 발사 타워가 붙잡아, 처음으로 둘 다 회수했다.") },
+      ours: { utc: [2027, 1, 1, 15, 0], site: "starbase", pad: "", story: "" },
     };
     // ----- the film -----
     const NEAR_AT = 3.4, FLY_S = NEAR_AT + 4 + 1;   // the lens reaches the craft, four seconds close beside it, then the fade (2026-12-27, the user's wish)
+    const SHIP_HOME = 18, SH_AIR = 4.2, SH_FLIP = 7.4, SH_CATCH = 12;   // the ship's own way home, film seconds: the glow ends, the flip starts, the arms close
     const lxModelKey = (o) => o.p ? (o.p.craft ? (craft[o.p.craft] && craft[o.p.craft].info.model) || o.p.key : o.p.key === "apollo11" ? "apollolm" : o.p.key) : null;
     // the detailed model is fetched first; a slow connection never holds the film up for more than a moment
     // shown once, over the first launch film
@@ -287,7 +292,7 @@
         const lf = Object.assign({}, (o.p && LAUNCH_FACTS[o.p.key]) || (o.ours ? LAUNCH_FACTS.ours : null) || {});
         if (lf.site === "cape" && /39[AB]/.test(String(lf.pad))) lf.site = "ksc";   // LC-39A/B are Kennedy Space Center's pads, not the Air Force station's
         if (!lf.site) lf.site = RD.site || (RD.base === "r7" || RD.base === "vostok" ? "baikonur" : RD.base === "ariane4" || RD.base === "ariane5" ? "kourou" : RD.base === "h2a" ? "tanegashima" : RD.base === "starship" ? "starbase" : "cape");
-        const short = !!o.short;
+        const short = !!o.short && !(o.p && o.p.key === "starship16");   // both catches are the whole point of this one
         // the shots: fixed for each launch (so a launch always looks like itself), different from launch to launch
         const seed = o.shot != null ? o.shot : lxHash((o.p && o.p.key) || RD.key || o.name);
         let G = o.play && !o.short ? {} : null;   // filled in once the schedule is known
@@ -321,7 +326,7 @@
         const T_ASC = t + 1.6;
         if (G) G = lxPlay(ov, ev[0], o.p && o.p.key === "sputnik1");
         const REC = rec ? (rec === "rtls" ? 9.5 : rec === "catch" ? 9.5 : rec === "chute" ? 8 : 9) : 0;
-        const T_REC = T_ASC, T_ORB = T_ASC + REC, FAR = !!payload && !o.demo && !short && !(o.p && o.p.key === "apollo11"), T_END = T_ORB + (short ? 3.2 : FAR ? FLY_S : 4.2);   // Apollo 11 goes on with the docking film
+        const T_REC = T_ASC, T_ORB = T_ASC + REC, FAR = !!payload && !o.demo && !short && !(o.p && o.p.key === "apollo11"), BOTH = !!(rec === "catch" && o.p && o.p.key === "starship16"), T_R2 = BOTH ? T_ORB + 4.4 : 1e9, T_END = BOTH ? T_R2 + SHIP_HOME : T_ORB + (short ? 3.2 : FAR ? FLY_S : 4.2);   // Apollo 11 goes on with the docking film
         // the short cut (a rocket you have seen before): ignition at full speed, a time-lapse up to the one moment that matters
         // (the fairing opening on this payload if there is one), the time-lapse again, and the payload set free (about 7-8 s)
         const keyEv = ev.find(e => e.k === "fair") || ev[ev.length - 1] || null;
@@ -369,7 +374,8 @@
         // two quick taps: from the rise to the craft flying off, and from there to the end
         let cutAt = -1e9;
         const nextScene = () => {
-          if (done || (G && !G.free(ft))) return; if (ft >= T_ORB) { finish(); return; }
+          if (done || (G && !G.free(ft))) return; if (ft >= (BOTH ? T_R2 : T_ORB)) { finish(); return; }
+          if (ft >= T_ORB) { ft = T_R2; cutAt = performance.now(); return; }   // on to the ship's own way home
           for (const e of ev) if (!fired.has(e.k)) fireSep(e, true);
           ign = true; sepCam.on = false; lastCount = ""; cnt.textContent = ""; X.recInit = false; ft = T_ORB; cutAt = performance.now();
         };
@@ -380,7 +386,7 @@
           if (window.__lxHold && ft >= window.__lxHold) { lxDraw(X, X.scene, X.cam); raf = requestAnimationFrame(frame); return; }
           const dt = wait0 ? 0 : rdt * (G ? G.rate(ft, rate(ft)) : rate(ft)) * (hold ? 3 : 1); ft += dt;
           if (G) { if (G.wantSep(ft)) { G.ev.t = ft; G.ev.label += " · " + G.grade; } }
-          if (story && lf.story) story.classList.toggle("show", short ? ft > (keyEv ? keyEv.t - 0.2 : T_LIFT) && ft < T_END - 0.8 : ft > (G ? (G.sep || !G.ev ? (G.sep || T_LIFT) + 1.2 : 1e9) : T_LIFT + 1.2) && ft < (FAR ? T_ORB + 3 : T_END - 0.6)); window.__lxFt = ft; window.__lxEnd = T_END;
+          if (story && lf.story) story.classList.toggle("show", BOTH ? ft > T_R2 + SH_CATCH + 1.2 && ft < T_END - 0.6 : short ? ft > (keyEv ? keyEv.t - 0.2 : T_LIFT) && ft < T_END - 0.8 : ft > (G ? (G.sep || !G.ev ? (G.sep || T_LIFT) + 1.2 : 1e9) : T_LIFT + 1.2) && ft < (FAR ? T_ORB + 3 : T_END - 0.6)); window.__lxFt = ft; window.__lxEnd = T_END;
           const lt = ft - T_LIFT;
           if (G) G.frame(ft, rdt, T_ORB, T_END, lt);
           // countdown
@@ -496,10 +502,13 @@
             recFrame(X, rig, RD, rec, tau, dt, cam, sub, now);
           }
           // ---- orbit: the Earth below, the payload drifts free ----
-          if (ft >= T_ORB) {
+          if (ft >= T_R2) {
+            if (!X.r2Init) { X.r2Init = true; shipSetup(X, rig, sub); }
+            shipFrame(X, rig, ft - T_R2, dt, cam, sub, now);
+          } else if (ft >= T_ORB) {
             const k = ft - T_ORB;
             if (!X.orbInit) {
-              X.orbInit = true; X.recInit = false; X.saidFar = false;
+              X.orbInit = true; X.recInit = false; X.saidFar = false; lxSunBack(X);
               // a night launch climbs into sunlight: up here the craft must be seen
               if (X.el < 12) { X.hemi.intensity = 0.7; X.hemi.color.setHex(0x9FB8F0); X.sun.color.setRGB(1, 0.95, 0.88); X.sun.intensity = 2; X.sunDir = new T.Vector3(-0.55, 0.6, SH.side * 0.6).normalize(); X.sun.position.copy(X.sunDir).multiplyScalar(200); }
               X.earth.visible = true; X.ground.visible = X.sea.visible = X.dsh.visible = X.lz.visible = false; pad.g.visible = false; X.chutes.forEach(c => c.visible = false);
@@ -508,7 +517,7 @@
               // keep only what is still attached to the rocket
               for (const p of X.drop) p.o.visible = false;
               rig.root.visible = true; rig.root.position.set(0, 0, 0); rig.root.rotation.set(0, 0, -Math.PI / 2 + 0.25);
-              sub.textContent = o.ours ? L("궤도 진입 · 출발") : payload ? L`${o.name} 분리` : L("궤도 진입");
+              sub.textContent = o.ours ? L("궤도 진입 · 출발") : BOTH ? L("우주선이 지구를 14바퀴 돌아요") : o.p && o.p.vehicle === "falcon9" ? L("위성 11기를 궤도로") : o.p && o.p.key === "starship5" ? L("우주선은 인도양까지 날아갔어요") : payload ? L`${o.name} 분리` : L("궤도 진입");
               rig.root.updateMatrixWorld(true);
               if (rig.noseKind === "cone") rig.fairing.forEach(f => f.visible = false);
               if (payload) { X.scene.attach(payload); payload.visible = true; X.pay0 = payload.position.clone(); }
@@ -557,21 +566,93 @@
             if (o.ours) { rig.root.position.x += dt * H * 0.3 * k; }
           }
           cam.updateProjectionMatrix();
-          const fade = Math.max(clamp01((ft - (T_END - 1)) / 1), clamp01(1 - (now - cutAt) / 500)); ov.style.setProperty("--lx-fade", fade.toFixed(3));
+          const fade = Math.max(clamp01((ft - (T_END - 1)) / 1), BOTH ? clamp01(1 - Math.abs(ft - T_R2) / 0.6) : 0, clamp01(1 - (now - cutAt) / 500)); ov.style.setProperty("--lx-fade", fade.toFixed(3));
           X.seaU.uT.value = now / 1000;
           lxDraw(X, X.scene, cam, rdt);
-          if (ft >= T_END) { X.orbInit = false; X.recInit = false; finish(); return; }
+          if (ft >= T_END) { X.orbInit = false; X.recInit = false; X.r2Init = false; finish(); return; }
           raf = requestAnimationFrame(frame);
         };
-        X.orbInit = false; X.recInit = false;
+        X.orbInit = false; X.recInit = false; X.r2Init = false;
         raf = requestAnimationFrame(frame);
       });
+     // ----- the second catch: the ship itself comes back from orbit to the same tower (Starship flight 16) -----
+    // through the air glowing, belly first over the coast, a flip upright on its engines, and into the arms
+    function shipSetup(X, rig, sub) {
+      const T = X.T, len = rig.H - rig.ship.position.y, R = rig.R, S = { len, R };
+      for (const p of X.drop) p.o.visible = false;
+      for (const h of X.home || []) h.g.visible = false;
+      rig.root.visible = false;
+      // turned about its middle: spin = which way the nose points, tilt = lying on its belly (1) or upright (0)
+      S.at = new T.Group(); S.at.rotation.y = -Math.PI / 2; S.tilt = new T.Group(); S.at.add(S.tilt); S.tilt.add(rig.ship); rig.ship.position.set(0, -len / 2, 0); X.scene.add(S.at);
+      S.flame = rig.stages[rig.stages.length - 1].flame.material.uniforms; S.flame.uVac.value = 0; S.flame.uP.value = 0;
+      // the glowing air: a bright skin under the belly, streaming up past the sides
+      S.uT = { value: 0 }; S.uP = { value: 0 };
+      const mat = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { uT: S.uT, uP: S.uP },
+        vertexShader: "varying float vK; varying float vA; void main(){ vK = uv.y; vA = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+        fragmentShader: "uniform float uT, uP; varying float vK, vA; void main(){ float s = 0.6 + 0.25*sin(vA*91.0 + uT*7.0) + 0.15*sin(vA*223.0 - uT*13.0); float fl = 0.8 + 0.2*sin(vK*17.0 - uT*23.0 + vA*40.0); float a = pow(1.0 - vK, 2.2) * mix(1.0, s*fl, smoothstep(0.0, 0.25, vK)); vec3 c = mix(vec3(1.0,0.86,0.72), vec3(1.0,0.34,0.16), smoothstep(0.0, 0.3, vK)); c = mix(c, vec3(0.75,0.2,0.42), smoothstep(0.3, 1.0, vK)); gl_FragColor = vec4(c * a * uP, a * uP); }" });
+      const shell = (grow, tall) => {   // v = 0 under the belly, 1 at the far end of the wake
+        const N = 64, M = 24, pos = [], uv = [], idx = [];
+        for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const v = j / M, a = i / N * Math.PI * 2, b = Math.min(1, v / 0.22), w = Math.sin(b * Math.PI / 2) * (1 + Math.max(0, v - 0.22) * 0.5), dep = v < 0.22 ? -Math.cos(b * Math.PI / 2) * R * 1.35 * grow : (v - 0.22) * tall;
+          pos.push(Math.cos(a) * w * R * 1.3 * grow, Math.sin(a) * w * len * 0.53 * grow, dep); uv.push(i / N, v); }
+        for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const q = j * (N + 1) + i; idx.push(q, q + 1, q + N + 1, q + 1, q + N + 2, q + N + 1); }
+        const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+        const m = new T.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 4; S.tilt.add(m); return m; };
+      S.glow = [shell(1, R * 9), shell(1.12, R * 16)];
+      S.lamp = new T.PointLight(0xFF8A50, 0, len * 5); S.lamp.position.set(0, 0, -R * 4); S.tilt.add(S.lamp);
+      X.ship2 = S; S.caught = false; S.low = false; S.said = 0;
+      X.skyU.uAlt.value = 1; X.stars.material.opacity = 1; X.smoke.visible = false; X.parts.forEach(p => p.on = false); X.earth.visible = true; X.glare.visible = false;
+      lxSunBack(X); sub.textContent = L("다음 날, 우주선이 대기권으로 들어와요");
+      if (rig.chop) rig.chop.forEach(c => c.pv.rotation.y = c.s * 0.75);
     }
+    function shipFrame(X, rig, tau, dt, cam, sub, now) {
+      const T = X.T, S = X.ship2, len = S.len, R = S.R, H = rig.H, say = (n, t) => { if (S.said < n) { S.said = n; sub.textContent = t; } };
+      const fit = (half, fov) => half / Math.tan(Math.atan(Math.tan(fov * Math.PI / 360) * Math.min(1, cam.aspect)));
+      S.uT.value = S.flame.uT.value = now / 1000;
+      if (tau < SH_AIR) {
+        const k = tau / SH_AIR, heat = ease(tau / 1.2) * (1 - 0.75 * ease((tau - SH_AIR + 0.9) / 0.9));
+        S.at.position.set(0, 0, 0); S.tilt.rotation.set(-Math.PI / 2 + 0.42 - 0.1 * k, 0, Math.sin(tau * 2.1) * 0.05); S.uP.value = heat; S.lamp.intensity = heat * 60; S.flame.uP.value = 0;
+        const D = fit(len * (0.86 - 0.12 * k), 42), a = 0.5 - 0.45 * k; cam.position.set(Math.sin(a) * D, -D * 0.22 + D * 0.3 * k, Math.cos(a) * D); cam.fov = 42; cam.lookAt(0, len * 0.06, 0);
+        cam.position.x += (Math.random() - 0.5) * 0.12 * heat; cam.position.y += (Math.random() - 0.5) * 0.12 * heat;
+        cam.updateMatrixWorld(); const fw = cam.position.clone().multiplyScalar(-1).normalize(), up = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), dE = 1000 - 260 * k, ang = Math.asin(400 / dE) + cam.fov * Math.PI / 180 * 0.24;
+        X.earth.position.copy(cam.position).addScaledVector(fw, dE * Math.cos(ang)).addScaledVector(up, -dE * Math.sin(ang)); X.earth.rotation.y = 1 + tau * 0.06;
+        return;
+      }
+      if (!S.low) {   // down in the daylight over the launch site
+        S.low = true; X.earth.visible = false; S.glow.forEach(g => g.visible = false); S.lamp.intensity = 0; X.smoke.visible = true;
+        X.ground.visible = true; X.sea.visible = X.coast; X.pad.g.visible = true; X.skyU.uAlt.value = Math.max(0.05, X.alt0 || 0); X.stars.material.opacity = X.star0 || 0; X.glare.visible = X.el > -3;
+        X.hemi.intensity = 0.95; X.sun.position.copy(X.sunDir).multiplyScalar(200); haptic(20, 1);
+      }
+      // the hull hangs with the arms under its front flaps
+      const armY = H * 0.72, restY = armY - len * 0.72 + len / 2, t1 = tau - SH_AIR, tf = SH_FLIP - SH_AIR, tc = SH_CATCH - SH_AIR, yF = restY + len * 4.2, y0 = yF + 210;
+      const fl = clamp01((tau - SH_FLIP) / 1.5), tip = fl < 1 ? ease(fl) + Math.sin(fl * Math.PI) * 0.1 * fl : 1, kb = clamp01((tau - SH_FLIP) / (SH_CATCH - SH_FLIP));
+      const y = t1 < tf ? y0 - (y0 - yF) * (t1 / tf) : restY + (yF - restY) * Math.pow(1 - kb, 2.3), x = R * 15 * (1 - ease((tau - SH_FLIP - 0.3) / (SH_CATCH - SH_FLIP - 0.9)));
+      S.at.position.set(x, y, 0);
+      S.tilt.rotation.set(-Math.PI / 2 * (1 - tip) + 0.06 * Math.sin(tau * 3) * (1 - kb), 0, 0);
+      const burn = tau > SH_FLIP - 0.15 && tau < SH_CATCH + 0.1 ? (tau < SH_FLIP + 1.6 ? 1 : 0.75) : 0; S.flame.uP.value = burn;
+      say(2, L("배를 아래로 하고 내려와요")); if (tau > SH_FLIP) say(3, L("엔진을 켜고 몸을 똑바로 세워요")); if (tau > SH_FLIP + 2.4) say(4, L("같은 발사 타워로 들어와요"));
+      if (rig.chop) { const k = ease((tau - (SH_CATCH - 0.7)) / 0.8); rig.chop.forEach(c => c.pv.rotation.y = c.s * 0.75 * (1 - k) + c.s * 0.05); }
+      if (burn && y - len / 2 < len * 1.4) lxSmoke(X, x, 0.6, 0, 4, 12, 1.8, 0.8, true);
+      if (!S.caught && tau >= SH_CATCH) { S.caught = true; haptic(90, 3); sfx.impact(); say(5, L("타워 팔이 우주선도 붙잡았어요")); }
+      if (tau > SH_CATCH + 2) say(6, L("1단도, 우주선도 모두 돌아왔어요"));
+      lxSmokeStep(X, dt);
+      const p = S.at.position, sd = 1;
+      if (tau < SH_FLIP - 0.9) { const D = fit(len * 0.95, 44); cam.position.set(p.x + D * 0.45, p.y - D * 0.5, sd * D * 0.8); cam.fov = 44; cam.lookAt(p.x, p.y - len * 0.1, 0); }   // falling past the lens, belly down
+      else if (tau < SH_FLIP + 1.9) { const k = ease((tau - SH_FLIP + 0.9) / 2.8), D = fit(len * (0.95 + 0.15 * k), 44); cam.position.set(p.x - D * 0.25, p.y - D * 0.18, sd * D); cam.fov = 44; cam.lookAt(p.x, p.y - len * 0.12 * k, 0); }   // the flip, side on
+      else {   // the tower and the arms, then slowly round them
+        const k = ease((tau - SH_FLIP - 1.9) / 3), k2 = clamp01((tau - SH_CATCH) / 5), D = fit(H * (0.62 - 0.14 * k), 40), a = -0.5 + 0.35 * k + 0.55 * k2;
+        cam.position.set(Math.sin(a) * D, H * (0.1 + 0.3 * k2), Math.cos(a) * D * sd); cam.fov = 40; cam.lookAt(p.x * 0.35, Math.min(p.y, H * 1.15) * (1 - 0.25 * k) + H * 0.12 * k, 0);
+        const q = tau < SH_CATCH ? 0.12 : tau < SH_CATCH + 0.5 ? 0.35 : 0; cam.position.x += (Math.random() - 0.5) * q; cam.position.y += (Math.random() - 0.5) * q;
+      }
+    }
+   }
     // ----- recovery: who comes back, and how -----
+    // flying by hand moves the sun along with the rocket: back to where it really stood
+    function lxSunBack(X) { X.sun.position.copy(X.sunDir).multiplyScalar(200); X.sun.target.position.set(0, 0, 0); X.sun.target.updateMatrixWorld(); }
     function recSetup(X, rig, RD, rec, sub) {
+      lxSunBack(X);
       const T = X.T;
-      X.ground.visible = rec === "rtls" || rec === "catch"; X.sea.visible = rec === "droneship" || rec === "chute";
-      X.dsh.visible = rec === "droneship"; X.lz.visible = rec === "rtls";
+      X.ground.visible = rec === "rtls" || rec === "pad" || rec === "catch"; X.sea.visible = rec === "droneship" || rec === "chute";
+      X.dsh.visible = rec === "droneship"; X.lz.visible = rec === "rtls" || rec === "pad"; X.lz.position.x = rec === "pad" ? 16 : 0; X.lz.children.forEach(c => c.visible = rec !== "pad" || c.position.x < 0);   // one stage comes home to one pad
       X.pad.g.visible = rec === "catch";
       X.skyU.uAlt.value = Math.max(0.08, X.alt0 || 0); X.stars.material.opacity = X.star0 || 0; X.smoke.visible = true; X.parts.forEach(p => p.on = false);   // back down at the same hour of day
       rig.root.visible = false;
@@ -583,7 +664,7 @@
       for (const p of X.drop) if (!home.some(h => h.g === p.o)) p.o.visible = false; else p.parked = true;
       for (const h of home) { h.g.rotation.set(0, 0, 0); if (h.legs) h.legs.forEach(l => l.rotation.z = 0); if (h.fins) h.fins.forEach(f => f.rotation.z = 0); }
       X.home = home; X.landed = false;
-      sub.textContent = rec === "chute" ? L("낙하산으로 바다에 내려와요") : rec === "catch" ? L("1단이 발사 타워로 돌아와요") : rec === "rtls" ? L("양쪽 부스터가 발사장으로 돌아와요") : L("1단이 바다 위 배로 돌아와요");
+      sub.textContent = rec === "chute" ? L("낙하산으로 바다에 내려와요") : rec === "catch" ? L("1단이 발사 타워로 돌아와요") : rec === "rtls" ? L("양쪽 부스터가 발사장으로 돌아와요") : rec === "pad" ? L("1단이 땅 위 착륙장으로 돌아와요") : L("1단이 바다 위 배로 돌아와요");
       if (rec === "catch" && X.rig.chop) X.rig.chop.forEach(c => c.pv.rotation.y = c.s * 0.75);
       void T;
     }
@@ -620,6 +701,8 @@
       lxSmokeStep(X, dt);
       if (X.landed && !X.saidOK) { X.saidOK = true; sub.textContent = rec === "chute" ? L("바다에 내려앉았어요 · 배가 건져 올려요") : rec === "catch" ? L("타워 팔이 1단을 붙잡았어요") : L("착륙 성공 · 다시 쓸 수 있어요"); }
       if (!X.landed) X.saidOK = false;
+      // at night the landing place is lit, or the stage would come home as a black shape
+      if (X.night > 0.1) { const h0 = X.home[0]; X.floods.forEach((f, i) => { const d = h0.h * 1.4 + 14; f.intensity = X.night * 320; f.distance = d * 6; f.position.set(h0.x + (i ? 1 : -1) * d * 0.7, 0.5, d); f.target.position.set(h0.x, h0.g.position.y + h0.h * 0.5, h0.z); f.target.updateMatrixWorld(); }); }
       // cameras: from below looking up at the incoming stage → close chase → low wide at the landing spot
       const h = X.home[0], hp = new T.Vector3(h.g.position.x, h.g.position.y + h.h * 0.5, h.g.position.z);
       // distance that fits a half-width on screen whatever the screen's shape

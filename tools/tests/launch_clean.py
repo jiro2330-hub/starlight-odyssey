@@ -2,7 +2,7 @@
 import asyncio, sys, os, pathlib
 from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[2].as_uri() + '/'
-KEYS = ['sputnik1', 'mariner2', 'voyager1', 'hubble', 'lucy', 'dart']   # plain, fairing, shuttle bay, and a first stage that comes home
+KEYS = ['falcon9', 'starship16', 'sputnik1', 'mariner2', 'voyager1', 'hubble', 'lucy', 'dart']   # plain, fairing, shuttle bay, and a first stage that comes home
 async def main():
     bad = []; shot = os.environ.get('SHOT')
     async with async_playwright() as p:

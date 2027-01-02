@@ -118,7 +118,7 @@
     const REAL_KEY = "starlightOdysseySave_v5", SAVE_KEY = ALL_OPEN ? REAL_KEY + "_open" : REAL_KEY;
     if (!ALL_OPEN && !OPEN_TRIAL) try { localStorage.removeItem(REAL_KEY + "_open"); } catch (_) {}   // the trial copy has done its work
     if (ALL_OPEN) try { if (!localStorage.getItem(SAVE_KEY) && localStorage.getItem(REAL_KEY)) localStorage.setItem(SAVE_KEY, localStorage.getItem(REAL_KEY)); } catch (_) {}
-    const GAME_VERSION = "7.0";
+    const GAME_VERSION = "7.1";
     const OLD_SAVE_KEY = "starlightOdysseySave_v4";
 
     const GEMS = [
@@ -919,6 +919,7 @@
     if (typeof save.title !== "string") save.title = "";
     if (typeof save.observed !== "string") save.observed = "";
     if (!save.seenWorld || typeof save.seenWorld !== "object") save.seenWorld = {};
+    if (!save.met || typeof save.met !== "object" || Array.isArray(save.met)) save.met = {};   // what has been taught on the board (p7c_lesson.js)
     if (!save.fleet || typeof save.fleet !== "object") save.fleet = JSON.parse(JSON.stringify(DEFAULT_SAVE.fleet));
     if (!Array.isArray(save.fleet.owned) || !save.fleet.owned.length) save.fleet.owned = [1];
     if (!save.fleet.mods || typeof save.fleet.mods !== "object") save.fleet.mods = {};
@@ -966,8 +967,9 @@
     ];
     // the price depends on how many modules the ship already carries, not on which one: cheap to begin with, dear at the end,
     // so a ship fills up over a good stretch of the voyage instead of in one shopping trip
+    // the first ship is filled sooner (2027-01-02, the user's wish): it breaks through into the second one within the first stretch of the voyage
     const MOD_COST = [
-      [140, 170, 230, 300, 390, 500, 610, 740, 880, 1030],
+      [60, 80, 110, 140, 170, 200, 240, 280, 320, 380],
       [140, 170, 230, 300, 390, 500, 610, 740, 880, 1030],
       [150, 180, 240, 320, 410, 520, 640, 770, 910, 1070],
       [170, 200, 270, 350, 460, 580, 710, 860, 1020, 1190],
@@ -991,8 +993,10 @@
       const old = { scanner: [120, 500, 1500], hull: [200, 600, 1400], cargo: [200, 700, 1600] };
       for (const k in old) { for (let l = 0; l < Math.min(3, Number(save.ship[k]) || 0); l++) shipRefund += old[k][l]; save.ship[k] = 0; }
       [1150, 1500, 1900, 2400, 3000, 3700, 4500].forEach((c, k) => { if (save.ship.engine >= k + 7) shipRefund += c - ENGINE_COST[k + 7]; });
-      save.tp += shipRefund; save.fleetV2 = 1; if (shipRefund) persistSave();
+      save.tp += shipRefund; save.fleetV2 = save.fleetV3 = 1; if (shipRefund) persistSave();
     }
+    // the first ship's modules became cheaper (7.1): what was paid beyond the new price comes back once
+    if (!save.fleetV3) { const was = [140, 170, 230, 300, 390, 500, 610, 740, 880, 1030], back = save.fleet.mods[1].reduce((n, _, i) => n + was[i] - MOD_COST[0][i], 0); save.tp = (Number(save.tp) || 0) + back; shipRefund += back; save.fleetV3 = 1; if (back) persistSave(); }
     const SUPPLIES = [
       { key: "hammer", kind: "tools", name: L("망치"), icon: "hammer", cost: 60, desc: L("블록 하나나 장애물 한 겹을 이동 없이 부숩니다.") },
       { key: "drone", kind: "tools", name: L("탐사 드론"), icon: "drone", cost: 80, desc: L("드론 5대가 날아가 얼음·운석·사슬·산성 구름 같은 장애물만 골라 부숩니다. 이동 횟수는 그대로예요.") },

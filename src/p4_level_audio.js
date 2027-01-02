@@ -95,7 +95,7 @@
       order: L("다섯 은하: 금빛 고리를 두른 천체를 차례대로 터뜨리세요."),
       runner: L("푸른 고리: 팽글이는 한 수마다 고리를 따라 세 칸씩 달려요. 옆에서 두 번 터뜨리세요."),
       lens: L("중력 렌즈: 한쪽 렌즈 안에서 터뜨리면 다른 렌즈의 같은 자리도 터져요."),
-      flare: L("별의 불꽃: 새록이 옆에서 터뜨려 방패를 씌우세요. 세 수마다 표시된 줄로 불꽃이 지나가요."),
+      flareAt: L("별의 불꽃: 새록이 옆에서 터뜨려 방패를 씌우세요. 세 수마다 표시된 줄로 불꽃이 지나가요."),
       suns: L("두 해의 하늘: 해바리 옆에서 터뜨려 노란 빛과 붉은 빛을 모두 받게 하세요."),
       seek: L("숨바꼭질: 숫자는 둘레 여덟 칸에 숨은 까망이의 수예요. 숨은 칸을 터뜨려 찾으세요."),
       melt: L("쇠 비: 방울이가 밤으로 넘어가 굳기 전에 옆에서 터뜨리세요."),
@@ -162,6 +162,7 @@
       volcano: L("보스 화산 위성: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 칸을 화산 가스로 덮어요."),
       magnetar: L("보스 마그네타: 바로 옆에서 매치해 체력을 깎으세요. 세 수마다 표시된 칸을 자기력 사슬로 묶어요.")
     };
+    const placeTip = (w) => WORLD_TIPS[w === "flare" ? "flareAt" : w];   // "flare" is both a place's rule and a boss: each has its own words
     // ---------- bosses ----------
     // name, the bar's colour, what beating it says, and how much health it has next to the comet (from bot runs: the milder ones get more)
     const BOSS = {

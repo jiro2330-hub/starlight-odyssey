@@ -206,12 +206,12 @@
     }
 
     // ---- mini-game host: a full-screen canvas with a starfield, effects, a first-time hint and a result card ----
-    const SG = { id: null, n: 0, game: null, raf: 0, fx: [], txt: [], bg: null, opt: {}, hintT0: 0 };
+    const SG = { hold: 0, slow: 1, tell: 0, id: null, n: 0, game: null, raf: 0, fx: [], txt: [], bg: null, opt: {}, hintT0: 0 };
     function startSubGame(id, n, opt) {
       const ov = $("sub-game"); ov.classList.add("show");
       $("sg-title").textContent = SUB_DEFS[id].name; $("sg-stage").textContent = L`${n}단계` + (opt && opt.replay ? " · " + L("다시 하기") : "");
       $("sg-msg").textContent = ""; $("sg-retry").hidden = true; $("sg-retry").textContent = L("다시 하기"); $("sg-result").hidden = true;
-      SG.id = id; SG.n = n; SG.opt = opt || {}; SG.fx = []; SG.txt = []; SG.t0 = performance.now();
+      SG.id = id; SG.n = n; SG.hold = SG.tell = 0; SG.slow = 1; SG.opt = opt || {}; SG.fx = []; SG.txt = []; SG.t0 = performance.now();
       ov.style.setProperty("--sgc", SUB_COL[id] || "#F2CC7A");
       try { paintSubWorld(id, subD(n)); } catch (_) {}
       SG.game = ({ merge: mergeGame, capture: captureGame, blocks: blocksGame, cons: consGame, lander: landerGame, belt: beltGame, sling: slingGame })[id](subD(n), SG.opt.sky);
@@ -225,15 +225,22 @@
       const loop = (now) => {
         const s = !sideways() && sizeCanvas(cv);
         if (s && SG.game) {
-          const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h);
+          const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h); subHold();
           subBg(ctx, w, h, now);
           SG.game.draw(ctx, w, h, now);
           subFx(ctx, now);
           if (SG.hint) subHint(ctx, w, h, now);
+          if (SG.hold === 2) subLine(ctx, L("화면을 누르면 이어서 해요"), w / 2, h * 0.58, w - 20);
         }
         SG.raf = requestAnimationFrame(loop);
       };
       SG.raf = requestAnimationFrame(loop);
+      subLesson();
+    }
+    // time stands still while something is being explained; a piloting game that was already under way goes on at the next touch
+    function subHold() {
+      if (SG.tell || $("how-modal").classList.contains("show")) { if (!SG.hold && SG.game.pclear) SG.game.pclear(); SG.hold = 1; }
+      else if (SG.hold === 1) SG.hold = SG.game.pdown && SG.game.started && !SG.game.over ? 2 : 0;
     }
     // the world beside the big number: a different one for each puzzle (the lander shows the one it lands on)
     const SUB_WORLD = { merge: "earth", capture: "neptune", blocks: "jupiter", cons: "moon", belt: "ceres", sling: "saturn" };
@@ -432,7 +439,7 @@
       let geo = null;
       const g = {
         failNote: L("움직일 곳이 없어 처음부터 해야 해요."),
-        dbg: { st: () => ({ N, target, best, moves, holes: [...holes], b: Array.from({ length: N }, (_, r) => Array.from({ length: N }, (_, c) => isHole(r, c) ? -1 : (cellAt(r, c) || {}).v || 0)) }) },
+        dbg: { at: () => geo, st: () => ({ N, target, best, moves, holes: [...holes], b: Array.from({ length: N }, (_, r) => Array.from({ length: N }, (_, c) => isHole(r, c) ? -1 : (cellAt(r, c) || {}).v || 0)) }) },
         goal: L`목표: ${MERGE_TIERS[target - 1][0]} 만들기` + (nh ? " · " + L("블랙홀 칸은 지나갈 수 없어요") : ""),
         hud: () => L`이동 ${moves} · 가장 큰 천체 ${MERGE_TIERS[best - 1][0]}`,
         action: () => ({ label: L`되돌리기 ${undoLeft}`, on: undoLeft > 0 && !!prev && !g.over }),
@@ -571,7 +578,7 @@
       const limit = par + Math.max(6, Math.round(cells.length * 0.3), 14 - Math.floor(n / 2.5));
       let geo = null;
       const g = {
-        dbg: { par: () => par, moves: () => { const out = []; for (const [r, c] of cells) { if (lock[r][c]) continue; for (let k = need(r, c); k > 0; k--) out.push([geo.x0 + c * geo.cs + geo.cs / 2, geo.y0 + r * geo.cs + geo.cs / 2]); } return out; } },
+        dbg: { at: () => geo && ({ geo, N, S: geo.cs * N, sr, tr, cells, lock, want }), par: () => par, moves: () => { const out = []; for (const [r, c] of cells) { if (lock[r][c]) continue; for (let k = need(r, c); k > 0; k--) out.push([geo.x0 + c * geo.cs + geo.cs / 2, geo.y0 + r * geo.cs + geo.cs / 2]); } return out; } },
         goal: L("목표: 놓인 관을 모두 이어 반물질을 오른쪽 덫까지 보내요"),
         hud: () => L`회전 ${taps}번 · 불 켜진 관 ${done}/${cells.length}`,
         hint: (w, h) => { if (!geo) return null; const cell = path.find(([r, c]) => !lock[r][c] && need(r, c) > 0) || cells.find(([r, c]) => !lock[r][c] && need(r, c) > 0) || path[0]; const x = geo.x0 + cell[1] * geo.cs + geo.cs / 2, y = geo.y0 + cell[0] * geo.cs + geo.cs / 2; return { x0: x, y0: y + 40, x1: x, y1: y, text: L("관을 눌러 돌려요") }; },
@@ -752,7 +759,7 @@
       const dropCell = (x, y, p) => { const mr = Math.max(...p.cells.map(q => q[0])) + 1, mc = Math.max(...p.cells.map(q => q[1])) + 1; return [Math.round((y - geo.cs * (mr + 1.1) - geo.y0) / geo.cs), Math.round((x - geo.cs * mc / 2 - geo.x0) / geo.cs)]; };
       const g = {
         failNote: L("처음부터 다시 해 볼 수 있어요."),
-        dbg: { B, on, Q, left, marks, drop: () => drop, won, tray: () => tray, setTray: (cells) => { tray = cells.map((q, j) => ({ cells: q, col: 1 + j, used: false, born: 0 })); }, avg, fits, place, lines: () => lines, pieces: () => pieces, par3, par2, geo: () => geo },
+        dbg: { at: () => geo, B, on, Q, left, marks, drop: () => drop, won, tray: () => tray, setTray: (cells) => { tray = cells.map((q, j) => ({ cells: q, col: 1 + j, used: false, born: 0 })); }, avg, fits, place, lines: () => lines, pieces: () => pieces, par3, par2, geo: () => geo },
         goal: blockGoalText(Q), goalNow: () => blockGoalText(Q, left()) + (blockNote(Q) ? "\n" + blockNote(Q) : ""), failMsg: L("더 놓을 자리가 없어요."),
         hud: () => L`쓴 조각 ${pieces}개`,
         hint: (w, h) => { if (!geo || tray[0].used) return null; const t = geo.tray[0]; return { x0: t.x + t.w / 2, y0: t.y + t.h / 2, x1: geo.x0 + geo.cs * 2, y1: geo.y0 + geo.cs * 5, text: L("조각을 판으로 끌어다 놓아요") }; },
@@ -891,7 +898,7 @@
       };
       const nearest = (x, y, rr = 26) => { let hit = -1, bd = rr; geo.S.forEach((p, i) => { const dd = Math.hypot(p[0] - x, p[1] - y); if (dd < bd) { bd = dd; hit = i; } }); return hit; };
       const g = {
-        dbg: { edges: () => [...pick.edges], pt: (i) => geo.S[i], name: pick.d.name, n: stars.length, decoys: decoys.length },
+        dbg: { done, fin: () => !!finT, at: () => geo, edges: () => [...pick.edges], pt: (i) => geo.S[i], name: pick.d.name, n: stars.length, decoys: decoys.length },
         goal: sky ? L("왼쪽 위 그림을 보고 별을 이어 보세요") : L`목표: 별자리 선 ${pick.edges.size}개 잇기 · 틀려도 되는 횟수 3번`, failMsg: L("세 번 틀렸어요."),
         hud: () => L`이은 선 ${done.size}/${pick.edges.size} · 틀린 횟수 ${miss}/3` + (hints ? " · " + L`힌트 ${hints}` : ""),
         action: () => sky && finT ? { label: L("계속"), on: true } : { label: L("힌트"), on: !g.over && !finT },
@@ -1044,7 +1051,7 @@
       const preview = Q.see, got = () => dust.filter(o => o.got).length;
       const newFly = (vx, vy) => { fly = { x: start.x, y: start.y, vx, vy, t: clock, pts: [[start.x, start.y]], cp: 0, fuel: fuelMax, steps: 0, dust: [], v0: Math.hypot(vx, vy), near: null }; };
       const g = {
-        dbg: { Q, dust, state: () => ({ fly: !!fly, shots, used, got: got(), cps: cps.length }), search: (t = 500) => search(t, clock), aim: (a, pw) => { const [vx, vy] = launchV(Math.cos(a) * pw, Math.sin(a) * pw); newFly(vx, vy); shots--; used++; } },
+        dbg: { at: () => geo && ({ geo, A, start, tgt: tpos(clock), tr: tgt.r, sun, planets: planets.map(p => [...pos(p, clock), p.r]), rocks: rocks.map(p => [...pos(p, clock), p.r]), hole, wind, cps, dust, aim }), Q, dust, state: () => ({ fly: !!fly, shots, used, got: got(), cps: cps.length }), search: (t = 500) => search(t, clock), aim: (a, pw) => { const [vx, vy] = launchV(Math.cos(a) * pw, Math.sin(a) * pw); newFly(vx, vy); shots--; used++; } },
         goal: L("별 조각을 모으며 탐사선을 목표 고리까지 보내요") + (slingNote(Q) ? "\n" + slingNote({ ...Q, rings: cps.length }) : ""),
         hud: () => L`남은 발사 ${shots}번` + (fly && fuelMax ? " · " + L`가속 ${fly.fuel}/${fuelMax}` : fuelMax ? " · " + L`가속 ${fuelMax}번` : ""),
         hint: (w, h) => geo ? { x0: geo.X(start.x) + 50, y0: geo.Y(start.y) - 30, x1: geo.X(start.x) - 10, y1: geo.Y(start.y) + 40, text: L("누른 채 뒤로 당겼다 놓아요") } : null,
@@ -1066,7 +1073,7 @@
           newFly(vx, vy); shots--; used++; sfx.warp(); syncSubHud();
         },
         draw(ctx, w, h, now) {
-          const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+          const dt = SG.hold ? 0 : Math.min(0.05, (now - (last || now)) / 1000); last = now;
           // the world keeps its shape on any screen; time runs only while the probe flies, so the preview is exact
           const W = Math.min(w, h / A), ox = (w - W) / 2, oy = (h - A * W) / 2, X = (v) => ox + v * W, Y = (v) => oy + v * W; geo = { W, X, Y };
           
@@ -1165,7 +1172,7 @@
       };
     }
     // frame time for the piloting games; a frame older than the last one does nothing (the test bots run ahead of the clock)
-    const pilotDt = (g, now) => { if (g.last && now <= g.last) return 0; const dt = g.last ? Math.min(0.033, (now - g.last) / 1000) : 0; g.last = now; return dt; };
+    const pilotDt = (g, now) => { if (SG.hold) { g.last = now; return 0; } if (g.last && now <= g.last) return 0; const dt = g.last ? Math.min(0.033, (now - g.last) / 1000) * SG.slow : 0; g.last = now; return dt; };
 
     // =====================================================
     // 7) LANDER — fly a lander down onto the pad: the Moon (1–10), Mars (11–20), Titan (21–30)
@@ -1200,7 +1207,7 @@
       const devils = Array.from({ length: Q.devils || 0 }, (_, i) => ({ c: Q.canyon ? padC : 0.25 + i * 0.5, w: 0.13, h: alt0 * 0.62, p: i * 2.1 + ph, base: Q.canyon ? alt0 * (Q.canyon + 0.05) : 0 }));
       const rockX = (o) => ((o.p + o.v * s.t / SPAN) % 1.2 + 1.2) % 1.2 - 0.1, devilX = (o) => o.c + Math.sin(s.t * 0.5 + o.p) * 0.13;
       const bump = (vx, vy) => { if (s.t - s.hit < 0.5) return; s.hit = s.t; s.vx = vx; s.vy = vy; s.fuel = Math.max(0, s.fuel - 7); haptic(40, 2); sfx.crack(); if (scr) { subBurst(scr[0], scr[1], "#FFB080", 10, 110); subFloat(scr[0], scr[1] - 24, L("쿵! 연료 -7%"), "#FFC2A0"); } };
-      let scr = null;
+      let scr = null, view = null;
       let btns = [], over = false, res = null; const pad = padInput(() => btns), stick = { id: null, v: 0, x: 0, y: 0, r: 40 };
       const stickAt = (x) => { const v = Math.max(-1, Math.min(1, (x - stick.x) / stick.r)); stick.v = Math.abs(v) < 0.14 ? 0 : v; };
       const LIM = { vy: Q.vy, vx: Q.vx };
@@ -1218,7 +1225,7 @@
         doneNote: world === "moon" ? L("달의 중력은 지구의 약 6분의 1(1.62m/s²)이에요. 아폴로 11호의 이글도 연료 경고등이 켜진 채 손으로 조종해 내려앉았어요.")
           : world === "mars" ? L("화성의 중력은 지구의 약 38%(3.71m/s²)예요. 대기가 아주 옅어서 낙하산만으로는 충분히 느려지지 않아, 마지막은 엔진(또는 에어백·스카이 크레인)으로 내려앉아요.")
           : L("타이탄은 중력이 달보다 약하고(1.35m/s²) 대기는 지구보다 짙어요. 하위헌스 탐사선은 낙하산을 타고 2시간 넘게 내려갔어요."),
-        dbg: { s, padC, padW, ground, thrust, gr: W0.g, keys: pad.keys, auto: null, LIM, Q, world,
+        dbg: { at: () => view, s, padC, padW, ground, thrust, gr: W0.g, keys: pad.keys, auto: null, LIM, Q, world,
           // the way down for the test pilot: where to be, and how low it may go before it is there
           way: () => { const e = ledges.find(o => s.alt > o.a - 6); if (e) return { x: e.gx, floor: e.a + 14, tol: 0.09 }; return { x: padC, floor: Q.canyon ? alt0 * Q.canyon + 14 : 0, tol: padW * 0.3 }; } },
         // the right half of the controls is the stick: wherever the thumb lands there, it steers from the middle of the stick
@@ -1279,6 +1286,7 @@
             ctx.beginPath(); ctx.moveTo(root, y - 4); for (let i = 1; i < 6; i++) ctx.lineTo(root + (tip - root) * i / 6, y - 4 + Math.sin(i * 2.3 + ph) * 2); ctx.lineTo(tip, y); ctx.lineTo(tip + d * 10, y + 8); ctx.lineTo(root + (tip - root) * 0.4, y + 17); ctx.lineTo(root, y + 26); ctx.closePath(); ctx.fill(); }
           for (const o of rocks) { const x = rockX(o) * w, y = Y(o.a) - 5, r = o.r * w / SPAN * 1.25; ctx.strokeStyle = "rgba(255,196,140,0.7)"; ctx.lineWidth = 2; for (const q of [-0.4, 0.4]) { ctx.beginPath(); ctx.moveTo(x - Math.sign(o.v) * r * 1.3, y + q * r); ctx.lineTo(x - Math.sign(o.v) * r * 2.5, y + q * r); ctx.stroke(); }
             ctx.save(); ctx.translate(x, y); ctx.rotate(now / 700 * Math.sign(o.v)); if (!pic(ctx, "rock", r)) { ctx.fillStyle = "#8A8178"; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); } ctx.restore(); }
+          view = { w, h, stick, btn: btns[0], dial: [12 + DR, top + DR + 2, DR], pad: [(padC - padW / 2) * w, Y(0) - 26, padW * w, 34], ship: [s.x * w, Y(s.alt) - 12], ledge: ledges.map(o => [Math.max(0, o.x0) * w, Y(o.a) - 10, (Math.min(1, o.x1) - Math.max(0, o.x0)) * w, 40])[0], rock: rocks.map(o => [rockX(o) * w - 42, Y(o.a) - 28, 84, 46]).sort((p, q) => Math.abs(p[0] + 42 - w / 2) - Math.abs(q[0] + 42 - w / 2))[0], devil: devils.map(o => [devilX(o) * w - o.w * w / 2 - 8, Y(o.h + o.base) - 6, o.w * w + 16, Y(o.base) - Y(o.h + o.base) + 6])[0], canyon: Q.canyon ? [Math.max(0, (padC - padW / 2 - 0.16) * w), Y(alt0 * Q.canyon) - 8, Math.min(w, (padW + 0.32) * w), Y(0) - Y(alt0 * Q.canyon) + 14] : null };
           const px0 = (padC - padW / 2) * w, px1 = (padC + padW / 2) * w, py = Y(0), bl = 0.5 + 0.5 * Math.sin(now / 200);
           ctx.fillStyle = "#FFC46B"; ctx.fillRect(px0, py - 3, px1 - px0, 4);
           ctx.fillStyle = `rgba(255,196,107,${0.4 + bl * 0.6})`; ctx.beginPath(); ctx.arc(px0, py - 7, 3, 0, TAU); ctx.arc(px1, py - 7, 3, 0, TAU); ctx.fill();
@@ -1318,7 +1326,7 @@
       };
       return g;
     }
-    function startCue(ctx, w, y, text) { subLine(ctx, text, w / 2, y + 5, w - 20); }
+    function startCue(ctx, w, y, text) { if (coachNow) return; subLine(ctx, text, w / 2, y + 5, w - 20); }
 
     // =====================================================
     // 9) ASTEROID BELT SHOOTER — hold to fire, drag to fly; a broken asteroid throws its pieces at the ship one by one,
@@ -1548,14 +1556,14 @@
         rules: () => [L("선체 4칸 이상"), L("선체 2칸 이상"), L("목표 점수 채우기")],
         starTip: L("별 3개: 선체를 4칸 이상 남기고 목표 점수 채우기."),
         doneNote: L("실제 소행성대는 소행성 사이가 평균 100만 km 안팎으로 멀어서, 탐사선이 부딪힐 일은 거의 없어요. 1972~73년 파이어니어 10호가 처음 무사히 건넜어요."),
-        dbg: { s, target, auto: null, openWays, takeWay, hurt },
+        dbg: { M, at: () => s.x ? { w: W, h: H } : null, s, target, auto: null, openWays, takeWay, hurt },
         // the ship moves as much as the finger does, so the finger never has to cover it
         pdown(id, x, y) { subTouched(); g.started = true; main = id; s.held = true; ox = s.tx - x; oy = s.ty - y; },
         pmove(id, x, y) { if (id !== main || !s.held) return; const ux = x + ox, uy = y + oy; place(ux, uy); ox = s.tx - x; oy = s.ty - y; },
         pup(id) { if (id === undefined || id === main) { s.held = false; main = null; } },
         draw(ctx, w, h, now) {
           if (!s.x) { s.x = s.tx = w / 2; s.y = s.ty = h - 84; } W = w; H = h;
-          let dt = g.last && now > g.last ? Math.min(0.1, (now - g.last) / 1000) : 0; g.last = now;
+          let dt = g.last && now > g.last && !SG.hold ? Math.min(0.1, (now - g.last) / 1000) * SG.slow : 0; g.last = now;
           const run = (g.started || g.dbg.auto) && !g.done;
           if (run && g.dbg.auto) { const a = g.dbg.auto(s, w, h); place(a.x, a.y); s.held = a.fire !== false; }
           const sky = dt * (run ? 1 : 0.3);
@@ -1619,7 +1627,7 @@
       let p0 = null;
       // the piloting games take every finger separately (hold the engine and tap a side jet at once)
       const multi = () => SG.game && SG.game.pdown;
-      cv.addEventListener("pointerdown", e => { if (multi()) { if (!SG.game.over) SG.game.pdown(e.pointerId, e.offsetX, e.offsetY); try { cv.setPointerCapture(e.pointerId); } catch (_) {} return; } }, true);
+      cv.addEventListener("pointerdown", e => { if (multi()) { if (SG.hold === 1) return; SG.hold = 0; if (!SG.game.over) SG.game.pdown(e.pointerId, e.offsetX, e.offsetY); try { cv.setPointerCapture(e.pointerId); } catch (_) {} return; } }, true);
       cv.addEventListener("pointermove", e => { if (multi()) { SG.game.pmove(e.pointerId, e.offsetX, e.offsetY); e.stopImmediatePropagation(); } }, true);
       for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) cv.addEventListener(ev, e => { if (multi()) { SG.game.pup(e.pointerId); e.stopImmediatePropagation(); } }, true);
       // leaving the app (home gesture, call, tab switch) lets go of every held button
@@ -1634,7 +1642,7 @@
         else if (Math.hypot(dx, dy) < 14 && SG.game.tap) SG.game.tap(e.offsetX, e.offsetY);
       });
       window.addEventListener("keydown", e => {
-        if (!SG.game || SG.id !== "merge") return;
+        if (!SG.game || SG.id !== "merge" || SG.hold) return;
         const k = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key]; if (k) { e.preventDefault(); SG.game.move(...k); }
       });
       $("sg-close").addEventListener("click", () => { sfx.click(); subLeave(); });

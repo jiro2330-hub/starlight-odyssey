@@ -99,10 +99,11 @@
       for (const r of ROCKET_DB) ev.push({ y: r.year, d: [r.year, 1, 1], k: "rocket", r, title: r.key === "f9land" ? L("팰컨 9 1단, 처음으로 바다 위 배에 착륙") : L`${r.name} 첫 발사`, sub: r.desc, go: () => openVehicle("rocket", r) });
       for (const e of VOY_HIST) {
         const p = e.p;
+        if (p.vehicle) { ev.push({ y: e.date[0], d: e.date, k: "rocket", title: p.what, sub: LAUNCH_FACTS[p.key].story, go: () => playLaunch({ name: p.name, date: voyDate(e.date), p }), at: e.at }); continue; }
         if (e.kind === "L") ev.push({ y: e.date[0], d: e.date, k: p.key === "vostok1" ? "human" : "probe", p, title: L`${p.name} 발사`, sub: rocketFor(p.key) ? rocketFor(p.key).name : "", go: () => openVehicle("probe", p), at: e.at });
         else ev.push({ y: e.date[0], d: e.date, k: p.key === "apollo11" ? "human" : "probe", p, title: e.kind === "R" ? voyWhat(e) : (e.to || []).map(t => DEST_MAP[t] ? DEST_MAP[t].name : t).slice(0, 3).join(" · ") + " · " + p.name, sub: e.note || "", go: () => openVehicle("probe", p), at: e.at });
       }
-      ev.push({ y: 2026, d: [2026, 12, 1], k: "ours", title: L("우리 우주선 발사"), sub: L("탐사선들이 본 곳으로 사람이 탄 우주선이 떠나요."), ours: 1, go: () => playLaunch({ name: L("우리 우주선"), date: L("2026년"), ours: 1 }) });
+      ev.push({ y: 2027, d: [2027, 1, 1], k: "ours", title: L("우리 우주선 발사"), sub: L("탐사선들이 본 곳으로 사람이 탄 우주선이 떠나요."), ours: 1, go: () => playLaunch({ name: L("우리 우주선"), date: L("2027년"), ours: 1 }) });
       return ev.sort((a, b) => (a.d[0] - b.d[0]) || (a.d[1] - b.d[1]) || (a.d[2] - b.d[2]));
     }
     let histTab = "time";
@@ -137,7 +138,7 @@
       nx();
       for (const e of done.slice(1)) {
         const b = document.createElement("button"); b.type = "button"; b.className = `he k-${e.k}`; b.innerHTML = `<span class="y">${e.y}</span><div><b></b><small></small></div>`;
-        b.querySelector("b").textContent = e.title; const sub = e.k === "rocket" ? L`높이 ${e.r.h} m` : e.sub; b.querySelector("small").textContent = sub.length > 60 ? sub.slice(0, 58) + "…" : sub; picOf(b, e);
+        b.querySelector("b").textContent = e.title; const sub = e.r ? L`높이 ${e.r.h} m` : e.sub; b.querySelector("small").textContent = sub.length > 60 ? sub.slice(0, 58) + "…" : sub; picOf(b, e);
         b.addEventListener("click", () => { sfx.click(); e.go(); }); line.appendChild(b);
       }
       list.appendChild(line);
@@ -312,17 +313,16 @@
     function voyProgress() {
       const v = save.voy;
       if (v.act === 1) {
-        const e = VOY_HIST[voyFired()];
+        const e = voyBig();
         if (!e) return { big: L("우주 탐사의 역사"), line: L("우리 우주선 개발로 넘어가요"), frac: 1, next: "" };
-        const prevAt = e.i ? VOY_HIST[e.i - 1].at : 0, got = Math.max(0, v.hi - prevAt);
         const yr = voyYear();
-        const what = voyWhat(e), left = Math.max(1, e.cost - got), tn = tripNext();
+        const what = voyWhat(e), left = Math.max(1, e.at - v.hi), tn = tripNext();
         if (tn) return { big: L`${yr}년`, line: `${tn.name} · ${tn.title}`, frac: Math.min(1, v.hi / VOY_H_TOTAL), next: tn.res };
-        return { big: L`${yr}년`, line: L`다음: ${what}까지 ${left}판`, frac: Math.min(1, v.hi / VOY_H_TOTAL), next: left === 1 ? (e.kind === "L" ? L`${e.p.name} 발사 장면` : e.p.key === "apollo11" ? voyWhat(e) : L`${e.p.name} 소식`) : "" };
+        return { big: L`${yr}년`, line: L`다음: ${what}까지 ${left}판`, frac: Math.min(1, v.hi / VOY_H_TOTAL), next: left === 1 ? (e.p.what ? e.p.what : e.kind === "L" ? L`${e.p.name} 발사 장면` : e.p.key === "apollo11" ? voyWhat(e) : L`${e.p.name} 소식`) : "" };
       }
       if (v.act === 2) {
-        const nm = SHIP_PARTS[v.part] || "", left = Math.max(1, PART_LV - v.done);
-        return { big: L`부품 ${v.part}/${SHIP_PARTS.length}`, line: L`${nm} 완성까지 ${left}판`, frac: Math.min(1, v.done / PART_LV), next: left === 1 ? L`${nm} 완성` : "" };
+        const nm = SHIP_PARTS[v.part] || "", left = Math.max(1, partNeed() - v.done);
+        return { big: L`부품 ${v.part}/${SHIP_PARTS.length}`, line: L`${nm} 완성까지 ${left}판`, frac: Math.min(1, v.done / partNeed()), next: left === 1 ? L`${nm} 완성` : "" };
       }
       const c = voyCh(), d = DEST_MAP[c.dest];
       if (c.key === "unknown") { const left = Math.max(1, UNK_LV - v.done); return { big: L`${unkNo()}번째 행성`, line: L`다음 행성까지 ${left}판`, frac: v.done / UNK_LV, next: left === 1 ? L("새 행성") : "" }; }

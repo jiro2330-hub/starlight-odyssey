@@ -217,7 +217,7 @@
 
     // ---- the one "next goal" for the lobby ----
     function nextGoal() {
-      if (upgradeReady()) return { icon: "ship", label: L("모듈 10개 완성"), text: L("다음 우주선으로 업그레이드할 수 있어요"), btn: L("격납고"), act: () => openShop("hangar"), hot: true };
+      if (upgradeReady()) return { icon: "ship", label: L("모듈 10개 완성"), text: L("다음 우주선으로 돌파할 수 있어요"), btn: L("격납고"), act: () => openShop("hangar"), hot: true };
       // 0) the voyage: history, building the ship, or this place's levels / the next place to fly to
       const vg = voyGoal();
       if (!vg.done) {

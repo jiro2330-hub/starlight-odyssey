@@ -39,7 +39,7 @@ async def main():
         r = await pg.evaluate("()=>{const S=__so;return {n:S.SPINE.length,no:S.SPINE.filter(x=>!S.canReach(S.DEST_MAP[x.dest])).map(x=>x.key)}}"); ck('모든 곳에 갈 수 있음', not r['no'], r)
         async def lab(label, n):
             await pg.evaluate("([l,n])=>{const r=[...document.querySelectorAll('#lab-panel .lab-row')].find(r=>r.lastChild.textContent===l);r.firstChild.value=n;r.lastChild.click()}", [label, n]); await pg.wait_for_timeout(1800)
-        await lab('이 레벨 하기', 42); ck('이야기 판 42', await pg.evaluate("()=>__so.cfg.sent&&__so.cfg.sent.id") == 'halley'); await shot('42')
+        await lab('이 레벨 하기', 42); ck('이야기 판 42', await pg.evaluate("()=>__so.cfg.sent&&__so.cfg.sent.id") == 'stephan'); await shot('42')
         await lab('이 레벨 하기', 7); ck('어려운 판 7', await pg.evaluate("()=>[__so.cfg.level,__so.cfg.moves]") == [7, 16], await pg.evaluate("()=>[__so.cfg.level,__so.cfg.moves]"))
         await lab('미지의 행성 가기', 15); q = await pg.evaluate("()=>[__so.save.voy.unk,__so.save.loc,__so.cfg.goals.length]"); ck('미지의 행성 15', q[0] == 14 and q[1] == 'unknown' and q[2] > 0, q); await shot('미지')
         for z in ('태양계 완주', '이웃 별 완주', '우리은하 완주', '엔딩'):

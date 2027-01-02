@@ -34,7 +34,7 @@
         <div class="side side-r">
           <button id="open-pass" class="side-btn" type="button"><span class="sb-ic" data-icon="oreward"></span><i id="pass-badge" class="sb-num" hidden></i><span class="sb-tx"><small id="pass-t" class="sb-t tnum"></small><em id="pass-sub" class="sb-sub tnum" hidden></em></span></button>
           <button id="open-daily" class="side-btn" type="button"><span class="sb-ic" data-icon="osupply"></span><i id="daily-badge" class="sb-dot" hidden></i><span class="sb-tx"><small id="daily-t">보급·임무</small></span></button>
-          <button id="open-photo" class="side-btn" type="button" hidden><span class="sb-ic" data-icon="ocam"></span><span class="sb-tx"><small class="sb-t">허블 촬영</small><em id="photo-n" class="sb-sub tnum"></em></span></button>
+          <button id="open-photo" class="side-btn" type="button" hidden><span class="sb-ic" data-icon="ocam"></span><i id="photo-dot" class="sb-dot" hidden></i><span class="sb-tx"><small class="sb-t">사진 임무</small><em id="photo-n" class="sb-sub tnum"></em></span></button>
           <button id="open-store" class="side-btn" style="--ac:#FFA48C" type="button" hidden><span class="sb-ic" data-icon="bag2"></span><small>상점</small></button>
         </div>
       </div>
@@ -112,6 +112,7 @@
       <header class="game-top">
         <button id="game-back" class="icon-btn" type="button" aria-label="항해 중단" data-icon="back"></button>
         <div class="game-title"><strong id="game-level" class="tnum">레벨 1</strong><small id="game-sector">지구</small></div>
+        <button id="game-how" class="how-btn" type="button">깨는 법</button>
         <button id="game-settings" class="icon-btn" type="button" aria-label="설정" data-icon="gear"></button>
       </header>
       <div class="game-hud">
@@ -372,7 +373,9 @@
 
   <div id="ship-up" class="ship-up" role="dialog" aria-modal="true" aria-labelledby="su-name">
     <div class="su-stage"></div>
+    <div class="su-rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="su-flash"></div>
+    <div class="su-break" aria-hidden="true"><b></b></div>
     <div class="su-cap"><small></small><b id="su-name"></b><p></p><button type="button" id="su-go" class="btn primary" hidden>계속</button></div>
   </div>
 
@@ -412,7 +415,7 @@
           <g transform="rotate(-14 104 66)"><path class="wo-back" mask="url(#so-m)" d="M14 66 A90 24 0 0 1 194 66"/></g>
           <g transform="rotate(-14 104 66)"><path class="wo-front" d="M14 66 A90 24 0 0 0 194 66"/><path id="sg-arc" class="wo-fill" pathLength="100" d="M14 66 A90 24 0 0 0 194 66"/><g id="sg-ship"><circle r="9" class="wo-glow"/><circle r="4" class="wo-dot"/></g></g></svg></div>
     </div>
-    <p id="sg-goal" class="sg-goal"></p>
+    <div class="sg-ask"><p id="sg-goal" class="sg-goal"></p><button id="sg-how" class="how-btn" type="button">깨는 법</button></div>
     <canvas id="sg-canvas"></canvas>
     <p id="sg-msg" class="sg-msg"></p>
     <button id="sg-retry" class="btn primary" type="button" hidden>다시 하기</button>
@@ -437,6 +440,16 @@
       <p class="st-text"></p>
       <p class="st-extra" hidden></p>
       <i class="st-gap"></i><button type="button" class="btn st-btn"></button>
+    </div>
+  </div>
+
+  <div id="how-modal" class="modal center" role="dialog" aria-modal="true" aria-labelledby="how-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="how-title">이 판을 깨는 법</h2>
+        <button class="icon-btn" data-close="how-modal" type="button" aria-label="닫기" data-icon="close"></button>
+      </div>
+      <div id="how-list"></div>
     </div>
   </div>
 
